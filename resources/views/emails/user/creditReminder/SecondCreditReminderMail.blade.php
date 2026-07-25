@@ -1,5 +1,5 @@
 @php
-	$endDate = \Carbon\Carbon::parse($creditReminders->first()->end_at)->format('Y-m-d')
+	$endDate = \Carbon\Carbon::parse($creditReminders->first()->end_at)->format('Y-m-d');
     $showAutoRechargeButton = strtoupper((string) $user->getCountryCodeValue()) !== 'IN';
 @endphp
 
