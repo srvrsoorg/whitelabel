@@ -46,7 +46,7 @@ class ServerRepository implements ServerRepositoryInterface
 		        $last_deduct_at = Carbon::parse($last_deduct)->timezone(optional(auth()->user())->timezone ?? config('app.timezone'))->format('Y-m-d H:i:s');
 
 		        // Add the difference from the earliest started_at to now
-		        $totalHours += Carbon::parse($startDate)->diffInHours($last_deduct_at);
+		        $totalHours += (int) Carbon::parse($startDate)->diffInHours($last_deduct_at, true);
 
 		        // Calculate total charges
 		        $totalCharges = $usageSummaries->sum('deduct_amount');

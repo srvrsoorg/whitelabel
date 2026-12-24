@@ -33,7 +33,7 @@ return new class extends Migration
             $table->string('agent_status')->default('inspecting');
             $table->string('agent_version')->nullable();
             $table->bigInteger('ssh_port')->default(22);
-            $table->double('php_cli_version', 8, 1)->default('8.2');
+            $table->rawColumn('php_cli_version', 'double(8, 1)')->default('8.2');
             $table->string('key')->nullable();
             $table->string('database_type');
             $table->string('database_username')->nullable();

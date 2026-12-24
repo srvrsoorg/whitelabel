@@ -24,8 +24,8 @@ return new class extends Migration
             $table->string('postal_code')->nullable();
             $table->text('tax_numbers')->nullable();
             $table->string('billing_mode');
-            $table->float('new_registration_free_credits', 20, 2)->default(0.00);
-            $table->float('minimum_recharge_amount', 20, 2)->default(0.00);
+            $table->rawColumn('new_registration_free_credits', 'double(20, 2)')->default(0.00);
+            $table->rawColumn('minimum_recharge_amount', 'double(20, 2)')->default(0.00);
             $table->bigInteger('due_days')->nullable();
             $table->bigInteger('retention_period')->nullable();
             $table->string('currency')->default('USD');

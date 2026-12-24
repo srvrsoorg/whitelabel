@@ -9,7 +9,7 @@ use App\Enums\CloudProvider as CloudProviderEnums;
 use Aws\Exception\AwsException;
 use Exception;
 use App\Http\Helper;
-use phpseclib\Crypt\RSA;
+use phpseclib3\Crypt\RSA;
 use App\Http\Utilities\Client;
 use Storage;
 
@@ -609,11 +609,9 @@ class CloudProviderController extends Controller
 
         if(!$cloudProvider) {
             $cloudProviderKey = Helper::generateUniqueToken(64,'cloud_providers', 'key');
-            $rsa = new RSA();
-            $rsa->setPublicKeyFormat(RSA::PUBLIC_FORMAT_OPENSSH);
-            $keys = $rsa->createKey(2048);
-            $private = $keys['privatekey'];
-            $public = $keys['publickey'];
+            $key = RSA::createKey(2048);
+            $private = $key->toString('PKCS1');
+            $public = $key->getPublicKey()->toString('OpenSSH', ['comment' => 'phpseclib-generated-key']);
     
             Storage::disk('cloudProviderSSHKeys')->put($cloudProviderKey,$private);
             Storage::disk('cloudProviderSSHKeys')->put($cloudProviderKey.'.pub',$public);

@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::table('users', function (Blueprint $table) {
             $table->boolean('auto_recharge_enabled')->default(false)->after('reminder_minimum_credit');
-            $table->double('auto_recharge_minimum_credit', 20, 3)->nullable()->after('auto_recharge_enabled');
-            $table->double('auto_recharge_amount', 20, 3)->nullable()->after('auto_recharge_minimum_credit');
+            $table->rawColumn('auto_recharge_minimum_credit', 'double(20, 3)')->nullable()->after('auto_recharge_enabled');
+            $table->rawColumn('auto_recharge_amount', 'double(20, 3)')->nullable()->after('auto_recharge_minimum_credit');
             $table->string('auto_recharge_payment_gateway')->nullable()->after('auto_recharge_amount');
         });
     }

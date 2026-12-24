@@ -10,10 +10,12 @@ use App\Mail\User\CreditReminder\ServerDeletionMail;
 use App\Models\Admin\BillingDetail;
 use App\Models\Admin\Configuration\CloudProvider;
 use App\Models\Admin\Configuration\Plan;
+use App\Models\Admin\Tax;
 use App\Models\Billing\PromoCode;
 use App\Models\Server\Server;
 use App\Models\Server\Subscription;
 use App\Models\User;
+use App\Repositories\Server\ServerRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
@@ -101,7 +103,7 @@ class BillingTest extends TestCase
         Sanctum::actingAs($this->user);
 
         $this->assertSame(4, $this->getJson('/api/usage-summaries')->assertOk()->json('usageSummaries.data.0.hours'));
-        $this->assertSame(4, app(\App\Repositories\Server\ServerRepository::class)->getServer($this->subscription->server)['server']->subscription->total_hours);
+        $this->assertSame(4, app(ServerRepository::class)->getServer($this->subscription->server)['server']->subscription->total_hours);
     }
 
     public function test_reminders_go_out_every_second_day_and_never_twice(): void
@@ -142,7 +144,7 @@ class BillingTest extends TestCase
     {
         Sanctum::actingAs($this->user);
         PromoCode::create(['type' => 'discount', 'code' => 'SAVE10', 'discount' => 12.5, 'customer_type' => 'all']);
-        \App\Models\Admin\Tax::forceCreate(['type' => 'country', 'country' => 'India', 'country_code' => 'IN', 'region_code' => 'all', 'region' => 'all', 'label' => 'GST', 'tax' => 18]);
+        Tax::forceCreate(['type' => 'country', 'country' => 'India', 'country_code' => 'IN', 'region_code' => 'all', 'region' => 'all', 'label' => 'GST', 'tax' => 18]);
 
         $this->postJson('/api/user/transactions/checkout', ['credits' => 50, 'promo_code' => 'SAVE10'])->assertOk()
             ->assertJsonPath('checkout.discount_amount', 6.25)

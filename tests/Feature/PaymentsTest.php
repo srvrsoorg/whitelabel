@@ -49,7 +49,8 @@ class PaymentsTest extends TestCase
     private function gateway(string $provider): Transaction
     {
         Payment::create(['provider' => $provider, 'mode' => 'sandbox', 'client_id' => 'id', 'client_secret' => 'sk_test_x', 'enabled' => true]);
-        $key = $this->postJson('/api/user/transactions', ['credits' => 12.5, 'payment_gateway' => $provider])->assertOk()->json('transaction.key');
+        // 19.99 * 100 is 1998.99… for a computer: a cent must not get lost.
+        $key = $this->postJson('/api/user/transactions', ['credits' => 19.99, 'payment_gateway' => $provider])->assertOk()->json('transaction.key');
 
         return Transaction::where('key', $key)->sole();
     }
@@ -58,7 +59,7 @@ class PaymentsTest extends TestCase
     {
         $this->assertSame(1, (int) $transaction->fresh()->status);
         $this->assertSame($id, $transaction->fresh()->transaction_id);
-        $this->assertEqualsWithDelta(17.5, (float) $this->user->fresh()->credits, 0.0001);
+        $this->assertEqualsWithDelta(24.99, (float) $this->user->fresh()->credits, 0.0001);
         Mail::assertQueued(TransactionSuccessful::class);
     }
 
@@ -103,7 +104,7 @@ class PaymentsTest extends TestCase
         $this->assertSame('cus_1', $this->user->fresh()->stripe_id);
         $session = $stripe->asked['post /v1/checkout/sessions'];
         $this->assertSame('payment', $session['mode']);
-        $this->assertEquals(1250, $session['line_items'][0]['price_data']['unit_amount']);
+        $this->assertEquals(1999, $session['line_items'][0]['price_data']['unit_amount_decimal']);
         $this->assertSame('cus_1', $session['customer']);
 
         $this->postJson("/api/user/transactions/verify/{$transaction->key}?session_id=cs_1")->assertOk();
@@ -127,7 +128,7 @@ class PaymentsTest extends TestCase
     {
         Payment::create(['provider' => 'Stripe', 'client_id' => 'id', 'client_secret' => 'sk_test_x', 'enabled' => true]);
         $this->user->billingDetail()->create(['name' => 'Ann', 'email' => 'ann@example.com', 'address' => 'Street 1', 'city' => 'Surat', 'region' => 'Gujarat', 'country' => 'India', 'country_code' => 'IN', 'postal_code' => '1']);
-        $this->user->forceFill(['stripe_id' => 'cus_1', 'auto_recharge_enabled' => true, 'auto_recharge_minimum_credit' => 10, 'auto_recharge_amount' => 12.5, 'auto_recharge_payment_gateway' => 'Stripe'])->save();
+        $this->user->forceFill(['stripe_id' => 'cus_1', 'auto_recharge_enabled' => true, 'auto_recharge_minimum_credit' => 10, 'auto_recharge_amount' => 19.99, 'auto_recharge_payment_gateway' => 'Stripe'])->save();
         $card = ['id' => 'pm_1', 'object' => 'payment_method', 'customer' => 'cus_1', 'type' => 'card', 'card' => ['brand' => 'visa', 'last4' => '4242']];
         $stripe = $this->stripe([
             'get /v1/customers/cus_1' => ['id' => 'cus_1', 'object' => 'customer', 'invoice_settings' => ['default_payment_method' => $card]],
@@ -137,7 +138,7 @@ class PaymentsTest extends TestCase
 
         (new AutoRechargeWallet($this->user->fresh()))->handle();
 
-        $this->assertSame(1250, $stripe->asked['post /v1/payment_intents']['amount'] ?? null);
+        $this->assertSame(1999, $stripe->asked['post /v1/payment_intents']['amount'] ?? null);
         $this->assertCredited($this->user->transactions()->sole(), 'pi_1');
     }
 
@@ -172,7 +173,7 @@ class PaymentsTest extends TestCase
         $this->assertCredited($transaction, 'O1');
         $order = json_decode((string) $asked[1]['request']->getBody(), true);
         $this->assertSame('USD', $order['purchase_units'][0]['amount']['currency_code']);
-        $this->assertEquals(12.5, $order['purchase_units'][0]['amount']['value']);
+        $this->assertEquals(19.99, $order['purchase_units'][0]['amount']['value']);
         $this->assertSame('/v2/checkout/orders/O1/capture', $asked[3]['request']->getUri()->getPath());
         $this->assertSame('Bearer T', $asked[3]['request']->getHeaderLine('Authorization'));
     }
@@ -210,6 +211,6 @@ class PaymentsTest extends TestCase
         $this->postJson("/api/user/transactions/verify/{$transaction->key}?razorpay_payment_id=pay_1")->assertOk();
 
         $this->assertCredited($transaction, 'pay_1');
-        $this->assertStringContainsString('1250', json_encode($fake::$asked[0][1]));
+        $this->assertStringContainsString('1999', json_encode($fake::$asked[0][1]));
     }
 }

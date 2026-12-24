@@ -8,6 +8,7 @@ use App\Providers\AppServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /** What a visitor may ask before signing in, and that a panel is only set up by `panel:setup`. */
@@ -27,7 +28,7 @@ class PanelStatusTest extends TestCase
         $this->getJson('/api/installation-steps')->assertOk()->assertExactJson(['site_setting' => true, 'smtp' => false]);
     }
 
-    /** @dataProvider noWay */
+    #[DataProvider('noWay')]
     public function test_nobody_sets_it_up_from_the_browser(string $method, string $path): void
     {
         $this->json($method, '/api'.$path, ['host' => 'x', 'license_key' => 'x', 'domain' => 'x'])->assertNotFound();

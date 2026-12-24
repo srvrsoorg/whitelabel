@@ -20,18 +20,6 @@ use App\Http\Utilities\Client;
 use Illuminate\Support\Facades\Http;
 
 // Paypal Library classes
-use PayPal\Rest\ApiContext;
-use PayPal\Auth\OAuthTokenCredential;
-use PayPal\Api\Amount;
-use PayPal\Api\Details;
-use PayPal\Api\Item;
-use PayPal\Api\ItemList;
-use PayPal\Api\Payer;
-use PayPal\Api\Payment;
-use PayPal\Api\RedirectUrls;
-use PayPal\Api\ExecutePayment;
-use PayPal\Api\PaymentExecution;
-use PayPal\Api\Transaction as PaypalTransaction;
 use Srmklive\PayPal\Services\PayPal as PayPalClient;
 use App\Mail\Transaction\TransactionSuccessful;
 use App\Models\Admin\Tax;
@@ -267,7 +255,7 @@ class TransactionController extends Controller
 
                 // Check if promo code is active
                 if($promoCode->expires_at) {
-                    $promoCode->active = $promoCode->expires_at->diffInHours(now(),false)<0?true:false;
+                    $promoCode->active = $promoCode->expires_at->isFuture();
                 } else {
                     $promoCode->active = true;
                 }
@@ -369,7 +357,7 @@ class TransactionController extends Controller
                 $api = new Api($paymentConfig->client_id, $paymentConfig->client_secret);
                 $order = $api->order->create(array(
                     'receipt' => "$transaction->id", 
-                    'amount' => (int)($finalAmount*100),
+                    'amount' => (int) round($finalAmount * 100),
                     'currency' => $currency,
                 ));
 
@@ -466,7 +454,7 @@ class TransactionController extends Controller
                 ]);
 
                 // Prepare Stripe checkout charge parameters
-                $checkoutCharge = $user->checkoutCharge($finalAmount * 100, 'Add wallet credits', null, [
+                $checkoutCharge = $user->checkoutCharge((int) round($finalAmount * 100), 'Add wallet credits', 1, [
                     'mode' => 'payment',
                     'currency' => $currency,
                     'billing_address_collection' => 'auto',
@@ -927,7 +915,7 @@ class TransactionController extends Controller
 
             // Check if promo code is active
             if($promoCode->expires_at) {
-                $promoCode->active = $promoCode->expires_at->diffInHours(now(),false)<0?true:false;
+                $promoCode->active = $promoCode->expires_at->isFuture();
             } else {
                 $promoCode->active = true;
             }

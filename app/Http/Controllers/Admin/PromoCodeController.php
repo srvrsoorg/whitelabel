@@ -103,7 +103,7 @@ class PromoCodeController extends Controller
 
             // Check if promo code is active
             if($promoCode->expires_at) {
-                $promoCode->active = $promoCode->expires_at->diffInHours(now(),false)<0?true:false;
+                $promoCode->active = $promoCode->expires_at->isFuture();
             } else {
                 $promoCode->active = true;
             }

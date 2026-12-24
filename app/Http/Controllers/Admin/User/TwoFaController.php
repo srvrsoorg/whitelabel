@@ -8,7 +8,6 @@ use App\Models\User\TwoFa;
 use App\Models\User;
 use App\Http\Helper;
 use PragmaRX\Google2FAQRCode\Google2FA;
-use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use App\Interfaces\TwoFaRepositoryInterface;
 
 class TwoFaController extends Controller

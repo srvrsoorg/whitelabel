@@ -22,8 +22,8 @@ return new class extends Migration
             $table->string('ram');
             $table->string('disk');
             $table->string('bandwidth')->nullable();
-            $table->float('server_price', 8, 2)->default(0.0);
-            $table->float('price_per_month', 8, 2)->default(0.0);
+            $table->rawColumn('server_price', 'double(8, 2)')->default(0.0);
+            $table->rawColumn('price_per_month', 'double(8, 2)')->default(0.0);
             $table->string('size_slug');
             $table->boolean('visible')->default(true);
             $table->timestamps();

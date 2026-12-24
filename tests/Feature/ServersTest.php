@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Sanctum\Sanctum;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -78,7 +79,7 @@ class ServersTest extends TestCase
 
     // ---- Only the own servers ---------------------------------------------
 
-    /** @dataProvider ownRoutes */
+    #[DataProvider('ownRoutes')]
     public function test_a_customer_cannot_touch_another_customers_server(string $method, string $path): void
     {
         $server = $this->serverOf($this->bob);
@@ -288,7 +289,7 @@ class ServersTest extends TestCase
         $this->assertSame(0, DB::table('server_instances')->whereNull('deleted_at')->count());
     }
 
-    /** @dataProvider notDeleted */
+    #[DataProvider('notDeleted')]
     public function test_nothing_is_deleted_when_serveravatar_does_not_confirm(mixed $answer): void
     {
         $server = $this->newServer(['agent_status' => '1']);

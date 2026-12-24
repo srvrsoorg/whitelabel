@@ -52,7 +52,7 @@ class CreditReminder implements ShouldQueue
                 // Send Mails in Due days Period
                 if ($today->greaterThanOrEqualTo($start) && $today->lessThan($due)) {
                     // Calculate the number of days since the start date
-                    $daysSinceStart = $today->diffInDays($start);
+                    $daysSinceStart = (int) $today->diffInDays($start, true);
                     
                     // Check if the number of days is odd
                     if ($daysSinceStart % 2 == 0 || $daysSinceStart == 0) {
@@ -68,7 +68,7 @@ class CreditReminder implements ShouldQueue
                 // Send Mail in Retention Period
                 if ($today->greaterThanOrEqualTo($due) && $today->lessThan($end)) {
                     // Calculate the number of days since the due date
-                    $daysSinceDue = $today->diffInDays($due);
+                    $daysSinceDue = (int) $today->diffInDays($due, true);
 
                     if ($daysSinceDue % 2 == 0 || $daysSinceDue == 0) {
                         if (!$hasRetentionMailSentToday) {

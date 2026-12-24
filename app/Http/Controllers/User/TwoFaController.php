@@ -8,7 +8,7 @@ use App\Models\User\TwoFa;
 use App\Models\User;
 use App\Http\Helper;
 use PragmaRX\Google2FAQRCode\Google2FA;
-use SimpleSoftwareIO\QrCode\Facades\QrCode;
+use App\Helpers\QrCode;
 use App\Interfaces\TwoFaRepositoryInterface;
 
 class TwoFaController extends Controller
@@ -152,7 +152,7 @@ class TwoFaController extends Controller
             $google2fa_url = $google2fa->getQRCodeUrl(config('app.title'), $user->email, $user->google2fa_secret);
 
             // Generate SVG QR code
-            $qrCodeSvg = QrCode::format('svg')->size(100)->generate($google2fa_url);
+            $qrCodeSvg = QrCode::svg($google2fa_url, 100);
 
             // Success response
             return response()->json(["google2fa_url" => (string) $qrCodeSvg], 200);

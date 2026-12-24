@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('version')->nullable();
             $table->string('key');
             $table->string('instance_id')->nullable();
-            $table->float('price')->default(0);
+            $table->rawColumn('price', 'double(8, 2)')->default(0);
             $table->bigInteger('cpu')->default(0);
             $table->bigInteger('disk_size')->default(0);
             $table->bigInteger('memory')->default(0);

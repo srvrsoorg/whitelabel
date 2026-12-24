@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('type')->default('discount');
             $table->string('code');
             $table->string('description')->nullable();
-            $table->double('discount', 20, 2)->default(0);
+            $table->rawColumn('discount', 'double(20, 2)')->default(0);
             $table->bigInteger('usage')->default(0);
             $table->bigInteger('usable')->default(0);
             $table->string('customer_type');

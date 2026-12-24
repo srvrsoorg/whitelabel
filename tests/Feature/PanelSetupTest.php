@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Symfony\Component\Console\Output\BufferedOutput;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /** `panel:setup`: what a new panel needs, once, and again after a failure. */
@@ -179,7 +180,7 @@ class PanelSetupTest extends TestCase
         $this->assertFalse(SiteSetting::query()->exists());
     }
 
-    /** @dataProvider badInput */
+    #[DataProvider('badInput')]
     public function test_it_refuses_wrong_values(array $overrides, ?string $raw = null): void
     {
         $this->assertSame(2, $this->setUpPanel($overrides, $raw)[0]);

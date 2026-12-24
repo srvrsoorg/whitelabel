@@ -47,16 +47,16 @@ class DeductHourlyCharges implements ShouldQueue
                         'server_id' => $server->id,
                         'subscription_id' => $subscription->id,
                         'started_at' => now(),
-                        'due_at' => now()->addDays($billingDetail->due_days),
-                        'end_at' => now()->addDays($billingDetail->due_days + $billingDetail->retention_period),
+                        'due_at' => now()->addDays((int) $billingDetail->due_days),
+                        'end_at' => now()->addDays((int) $billingDetail->due_days + (int) $billingDetail->retention_period),
                     ]);
                 } elseif ($billingDetail && $billingDetail->billing_mode == 'postpaid' && now()->isSameDay(now()->startOfMonth())){
                    $creditReminder = $user->creditReminders()->create([
                         'server_id' => $server->id,
                         'subscription_id' => $subscription->id,
                         'started_at' => now(),
-                        'due_at' => now()->addDays($billingDetail->due_days),
-                        'end_at' => now()->addDays($billingDetail->due_days + $billingDetail->retention_period),
+                        'due_at' => now()->addDays((int) $billingDetail->due_days),
+                        'end_at' => now()->addDays((int) $billingDetail->due_days + (int) $billingDetail->retention_period),
                     ]);
                 }
             }elseif($user->credits > 0 && $subscription->creditReminder) {
@@ -81,7 +81,8 @@ class DeductHourlyCharges implements ShouldQueue
 
             // Default to 1 hour ago if not set
             $lastDeductAt = $activeCharges->last_deduct_at ? $activeCharges->last_deduct_at : now()->subHour()->toDateTimeString();
-            $hoursDiff = now()->diffInHours($lastDeductAt);
+            // Whole hours only: what is left of an hour is charged when it is over.
+            $hoursDiff = (int) now()->diffInHours($lastDeductAt, true);
 
             if(!$activeCharges->last_deduct_at) {
                 $activeCharges->timestamps = false;

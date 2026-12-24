@@ -64,7 +64,7 @@ class UsageSummaryRepository implements UsageSummaryRepositoryInterface
                 ->timezone(optional($user)->timezone ?? config('app.timezone'))
                 ->format('Y-m-d H:i:s');
 
-            $usageSummary->hours = Carbon::parse($createdAt)->diffInHours($lastDeductAt);
+            $usageSummary->hours = (int) Carbon::parse($createdAt)->diffInHours($lastDeductAt, true);
             $usageSummary->last_deduct_at = $lastDeductAt;
             return $usageSummary;
         });

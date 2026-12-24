@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('region')->nullable();
             $table->string('region_code')->nullable();
             $table->string('label')->nullable();
-            $table->float('tax', 8, 2)->default(0.00);
+            $table->rawColumn('tax', 'double(8, 2)')->default(0.00);
         });
     }
 
