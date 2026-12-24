@@ -205,8 +205,8 @@ class AutoRechargeWallet implements ShouldQueue
                 'paid_at' => now(),
             ]);
 
-            $user->credits = $user->credits + $transaction->base_amount;
-            $user->save();
+            // In the database: an hourly charge may have come while Stripe was asked.
+            $user->increment('credits', $transaction->base_amount);
             Log::info('Auto recharge credits updated.', [
                 'user_id' => $user->id,
                 'transaction_id' => $transaction->id,

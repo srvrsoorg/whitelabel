@@ -10,18 +10,14 @@ use App\Models\User\UserBillingDetail;
 use App\Models\Admin\Configuration\Payment as PaymentConfig;
 use App\Http\Helper;
 use Razorpay\Api\Api;
-use Laravel\Cashier\Cashier;
 use App\Enums\PaymentGateway as PaymentGatewayEnum;
 use App\Helpers\Currency;
-use Mail;
 use Exception;
 use App\Rules\AmountFormatRule;
 use App\Http\Utilities\Client;
 use Illuminate\Support\Facades\Http;
 
-// Paypal Library classes
-use Srmklive\PayPal\Services\PayPal as PayPalClient;
-use App\Mail\Transaction\TransactionSuccessful;
+use App\Services\Billing\{PaymentCheck, PaymentNotAccepted, Settlement};
 use App\Models\Admin\Tax;
 
 class TransactionController extends Controller
@@ -311,28 +307,16 @@ class TransactionController extends Controller
      * @return \Illuminate\Http\JsonResponse Response indicating success or failure.
      */
     public function execute($key){
-        // Check if the transaction with the provided key and status 1 (completed) exists
-        if(Transaction::where('key', $key)->where('status', 1)->exists()){
-            return response()->json([
-                "message" => "Transaction already compeletd!",
-            ],500);
+        $transaction = auth()->user()->transactions()->where('key', $key)->first();
+        if (! $transaction) {
+            return response()->json(['message' => 'No transaction found!'], 404);
         }
-
-        // Check if the transaction with the provided key and status 0 (failed) exists
-        if(Transaction::where('key',$key)->where('status', 0)->exists()) {
-            // Unauthorized response
+        if ((int) $transaction->status !== 2) {
             return response()->json([
-                'message' => "This transaction is failed. Please try again!"
+                'message' => (int) $transaction->status === 0 ? 'This transaction is failed. Please try again!' : 'Transaction already compeletd!',
             ], 500);
         }
 
-        // Find the transaction by its key and ensure it's not already completed or failed etc
-        if(!$transaction = Transaction::where('key', $key)->where('status', '!=', true)->first()){
-            return response()->json([
-                "message" => "No transaction found!",
-            ],500);
-        }
-        
         // Retrieve user associated with the transaction
         $user = $transaction->user;
 
@@ -356,8 +340,9 @@ class TransactionController extends Controller
                 // Create order with Razorpay
                 $api = new Api($paymentConfig->client_id, $paymentConfig->client_secret);
                 $order = $api->order->create(array(
-                    'receipt' => "$transaction->id", 
-                    'amount' => (int) round($finalAmount * 100),
+                    'receipt' => "$transaction->id",
+                    'notes' => ['transaction_key' => $transaction->key],
+                    'amount' => PaymentCheck::cents($transaction),
                     'currency' => $currency,
                 ));
 
@@ -373,19 +358,8 @@ class TransactionController extends Controller
             }
         } elseif ($provider == PaymentGatewayEnum::PAYPAL()){
             try {
-                // Set PayPal API credentials
-                config()->set('paypal.mode',$paymentConfig->mode);
-                config()->set("paypal.$paymentConfig->mode.client_id", $paymentConfig->client_id);
-                config()->set("paypal.$paymentConfig->mode.client_secret", $paymentConfig->client_secret);
+                $provider = PaymentCheck::paypalClient($paymentConfig);
 
-                // Retrieve PayPal configuration
-                $config = config('paypal');
-
-                // Create PayPal client instance
-                $provider = app(PayPalClient::class);
-                $provider->setApiCredentials(config('paypal'));
-                $paypalToken = $provider->getAccessToken();
-                
                 // Create order with PayPal
                 $response = $provider->createOrder([
                     "intent" => "CAPTURE",
@@ -395,6 +369,7 @@ class TransactionController extends Controller
                     ],
                     "purchase_units" => [
                         0 => [
+                            "custom_id" => $transaction->key,
                             "amount" => [
                                 "currency_code" => $currency,
                                 "value" => $finalAmount,
@@ -454,8 +429,9 @@ class TransactionController extends Controller
                 ]);
 
                 // Prepare Stripe checkout charge parameters
-                $checkoutCharge = $user->checkoutCharge((int) round($finalAmount * 100), 'Add wallet credits', 1, [
+                $checkoutCharge = $user->checkoutCharge(PaymentCheck::cents($transaction), 'Add wallet credits', 1, [
                     'mode' => 'payment',
+                    'client_reference_id' => $transaction->key,
                     'currency' => $currency,
                     'billing_address_collection' => 'auto',
                     'success_url' => url(config('app.url')."/verify-transaction/$transaction->key?state=".request()->get('state')."&session_id={CHECKOUT_SESSION_ID}"),
@@ -597,290 +573,38 @@ class TransactionController extends Controller
      * @param string $key The unique key of the transaction.
      * @return \Illuminate\Http\JsonResponse Response indicating success or failure.
      */
-    public function verify($key){
+    public function verify($key)
+    {
         try {
-            // LemonSqueezy only: webhook may have already completed the transaction
-            // Must check before the status filter below (which excludes status=1)
-            if (Transaction::where('key', $key)
-                    ->where('payment_gateway', PaymentGatewayEnum::LEMONSQUEEZY())
-                    ->where('status', 1)
-                    ->exists()) {
+            $transaction = auth()->user()->transactions()->where('key', $key)->first();
+            if (! $transaction || (int) $transaction->status === 3) {
+                return response()->json(['message' => 'No transaction found!'], 404);
+            }
+
+            // Its webhook, or this same page a moment ago.
+            if ((int) $transaction->status === 1) {
                 return response()->json(['message' => 'The payment has been verified successfully.'], 200);
             }
 
-             // Find transaction by key
-            if(!$transaction = Transaction::where('key',$key)->where('status','!=',true)->first()){
-                return response()->json([
-                    'message' => "No transaction found!"
-                ],404);
+            $provider = $transaction->payment_gateway;
+            if (! $paymentConfig = PaymentConfig::where('provider', $provider)->where('enabled', true)->first()) {
+                return response()->json(['message' => "$provider configuration is disabled!"], 500);
             }
 
-            // Retrieve payment gateway provider for the transaction
-            $provider = $transaction->payment_gateway; 
+            $paymentId = app(PaymentCheck::class)->paid($transaction, $paymentConfig, request()->all());
+            app(Settlement::class)->settle($transaction, $paymentId);
 
-            // Check if payment gateway configuration is enabled
-            if(!$paymentConfig = PaymentConfig::where('provider',$provider)->where('enabled', true)->first()){
-                return response()->json([
-                    'message' => "$provider configuration is disabled!"
-                ],500);
-            }
-            
-            // Process payment verification based on the payment gateway
-            if($provider == PaymentGatewayEnum::RAZORPAY()){
-                // Retrieve Razorpay payment ID from the request
-                $razorpay_payment_id = request()->get('razorpay_payment_id');
-                
-                // ❌ Error response Check if razorpay_payment_id Exist!
-                if ($razorpay_payment_id == "") {
-                    $transaction->update(["status" => 0]);
-
-                    return response()->json([
-                        'message' => "Payment failed! If the amount is already deducted from your account, It will be refunded within 7 business days!"
-                    ],500);
-                }
-
-                // Initialize Razorpay API instance
-                $api = new Api($paymentConfig->client_id, $paymentConfig->client_secret);
-                
-                // Fetch payment details from Razorpay
-                $payment = $api->payment->fetch($razorpay_payment_id);
-
-                // Check if payment is captured successfully
-                if (!empty($payment) && $payment['status'] == 'captured') {
-                    // Update Transaction
-                    $transaction->status = 1;
-                    $transaction->payment_link = null;
-                    $transaction->transaction_id = $payment['id'];
-                    $transaction->save();                          
-
-                    // Perform action on account based on purpose of transaction
-                    $this->updateAccount($transaction);
-                } else {
-                    $transaction->update(["status" => 0]);
-
-                     // ❌ Error response: Payment failed
-                    return response()->json([
-                        'message' => "Payment failed! If the amount is already deducted from your account, It will be refunded within 7 business days!"
-                    ],500);
-                }
-            } elseif($provider == PaymentGatewayEnum::PAYPAL()) {
-                
-                // Get Important Credentials from Response
-                $payer_id= request()->get('payer_id');
-                $token= request()->get('token');
-
-                // ❌ Error response Check if Payer ID and Token Exist!
-                if ($payer_id == "" || $token == "") {
-                    $transaction->update(["status" => 0]);
-                    
-                    return response()->json([
-                        'message' => "Payment failed! If the amount is already deducted from your account, It will be refunded within 7 business days!"
-                    ],500);
-                }
-
-                // Set PayPal API credentials
-                config()->set('paypal.mode',$paymentConfig->mode);
-                config()->set("paypal.$paymentConfig->mode.client_id", $paymentConfig->client_id);
-                config()->set("paypal.$paymentConfig->mode.client_secret", $paymentConfig->client_secret);
-
-                // Initialize PayPal client instance
-                $provider = app(PayPalClient::class);
-                $provider->setApiCredentials(config('paypal'));
-                $provider->getAccessToken();
-                
-                // Capture payment order with PayPal
-                $response = $provider->capturePaymentOrder(request()->get('token'));
-                
-                 // Check if payment is completed successfully
-                if (isset($response['status']) && $response['status'] == 'COMPLETED') {
-
-                    // Update Transaction
-                    $transaction->status = 1;
-                    $transaction->payment_link = null;
-                    $transaction->transaction_id = $response['id'];
-                    $transaction->save();
-
-                    // Perform action on account based on purpose of transaction
-                    $this->updateAccount($transaction);
-                } else {
-                    $transaction->update(["status" => 0]);
-
-                    // ❌ Error response: Payment failed
-                    return response()->json([
-                        "message" => "Something went really wrong! Please try again after some times!",
-                    ],500);
-                }
-            } else if($provider == PaymentGatewayEnum::STRIPE()) {
-                // Retrieve session ID from the request
-                $sessionId = request()->get('session_id');
-                
-                 // Error response: if session ID not exists
-                if ($sessionId=="") {
-                    $transaction->update(["status" => 0]);
-                    
-                    return response()->json([
-                        'message' => "Payment failed! If the amount is already deducted from your account, It will be refunded within 7 business days!"
-                    ],500);
-                }
-
-                // Retrieve user associated with the transaction
-                $user = $transaction->user;
-
-                // Create or get Stripe customer for the user
-                $user->createOrGetStripeCustomer();
-
-                // Retrieve payment session details from Stripe
-                $payment = $user->stripe()->checkout->sessions->retrieve($sessionId);
-
-                 // Check if payment is complete
-                if($payment->status == "complete") {
-                    // Update Transaction status and details
-                    $transaction->status = 1;
-                    $transaction->payment_link = null;
-                    $transaction->transaction_id = $payment->id;
-                    $transaction->save();
-
-                    // Perform action on account based on purpose of transaction
-                    $this->updateAccount($transaction);
-                } else {
-                    $transaction->update(["status" => 0]);
-
-                    // ❌ Error response
-                    return response()->json([
-                        'message' => "Payment failed! If the amount is already deducted from your account, It will be refunded within 7 business days!"
-                    ],500);
-                }
-            } else if($provider == PaymentGatewayEnum::CASHFREE()) {
-                $response = Client::cashfree("links/{$transaction->key}", "GET", $paymentConfig->client_id, $paymentConfig->client_secret, $paymentConfig->mode);
-
-                if(isset($response['error'])){
-                    $transaction->update(["status" => 0]);
-
-                    return response()->json([
-                        'message' => $response['message']
-                    ],500);
-                }
-
-                $paymentDetail = json_decode($response);
-
-                if($paymentDetail->link_status == "PAID"){
-                    $transaction->status = 1;
-                    $transaction->payment_link = null;
-                    $transaction->transaction_id = $paymentDetail->cf_link_id;
-                    $transaction->save();
-
-                    // Perform action on account based on purpose of transaction
-                    $this->updateAccount($transaction);
-                }else{
-                    $transaction->update(["status" => 0]);
-
-                    return response()->json([
-                        'message' => "Payment failed! If the amount is already deducted from your account, It will be refunded within 7 business days!"
-                    ], 500);
-                }
-            } else if ($provider == PaymentGatewayEnum::LEMONSQUEEZY()) {
-                if (!$transaction->transaction_id) {
-                    return response()->json(['message' => 'Payment is still processing, please wait.'], 202);
-                }
-
-                $response = Http::withToken($paymentConfig->client_id)
-                    ->withHeaders(['Accept' => 'application/vnd.api+json'])
-                    ->get("https://api.lemonsqueezy.com/v1/orders/{$transaction->transaction_id}");
-
-                if (!$response->successful()) {
-                    return response()->json(['message' => 'Could not verify payment with LemonSqueezy.'], 500);
-                }
-
-                $attrs         = $response->json('data.attributes') ?? [];
-                $expectedCents = (int) round((float) $transaction->final_amount * 100);
-
-                if (($attrs['status'] ?? '') !== 'paid' || (int)($attrs['total'] ?? 0) !== $expectedCents) {
-                    $transaction->update(['status' => 0]);
-                    return response()->json([
-                        'message' => 'Payment failed! If the amount is already deducted from your account, It will be refunded within 7 business days!'
-                    ], 500);
-                }
-
-                $transaction->status       = 1;
-                $transaction->payment_link = null;
-                $transaction->save();
-
-                $this->updateAccount($transaction);
+            return response()->json(['message' => 'The payment has been verified successfully.'], 200);
+        } catch (PaymentNotAccepted $e) {
+            if ($e->failed) {
+                app(Settlement::class)->fail($transaction);
             }
 
-            // Update promo code use in transaction
-            if($promoCode = PromoCode::find($transaction->promo_code_id)) {
-                $promoCode->usage = $promoCode->usage + 1;
-                if($promoCode->usable){
-                    $promoCode->expires_at = $promoCode->usable <= $promoCode->usage?now():$promoCode->expires_at;
-                }
-                $promoCode->save();
-            }
-
-            // Send transaction successfull mail to user
-            \Mail::to($transaction->user)->queue((new TransactionSuccessful($transaction))->onQueue('default'));
-
-            $currency = Helper::currency();
-
-            // Store Activity
-            Helper::createActivity($transaction->user, 'Transaction', 'Create', 'Transaction of '. $currency['currency_symbol'] . $transaction->final_amount . ' has been created.');
-
-            $transaction = $transaction->refresh();
-
-             // ✅ Success response
-            return response()->json([
-                "message" => "The payment has been verified successfully.",
-            ],200);
+            return response()->json(['message' => $e->getMessage()], $e->status);
         } catch (\Exception $e) {
-            // ❌ Error response
             report($e);
-            return response()->json([
-                "message" => $e->getMessage() ? $e->getMessage() : "Something went really wrong!",
-            ],500);
-        }
-    }
 
-    /**
-     * Update the user account after a successful transaction.
-     *
-     * @param Transaction $transaction The transaction object to update account for.
-     * @return bool Indicates whether the account update was successful or not.
-     */
-    public function updateAccount($transaction){
-        try {
-            // Update transaction paid timestamp
-            $transaction->update(['paid_at' => now()]);
-
-            // Retrieve user associated with the transaction
-            $user = $transaction->user;
-
-            // Update user credits with transaction amount
-            $user->credits = $user->credits + $transaction->base_amount + $transaction->discount_amount;
-
-            // If the transaction used a promo code, mark other transactions with the same promo code as inactive
-            if($transaction->promo_code_id){
-                $user->transactions()
-                    ->where('promo_code_id', $transaction->promo_code_id)
-                    ->where('status', '!=', 1)
-                    ->update(['status' => 0]);
-            }
-
-            // Save user account changes
-            $user->save();
-
-            // Remove User Credit Reminders if the user has credits
-            if ($user->credits > 0 && $user->creditReminders()->exists()) {
-                $user->creditReminders()->delete();
-            }
-
-            // Return true indicating successful account update
-            return true;
-        } catch (\Exception $e) {
-            // ❌ Error response: Handle and respond to any exceptions
-            report($e);
-            return response()->json([
-                "message" => "Something went really wrong!",
-            ],500);
+            return response()->json(['message' => 'The payment could not be checked. Please try again in a few minutes.'], 500);
         }
     }
 

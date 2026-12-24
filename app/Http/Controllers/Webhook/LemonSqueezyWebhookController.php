@@ -3,14 +3,11 @@
 namespace App\Http\Controllers\Webhook;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use App\Models\Billing\Transaction;
+use App\Services\Billing\{PaymentCheck, PaymentNotAccepted, Settlement};
+use Illuminate\Support\Facades\Log;
 use App\Models\Admin\Configuration\Payment as PaymentConfig;
 use App\Enums\PaymentGateway as PaymentGatewayEnum;
-use App\Http\Controllers\User\TransactionController;
-use App\Mail\Transaction\TransactionSuccessful;
-use App\Models\Billing\PromoCode;
-use App\Http\Helper;
 
 class LemonSqueezyWebhookController
 {
@@ -47,47 +44,21 @@ class LemonSqueezyWebhookController
             return response()->json(['message' => 'Order not paid or missing transaction key.'], 200);
         }
 
-        $transaction = DB::transaction(function () use ($transactionKey, $data) {
-            $transaction = Transaction::where('key', $transactionKey)
-                ->where('status', 2)
-                ->lockForUpdate()
-                ->first();
+        $transaction = Transaction::where('key', $transactionKey)->where('payment_gateway', PaymentGatewayEnum::LEMONSQUEEZY())->first();
+        // At least the price: its tax may come on top.
+        if ($transaction && (int) ($attributes['total'] ?? 0) < PaymentCheck::cents($transaction)) {
+            Log::warning('A LemonSqueezy order was refused: it is less than the transaction.', ['transaction_id' => $transaction->id, 'order' => $data['data']['id'] ?? null]);
 
-            if (!$transaction) return null;
-
-            $transaction->status         = 1;
-            $transaction->payment_link   = null;
-            $transaction->transaction_id = (string) ($data['data']['id'] ?? '');
-            $transaction->save();
-
-            app(TransactionController::class)->updateAccount($transaction);
-
-            return $transaction;
-        });
-
-        if (!$transaction) {
-            return response()->json(['message' => 'Transaction not found or already processed.'], 200);
+            return response()->json(['message' => 'The amount does not match the transaction.'], 200);
         }
 
-        // Update promo code usage
-        if ($promoCode = PromoCode::find($transaction->promo_code_id)) {
-            $promoCode->usage++;
-            if ($promoCode->usable) {
-                $promoCode->expires_at = $promoCode->usable <= $promoCode->usage ? now() : $promoCode->expires_at;
-            }
-            $promoCode->save();
+        $orderId = (string) ($data['data']['id'] ?? '');
+        try {
+            $settled = $transaction && $orderId !== '' && app(Settlement::class)->settle($transaction, $orderId);
+        } catch (PaymentNotAccepted) {
+            $settled = false;
         }
 
-        \Mail::to($transaction->user)->queue((new TransactionSuccessful($transaction))->onQueue('default'));
-
-        $currency = Helper::currency();
-        Helper::createActivity(
-            $transaction->user,
-            'Transaction',
-            'Create',
-            'Transaction of ' . $currency['currency_symbol'] . $transaction->final_amount . ' has been created.'
-        );
-
-        return response()->json(['message' => 'Webhook processed successfully.'], 200);
+        return response()->json(['message' => $settled ? 'Webhook processed successfully.' : 'Transaction not found or already processed.'], 200);
     }
 }

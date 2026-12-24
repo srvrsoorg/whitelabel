@@ -209,6 +209,9 @@ class WalletReminderController extends Controller
             $user->createOrGetStripeCustomer();
 
             $session = $user->stripe()->checkout->sessions->retrieve($request->session_id);
+            if (($session->customer ?? null) !== $user->stripe_id) {
+                return response()->json(['message' => 'Payment method setup is not completed yet.'], 422);
+            }
             if (($session->status ?? null) !== 'complete' || empty($session->setup_intent)) {
                 return response()->json([
                     'message' => 'Payment method setup is not completed yet.',

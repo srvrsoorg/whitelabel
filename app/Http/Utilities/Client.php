@@ -264,7 +264,6 @@ class Client {
 
             // Create Guzzle client
             $client = new \GuzzleHttp\Client([
-                'verify' => false,
                 'headers' => [
                     'x-client-id'     => $clientId,
                     'x-client-secret' => $clientSecret,
