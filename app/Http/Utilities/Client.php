@@ -202,59 +202,6 @@ class Client {
         }
     }
 
-    // Delete Server Instance
-    public static function deleteServerInstance($serverInstance)
-    {
-        try {
-            $cloudProvider = $serverInstance->cloudProvider;
-           
-            if($cloudProvider) {
-                if($cloudProvider->provider == CloudProviderEnum::LIGHTSAIL()) {
-                    try {
-                        $client = self::lightsail($cloudProvider->access_key, $cloudProvider->access_secret, $serverInstance->region);
-                        $client->deleteInstance([
-                            'instanceName' => $serverInstance->name,
-                        ]);
-                    } catch (Aws\Exception\AwsException $aws) {
-                        return true;
-                    }
-                } else if($cloudProvider->provider == CloudProviderEnum::DIGITALOCEAN()) {
-                    try {
-                        self::digitalOcean("droplets/{$serverInstance->instance_id}", "delete", $cloudProvider->access_key);
-                    } catch (\Exception $e) {
-                        return true;
-                    }
-                } else if($cloudProvider->provider == CloudProviderEnum::LINODE()) {
-                    try {
-                        self::linode("linode/instances/{$serverInstance->instance_id}", "delete", $cloudProvider->access_key);
-                    } catch (\Exception $e) {
-                        return true;
-                    }
-                } else if($cloudProvider->provider == CloudProviderEnum::HETZNER()) {
-                    try {
-                        self::hetzner("servers/{$serverInstance->instance_id}", "delete", $cloudProvider->access_key);
-                    } catch (\Exception $e) {
-                        return true;
-                    }
-                } else if($cloudProvider->provider == CloudProviderEnum::VULTR()) {
-                    try {
-                        self::vultr("instances/{$serverInstance->instance_id}", "delete", $cloudProvider->access_key);
-                    } catch (\Exception $e) {
-                        return true;
-                    }
-                }
-            }
-
-            $serverInstance->delete();
-            return true;
-        } catch(\Exception $e) {
-            if($serverInstance) {
-                $serverInstance->delete();
-            }
-            return true;
-        }
-    }
-
     public static function cashfree($endpoint, $method, $clientId, $clientSecret, $mode,$requestData = null){
         try {
              // Base URL depending on mode

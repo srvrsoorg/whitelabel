@@ -7,6 +7,8 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use App\Enums\RemovalReason;
+use App\Mail\Admin\Server\ServerNotDeleted;
 use App\Models\User;
 use App\Models\Admin\BillingDetail;
 use App\Mail\User\CreditReminder\CreditReminder as CreditReminderMail;
@@ -77,31 +79,45 @@ class CreditReminder implements ShouldQueue
                         }
                     }
                 }
-
-                // Send Mail on End date & Delete Server
-                $creditReminders = $user->creditReminders()
-                    ->whereHas('server')
-                    ->whereDate('end_at', today())
-                    ->get();
-
-                $deleted = [];
-                foreach ($creditReminders as $creditReminder) {
-                    $server = $creditReminder->server;
-                    try {
-                        app(ServerRemoval::class)->remove($server);
-                        $deleted[] = ['name' => $server->name, 'ip' => $server->ip];
-                    } catch (CentralException $e) {
-                        // Not deleted. The other servers go on.
-                        report($e);
-                    }
-                }
-                if ($deleted !== []) {
-                    \Mail::to($user)->queue((new ServerDeletionMail($user, $deleted))->onQueue('subscription'));
-                }
             }
+
+            $this->deleteUnpaid($user);
         } catch (\Exception $e) {
             report($e);
             $this->fail("Error occur while Sending Email");
+        }
+    }
+
+    /** On the last day, and once more on the next one. An older server is never deleted by itself. */
+    private function deleteUnpaid(User $user): void
+    {
+        $reminders = $user->creditReminders()->whereHas('server')
+            ->whereDate('end_at', '>=', today()->subDay())->whereDate('end_at', '<=', today())
+            ->orderBy('id')->get();
+
+        $deleted = [];
+        foreach ($reminders as $reminder) {
+            // Asked again right before each one: the customer may have paid a moment ago.
+            if ((float) User::whereKey($user->id)->value('credits') > 0) {
+                break;
+            }
+
+            $server = $reminder->server;
+            try {
+                app(ServerRemoval::class)->remove($server, RemovalReason::UNPAID);
+                $deleted[] = ['name' => $server->name, 'ip' => $server->ip];
+            } catch (CentralException $e) {
+                // Not deleted. The other servers go on.
+                report($e);
+                $wasLastTry = Carbon::parse($reminder->end_at)->lt(today());
+                if ($wasLastTry && $admin = User::where('role', 'administrator')->first()) {
+                    \Mail::to($admin)->queue((new ServerNotDeleted($admin, $user, $server, $e->getMessage()))->onQueue('default'));
+                }
+            }
+        }
+
+        if ($deleted !== []) {
+            \Mail::to($user)->queue((new ServerDeletionMail($user, $deleted))->onQueue('subscription'));
         }
     }
 }

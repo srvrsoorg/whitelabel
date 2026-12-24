@@ -1,7 +1,7 @@
 @component('mail::message')
 # Hello {{ $ticket->user->name }},
 
-Our support team has answered your ticket **#{{ $ticket->id }}: {{ $ticket->title }}**.
+Our support team has answered your ticket **#{{ $ticket->id }}: {{ \App\Helpers\MailText::inline($ticket->title) }}**.
 
 @if (filled($answer->reply))
 {{ \App\Helpers\MailText::plain($answer->reply) }}

@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\Server\Server;
 use App\Interfaces\Server\ServerRepositoryInterface;
 use App\Http\Utilities\Client;
+use App\Enums\RemovalReason;
 use App\Http\Helper;
 use Exception;
 use App\Models\User;
@@ -104,7 +105,7 @@ class ServerController extends Controller
             $ip = $server->ip;
 
             // Deleting the server
-            app(ServerRemoval::class)->remove($server);
+            app(ServerRemoval::class)->remove($server, RemovalReason::ADMINISTRATOR);
 
             // Store Admin Activity
             Helper::adminActivity(auth()->user(), 'Server', 'Delete', 'Server with IP (' . $ip . ') has been deleted.');

@@ -1,7 +1,7 @@
 @component('mail::message')
 # Hello {{ $adminUser->name }},
 
-**{{ $ticket->user?->name }}** ({{ $ticket->user?->email }}) has opened ticket **#{{ $ticket->id }}: {{ $ticket->title }}**.
+**{{ \App\Helpers\MailText::inline($ticket->user?->name) }}** ({{ $ticket->user?->email }}) has opened ticket **#{{ $ticket->id }}: {{ \App\Helpers\MailText::inline($ticket->title) }}**.
 
 **Department:** {{ \App\Helpers\MailText::inline(ucfirst((string) $ticket->department)) }}
 

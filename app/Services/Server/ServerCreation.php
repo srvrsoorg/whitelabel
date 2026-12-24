@@ -2,7 +2,7 @@
 
 namespace App\Services\Server;
 
-use App\Http\Utilities\Client;
+use App\Enums\RemovalReason;
 use App\Mail\Server\ServerCreated;
 use App\Mail\Server\ServerCreationFailed;
 use App\Models\Server\Server;
@@ -133,9 +133,7 @@ class ServerCreation
             rescue(fn () => Mail::to($server->user)->queue((new ServerCreationFailed($server, $reason))->onQueue('server')));
         }
 
-        if ($server->serverInstance) {
-            Client::deleteServerInstance($server->serverInstance);
-        }
+        app(ServerRemoval::class)->removeMachine($server, RemovalReason::CREATION_FAILED);
         if ($server->sa_id_updated && $server->sa_server_id) {
             try {
                 $this->api->deleteServer((int) $server->sa_server_id, $server->ip);

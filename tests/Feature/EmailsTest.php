@@ -2,7 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Enums\RemovalReason;
 use App\Jobs\Subscription\CreditReminder as ReminderJob;
+use App\Mail\Admin\Server\MachineStillRunning;
+use App\Mail\Admin\Server\ServerNotDeleted;
 use App\Mail\Admin\Ticket\CustomerReplied;
 use App\Mail\Admin\Ticket\NotifyTicketCreated;
 use App\Mail\Server\ServerCreated;
@@ -22,6 +25,7 @@ use App\Mail\User\Ticket\TicketAnswered;
 use App\Mail\User\TwoFactorAuthentication;
 use App\Models\Admin\BillingDetail;
 use App\Models\Server\Server;
+use App\Models\Server\ServerInstance;
 use App\Models\Server\Subscription;
 use App\Models\User;
 use App\Services\Branding\ButtonColor;
@@ -52,7 +56,7 @@ class EmailsTest extends TestCase
         view()->share('brandButton', ButtonColor::for('159C8C'));
         BillingDetail::create(['billing_mode' => 'prepaid', 'currency' => 'USD', 'currency_symbol' => '$']);
         $this->user = User::factory()->create(['name' => 'Ann', 'email' => 'ann@example.com', 'credits' => -3.2, 'reminder_minimum_credit' => 25, 'country_code' => 'US', 'password' => bcrypt('Secret-123')])->refresh();
-        $this->server = Server::factory()->create(['user_id' => $this->user->id, 'name' => 'my-shop', 'ip' => '192.0.2.10']);
+        $this->server = Server::factory()->create(['user_id' => $this->user->id, 'name' => 'my-shop', 'ip' => '192.0.2.10', 'provider_name' => 'vultr']);
     }
 
     protected function tearDown(): void
@@ -100,6 +104,8 @@ class EmailsTest extends TestCase
             'please pay' => [new CreditReminder($this->user), 'Please add credits: your balance is -$3.20', ['16 June 2026', 'my-shop', '20 June 2026', 'still running']],
             'last reminder' => [new SecondCreditReminderMail($this->user), 'Your servers will be deleted on 20 June 2026', ['-$3.20', 'my-shop', '20 June 2026', 'cannot be restored']],
             'deleted' => [new ServerDeletionMail($this->user, [['name' => 'my-shop', 'ip' => '192.0.2.10']]), 'Your server was deleted', ['my-shop', '-$3.20', 'Your account is still there']],
+            'machine still running' => [new MachineStillRunning($admin, $this->user, $this->server, new ServerInstance(['name' => 'my-shop-x1', 'instance_id' => '4711', 'region' => 'blr']), RemovalReason::UNPAID, 'Rate limit reached.'), 'Please delete the machine of "my-shop" at Vultr', ['has not paid', 'Rate limit reached.', 'ann@example.com', '-$3.20', '192.0.2.10', '4711', 'Check the balance', url("/admin/users/{$this->user->id}")]],
+            'unpaid server not deleted' => [new ServerNotDeleted($admin, $this->user, $this->server, 'No answer.'), 'The unpaid server "my-shop" could not be deleted', ['No answer.', '192.0.2.10', '-$3.20', 'on two days', url("/admin/server/{$this->server->id}/details")]],
             'test' => [new SendTestMail($this->user), 'Test email from Demo Hosting', ['your email settings work']],
             'ticket answered' => [new TicketAnswered($question), "New answer to your ticket #{$ticket->id}", ['My domain', url("/tickets/{$ticket->id}")]],
             'ticket new' => [new NotifyTicketCreated($admin, $ticket), "New ticket #{$ticket->id}: My domain", ['Ann', 'how do I add it?', url("/admin/tickets/{$ticket->id}")]],

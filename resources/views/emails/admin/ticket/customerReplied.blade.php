@@ -1,7 +1,7 @@
 @component('mail::message')
 # Hello {{ $admin->name }},
 
-**{{ $ticket->user->name }}** ({{ $ticket->user->email }}) has written a reply on ticket **#{{ $ticket->id }}: {{ $ticket->title }}**.
+**{{ \App\Helpers\MailText::inline($ticket->user->name) }}** ({{ $ticket->user->email }}) has written a reply on ticket **#{{ $ticket->id }}: {{ \App\Helpers\MailText::inline($ticket->title) }}**.
 
 @if (filled($answer->reply))
 {{ \App\Helpers\MailText::plain($answer->reply) }}

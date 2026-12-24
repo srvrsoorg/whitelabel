@@ -8,6 +8,7 @@ use App\Models\Admin\Configuration\CloudProvider;
 use App\Models\Admin\BillingDetail;
 use App\Models\Server\Server;
 use App\Enums\CloudProvider as CloudProviderEnum;
+use App\Enums\RemovalReason;
 use App\Jobs\Server\InstanceDetail;
 use App\Http\Utilities\Client;
 use App\Http\Helper;
@@ -764,7 +765,7 @@ class ServerController extends Controller
             $ip = $server->ip;
 
             // Deleting the server
-            app(ServerRemoval::class)->remove($server);
+            app(ServerRemoval::class)->remove($server, RemovalReason::CUSTOMER);
 
             // Create activity
             Helper::createActivity($user, 'Server', 'Delete', 'Server (' . $ip . ') has been deleted.');
