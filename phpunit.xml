@@ -27,6 +27,10 @@
         <!-- Laravel reads $_SERVER first: without this a DB_DATABASE of the shell wins and its tables are dropped. -->
         <server name="DB_DATABASE" value="panel_test" force="true"/>
         <server name="APP_ENV" value="testing" force="true"/>
+        <server name="CACHE_DRIVER" value="array" force="true"/>
+        <server name="SESSION_DRIVER" value="array" force="true"/>
+        <server name="QUEUE_CONNECTION" value="sync" force="true"/>
+        <server name="MAIL_MAILER" value="array" force="true"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
