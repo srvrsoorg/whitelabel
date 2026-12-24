@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Http\Helper;
+use App\Services\Billing\CreditsLeft;
 use App\Models\User;
 use App\Enums\UserStatus as UserStatusEnum;
 use DB;
@@ -23,6 +24,7 @@ class AuthController extends Controller
             // Get the authenticated user
             $user = auth()->user();
             $user->effective_country_code = $user->getCountryCodeValue();
+            $user->credits_days_left = app(CreditsLeft::class)->days($user);
 
             // Return user details in JSON response
             return response()->json(['user' => $user], 200);

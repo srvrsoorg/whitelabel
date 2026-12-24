@@ -9,6 +9,7 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 use App\Models\User;
+use App\Services\Billing\CreditsLeft;
 
 class SendWalletReminder extends Mailable
 {
@@ -43,7 +44,8 @@ class SendWalletReminder extends Mailable
             markdown: 'emails.user.sendWalletReminder',
             with: [
                 'user' => $this->user,
-                'availableCredits' => $this->availableCredits
+                'availableCredits' => $this->availableCredits,
+                'daysLeft' => app(CreditsLeft::class)->days($this->user),
             ]
         );
     }

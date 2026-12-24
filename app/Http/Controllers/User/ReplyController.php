@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use App\Interfaces\TicketRepositoryInterface;
 use App\Models\{Ticket, Reply, User};
 use App\Http\Helper;
+use App\Mail\Admin\Ticket\CustomerReplied;
+use Illuminate\Support\Facades\Mail;
 
 class ReplyController extends Controller
 {
@@ -89,6 +91,11 @@ class ReplyController extends Controller
 
             // Store the reply using the repository
             $reply = $this->ticketRepository->storeReply($request, $ticket);
+
+            // As for a new ticket: to the first administrator.
+            if ($admin = User::where('role', 'administrator')->first()) {
+                rescue(fn () => Mail::to($admin)->queue((new CustomerReplied($admin, $reply))->onQueue('default')));
+            }
 
             // Create activity
             Helper::createActivity(auth()->user(), 'Ticket', 'Create', 'Reply has been created for Ticket #' . $ticket->id . '.');

@@ -6,6 +6,7 @@ use App\Jobs\Server\InstanceDetail;
 use App\Jobs\Server\InstanceInstall;
 use App\Jobs\Server\ServerUpdate;
 use App\Mail\Server\ServerCreated;
+use App\Mail\Server\ServerCreationFailed;
 use App\Models\Admin\BasicDetail;
 use App\Models\Admin\Configuration\CloudProvider;
 use App\Models\Admin\Configuration\Plan;
@@ -236,6 +237,15 @@ class ServersTest extends TestCase
         $this->assertSame(0, DB::table('server_instances')->whereNull('deleted_at')->count());
         $this->assertSame(0, Subscription::query()->count());
         $this->assertSame('failed', $server->fresh()->agent_status);
+        Mail::assertQueued(ServerCreationFailed::class, function (ServerCreationFailed $mail) use ($server) {
+            $html = $mail->render();
+
+            return $mail->hasTo($this->ann->email) && $mail->hasSubject("Your server \"{$server->name}\" could not be created")
+                && str_contains($html, 'The disk is full.') && str_contains($html, 'You were not charged');
+        });
+        // The page and the queue ask again: no second email.
+        app(ServerCreation::class)->failed(Server::find($server->id), 'x');
+        Mail::assertQueued(ServerCreationFailed::class, 1);
     }
 
     public function test_a_ready_server_never_fails_whatever_serveravatar_says(): void

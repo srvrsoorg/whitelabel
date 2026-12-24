@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use App\Interfaces\TicketRepositoryInterface;
 use App\Models\{Ticket, Reply, User};
 use App\Http\Helper;
+use App\Mail\User\Ticket\TicketAnswered;
+use Illuminate\Support\Facades\Mail;
 
 class ReplyController extends Controller
 {   
@@ -78,6 +80,9 @@ class ReplyController extends Controller
 
             // Store the reply using the repository
             $reply = $this->ticketRepository->storeReply($request, $ticket);
+
+            // The answer is saved: an email that can't go out changes nothing about that.
+            rescue(fn () => Mail::to($ticket->user)->queue((new TicketAnswered($reply))->onQueue('default')));
 
             // Store Activity
             Helper::adminActivity(auth()->user(), 'Ticket', 'Create', 'Reply has been created for Ticket #' . $ticket->id . '.');

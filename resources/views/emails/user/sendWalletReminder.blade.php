@@ -2,9 +2,9 @@
 
 # Dear {{ $user->name }},
 
-This is a friendly reminder that your **{{ config('app.title') }}** credits are **below your set minimum credits of ${{ $user->reminder_minimum_credit }}**.
+This is a friendly reminder that your **{{ config('app.title') }}** credits are **below your set minimum credits of @formatCurrency($user->reminder_minimum_credit)**.
 
-Currently, your available credits are **${{ $availableCredits }}**. To prevent any interruptions in your services, please add more credits to your account.
+Currently, your available credits are **@formatCurrency($availableCredits)**.@if ($daysLeft !== null) With your servers of today this is enough for about **{{ $daysLeft }} {{ $daysLeft === 1 ? 'day' : 'days' }}**.@endif To prevent any interruptions in your services, please add more credits to your account.
 
 @component('mail::button', ['url' => url('/billing/wallet'), 'color' => 'primary'])
 Add Credits

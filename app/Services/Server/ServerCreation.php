@@ -4,6 +4,7 @@ namespace App\Services\Server;
 
 use App\Http\Utilities\Client;
 use App\Mail\Server\ServerCreated;
+use App\Mail\Server\ServerCreationFailed;
 use App\Models\Server\Server;
 use App\Services\Central\CentralApi;
 use App\Services\Central\CentralException;
@@ -113,12 +114,24 @@ class ServerCreation
     public function failed(Server $server, string $reason): void
     {
         $server->refresh();
-        if (self::isFinished($server) || self::hasFailed($server)) {
+        $isFirst = DB::transaction(function () use ($server): bool {
+            // The status page and the queue may both come here at once: one of them does it.
+            $fresh = Server::query()->lockForUpdate()->find($server->id);
+            if ($fresh === null || self::isFinished($fresh) || self::hasFailed($fresh)) {
+                return false;
+            }
+
+            return $fresh->update(['agent_status' => 'failed', 'ssh_status' => 'failed']);
+        });
+        $server->refresh();
+        if (! $isFirst) {
             return;
         }
         $server->metas()->updateOrCreate(['name' => 'error_message'], ['value' => $reason]);
         $server->metas()->where('name', 'install_command')->delete();
-        $server->update(['agent_status' => 'failed', 'ssh_status' => 'failed']);
+        if ($server->user) {
+            rescue(fn () => Mail::to($server->user)->queue((new ServerCreationFailed($server, $reason))->onQueue('server')));
+        }
 
         if ($server->serverInstance) {
             Client::deleteServerInstance($server->serverInstance);

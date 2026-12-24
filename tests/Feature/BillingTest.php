@@ -7,6 +7,7 @@ use App\Jobs\Subscription\DeductHourlyCharges;
 use App\Mail\User\CreditReminder\CreditReminder as FirstReminder;
 use App\Mail\User\CreditReminder\SecondCreditReminderMail;
 use App\Mail\User\CreditReminder\ServerDeletionMail;
+use App\Mail\User\SendWalletReminder;
 use App\Models\Admin\BillingDetail;
 use App\Models\Admin\Configuration\CloudProvider;
 use App\Models\Admin\Configuration\Plan;
@@ -151,5 +152,65 @@ class BillingTest extends TestCase
             ->assertJsonPath('checkout.base_amount', 43.75)
             ->assertJsonPath('checkout.tax_amount', 7.875)
             ->assertJsonPath('checkout.final_amount', 51.625);
+    }
+
+    private function daysLeft(): ?int
+    {
+        Sanctum::actingAs($this->user->fresh());
+
+        return $this->getJson('/api/me')->assertOk()->json('user.credits_days_left');
+    }
+
+    public function test_how_many_days_the_credits_last(): void
+    {
+        // 72 a month in June: 2.4 a day.
+        $this->assertSame(41, $this->daysLeft());
+        $this->user->update(['credits' => 2]);
+        $this->assertSame(0, $this->daysLeft());
+
+        // Two servers, one with a price of its own.
+        $this->user->update(['credits' => 100]);
+        $second = $this->subscription->replicate()->fill(['monthly_price' => 28]);
+        $second->server_id = Server::factory()->create(['user_id' => $this->user->id])->id;
+        $second->save();
+        $this->assertSame(30, $this->daysLeft());
+
+        // A deleted server costs nothing any more, and another customer's never did.
+        $second->server->delete();
+        Subscription::create(['user_id' => User::factory()->create()->id, 'server_id' => $second->server_id, 'plan_id' => $second->plan_id, 'monthly_price' => 500]);
+        $this->assertSame(41, $this->daysLeft());
+    }
+
+    public function test_no_days_where_they_would_say_nothing(): void
+    {
+        foreach ([0, -5] as $credits) {
+            $this->user->update(['credits' => $credits]);
+            $this->assertNull($this->daysLeft());
+        }
+        $this->user->update(['credits' => 100]);
+        BillingDetail::query()->update(['billing_mode' => 'postpaid']);
+        $this->assertNull($this->daysLeft());
+        BillingDetail::query()->update(['billing_mode' => 'prepaid']);
+        $this->subscription->update(['monthly_price' => 0]);
+        $this->assertNull($this->daysLeft());
+        $this->subscription->delete();
+        $this->assertNull($this->daysLeft());
+        BillingDetail::query()->delete();
+        $this->assertNull($this->daysLeft());
+    }
+
+    public function test_the_low_credits_email_tells_the_days(): void
+    {
+        $this->user->update(['reminder_minimum_credit' => 150]);
+        $html = (new SendWalletReminder($this->user->fresh(), $this->user->credits))->render();
+        $this->assertStringContainsString('$150.00', $html);
+        $this->assertStringContainsString('$100.00', $html);
+        $this->assertMatchesRegularExpression('/enough for about <strong[^>]*>41 days/', $html);
+
+        $this->user->update(['credits' => 2.5]);
+        $this->assertMatchesRegularExpression('/enough for about <strong[^>]*>1 day</', (new SendWalletReminder($this->user->fresh(), 2.5))->render());
+
+        $this->subscription->delete();
+        $this->assertStringNotContainsString('enough for about', (new SendWalletReminder($this->user->fresh(), 2.5))->render());
     }
 }
