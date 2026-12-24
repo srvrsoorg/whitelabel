@@ -64,7 +64,11 @@ class ServerController extends Controller
             $user = auth()->user();
             
             // Retrieve servers associated with the user, along with their plans
-            $servers = $user->servers()->with(['plan'])->when($search, function($query) use ($search) {
+            $servers = $user->servers()->with(['plan'])
+                // What this customer pays, not the plan's price of today; null while nothing is charged.
+                ->withMax('subscription as monthly_price', 'monthly_price')
+                ->withCasts(['monthly_price' => 'float'])
+                ->when($search, function($query) use ($search) {
                 // Filter servers by name if search query is provided
                 $query->where('name', 'like', '%' . $search . '%');
             })->orderByDesc('created_at')

@@ -7,6 +7,8 @@ use App\Jobs\Server\InstanceInstall;
 use App\Jobs\Server\ServerUpdate;
 use App\Mail\Server\ServerCreated;
 use App\Models\Admin\BasicDetail;
+use App\Models\Admin\Configuration\CloudProvider;
+use App\Models\Admin\Configuration\Plan;
 use App\Models\Admin\SiteSetting;
 use App\Models\Server\Server;
 use App\Models\Server\Subscription;
@@ -337,5 +339,32 @@ class ServersTest extends TestCase
         $this->central = ['GET organizations' => [200, ['data' => [['id' => 12, 'name' => 'Acme']]]]];
         $this->as($this->ann)->getJson('/api/admin/get-organizations')->assertStatus(403);
         $this->as(User::factory()->create(['role' => 'administrator']))->getJson('/api/admin/get-organizations')->assertOk()->assertExactJson(['organizations' => [['id' => 12, 'name' => 'Acme']]]);
+    }
+
+    public function test_the_list_shows_what_the_customer_pays(): void
+    {
+        $provider = CloudProvider::create(['provider' => 'vultr', 'access_key' => 'x', 'access_secret' => 'x', 'key' => 'x']);
+        $plan = new Plan;
+        $plan->forceFill(['provider_id' => $provider->id, 'region' => 'x', 'ram' => '1', 'disk' => '1', 'size_slug' => 'x', 'price_per_month' => 12])->save();
+        $make = function (string $name, string $status, ?float $price) use ($plan): void {
+            $server = $this->serverOf($this->ann, ['name' => $name, 'agent_status' => $status, 'plan_id' => $plan->id]);
+            if ($price !== null) {
+                Subscription::create(['user_id' => $this->ann->id, 'server_id' => $server->id, 'plan_id' => $plan->id, 'monthly_price' => $price]);
+            }
+        };
+        $make('ready', '1', 12);
+        $make('offline', '0', 9.5);
+        $make('free', '1', 0);
+        $make('installing', 'installing', null);
+        $make('failed', 'failed', null);
+        // The reseller raises the plan's price: running servers keep theirs.
+        $plan->forceFill(['price_per_month' => 20])->save();
+
+        $prices = array_column($this->as($this->ann)->getJson('/api/servers?per_page=10')->assertOk()->json('servers.data'), 'monthly_price', 'name');
+
+        ksort($prices);
+        $this->assertEquals(['failed' => null, 'free' => 0, 'installing' => null, 'offline' => 9.5, 'ready' => 12], $prices);
+        $this->assertNull($prices['installing']);
+        $this->assertNull($prices['failed']);
     }
 }
