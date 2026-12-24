@@ -57,6 +57,8 @@ class AppServiceProvider extends ServiceProvider
 
         $siteSetting = Helper::siteSetting();
         if($siteSetting) {
+            // The brand's own name, in every email and page title.
+            config()->set('app.title', $siteSetting->app_name);
             view()->share('logo', $siteSetting->icon);
             view()->share('currencySymbol', $siteSetting->currency_symbol);
             config()->set("currency.default", $siteSetting->currency);

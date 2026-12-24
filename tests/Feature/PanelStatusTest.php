@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\Admin\SiteSetting;
 use App\Models\User;
+use App\Providers\AppServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -55,5 +57,20 @@ class PanelStatusTest extends TestCase
         $this->assertContains($this->getJson('/api/admin/smtp')->status(), [401, 403]);
         Sanctum::actingAs(User::factory()->create(['role' => 'administrator']));
         $this->getJson('/api/admin/smtp')->assertOk();
+    }
+
+    public function test_saving_the_settings_needs_no_env_file(): void
+    {
+        Http::preventStrayRequests();
+        $this->settings();
+        Sanctum::actingAs(User::factory()->create(['role' => 'administrator']));
+
+        $this->patchJson('/api/admin/site-setting', ['sa_org_id' => 12, 'app_name' => 'Examplehost', 'color_code' => 'dc2626', 'tag_line' => 'x'])->assertOk();
+        $saved = SiteSetting::query()->sole();
+        $this->assertSame(['Examplehost', 'dc2626', '#DC2626'], [$saved->app_name, $saved->color_code, $saved->color_palette[500]]);
+        $this->assertCount(11, $saved->color_palette);
+
+        (new AppServiceProvider($this->app))->boot();
+        $this->assertSame('Examplehost', config('app.title'));
     }
 }

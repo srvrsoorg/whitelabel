@@ -7,6 +7,7 @@ use App\Http\Helper;
 use App\Models\Admin\BasicDetail;
 use App\Models\Admin\SiteSetting;
 use App\Models\User;
+use App\Services\Branding\ColorPalette;
 use Database\Seeders\CountryTableSeeder;
 use Database\Seeders\WebhookEventSeeder;
 use Illuminate\Support\Facades\Artisan;
@@ -23,6 +24,8 @@ class PanelSetup
 {
     /** Set when database/world.sql was read to its end; a run that stopped half-way starts it again. */
     private const WORLD_IMPORTED = 'world_imported';
+
+    private const COLOR = '159C8C';
 
     public function __construct(private readonly CentralLicense $license) {}
 
@@ -60,7 +63,8 @@ class PanelSetup
                 'sa_org_id' => $input['organization_id'],
                 'app_name' => 'Hosting',
                 'tag_line' => 'Server hosting',
-                'color_code' => '2563eb',
+                'color_code' => self::COLOR,
+                'color_palette' => (new ColorPalette)->forColor(self::COLOR),
             ]);
         });
 

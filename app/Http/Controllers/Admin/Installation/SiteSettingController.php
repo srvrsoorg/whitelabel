@@ -8,9 +8,9 @@ use App\Models\Admin\{SiteSetting, BillingDetail, Smtp};
 use App\Models\Admin\Configuration\{Payment, Plan};
 use App\Http\Helper;
 use App\Http\Utilities\Client;
+use App\Services\Branding\ColorPalette;
 use Storage;
 use Str;
-use Http;
 
 class SiteSettingController extends Controller
 {
@@ -72,17 +72,8 @@ class SiteSettingController extends Controller
             $siteSetting->header = $request->header;
             $siteSetting->footer = $request->footer;
 
-            if($request->color_code) {
-                // Retrieve color palette information from an API
-                $colorPalette = Http::get(config('app.new_color_palette_url').$this->serializeFromHex($request->color_code)."?output=hex");
-                $colorPalette = json_decode($colorPalette);
-                $colorPalette = json_decode($colorPalette);
-
-                if($colorPalette && isset($colorPalette->brand)) {
-                    $siteSetting->color_palette = $colorPalette->brand;
-                    $siteSetting->color_code = $request->color_code;
-                }
-            }
+            $siteSetting->color_code = ltrim($request->color_code, '#');
+            $siteSetting->color_palette = (new ColorPalette)->forColor($siteSetting->color_code);
 
             // Delete old logo, icon, and favicon if new files are uploaded
             $this->deleteOldFile("logo/$siteSetting->logo", $request->file('logo'));
@@ -140,7 +131,6 @@ class SiteSettingController extends Controller
             // Save the site setting
             $siteSetting->save();
             
-            \Artisan::call("env:set app_title {$request->app_name}");
             \Artisan::call("queue:restart");
             
             // Store Admin Activity
@@ -160,51 +150,6 @@ class SiteSettingController extends Controller
         }
     }
     
-    private function serializeFromHex(string $hex): string
-    {
-        $COLOR_MODE_REVERSE = [
-            'linear' => 'l',
-            'perceived' => 'p',
-        ];
-    
-        $STOP_SELECTION_REVERSE = [
-            'auto' => 'a',
-            'manual' => 'm',
-        ];
-    
-        $VERSION = 'v1:';
-    
-        // Default values (same as your TS example)
-        $palette = [
-            'name' => 'brand',
-            'value' => strtoupper($hex),
-            'valueStop' => 500,
-            'colorMode' => 'perceived',
-            'h' => 0,
-            's' => 0,
-            'lMin' => 0,
-            'lMax' => 100,
-            'stopSelection' => 'auto',
-        ];
-    
-        $string = implode('|', [
-            $palette['name'],
-            $palette['value'],
-            $palette['valueStop'],
-            $COLOR_MODE_REVERSE[$palette['colorMode']],
-            $palette['h'],
-            $palette['s'],
-            $palette['lMin'],
-            $palette['lMax'],
-            $STOP_SELECTION_REVERSE[$palette['stopSelection']],
-        ]);
-    
-        $base64 = base64_encode($string);
-        $base64 = rtrim(strtr($base64, '+/', '-_'), '=');
-    
-        return $VERSION . $base64;
-    }
-
     /**
      * Delete the old file if it exists.
      *

@@ -370,12 +370,6 @@
       </span>
       <p class="font-medium">Advance Settings</p>
     </div>
-    <div class="mt-8 px-7">
-      <div class="mt-5 bg-red-50 text-red-500 text-tiny px-4 py-2 rounded-md">
-        <b class="font-medium"> Note:</b> Ensure the Redis password is correct,
-        as an incorrect one may cause site errors.
-      </div>
-    </div>
     <div
       class="grid sm:grid-cols-2 grid-cols-1 mt-5 xl:gap-x-32 2xl:gap-x-52 sm:gap-x-14 gap-1 px-7 mb-3 md:mb-6"
     >
