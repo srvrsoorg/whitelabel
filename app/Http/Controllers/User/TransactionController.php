@@ -394,7 +394,7 @@ class TransactionController extends Controller
                 $config = config('paypal');
 
                 // Create PayPal client instance
-                $provider = new PayPalClient;
+                $provider = app(PayPalClient::class);
                 $provider->setApiCredentials(config('paypal'));
                 $paypalToken = $provider->getAccessToken();
                 
@@ -696,7 +696,7 @@ class TransactionController extends Controller
                 config()->set("paypal.$paymentConfig->mode.client_secret", $paymentConfig->client_secret);
 
                 // Initialize PayPal client instance
-                $provider = new PayPalClient;
+                $provider = app(PayPalClient::class);
                 $provider->setApiCredentials(config('paypal'));
                 $provider->getAccessToken();
                 

@@ -1,0 +1,153 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Jobs\Subscription\CreditReminder;
+use App\Jobs\Subscription\DeductHourlyCharges;
+use App\Mail\User\CreditReminder\CreditReminder as FirstReminder;
+use App\Mail\User\CreditReminder\SecondCreditReminderMail;
+use App\Mail\User\CreditReminder\ServerDeletionMail;
+use App\Models\Admin\BillingDetail;
+use App\Models\Admin\Configuration\CloudProvider;
+use App\Models\Admin\Configuration\Plan;
+use App\Models\Billing\PromoCode;
+use App\Models\Server\Server;
+use App\Models\Server\Subscription;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Mail;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+/** What customers pay: whole hours, never less than nothing. */
+class BillingTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $user;
+
+    private Subscription $subscription;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Mail::fake();
+        // June has 30 days = 720 hours: a server of 72 a month costs 0.1 an hour.
+        Carbon::setTestNow('2026-06-10 10:00:00');
+        BillingDetail::create(['billing_mode' => 'prepaid', 'due_days' => 6, 'retention_period' => 4, 'currency' => 'USD', 'currency_symbol' => '$']);
+        $this->user = User::factory()->create(['credits' => 100, 'country_code' => 'IN', 'region_code' => 'GJ'])->refresh();
+        $server = Server::factory()->create(['user_id' => $this->user->id]);
+        $provider = CloudProvider::create(['provider' => 'vultr', 'access_key' => 'x', 'access_secret' => 'x', 'key' => 'x']);
+        $plan = new Plan;
+        $plan->forceFill(['provider_id' => $provider->id, 'region' => 'x', 'ram' => '1', 'disk' => '1', 'size_slug' => 'x'])->save();
+        $this->subscription = Subscription::create(['user_id' => $this->user->id, 'server_id' => $server->id, 'plan_id' => $plan->id, 'monthly_price' => 72]);
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
+    private function charge(): void
+    {
+        (new DeductHourlyCharges($this->subscription->fresh()))->handle();
+    }
+
+    private function assertPaid(float $amount, string $until): void
+    {
+        $summary = $this->subscription->usageSummaries()->sole();
+        $this->assertEqualsWithDelta(100 - $amount, (float) $this->user->fresh()->credits, 0.0001);
+        $this->assertEqualsWithDelta($amount, (float) $summary->deduct_amount, 0.0001);
+        $this->assertSame($until, (string) $summary->last_deduct_at);
+    }
+
+    public function test_the_first_run_charges_one_hour(): void
+    {
+        $this->charge();
+
+        $this->assertPaid(0.1, '2026-06-10 10:00:00');
+    }
+
+    public function test_an_hour_that_is_not_over_costs_nothing(): void
+    {
+        $this->charge();
+        foreach (['10:01', '10:30', '10:59'] as $time) {
+            Carbon::setTestNow("2026-06-10 $time:59");
+            $this->charge();
+        }
+
+        $this->assertPaid(0.1, '2026-06-10 10:00:00');
+    }
+
+    public function test_only_whole_hours_are_charged_and_the_rest_is_kept(): void
+    {
+        $this->charge();
+        Carbon::setTestNow('2026-06-10 13:45:00');
+        $this->charge();
+        $this->assertPaid(0.4, '2026-06-10 13:00:00');
+
+        Carbon::setTestNow('2026-06-10 14:00:00');
+        $this->charge();
+        $this->assertPaid(0.5, '2026-06-10 14:00:00');
+    }
+
+    public function test_the_pages_show_whole_hours(): void
+    {
+        $this->charge();
+        Carbon::setTestNow('2026-06-10 13:45:00');
+        $this->charge();
+        Sanctum::actingAs($this->user);
+
+        $this->assertSame(4, $this->getJson('/api/usage-summaries')->assertOk()->json('usageSummaries.data.0.hours'));
+        $this->assertSame(4, app(\App\Repositories\Server\ServerRepository::class)->getServer($this->subscription->server)['server']->subscription->total_hours);
+    }
+
+    public function test_reminders_go_out_every_second_day_and_never_twice(): void
+    {
+        $this->user->creditReminders()->create([
+            'server_id' => $this->subscription->server_id, 'subscription_id' => $this->subscription->id,
+            'started_at' => '2026-06-10 10:00:00', 'due_at' => '2026-06-16 10:00:00', 'end_at' => '2026-06-20 10:00:00',
+        ]);
+        $sent = [];
+        foreach (range(10, 19) as $day) {
+            Mail::fake();
+            Carbon::setTestNow("2026-06-$day 08:00:00");
+            (new CreditReminder($this->user))->handle();
+            foreach ([FirstReminder::class => 'first', SecondCreditReminderMail::class => 'second', ServerDeletionMail::class => 'deleted'] as $mail => $name) {
+                foreach (Mail::queued($mail) as $ignored) {
+                    $sent[] = "$day $name";
+                }
+            }
+        }
+
+        $this->assertSame(['10 first', '12 first', '14 first', '16 second', '18 second'], $sent);
+    }
+
+    public function test_a_promo_code_is_active_until_it_ends(): void
+    {
+        Sanctum::actingAs($this->user);
+        $code = PromoCode::create(['type' => 'discount', 'code' => 'SAVE10', 'discount' => 10, 'customer_type' => 'all']);
+        $active = fn () => $this->postJson('/api/user/transactions/checkout', ['credits' => 50, 'promo_code' => 'SAVE10'])->assertOk()->json('promo_code.active');
+
+        $this->assertTrue($active());
+        $code->update(['expires_at' => '2026-06-12 10:00:00']);
+        $this->assertTrue($active());
+        $code->update(['expires_at' => '2026-06-10 09:00:00']);
+        $this->postJson('/api/user/transactions/checkout', ['credits' => 50, 'promo_code' => 'SAVE10'])->assertStatus(422);
+    }
+
+    public function test_checkout_adds_discount_and_tax(): void
+    {
+        Sanctum::actingAs($this->user);
+        PromoCode::create(['type' => 'discount', 'code' => 'SAVE10', 'discount' => 12.5, 'customer_type' => 'all']);
+        \App\Models\Admin\Tax::forceCreate(['type' => 'country', 'country' => 'India', 'country_code' => 'IN', 'region_code' => 'all', 'region' => 'all', 'label' => 'GST', 'tax' => 18]);
+
+        $this->postJson('/api/user/transactions/checkout', ['credits' => 50, 'promo_code' => 'SAVE10'])->assertOk()
+            ->assertJsonPath('checkout.discount_amount', 6.25)
+            ->assertJsonPath('checkout.base_amount', 43.75)
+            ->assertJsonPath('checkout.tax_amount', 7.875)
+            ->assertJsonPath('checkout.final_amount', 51.625);
+    }
+}
