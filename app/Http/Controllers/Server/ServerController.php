@@ -17,6 +17,7 @@ use App\Services\Central\CentralApi;
 use App\Services\Central\CentralException;
 use App\Services\Server\CentralServers;
 use App\Services\Server\ServerCreation;
+use App\Services\Server\ServerPage;
 use App\Services\Server\ServerRemoval;
 use App\Interfaces\Server\ServerRepositoryInterface;
 use Exception, Storage;
@@ -738,8 +739,7 @@ class ServerController extends Controller
     public function show(Server $server)
     {
         try {
-            // Return a response, for example, JSON or a view for displaying the server
-            return response()->json($this->serverRepository->getServer($server));
+            return response()->json($this->serverRepository->getServer($server) + ['page' => app(ServerPage::class)->of($server)]);
         } catch (Exception $e) {
             // Log the exception
             report($e);

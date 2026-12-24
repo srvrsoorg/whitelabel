@@ -19,7 +19,7 @@ class PanelController extends Controller
 
     public function index(Server $server, CentralApi $api, CentralServers $central)
     {
-        if ($server->creditReminder && $server->creditReminder->due_at < today()) {
+        if ($server->isPausedUntilPaid()) {
             return response()->json(['message' => 'You cannot access this server during the retention period!'], 500);
         }
         if (! ServerCreation::isFinished($server)) {

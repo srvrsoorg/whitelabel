@@ -67,7 +67,7 @@ class Server extends Model
     }
 
     /** Saved by older versions; v8 never gets or shows a server's passwords. Its number in ServerAvatar is nobody's concern. */
-    protected $hidden = ['sa_org_id', 'sa_server_id', 'sa_id_updated', 'username', 'password', 'database_username', 'database_password', 'redis_password'];
+    protected $hidden = ['sa_org_id', 'sa_server_id', 'sa_id_updated', 'username', 'password', 'database_username', 'database_password', 'redis_password', 'key'];
 
     protected $casts = ['sa_id_updated' => 'boolean'];
 
@@ -125,6 +125,12 @@ class Server extends Model
      */
     public function creditReminder(){
         return $this->hasOne(CreditReminder::class);
+    }
+
+    /** Not paid in time: the customer cannot use it until the balance is positive again. */
+    public function isPausedUntilPaid(): bool
+    {
+        return $this->creditReminder !== null && $this->creditReminder->due_at < today();
     }
 
     /**

@@ -22,6 +22,25 @@ class CloudMachines
     /** Deletes a machine. @return string|null why it may still be running; null: it is gone */
     public function delete(ServerInstance $machine): ?string
     {
+        // One that is not there any more is what was wanted.
+        return $this->ask($machine, 'DELETE', '', [], 'deleteInstance', goneIsFine: true);
+    }
+
+    /** Restarts a machine; its IP address stays. @return string|null why not; null: it restarts now */
+    public function restart(ServerInstance $machine): ?string
+    {
+        [$path, $data] = match ($machine->cloudProvider?->provider) {
+            CloudProvider::DIGITALOCEAN() => ['/actions', ['type' => 'reboot']],
+            CloudProvider::HETZNER() => ['/actions/reboot', []],
+            default => ['/reboot', []],
+        };
+
+        return $this->ask($machine, 'POST', $path, $data, 'rebootInstance');
+    }
+
+    /** @param  array<string, string>  $data */
+    private function ask(ServerInstance $machine, string $method, string $path, array $data, string $atLightsail, bool $goneIsFine = false): ?string
+    {
         $account = $machine->cloudProvider;
         if ($account === null) {
             return 'This cloud account is no longer in your panel.';
@@ -29,8 +48,8 @@ class CloudMachines
 
         try {
             return $account->provider === CloudProvider::LIGHTSAIL()
-                ? $this->deleteAtLightsail($machine)
-                : $this->deleteByNumber($account->provider, $account->access_key, (string) $machine->instance_id);
+                ? $this->askLightsail($machine, $atLightsail, $goneIsFine)
+                : $this->askByNumber($machine, $method, $path, $data, $goneIsFine);
         } catch (Throwable $e) {
             report($e);
 
@@ -38,15 +57,19 @@ class CloudMachines
         }
     }
 
-    private function deleteByNumber(string $provider, string $key, string $number): ?string
+    /** @param  array<string, string>  $data */
+    private function askByNumber(ServerInstance $machine, string $method, string $path, array $data, bool $goneIsFine): ?string
     {
+        $provider = $machine->cloudProvider->provider;
+        $number = (string) $machine->instance_id;
         // Without its number the address would be the one of all machines.
         if (! isset(self::ENDPOINTS[$provider]) || ! preg_match('/\A[A-Za-z0-9-]{1,64}\z/', $number)) {
             return 'The number of the machine is not known.';
         }
 
-        $answer = Http::withToken($key)->acceptJson()->connectTimeout(10)->timeout(60)->delete(self::ENDPOINTS[$provider].$number);
-        if ($answer->successful() || $answer->status() === 404) {
+        $answer = Http::withToken($machine->cloudProvider->access_key)->acceptJson()->connectTimeout(10)->timeout(60)
+            ->send($method, self::ENDPOINTS[$provider].$number.$path, $data === [] ? [] : ['json' => $data]);
+        if ($answer->successful() || ($goneIsFine && $answer->status() === 404)) {
             return null;
         }
 
@@ -60,13 +83,13 @@ class CloudMachines
         return "Error {$answer->status()}";
     }
 
-    private function deleteAtLightsail(ServerInstance $machine): ?string
+    private function askLightsail(ServerInstance $machine, string $what, bool $goneIsFine): ?string
     {
         $account = $machine->cloudProvider;
         try {
-            Client::lightsail($account->access_key, $account->access_secret, $machine->region)->deleteInstance(['instanceName' => $machine->name]);
+            Client::lightsail($account->access_key, $account->access_secret, $machine->region)->{$what}(['instanceName' => $machine->name]);
         } catch (AwsException $e) {
-            return $e->getAwsErrorCode() === 'NotFoundException' ? null : ($e->getAwsErrorMessage() ?: 'There was no answer.');
+            return $goneIsFine && $e->getAwsErrorCode() === 'NotFoundException' ? null : ($e->getAwsErrorMessage() ?: 'There was no answer.');
         }
 
         return null;
