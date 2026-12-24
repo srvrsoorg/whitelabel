@@ -411,35 +411,6 @@
           </div>
         </div>
       </div>
-      <div>
-        <div class="grid 2xl:grid-cols-11 grid-cols-12 gap-1 mt-4 sm:mt-0">
-          <div class="2xl:col-span-3 xl:col-span-4 xl:pt-2 col-span-4">
-            <label
-              class="font-medium text-nowrap text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
-              >Redis Password</label
-            >
-          </div>
-          <div class="2xl:col-span-8 xl:col-span-8 sm:col-span-12 col-span-12">
-            <input
-              v-model="payload.redis_password"
-              type="text"
-              name="password"
-              id="redis_password"
-              placeholder="Enter Redis Password"
-              class="w-full block rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
-            />
-          </div>
-        </div>
-        <div class="grid 2xl:grid-cols-11 grid-cols-12 gap-1">
-          <div class="2xl:col-span-3 xl:col-span-4 xl:pt-2 col-span-4"></div>
-          <div class="2xl:col-span-8 xl:col-span-8 sm:col-span-12 col-span-12">
-            <small
-              id="redis_password_message"
-              class="text-red-500 error_message text-xs"
-            ></small>
-          </div>
-        </div>
-      </div>
     </div>
     <div class="grid xl:grid-cols-2 grid-cols-1 gap-x-10 gap-5 px-7 mb-6">
       <div class="">
@@ -547,7 +518,6 @@ export default {
         app_name: "",
         color_code: "159C8C",
         analytics: "",
-        redis_password: "",
         sa_org_id: "",
         tag_line: "",
         favicon: null,
@@ -582,9 +552,6 @@ export default {
           if (data) {
             this.organizationId = data.sa_org_id ? data.sa_org_id : null;
             this.payload.app_name = data.app_name;
-            this.payload.redis_password = data.redis_password
-              ? data.redis_password
-              : null;
             this.payload.sa_org_id = data.sa_org_id ? data.sa_org_id : null;
             this.payload.color_code = `#${data.color_code}`;
             this.favicon = data.favicon == "null" ? null : data.favicon;

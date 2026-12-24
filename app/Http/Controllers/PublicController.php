@@ -423,50 +423,20 @@ class PublicController extends Controller
     }
 
     /**
-     * Retrieve the installation steps status.
+     * Whether the panel is set up, and what its login page needs to know.
      *
-     * @return array
+     * @return array{site_setting: bool, smtp: bool}
      */
-    public function installationSteps() {
-        try {
-            $setup['database'] = Database::exists();
-            $setup['smtp'] = Smtp::exists();
-            $setup['site_setting'] = SiteSetting::exists();
-            $setup['license_key'] = BasicDetail::where('key', 'license_key')->exists();
-            $setup['register'] = User::exists();
-
-            //Check storage permission
-            $setup['storage_permission'] = $this->checkStoragePermisison();
-
-            return $setup;
-
-        } catch (\Exception $e) {
-            report($e);
-            $setup['database'] = false;
-            $setup['smtp'] = false;
-            $setup['site_setting'] = false;
-            $setup['license_key'] = false;
-            $setup['register'] = false;
-            
-            //Check storage permission
-            $setup['storage_permission'] = $this->checkStoragePermisison();
-
-            return $setup;
-        }
-
-    }
-
-    // check storage permission
-    public function checkStoragePermisison()
+    public function installationSteps()
     {
-        //Check storage permission
-        $permission = Helper::verifyStoragePermission();
+        try {
+            return ['site_setting' => SiteSetting::exists(), 'smtp' => Smtp::exists()];
+        } catch (\Exception $e) {
+            // No tables yet.
+            report($e);
 
-        $result = array_reduce(array_values($permission), function ($carry, $value) {
-            return $carry && $value;
-        }, true);
-
-        return $result;
+            return ['site_setting' => false, 'smtp' => false];
+        }
     }
 
     // Enable Providers

@@ -56,56 +56,11 @@ export default [
         },
     },
     {
-        path: "/setup/database",
-        name: "setupDatabase",
-        component: () => import("@/pages/guest/setup/Database.vue"),
+        path: "/setup",
+        name: "setupPending",
+        component: () => import("@/pages/SetupPending.vue"),
         meta: {
-            middleware: ["guest"], // Middleware for guest access
-            title: `Setup Database`, // Title for the route
-            layout: GuestLayout,
-            setupReqiures: false,
-        },
-    },
-    {
-        path: "/setup/key-verification",
-        name: "keyVerification",
-        component: () => import("@/pages/guest/setup/KeyVerification.vue"),
-        meta: {
-            middleware: ["guest"], // Middleware for guest access
-            title: `Key Verification`, // Title for the route
-            layout: GuestLayout,
-            setupReqiures: false,
-        },
-    },
-    {
-        path: "/setup/permissions",
-        name: "checkPermissions",
-        component: () => import("@/pages/guest/setup/Permissions.vue"),
-        meta: {
-            middleware: ["guest"], // Middleware for guest access
-            title: `Permissions`, // Title for the route
-            layout: GuestLayout,
-            setupReqiures: false,
-        },
-    },
-    {
-        path: "/setup/smtp",
-        name: "setupSmtp",
-        component: () => import("@/pages/guest/setup/SMTP.vue"),
-        meta: {
-            middleware: ["guest"], // Middleware for guest access
-            title: `Setup SMTP Credentials`, // Title for the route
-            layout: GuestLayout,
-            setupReqiures: false,
-        },
-    },
-    {
-        path: "/setup/register",
-        name: "setupRegister",
-        component: () => import("@/pages/guest/setup/AdminRegister.vue"),
-        meta: {
-            middleware: ["guest"], // Middleware for guest access
-            title: `Admin Registration`, // Title for the route
+            title: `Setup`, // Title for the route
             layout: GuestLayout,
             setupReqiures: false,
         },

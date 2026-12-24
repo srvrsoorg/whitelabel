@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Admin\Installation\{InstallationController, SmtpController, DatabaseController, SiteSettingController};
+use App\Http\Controllers\Admin\Installation\{SmtpController, SiteSettingController};
 use App\Http\Controllers\Admin\Configuration\TaxController;
 
 /*
@@ -15,32 +15,6 @@ use App\Http\Controllers\Admin\Configuration\TaxController;
 |
 */
 
-// Installation routes
-Route::prefix('setup')->group(function () {
-    Route::controller(InstallationController::class)->group(function() {
-        // Registration route
-        Route::post('/register','register');
-
-        // Permission Route
-        Route::get('/permission', 'checkPermission');
-        
-        // Basic Details routes
-        Route::post('/verify', 'verify'); // Verify basic details
-    });
-
-    // SMTP routes
-    Route::controller(SmtpController::class)->group(function () {
-        Route::get('/smtp', 'index');
-        Route::post('/smtp', 'store'); // Store SMTP settings
-    });
-
-    // Database routes
-    Route::controller(DatabaseController::class)->group(function () {
-        Route::post('/database', 'store');   // Store database
-        Route::get('/database', 'index');    // Get database
-    });
-});
-
 // Admin routes (requires authentication and adminOnly middleware)
 Route::middleware(['auth:sanctum', 'adminOnly'])->prefix('/admin')->group(function () {
 
@@ -48,7 +22,6 @@ Route::middleware(['auth:sanctum', 'adminOnly'])->prefix('/admin')->group(functi
         Route::get('/billing-details', 'BillingIndex'); // Get Billing-details
         Route::get('/get-organizations', 'getOrganization'); // Get Organizations list
         Route::get('/setup', 'setup'); // Get Setup List
-        Route::post('/site-setting', 'store'); // Store site-setting
         Route::patch('/site-setting', 'update'); // Update site-setting
         Route::post('/billing-details', 'billingDetailStore'); // Store Billing-details
     });

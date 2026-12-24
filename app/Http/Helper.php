@@ -43,57 +43,6 @@ class Helper
 	}
 
     // Check permission
-    public static function verifyStoragePermission()
-    {
-    	try {
-	    	// Define the paths to the storage directories
-	        $appFolder = storage_path('app');
-	        $frameworkFolder = storage_path('framework');
-	        $logFolder = storage_path('logs');
-	        $cacheFolder = storage_path('framework/cache');
-
-	        // Initialize variables to track folder write and read permissions
-	        $isAppFolderWriteable = false;
-	        $isFrameworkFolderWriteable = false;
-	        $isLogFolderWriteable = false;
-	        $isCacheFolderWriteable = false;
-
-	        // Check if the 'app' folder is both writable and readable
-	        if (File::isWritable($appFolder) && File::isReadable($appFolder)) {
-	            $isAppFolderWriteable = true;
-	        }
-
-	        // Check if the 'framework' folder is both writable and readable
-	        if (File::isWritable($frameworkFolder) && File::isReadable($frameworkFolder)) {
-	            $isFrameworkFolderWriteable = true;
-	        }
-
-	        // Check if the 'logs' folder is both writable and readable
-	        if (File::isWritable($logFolder) && File::isReadable($logFolder)) {
-	            $isLogFolderWriteable = true;
-	        }
-
-	        // Check if the 'framework/cache' folder is both writable and readable
-	        if (File::isWritable($cacheFolder) && File::isReadable($cacheFolder)) {
-	            $isCacheFolderWriteable = true;
-	        }
-
-	        // ✅ Success response: Return the permissions for each folder
-	        return [
-	            'app' => $isAppFolderWriteable,
-	            'framework' => $isFrameworkFolderWriteable,
-	            'log' => $isLogFolderWriteable,
-	            'cache' => $isCacheFolderWriteable,
-	        ];
-    	} catch(\Exception $e) {
-    		return [
-	            'app' => false,
-	            'framework' => false,
-	            'log' => false,
-	            'cache' => false,
-	        ];
-    	}
-    }
 
     public static function siteSetting() {
 
@@ -123,7 +72,6 @@ class Helper
 	            $siteSetting->favicon = $favicon;
 	            $siteSetting->logo = $logo;
 	            $siteSetting->icon = $icon;
-	            $siteSetting->redis_password = config('database.redis.default.password');
 
 
 	            // Check billing exists

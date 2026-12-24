@@ -54,9 +54,6 @@ export default {
                 "color_code",
                 this.payload.color_code.replace("#", "")
             );
-            if (this.payload.redis_password) {
-                formData.append("redis_password", this.payload.redis_password);
-            }
             formData.append("sa_org_id", this.payload.sa_org_id);
 
             if (this.$route.meta.isAdminPage) {
@@ -101,14 +98,7 @@ export default {
                 .then(({ data }) => {
                     this.closeModal();
                     this.$toast.success(data.message);
-                    if (this.$route.name == "setupSiteSettings") {
-                        window.location.href = "/admin";
-                        // this.$router.push({
-                        //     name: 'adminDashboard'
-                        // })
-                    } else {
-                        location.reload();
-                    }
+                    location.reload();
                 })
                 .catch(({ response }) => {
                     if (response !== undefined) {

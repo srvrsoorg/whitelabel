@@ -24,16 +24,6 @@ const routes = [
     ...AdminRoutes,
     ...BillingRoutes,
     ...TicketRoutes,
-    {
-        path: "/setup/site-settings",
-        name: "setupSiteSettings",
-        component: () => import("@/pages/SiteSettings.vue"),
-        meta: {
-            middleware: ["auth", "admin"], // Middleware for authentication and admin role
-            title: `Site Settings`, // Title for the route
-            setupReqiures: false,
-        },
-    },
 ];
 const router = createRouter({
     history: createWebHistory(),
@@ -56,7 +46,7 @@ router.beforeEach(async (to, from, next) => {
         const setupComplete = useSetupStore().setupComplete;
 
         if (to.meta.setupReqiures && !setupComplete) {
-            next({ name: "checkPermissions" });
+            next({ name: "setupPending" });
         } else if (!to.meta.setupReqiures && setupComplete) {
             if (authStore.authenticated) {
                 next({ name: "dashboard" });

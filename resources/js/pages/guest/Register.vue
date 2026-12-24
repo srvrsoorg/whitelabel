@@ -217,7 +217,6 @@
 import { mapActions, mapState } from "pinia";
 import { useAuthStore } from "@/store/auth";
 import { useSetupStore } from "@/store/setup.js";
-import { defineAsyncComponent } from "vue";
 import Multiselect from "vue-multiselect";
 
 export default {
@@ -242,13 +241,10 @@ export default {
     this.getCountries();
   },
   components: {
-    InstallationInfo: defineAsyncComponent(() =>
-      import("@/components/InstallationInfo.vue")
-    ),
     Multiselect,
   },
   computed: {
-    ...mapState(useSetupStore, ["smtpComplete", "registerComplete"]),
+    ...mapState(useSetupStore, ["smtpComplete"]),
     getRegions() {
       let country = this.countries.find(
         (country) => country.country_name === this.admin.country_name

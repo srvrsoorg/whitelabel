@@ -32,125 +32,6 @@ class SiteSettingController extends Controller
     }
 
     /**
-     * Store site setting.
-     *
-     * @param \Illuminate\Http\Request $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
-    {
-        // Validate the incoming request
-        $request->validate([
-            'sa_org_id' => 'required|integer',
-            'app_name' => 'required|alpha|max:255',
-            'logo' => 'nullable|image|mimes:jpeg,jpg,png,ico',
-            'icon' => 'nullable|image|mimes:jpeg,jpg,png,ico',
-            'favicon' => 'nullable|image|mimes:jpeg,jpg,png,ico',
-            'color_code' => ['required', 'max:255', 'regex:/^([a-f0-9]{6}|[a-f0-9]{3})$/i'],
-            'tag_line' => 'required|string',
-            'analytics' => 'nullable|string|max:255'
-        ], [
-            'sa_org_id.required' => "The organization field is required." 
-        ]);
-
-        try {
-            // Check if a SiteSetting exists or create a new one
-            if(!$siteSetting = SiteSetting::first()) {
-                $siteSetting = new SiteSetting;
-            }
-
-            // Update site setting properties
-            $siteSetting->sa_org_id = $request->sa_org_id;
-            $siteSetting->app_name = $request->app_name;
-            $siteSetting->color_code = $request->color_code;
-            $siteSetting->tag_line = $request->tag_line;
-            $siteSetting->analytics = $request->analytics;
-
-            // Retrieve color palette information from an API
-            $colorPalette = Http::get(config('app.new_color_palette_url').$this->serializeFromHex($request->color_code)."?output=hex");
-            $colorPalette = json_decode($colorPalette);
-            $colorPalette = json_decode($colorPalette);
-
-            if($colorPalette && isset($colorPalette->brand)) {
-                $siteSetting->color_palette = $colorPalette->brand;
-            }
-
-            // Store logo file
-            if(isset($request->logo)) {
-                $logo = $request->file('logo');
-
-                if ($logo && $logo->isValid()) {
-                    $logoName = Str::uuid().'.'.$logo->getClientOriginalExtension();
-                    Storage::disk('public')->putFileAs('logo', $logo, $logoName);
-                    $siteSetting->logo = $logoName;
-                } else {
-                    // ❌ Error response: Invalid logo
-                    return response()->json([
-                        'message' => "Logo is invalid!"
-                    ],500);
-                }
-            }
-
-            // Store only icon file
-            if(isset($request->icon)) {
-                $icon = $request->file('icon');
-
-                if ($icon && $icon->isValid()) {
-                    $smallLogoName = Str::uuid().'.'.$icon->getClientOriginalExtension();
-                    Storage::disk('public')->putFileAs('icon', $icon, $smallLogoName);
-                    $siteSetting->icon = $smallLogoName;
-                } else {
-                    // ❌ Error response: Invalid icon
-                    return response()->json([
-                        'message' => "Icon is invalid!"
-                    ],500);
-                }
-            }
-
-            // Store favicon file
-            if(isset($request->favicon)) {
-                $favicon = $request->file('favicon');
-
-                if ($favicon && $favicon->isValid()) {
-                    $faviconName = Str::uuid().'.'.$favicon->getClientOriginalExtension();
-                    Storage::disk('public')->putFileAs('favicon', $favicon, $faviconName);
-                    $siteSetting->favicon = $faviconName;
-                } else {
-                    // ❌ Error response: Invalid favicon icon
-                    return response()->json([
-                        'message' => "Favicon icon is invalid!"
-                    ],500);
-                }
-            }
-
-            // Save the site setting
-            $siteSetting->save();
-
-            // Update environment variable for app name and redis
-            $randomString = Str::random(8);
-            \Artisan::call("env:set app_name {$request->app_name}_{$randomString}");
-            \Artisan::call("env:set app_title {$request->app_name}");
-            \Artisan::call("optimize:clear");
-            \Artisan::call("queue:restart");
-
-            Client::serveravatar("self-hosted/setup-completed", 'get');
-
-            // ✅ Success response: Return site setting and a success message
-            return response()->json([
-                "site_setting" => $siteSetting,
-                "message" => "Final setup successfully."
-            ],200);
-
-        } catch(\Exception $e) {
-            // ❌ Error response: Handle and respond to any exceptions
-            report($e);
-            return response()->json([
-                'message' => "Something went wrong!"
-            ], 500);
-        }
-    }
-    
-    /**
      * Store or update site setting.
      *
      * @param \Illuminate\Http\Request $request
@@ -166,7 +47,6 @@ class SiteSettingController extends Controller
             'icon' => 'nullable|image|mimes:jpeg,jpg,png,ico',
             'favicon' => 'nullable|image|mimes:jpeg,jpg,png,ico',
             'color_code' => ['required', 'max:255', 'regex:/^([a-f0-9]{6}|[a-f0-9]{3})$/i'],
-            'redis_password' => 'required|string',
             'tag_line' => 'required|string',
             'analytics' => 'nullable|string|max:255',
             'header' => 'nullable|string',
@@ -261,11 +141,6 @@ class SiteSettingController extends Controller
             $siteSetting->save();
             
             \Artisan::call("env:set app_title {$request->app_name}");
-            if($request->redis_password) {
-                \Artisan::call("env:set redis_password {$request->redis_password}");
-                \Artisan::call("env:set cache_driver redis");
-                \Artisan::call("env:set queue_connection redis");
-            }
             \Artisan::call("queue:restart");
             
             // Store Admin Activity

@@ -16,7 +16,6 @@ use App\Http\Helper;
 
 Route::get('/{any?}', function () {
     $siteSetting = Helper::siteSetting();
-    unset($siteSetting['redis_password']);
 
     return view('app')->with([
         'siteSettings' => $siteSetting
