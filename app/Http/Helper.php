@@ -259,38 +259,6 @@ class Helper
 		return $number;
 	}
 
-	// Handle the deletion of the specified server.
-    public static function handleServerDeletion(Server $server, $usageSummariesDelete = true)
-    {
-    	try {
-	        // Delete server instance if exists
-	        if ($server->serverInstance) {
-	            CustomClient::deleteServerInstance($server->serverInstance);
-	        }
-
-	        // Delete server from the API
-	        if ($server->sa_server_id) {
-	            CustomClient::serveravatar("organizations/{$server->sa_org_id}/servers/{$server->sa_server_id}", 'DELETE');
-	        }
-
-	        // Delete subscription if exists
-	        if ($server->subscription) {
-	            $server->subscription->delete();
-	        }
-
-	        // Delete usagesummary if exists 
-	        if($usageSummariesDelete && $server->usageSummaries()->exists()) {
-	            $server->usageSummaries()->delete();
-	        }
-
-	        // Delete the server record
-	        $server->delete();
-
-    	} catch(\Exception $e) {
-    		report($e->getMessage());
-    	}
-    }
-
     // Tax calculation based on setting
 	public static function calculateTaxAmount($amount, string $countryCode, string $regionCode)
 	{

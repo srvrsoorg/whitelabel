@@ -7,7 +7,8 @@ use Illuminate\Http\Request;
 use App\Models\Admin\{SiteSetting, BillingDetail, Smtp};
 use App\Models\Admin\Configuration\{Payment, Plan};
 use App\Http\Helper;
-use App\Http\Utilities\Client;
+use App\Services\Central\CentralApi;
+use App\Services\Central\CentralException;
 use App\Services\Branding\ColorPalette;
 use Storage;
 use Str;
@@ -304,40 +305,12 @@ class SiteSettingController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function getOrganization(){
+    public function getOrganization(CentralApi $api)
+    {
         try {
-            // Make a GET request to the external API to retrieve organizations
-            $response = Client::serveravatar("self-hosted/organizations", 'GET');
-
-            // Check if an error occurred in the response
-            if (isset($response['error'])) {
-                // Return null for servers if error generated
-                return response()->json([
-                    'message' => $response['message'],
-                ], 500);
-            }
-
-            // Initialize empty array
-            $organizations = [];
-
-            // Map the organizations from the response
-            $organizations = array_map(function ($organization) {
-                return [
-                    'id' => $organization['id'],
-                    'name' => $organization['name'],
-                ];
-            }, $response['organizations']);
-
-            // ✅ Success response: Return organizations
-            return response()->json([
-                "organizations" => $organizations,
-            ],200);
-        } catch (\Exception $e) {
-            // ❌ Error response: Handle and respond to any exceptions
-            report($e);
-            return response()->json([
-                "message" => "Something went really wrong!"
-            ],500);
+            return response()->json(['organizations' => $api->organizations()]);
+        } catch (CentralException $e) {
+            return response()->json(['message' => $e->getMessage()], 500);
         }
     }
 

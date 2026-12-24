@@ -1,0 +1,328 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Jobs\Server\InstanceDetail;
+use App\Jobs\Server\InstanceInstall;
+use App\Jobs\Server\ServerUpdate;
+use App\Mail\Server\ServerCreated;
+use App\Models\Admin\BasicDetail;
+use App\Models\Admin\SiteSetting;
+use App\Models\Server\Server;
+use App\Models\Server\Subscription;
+use App\Models\Ticket;
+use App\Models\User;
+use App\Rules\ServerNameRule;
+use App\Services\Server\RemoteInstall;
+use App\Services\Server\ServerCreation;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Validator;
+use Laravel\Sanctum\Sanctum;
+use RuntimeException;
+use Tests\TestCase;
+
+/**
+ * Customers' servers through ServerAvatar's API. Two rules above all: a customer reaches only their
+ * own servers, though one licence reaches everybody's; and a server is deleted only when a person
+ * wants it, or when making it really failed.
+ */
+class ServersTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $ann;
+
+    private User $bob;
+
+    /** What ServerAvatar was asked, "METHOD path". */
+    private array $asked = [];
+
+    /** @var array<string, mixed> "METHOD path" => [status, body] | null for no answer */
+    private array $central = [];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['app.serveravatar' => 'https://central.test']);
+        BasicDetail::create(['key' => 'license_key', 'value' => 'KEY']);
+        SiteSetting::create(['sa_org_id' => 12, 'app_name' => 'Hosting', 'tag_line' => 'x', 'color_code' => '159C8C']);
+        [$this->ann, $this->bob] = [User::factory()->create(['credits' => 100]), User::factory()->create(['credits' => 100])];
+        Mail::fake();
+        Queue::fake();
+        Http::preventStrayRequests();
+        Http::fake(['central.test/*' => function ($request) {
+            $path = $request->method().' '.str_replace('https://central.test/api/v1/reseller-panel/', '', strtok($request->url(), '?'));
+            $this->asked[] = $path;
+            $this->assertTrue($request->hasHeader('Authorization', 'Bearer KEY'));
+            $answer = $this->central[$path] ?? [404, ['message' => 'This server is not in your account.', 'code' => 'reseller_panel_server_not_found']];
+
+            return $answer === 'down' ? Http::response('<html>Bad gateway</html>', 502) : Http::response($answer[1], $answer[0]);
+        }]);
+    }
+
+    private function as(User $user): static
+    {
+        Sanctum::actingAs($user);
+
+        return $this;
+    }
+
+    private function serverOf(User $user, array $attributes = []): Server
+    {
+        return Server::factory()->create($attributes + ['user_id' => $user->id]);
+    }
+
+    // ---- Only the own servers ---------------------------------------------
+
+    /** @dataProvider ownRoutes */
+    public function test_a_customer_cannot_touch_another_customers_server(string $method, string $path): void
+    {
+        $server = $this->serverOf($this->bob);
+        $this->as($this->ann)->json($method, "/api/servers/{$server->id}{$path}")->assertForbidden();
+
+        $this->assertSame([], $this->asked, 'ServerAvatar was not even asked');
+        $this->assertNotNull($server->fresh());
+    }
+
+    public static function ownRoutes(): array
+    {
+        return ['open' => ['GET', '/panel'], 'details' => ['GET', ''], 'status' => ['PATCH', '/update'], 'reconnect' => ['GET', '/reconnect'], 'delete' => ['DELETE', '']];
+    }
+
+    public function test_the_list_holds_only_the_own_servers_and_no_password(): void
+    {
+        $own = $this->serverOf($this->ann, ['password' => 'root-secret', 'database_password' => 'db-secret', 'redis_password' => 'redis-secret']);
+        $this->serverOf($this->bob);
+
+        $response = $this->as($this->ann)->getJson('/api/servers')->assertOk()->assertJsonCount(1, 'servers.data')->assertJsonPath('servers.data.0.id', $own->id);
+        $details = $this->getJson("/api/servers/{$own->id}")->assertOk();
+        $this->assertStringNotContainsString('secret', $response->getContent().$details->getContent());
+    }
+
+    public function test_a_ticket_names_only_an_own_server(): void
+    {
+        $ticket = ['title' => 'Help', 'department' => 'x', 'description' => 'x'];
+        User::factory()->create(['role' => 'administrator']);
+        $this->as($this->ann)->postJson('/api/user/tickets', $ticket + ['server_id' => $this->serverOf($this->bob)->id])->assertUnprocessable()->assertJsonValidationErrors('server_id');
+        $this->assertSame(0, Ticket::query()->count());
+
+        $this->postJson('/api/user/tickets', $ticket + ['server_id' => $this->serverOf($this->ann)->id])->assertOk();
+    }
+
+    public function test_an_old_servers_number_is_found_by_its_ip_and_never_used_before(): void
+    {
+        $server = Server::factory()->old(105)->create(['user_id' => $this->ann->id, 'ip' => '203.0.113.10']);
+        $this->central = ['GET servers/find' => [200, ['data' => ['id' => 2048]]], 'POST servers/2048/login-link' => [201, ['data' => ['url' => 'https://panel.example.com/x']]]];
+
+        $this->as($this->ann)->getJson("/api/servers/{$server->id}/panel")->assertOk()->assertExactJson(['url' => 'https://panel.example.com/x']);
+        $this->assertSame(['GET servers/find', 'POST servers/2048/login-link'], $this->asked);
+        $this->assertSame([2048, true], [(int) $server->fresh()->sa_server_id, $server->fresh()->sa_id_updated]);
+
+        $this->asked = [];
+        $this->getJson("/api/servers/{$server->id}/panel")->assertOk();
+        $this->assertSame(['POST servers/2048/login-link'], $this->asked, 'found once');
+    }
+
+    public function test_one_address_on_two_customers_servers_gives_neither_the_server(): void
+    {
+        $old = Server::factory()->old()->create(['user_id' => $this->ann->id, 'ip' => '203.0.113.10']);
+        $this->serverOf($this->bob, ['ip' => '203.0.113.10', 'sa_server_id' => 2048]);
+        $this->central = ['GET servers/find' => [200, ['data' => ['id' => 2048]]]];
+
+        $this->as($this->ann)->getJson("/api/servers/{$old->id}/panel")->assertStatus(500)->assertJsonPath('message', 'This server is not connected to ServerAvatar yet. Please contact your administrator.');
+        $this->assertSame([], $this->asked);
+    }
+
+    public function test_a_server_another_customer_has_is_never_taken(): void
+    {
+        $this->serverOf($this->bob, ['ip' => '203.0.113.99', 'sa_server_id' => 2048]);
+        $old = Server::factory()->old()->create(['user_id' => $this->ann->id, 'ip' => '203.0.113.10']);
+        $this->central = ['GET servers/find' => [200, ['data' => ['id' => 2048]]], 'POST servers/2048/login-link' => [201, ['data' => ['url' => 'https://panel.example.com/bob']]], 'DELETE servers/2048' => [204, []]];
+
+        $this->as($this->ann)->getJson("/api/servers/{$old->id}/panel")->assertStatus(500);
+        $this->deleteJson("/api/servers/{$old->id}")->assertStatus(500);
+        $this->assertNotContains('POST servers/2048/login-link', $this->asked);
+        $this->assertNotContains('DELETE servers/2048', $this->asked);
+        $this->assertFalse($old->fresh()->sa_id_updated);
+    }
+
+    public function test_a_name_another_customer_uses_is_refused(): void
+    {
+        $this->serverOf($this->bob, ['name' => 'shop']);
+        $this->central = ['GET servers/check' => [200, ['data' => ['available' => true]]]];
+
+        $this->as($this->ann);
+        $check = fn (string $name) => Validator::make(['name' => $name], ['name' => new ServerNameRule])->errors()->first();
+        $this->assertSame('The name already exists.', $check('shop'));
+        $this->assertSame('', $check('blog'));
+        $this->central = ['GET servers/check' => 'down'];
+        $this->assertStringContainsString('could not be reached', $check('blog'));
+    }
+
+    // ---- Making a server ---------------------------------------------------
+
+    private function newServer(array $attributes = []): Server
+    {
+        $provider = DB::table('cloud_providers')->insertGetId(['provider' => 'none', 'access_key' => 'x', 'key' => 'k', 'created_at' => now(), 'updated_at' => now()]);
+        $instance = DB::table('server_instances')->insertGetId(['cloud_provider_id' => $provider, 'instance_id' => '77', 'name' => 'i', 'version' => '24', 'key' => 'k', 'region' => 'r', 'created_at' => now(), 'updated_at' => now()]);
+        $plan = DB::table('plans')->insertGetId(['provider_id' => $provider, 'ram' => '1', 'disk' => '1', 'size_slug' => 's', 'region' => 'r', 'price_per_month' => 20, 'created_at' => now(), 'updated_at' => now()]);
+        $server = $this->serverOf($this->ann, $attributes + ['agent_status' => 'installing', 'sa_server_id' => 3000, 'plan_id' => $plan, 'cloud_provider_id' => $provider, 'server_instance_id' => $instance]);
+        $server->metas()->create(['name' => 'monthly_price', 'value' => '9.50']);
+
+        return $server;
+    }
+
+    public function test_a_ready_server_is_charged_and_announced_once(): void
+    {
+        $server = $this->newServer();
+        $late = $server->fresh();
+        $this->central = ['GET servers/3000' => [200, ['data' => ['status' => 'installing', 'installation' => ['step' => 5, 'total' => 10, 'title' => 'Installing PHP']]]]];
+        $this->as($this->ann)->patchJson("/api/servers/{$server->id}/update")->assertOk()->assertJsonPath('response.label', 'Installing PHP')->assertJsonPath('response.configurationInPercentage', 50)->assertJsonPath('response.status', 'installing');
+        $this->assertSame(0, Subscription::query()->count(), 'nothing is charged while it installs');
+
+        $this->central = ['GET servers/3000' => [200, ['data' => ['status' => 'ready', 'os' => 'Ubuntu 24.04', 'hostname' => 'h']]]];
+        $this->patchJson("/api/servers/{$server->id}/update")->assertOk()->assertJsonPath('response.status', 'completed');
+        // The queue's check, begun before the page's answer.
+        (new ServerUpdate($late))->handle(app(ServerCreation::class));
+        $this->asked = [];
+        $this->patchJson("/api/servers/{$server->id}/update")->assertOk();
+        $this->assertSame([], $this->asked, 'a ready server is not asked about again');
+
+        $this->assertSame('9.50', number_format((float) Subscription::query()->sole()->monthly_price, 2));
+        Mail::assertQueued(ServerCreated::class, 1);
+        $this->assertSame(['1', 'Ubuntu 24.04'], [$server->fresh()->agent_status, $server->fresh()->operating_system]);
+        Mail::assertQueued(ServerCreated::class, fn (ServerCreated $mail) => ! str_contains($mail->render(), 'Password'));
+    }
+
+    public function test_no_answer_deletes_nothing_while_a_server_is_made(): void
+    {
+        $server = $this->newServer();
+        $this->central = ['GET servers/3000' => 'down'];
+
+        $this->as($this->ann)->patchJson("/api/servers/{$server->id}/update")->assertOk()->assertJsonPath('response.status', 'installing');
+        (new ServerUpdate($server))->handle(app(ServerCreation::class));
+
+        $this->assertSame('installing', $server->fresh()->agent_status);
+        $this->assertSame(1, DB::table('server_instances')->whereNull('deleted_at')->count(), 'the machine is still there');
+        Queue::assertPushed(ServerUpdate::class, 1);
+    }
+
+    public function test_a_failed_creation_gives_the_machine_back_and_says_why(): void
+    {
+        $server = $this->newServer();
+        $this->central = ['GET servers/3000' => [200, ['data' => ['status' => 'failed', 'failure_message' => 'The disk is full.']]], 'DELETE servers/3000' => [204, []]];
+
+        $this->as($this->ann)->patchJson("/api/servers/{$server->id}/update")->assertOk()->assertJsonPath('response.status', 'failed')->assertJsonPath('response.label', 'The disk is full.');
+        $this->assertSame(1, count(array_keys($this->asked, 'DELETE servers/3000')));
+        $this->assertSame(0, DB::table('server_instances')->whereNull('deleted_at')->count());
+        $this->assertSame(0, Subscription::query()->count());
+        $this->assertSame('failed', $server->fresh()->agent_status);
+    }
+
+    public function test_a_ready_server_never_fails_whatever_serveravatar_says(): void
+    {
+        foreach (['1', '0'] as $status) {
+            $server = $this->newServer(['agent_status' => $status, 'sa_server_id' => 3000 + (int) $status, 'name' => 's'.$status]);
+            foreach ([[200, ['data' => ['status' => 'failed']]], 'down', [404, ['message' => 'x', 'code' => 'reseller_panel_server_not_found']]] as $answer) {
+                $this->central = ["GET servers/{$server->sa_server_id}" => $answer];
+                $this->as($this->ann)->patchJson("/api/servers/{$server->id}/update")->assertOk()->assertJsonPath('response.status', 'completed');
+                (new ServerUpdate($server->fresh()))->handle(app(ServerCreation::class));
+                app(ServerCreation::class)->failed($server->fresh(), 'x');
+            }
+            $this->assertSame($status, $server->fresh()->agent_status);
+        }
+        $this->assertSame(2, DB::table('server_instances')->whereNull('deleted_at')->count());
+        $this->assertSame([], preg_grep('/DELETE/', $this->asked));
+    }
+
+    public function test_the_install_command_is_started_once(): void
+    {
+        $server = $this->newServer();
+        $server->metas()->create(['name' => 'install_command', 'value' => "curl -fsSL 'https://x' | sudo bash"]);
+        $remote = $this->mock(RemoteInstall::class);
+        $remote->shouldReceive('start')->once()->ordered()->andThrow(new RuntimeException('refused'));
+        $remote->shouldReceive('start')->once()->ordered()->withArgs(fn (Server $s, string $command) => $s->is($server) && $command === "curl -fsSL 'https://x' | sudo bash");
+
+        try {
+            app()->call([new InstanceInstall($server), 'handle']);
+            $this->fail('no login yet: the queue tries again');
+        } catch (RuntimeException) {
+            $this->assertSame('installing', $server->fresh()->agent_status);
+        }
+        app()->call([new InstanceInstall($server), 'handle']);
+        app()->call([new InstanceInstall($server), 'handle']);
+        Queue::assertPushed(ServerUpdate::class, 1);
+    }
+
+    public function test_every_web_server_has_its_stack(): void
+    {
+        $this->assertSame(['nginx' => 'lemp', 'apache2' => 'lamp', 'openlitespeed' => 'ols', 'mern' => 'mern'], InstanceDetail::STACKS);
+    }
+
+    // ---- Deleting ----------------------------------------------------------
+
+    public function test_deleting_asks_serveravatar_first_with_the_ip(): void
+    {
+        $server = $this->newServer(['agent_status' => '1', 'ip' => '203.0.113.7']);
+        $this->central = ['DELETE servers/3000' => [204, []]];
+
+        $this->as($this->ann)->deleteJson("/api/servers/{$server->id}")->assertOk();
+        Http::assertSent(fn ($request) => $request->method() === 'DELETE' && ($request['ip'] ?? null) === '203.0.113.7');
+        $this->assertSoftDeleted('servers', ['id' => $server->id]);
+        $this->assertSame(0, DB::table('server_instances')->whereNull('deleted_at')->count());
+    }
+
+    /** @dataProvider notDeleted */
+    public function test_nothing_is_deleted_when_serveravatar_does_not_confirm(mixed $answer): void
+    {
+        $server = $this->newServer(['agent_status' => '1']);
+        $this->central = ['DELETE servers/3000' => $answer];
+
+        $this->as($this->ann)->deleteJson("/api/servers/{$server->id}")->assertStatus(500);
+        $this->as(User::factory()->create(['role' => 'administrator']))->deleteJson("/api/admin/servers/{$server->id}")->assertStatus(500);
+        $this->assertNotNull($server->fresh());
+        $this->assertSame(1, DB::table('server_instances')->whereNull('deleted_at')->count());
+    }
+
+    public static function notDeleted(): array
+    {
+        return ['no answer' => ['down'], 'an error' => [[500, ['message' => 'Server Error']]], 'other IP' => [[409, ['message' => 'The IP address does not match.', 'code' => 'reseller_panel_server_ip_mismatch']]]];
+    }
+
+    public function test_a_server_gone_from_serveravatar_can_be_removed(): void
+    {
+        $server = $this->newServer(['agent_status' => '1']);
+        $this->as($this->ann)->deleteJson("/api/servers/{$server->id}")->assertOk();
+        $this->assertSoftDeleted('servers', ['id' => $server->id]);
+    }
+
+    public function test_a_failed_server_serveravatar_never_had_can_be_removed(): void
+    {
+        $server = $this->newServer(['agent_status' => 'failed', 'sa_server_id' => null, 'sa_id_updated' => false]);
+        $this->as($this->ann)->deleteJson("/api/servers/{$server->id}")->assertOk();
+        $this->assertNotContains('GET servers/find', $this->asked);
+    }
+
+    public function test_reconnect_believes_only_the_server(): void
+    {
+        $server = $this->serverOf($this->ann, ['agent_status' => '0', 'sa_server_id' => 3000]);
+        $this->central = ['POST servers/3000/status-check' => [200, ['data' => [], 'meta' => ['reachable' => false]]]];
+        $this->as($this->ann)->getJson("/api/servers/{$server->id}/reconnect")->assertStatus(500);
+        $this->assertSame('0', $server->fresh()->agent_status);
+
+        $this->central = ['POST servers/3000/status-check' => [200, ['data' => [], 'meta' => ['reachable' => true]]]];
+        $this->getJson("/api/servers/{$server->id}/reconnect")->assertOk();
+        $this->assertSame('1', $server->fresh()->agent_status);
+    }
+
+    public function test_the_administrator_sees_the_organizations(): void
+    {
+        $this->central = ['GET organizations' => [200, ['data' => [['id' => 12, 'name' => 'Acme']]]]];
+        $this->as($this->ann)->getJson('/api/admin/get-organizations')->assertStatus(403);
+        $this->as(User::factory()->create(['role' => 'administrator']))->getJson('/api/admin/get-organizations')->assertOk()->assertExactJson(['organizations' => [['id' => 12, 'name' => 'Acme']]]);
+    }
+}

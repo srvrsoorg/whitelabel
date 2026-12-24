@@ -1,0 +1,136 @@
+<?php
+
+namespace App\Services\Server;
+
+use App\Http\Utilities\Client;
+use App\Mail\Server\ServerCreated;
+use App\Models\Server\Server;
+use App\Services\Central\CentralApi;
+use App\Services\Central\CentralException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use RuntimeException;
+
+/**
+ * What a new server becomes: ready (and charged from then on) or failed. Only a server still being
+ * made can fail, and only when its creation failed: a ready one is never touched here, and neither
+ * is one ServerAvatar could not be asked about.
+ */
+class ServerCreation
+{
+    public function __construct(private readonly CentralApi $api, private readonly CentralServers $central) {}
+
+    /** Connected ('1') or once connected ('0'); everything else is a server being made, or failed. */
+    public static function isFinished(Server $server): bool
+    {
+        return in_array((string) $server->agent_status, ['1', '0'], true);
+    }
+
+    public static function hasFailed(Server $server): bool
+    {
+        return $server->agent_status === 'failed';
+    }
+
+    /**
+     * Asks ServerAvatar how far the server is and settles it when it is done.
+     *
+     * @return array{label: string, percentage: int}
+     *
+     * @throws CentralException it could not be asked: nothing changed
+     */
+    public function refresh(Server $server): array
+    {
+        if (self::isFinished($server)) {
+            return ['label' => 'Ready', 'percentage' => 100];
+        }
+        if (self::hasFailed($server) || ! $server->sa_id_updated) {
+            return ['label' => 'Creating Server', 'percentage' => 3];
+        }
+
+        $state = $this->api->server($this->central->idOf($server));
+        if (($state['status'] ?? null) === 'ready') {
+            $this->ready($server, $state);
+
+            return ['label' => 'Ready', 'percentage' => 100];
+        }
+        if (($state['status'] ?? null) === 'failed') {
+            $this->failed($server, $state['failure_message'] ?? 'The installation failed.');
+
+            return ['label' => 'Failed', 'percentage' => 100];
+        }
+
+        $step = (int) ($state['installation']['step'] ?? 0);
+        $total = (int) ($state['installation']['total'] ?? 0);
+
+        return [
+            'label' => $state['installation']['title'] ?? $state['status_label'] ?? 'Creating Server',
+            'percentage' => $total > 0 ? min(99, max(5, (int) round($step / $total * 100))) : 5,
+        ];
+    }
+
+    /** @param  array<string, mixed>  $state  ServerAvatar's server */
+    private function ready(Server $server, array $state): void
+    {
+        DB::transaction(function () use ($server, $state): void {
+            $fresh = Server::query()->lockForUpdate()->find($server->id);
+            // The page and the job may both see it ready: it is charged and announced once.
+            if ($fresh === null || self::isFinished($fresh)) {
+                return;
+            }
+
+            $fresh->update([
+                'agent_status' => '1',
+                'ssh_status' => '1',
+                'operating_system' => $state['os'] ?? $fresh->operating_system,
+                'hostname' => $state['hostname'] ?? $fresh->hostname,
+                'timezone' => $state['timezone'] ?? $fresh->timezone,
+                'country_code' => $state['country_code'] ?? $fresh->country_code,
+            ]);
+
+            if ($fresh->plan_id === null) {
+                // Its plan was removed for good meanwhile: the customer keeps the server, the administrator is told.
+                report(new RuntimeException("Server {$fresh->id} is ready without a plan, so it is not charged."));
+            } elseif (! $fresh->subscription()->exists()) {
+                $price = $fresh->metas()->where('name', 'monthly_price')->value('value') ?? $fresh->plan?->price_per_month;
+                $fresh->subscription()->create([
+                    'user_id' => $fresh->user_id,
+                    'plan_id' => $fresh->plan_id,
+                    'amount' => $price,
+                    'monthly_price' => $price,
+                ]);
+            }
+            $fresh->metas()->firstOrCreate(['name' => 'server_creation_mail_sent'], ['value' => true]);
+            $fresh->metas()->whereIn('name', ['install_command', 'monthly_price'])->delete();
+            DB::afterCommit(fn () => Mail::to($fresh->user)->queue((new ServerCreated($fresh))->onQueue('server')));
+        });
+        $server->refresh();
+    }
+
+    /**
+     * Gives back what was made: the machine at the provider and the unfinished server in ServerAvatar.
+     * The server stays in the customer's list, with the reason, until they remove it.
+     */
+    public function failed(Server $server, string $reason): void
+    {
+        $server->refresh();
+        if (self::isFinished($server) || self::hasFailed($server)) {
+            return;
+        }
+        $server->metas()->updateOrCreate(['name' => 'error_message'], ['value' => $reason]);
+        $server->metas()->where('name', 'install_command')->delete();
+        $server->update(['agent_status' => 'failed', 'ssh_status' => 'failed']);
+
+        if ($server->serverInstance) {
+            Client::deleteServerInstance($server->serverInstance);
+        }
+        if ($server->sa_id_updated && $server->sa_server_id) {
+            try {
+                $this->api->deleteServer((int) $server->sa_server_id, $server->ip);
+                $server->forceFill(['sa_server_id' => null, 'sa_id_updated' => false])->save();
+            } catch (CentralException $e) {
+                // Kept: removing the server from the list tries again.
+                report($e);
+            }
+        }
+    }
+}

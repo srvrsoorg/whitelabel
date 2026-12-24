@@ -4,6 +4,7 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use App\Models\{User, Ticket};
 use Storage;
 use App\Interfaces\TicketRepositoryInterface;
@@ -54,7 +55,7 @@ class TicketController extends Controller
         // Validate the request data
         $request->validate([
             'title' => 'required|string|max:255|regex:/^[a-zA-Z0-9\s]*$/',
-            'server_id' => 'nullable|integer',
+            'server_id' => ['nullable', 'integer', Rule::exists('servers', 'id')->where('user_id', auth()->id())->whereNull('deleted_at')],
             'department' => 'required|string|max:255',
             'description' => 'required|string',
             'attachment' => 'nullable|mimes:jpeg,jpg,png,webp|max:1024',

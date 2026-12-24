@@ -104,7 +104,7 @@
                           <span
                             :class="[
                                 'absolute inline-flex animate-ping h-full w-full rounded-full opacity-75',
-                                server.agent_status === '0'
+                                ['0', 'failed'].includes(server.agent_status)
                                 ? 'bg-red-500'
                                 : server.agent_status === '1'
                                 ? 'bg-green-500'
@@ -115,7 +115,7 @@
                         <i
                             :class="[
                             'relative fa-solid fa-circle text-[10px] capitalize',
-                            server.agent_status === '0'
+                            ['0', 'failed'].includes(server.agent_status)
                                 ? 'text-red-500'
                                 : server.agent_status === '1'
                                 ? 'text-green-500'
@@ -160,7 +160,7 @@
                     {{ server.name }}
                   </button>
                   <p
-                    v-else-if="server.agent_status == 0 || server.agent_status === 'failed'"
+                    v-else-if="server.agent_status === '0'"
                     class="-pl-[1px] truncate block text-[14px] font-medium"
                     v-tooltip="server.name"
                   >
@@ -301,9 +301,7 @@
               <div>
                 <button
                   :disabled="isProcessing"
-                  v-if="
-                    server.agent_status == 0 || server.agent_status === 'failed'
-                  "
+                  v-if="server.agent_status === '0'"
                   @click="reconnect(server.id)"
                   v-tooltip="'Reconnect'"
                 >
@@ -611,27 +609,8 @@ export default {
     redirectToHostingPanel(id) {
       this.$axios
         .get(`/servers/${id}/panel`)
-        .then((response) => {
-          const resellerDomain = window.location.origin;
-          const panelDomain = response.data.panelUser.domain;
-          const confirmationTimer = this.user.confirmation_timer;
-          if (response.data.agent_status === 1) {
-            window.open(
-              `http://${panelDomain}?confirmation_timer=${confirmationTimer}&source=reseller&reseller_domain=${encodeURIComponent(resellerDomain)}`,
-              "_blank"
-            );
-          } else {
-            window.open(
-              `http://${panelDomain}/host/login` +
-                `?key=${response.data.panelUser.key}` +
-                `&server=${id}` +
-                `&redirect=false` +
-                `&confirmation_timer=${confirmationTimer}` +
-                `&source=reseller` +
-                `&reseller_domain=${encodeURIComponent(resellerDomain)}`,
-              "_blank"
-            );
-          }
+        .then(({ data }) => {
+          window.open(data.url, "_blank");
         })
         .catch(({ response }) => {
           this.$toast.error(response.data.message);

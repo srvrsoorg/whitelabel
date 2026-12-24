@@ -10,6 +10,8 @@ use App\Http\Utilities\Client;
 use App\Http\Helper;
 use Exception;
 use App\Models\User;
+use App\Services\Central\CentralException;
+use App\Services\Server\ServerRemoval;
 
 class ServerController extends Controller
 {
@@ -102,7 +104,7 @@ class ServerController extends Controller
             $ip = $server->ip;
 
             // Deleting the server
-            Helper::handleServerDeletion($server, false);
+            app(ServerRemoval::class)->remove($server);
 
             // Store Admin Activity
             Helper::adminActivity(auth()->user(), 'Server', 'Delete', 'Server with IP (' . $ip . ') has been deleted.');
@@ -111,6 +113,8 @@ class ServerController extends Controller
             return response()->json([
                 "message" => "Server deleted successfully."
             ],200);
+        } catch (CentralException $e) {
+            return response()->json(['message' => $e->getMessage()], 500);
         } catch (\Exception $e) {
             // Log the exception and return JSON response with error message
             report($e);

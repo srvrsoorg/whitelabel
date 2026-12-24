@@ -2,28 +2,30 @@
 
 namespace App\Rules;
 
+use App\Models\Server\Server;
+use App\Services\Central\CentralApi;
+use App\Services\Central\CentralException;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
-use App\Http\Utilities\Client;
-use App\Models\Admin\SiteSetting;
 
+/**
+ * A name no server of the reseller has. All customers' servers count: ServerAvatar gives a second
+ * request for a name being made the first one's server.
+ */
 class ServerNameRule implements ValidationRule
 {
-    /**
-     * Run the validation rule.
-     *
-     * @param  \Closure(string): \Illuminate\Translation\PotentiallyTranslatedString  $fail
-     */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if(auth()->user()->servers()->where('name', $value)->exists()){
+        if (Server::query()->where('name', $value)->exists()) {
             $fail('The :attribute already exists.');
+
+            return;
         }
-        
-        $organizationId = SiteSetting::value('sa_org_id');
-        $validateServerName = Client::serveravatar("self-hosted/organizations/{$organizationId}/validate-server-name", 'POST', ['name' => $value]);
-        if(isset($validateServerName['error'])) {
-            $fail($validateServerName['message']);
+
+        try {
+            app(CentralApi::class)->checkName((string) $value);
+        } catch (CentralException $e) {
+            $fail($e->getMessage());
         }
     }
 }

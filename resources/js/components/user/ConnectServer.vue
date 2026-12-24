@@ -337,96 +337,6 @@
           class="error_message text-red-500 text-xs"
         ></small>
 
-        <div class="my-5">
-          <div
-            v-if="server.web_server !== 'mern'"
-            class="2xl:cols-sapn-12 xl:col-span-8 md:col-span-7 sm:col-span-8 col-span-12"
-          >
-            <div
-              class="sm:items-center items-center gap-5 bg-gray-50 p-4 rounded-md border border-primary shadow-sm"
-            >
-              <div class="flex items-center justify-between">
-                <label
-                  class="font-medium text-nowrap text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
-                  >Install Node.js</label
-                >
-                <Switch
-                  v-model="server.nodejs"
-                  :class="[
-                    server.nodejs
-                      ? isLightColor
-                        ? 'bg-custom-700'
-                        : 'bg-custom-500'
-                      : 'bg-gray-200',
-                    'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-0',
-                  ]"
-                >
-                  <span class="sr-only">Use setting</span>
-                  <span
-                    aria-hidden="true"
-                    :class="[
-                      server.nodejs ? 'translate-x-5' : 'translate-x-0',
-                      'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out',
-                    ]"
-                  />
-                </Switch>
-              </div>
-              <p class="text-gray-500 text-sm md:mt-1 md:w-[85%] mt-3">
-                When you activate the toggle button, it will automatically
-                handle the installation of Node on your server, simplifying the
-                setup process.
-              </p>
-            </div>
-            <small
-              id="nodejs_message"
-              class="error_message text-red-500 text-xs"
-            ></small>
-          </div>
-          <div
-            v-else
-            class="2xl:cols-sapn-12 xl:col-span-8 md:col-span-7 sm:col-span-8 col-span-12"
-          >
-            <div
-              class="sm:items-center items-center gap-5 bg-gray-50 p-4 rounded-md border border-primary shadow-sm"
-            >
-              <div class="flex items-center justify-between">
-                <label
-                  class="font-medium text-nowrap text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
-                  >Install Yarn</label
-                >
-                <Switch
-                  v-model="server.yarn"
-                  :class="[
-                    server.yarn
-                      ? isLightColor
-                        ? 'bg-custom-700'
-                        : 'bg-custom-500'
-                      : 'bg-gray-200',
-                    'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-0',
-                  ]"
-                >
-                  <span class="sr-only">Use setting</span>
-                  <span
-                    aria-hidden="true"
-                    :class="[
-                      server.yarn ? 'translate-x-5' : 'translate-x-0',
-                      'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out',
-                    ]"
-                  />
-                </Switch>
-              </div>
-              <p class="text-gray-500 text-sm md:mt-1 md:w-[85%] mt-3">
-                When you activate the toggle button, it will automatically
-                handle the installation of Yarn on your server, simplifying the
-                setup process.
-              </p>
-            </div>
-            <small
-              id="yarn_message"
-              class="error_message text-red-500 text-xs"
-            ></small>
-          </div>
-        </div>
       </div>
     </div>
     <div
@@ -505,81 +415,6 @@
         </RadioGroup>
         <small
           id="version_message"
-          class="text-red-500 error_message text-xs"
-        ></small>
-      </div>
-    </div>
-    <div
-      class="relative my-5"
-      v-if="server.provider && providerList.length > 0"
-    >
-      <div
-        class="absolute bg-gray-200 left-2 top-5 h-full w-[1px]"
-        aria-hidden="true"
-      ></div>
-      <span
-        :class="[
-          isLightColor ? 'text-custom-700' : 'text-custom-500',
-          ' z-10 justify-center  pl-[3px]   rounded-full tabular-nums',
-        ]"
-      >
-        <i class="fa-solid fa-circle text-[10px]"></i>
-      </span>
-      <div class="pl-8 -mt-5" v-if="server.provider && providerList.length > 0">
-        <h1 class="font-medium">Database</h1>
-        <RadioGroup v-model="server.database_type">
-          <div
-            class="mt-5 grid sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 grid-cols-1 gap-5"
-          >
-            <RadioGroupOption
-              as="template"
-              v-for="data in database"
-              :key="data.id"
-              :value="data.value"
-              v-slot="{ active, checked }"
-              :disabled="showDb(data.value)"
-            >
-              <div
-                :class="[
-                  active || checked
-                    ? isLightColor
-                      ? 'border-custom-700'
-                      : 'border-custom-500'
-                    : '',
-                  'relative flex gap-2  overflow-hidden rounded-lg border ',
-                  showDb(data.value)
-                    ? 'cursor-not-allowed opacity-50'
-                    : 'cursor-pointer',
-                ]"
-              >
-                <div
-                  :class="` absolute top-1 right-1  flex items-center p-1 justify-center ${
-                    checked
-                      ? isLightColor
-                        ? 'text-custom-700'
-                        : 'text-custom-500'
-                      : ' text-gray-400'
-                  }`"
-                >
-                  <span class="material-symbols-outlined text-[18px]">
-                    {{
-                      checked
-                        ? "radio_button_checked"
-                        : "radio_button_unchecked"
-                    }}
-                  </span>
-                </div>
-                <RadioGroupLabel as="span" class="flex justify-center w-full">
-                  <div class="flex justify-center items-center gap-4 p-4">
-                    <img :src="data.img" alt="" :class="data.classes" />
-                  </div>
-                </RadioGroupLabel>
-              </div>
-            </RadioGroupOption>
-          </div>
-        </RadioGroup>
-        <small
-          id="database_type_message"
           class="text-red-500 error_message text-xs"
         ></small>
       </div>
@@ -1041,10 +876,8 @@ export default {
         provider: '',
         region: null,
         plan: null,
-        database_type: "mysql",
         web_server: "apache2",
         sizeSlug: "",
-        nodejs: false,
         price: "",
         name: "",
         availabilityZone: "",
@@ -1094,6 +927,7 @@ export default {
       selectVersion: [
         { title: "Ubuntu 22.04", value: "22" },
         { title: "Ubuntu 24.04", value: "24" },
+        { title: "Ubuntu 26.04", value: "26" },
       ],
       services: [
         {
@@ -1121,29 +955,6 @@ export default {
           value: "mern",
         },
       ],
-      database: [
-        {
-          id: 1,
-          title: "MySQL",
-          value: "mysql",
-          img: "/service/mysql.webp",
-          classes: "w-16 h-12",
-        },
-        {
-          id: 2,
-          title: "MariaDB",
-          value: "mariadb",
-          img: "/service/mariadb-logo.png",
-          classes: " h-8",
-        },
-        {
-          id: 3,
-          title: "MongoDB",
-          value: "mongodb",
-          img: "/service/mongo.png",
-          classes: "h-8",
-        },
-      ],
     };
   },
 
@@ -1158,25 +969,9 @@ export default {
         this.server.price = list[0].price;
       }
     },
-    "server.web_server": {
-      handler(val) {
-        if(val == 'mern'){
-            this.server.database_type = 'mongodb'
-            this.server.nodejs = true
-        }else {
-            this.server.database_type = 'mysql'
-            this.server.yarn = false
-            this.server.nodejs = false
-        }
-      },
-    },
-
     "server.provider"(Val) {
         this.server.web_server = 'apache2';
-        this.server.database_type = 'mysql';
         this.server.version = '24';
-        this.server.nodejs = false;
-        this.server.yarn = false;
         this.server.region = null;
         this.server.plan = null;
         this.server.sizeSlug = '';
@@ -1240,22 +1035,6 @@ export default {
         }
       } else {
         this.thead = this.thead.filter((column) => column.title !== "Name");
-      }
-    },
-    showDb(provider) {
-      if (this.server.web_server != "") {
-        if (
-          (provider == "mysql" || provider == "mariadb") &&
-          this.server.web_server == "mern"
-        ) {
-          return true;
-        } else if (provider == "mongodb" && this.server.web_server !== "mern") {
-          return true;
-        } else {
-          return false;
-        }
-      } else {
-        return false;
       }
     },
     SelectPalnRow(list) {

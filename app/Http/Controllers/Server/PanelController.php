@@ -3,56 +3,33 @@
 namespace App\Http\Controllers\Server;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Http\Utilities\Client;
 use App\Models\Server\Server;
-use Carbon\Carbon;
+use App\Services\Central\CentralApi;
+use App\Services\Central\CentralException;
+use App\Services\Server\CentralServers;
+use App\Services\Server\ServerCreation;
 
+/** Opens a customer's own server: a one-time address that signs in to its panel. */
 class PanelController extends Controller
 {
-    /**
-     * Constructor to apply middleware for verifying server ownership
-     */
     public function __construct()
     {
         $this->middleware('verifyOwnership');
     }
 
-    /**
-     * Display the server access panel details for the authenticated user.
-     *
-     * @param Server $server The server instance
-     * @return \Illuminate\Http\JsonResponse
-     */
-    public function index(Server $server) {
+    public function index(Server $server, CentralApi $api, CentralServers $central)
+    {
+        if ($server->creditReminder && $server->creditReminder->due_at < today()) {
+            return response()->json(['message' => 'You cannot access this server during the retention period!'], 500);
+        }
+        if (! ServerCreation::isFinished($server)) {
+            return response()->json(['message' => 'This server is not ready yet.'], 409);
+        }
+
         try {
-            // Get the authenticated user
-            $authenticatedUser = auth()->user();
-
-            if($server->creditReminder && $server->creditReminder->due_at < today()){
-                return response()->json([
-                    "message" => "You cannot access this server during the retention period!"
-                ],500);
-            }
-
-            // Fetch the panel user details from the ServerAvatar API
-            $panelUserDetails = Client::serveravatar("organizations/{$server->sa_org_id}/servers/{$server->sa_server_id}/hosting-user", 'GET');
-
-            if(isset($panelUserDetails['error'])){
-                return response()->json([
-                    "message" => $panelUserDetails['message'],
-                ],500);
-            }
-
-            // Return the panel user details as a JSON response
-            return response()->json(["panelUser" => $panelUserDetails]);
-
-        } catch(\Exception $exception) {
-            // Log the exception for debugging
-            report($exception);
-            
-            // Return a JSON response with an error message
-            return response()->json(['message' => "Error occurred while fetching access panel details! Please try again later."], 500);
+            return response()->json(['url' => $api->loginLink($central->idOf($server))])->header('Cache-Control', 'no-store, private');
+        } catch (CentralException $e) {
+            return response()->json(['message' => $e->getMessage()], 500);
         }
     }
 }

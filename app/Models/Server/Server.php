@@ -10,6 +10,7 @@ use App\Models\Server\{ServerInstance, Subscription, Meta};
 use App\Models\Admin\Configuration\{CloudProvider, Plan};
 use App\Models\User\{UsageSummary, CreditReminder};
 use App\Traits\DateTime;
+use Database\Factories\ServerFactory;
 
 class Server extends Model
 {
@@ -59,6 +60,16 @@ class Server extends Model
         'nodejs',
         'yarn',
     ];
+
+    protected static function newFactory(): ServerFactory
+    {
+        return ServerFactory::new();
+    }
+
+    /** Saved by older versions; v8 never gets or shows a server's passwords. */
+    protected $hidden = ['username', 'password', 'database_username', 'database_password', 'redis_password'];
+
+    protected $casts = ['sa_id_updated' => 'boolean'];
 
     /**
      * Get the user who owns the server.

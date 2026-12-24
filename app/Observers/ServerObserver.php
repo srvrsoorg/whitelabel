@@ -35,7 +35,8 @@ class ServerObserver
     public function updated(Server $server): void
     {
         $user = $server->user;
-        if($server->agent_status == 'finalizing') {
+        // Its first time ready: ServerCreation notes that right after.
+        if ($server->wasChanged('agent_status') && $server->agent_status === '1' && ! $server->server_creation_mail) {
             $this->webhookService->send('Server', 'Created', [
                 'user' => [
                     'user_id' => $user?->id,

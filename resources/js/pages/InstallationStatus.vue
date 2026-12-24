@@ -183,6 +183,7 @@ export default {
           }
 
           if (data.response && data.response.status === "completed") {
+            clearInterval(this.statusTimer);
             this.redirectToHostingPanel();
             this.$router.push({
               name: "dashboard",
@@ -215,15 +216,8 @@ export default {
     redirectToHostingPanel() {
       this.$axios
         .get(`/servers/${this.$route.params.server}/panel`)
-        .then((response) => {
-          if (response.data.agent_status === 1) {
-            window.open(`http://${response.data.panelUser.domain}`, "_blank");
-          } else {
-            window.open(
-              `http://${response.data.panelUser.domain}/host/login?key=${response.data.panelUser.key}&server=${this.$route.params.server}&redirect=false`,
-              "_blank"
-            );
-          }
+        .then(({ data }) => {
+          window.open(data.url, "_blank");
         })
         .catch(({ response }) => {
           this.$toast.error(response.data.message);

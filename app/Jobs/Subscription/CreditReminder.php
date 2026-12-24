@@ -13,6 +13,8 @@ use App\Mail\User\CreditReminder\CreditReminder as CreditReminderMail;
 use App\Mail\User\CreditReminder\{SecondCreditReminderMail, ServerDeletionMail};
 use Carbon\Carbon;
 use App\Http\Helper;
+use App\Services\Central\CentralException;
+use App\Services\Server\ServerRemoval;
 
 class CreditReminder implements ShouldQueue
 {
@@ -101,7 +103,12 @@ class CreditReminder implements ShouldQueue
                     }
 
                     foreach ($creditReminders as $creditReminder) {
-                       Helper::handleServerDeletion($creditReminder->server, false);
+                        try {
+                            app(ServerRemoval::class)->remove($creditReminder->server);
+                        } catch (CentralException $e) {
+                            // Not deleted: tomorrow's run tries again. The other servers go on.
+                            report($e);
+                        }
                     }
                 }
             }

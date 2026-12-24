@@ -5,24 +5,29 @@ namespace App\Http\Controllers\Server;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Admin\Configuration\CloudProvider;
-use App\Models\Admin\{SiteSetting, BillingDetail};
+use App\Models\Admin\BillingDetail;
 use App\Models\Server\Server;
 use App\Enums\CloudProvider as CloudProviderEnum;
 use App\Jobs\Server\InstanceDetail;
 use App\Http\Utilities\Client;
 use App\Http\Helper;
-use App\Rules\{MernDatabaseTypeRule, MernNodejsRule, ServerNameRule};
+use App\Rules\ServerNameRule;
+use App\Services\Central\CentralApi;
+use App\Services\Central\CentralException;
+use App\Services\Server\CentralServers;
+use App\Services\Server\ServerCreation;
+use App\Services\Server\ServerRemoval;
 use App\Interfaces\Server\ServerRepositoryInterface;
 use Exception, Storage;
 
 class ServerController extends Controller
 {
     // Server provider ubuntu version
-    private $lightsailUbuntuVersion = ["20" => 'ubuntu_20_04', "22" => 'ubuntu_22_04', "24" => 'ubuntu_24_04'];
-    private $digitalOceanUbuntuVersion = ["20" => 'ubuntu-20-04-x64', "22" => 'ubuntu-22-04-x64',  "24" => 'ubuntu-24-04-x64'];
-    private $vultrUbuntuVersion = ["20" => 387, "22" => 1743, "24" => 2284];
-    private $linodeUbuntuVersion = ["20" => 'linode/ubuntu20.04', "22" => 'linode/ubuntu22.04', "24" => 'linode/ubuntu24.04'];
-    private $hetznerUbuntuVersion = ["20" => 'ubuntu-20.04', "22" => 'ubuntu-22.04', "24" => 'ubuntu-24.04'];
+    private $lightsailUbuntuVersion = ["22" => 'ubuntu_22_04', "24" => 'ubuntu_24_04', "26" => 'ubuntu_26_04'];
+    private $digitalOceanUbuntuVersion = ["22" => 'ubuntu-22-04-x64',  "24" => 'ubuntu-24-04-x64', "26" => 'ubuntu-26-04-x64'];
+    private $vultrUbuntuVersion = ["22" => 1743, "24" => 2284, "26" => null];
+    private $linodeUbuntuVersion = ["22" => 'linode/ubuntu22.04', "24" => 'linode/ubuntu24.04', "26" => 'linode/ubuntu26.04'];
+    private $hetznerUbuntuVersion = ["22" => 'ubuntu-22.04', "24" => 'ubuntu-24.04', "26" => 'ubuntu-26.04'];
 
     private $serverRepository;
 
@@ -180,11 +185,11 @@ class ServerController extends Controller
                 "web_server" => $request->web_server,
                 "version" => $requestedVersion.".04",
                 "key" => Helper::generateUniqueToken(32,'servers','key'),
-                "nodejs" => $request->nodejs,
-                "yarn" => $request->yarn?$request->yarn:0,
-                "database_type" => $request->database_type,
-                "php_cli_version" => "8.2"
+                // Chosen on the server itself in v8.
+                "database_type" => "",
             ]);
+            // What the customer agreed to pay, kept until the server is ready and charged.
+            $server->metas()->create(['name' => 'monthly_price', 'value' => $plan->price_per_month]);
 
             // Determine the delay time in seconds based on the cloud provider
             if($cloudProvider->provider == CloudProviderEnum::VULTR()) {
@@ -194,7 +199,7 @@ class ServerController extends Controller
             }
 
             //job for server instance setup
-            InstanceDetail::dispatch($server, $plan)->onQueue('instanceDetail')->delay(now()->addSeconds($delayTime));
+            InstanceDetail::dispatch($server)->onQueue('instanceDetail')->delay(now()->addSeconds($delayTime));
 
             // Create activity
             Helper::createActivity(auth()->user(), 'Server', 'Create', 'Server ' . $server->name . ' has been created.');
@@ -227,12 +232,9 @@ class ServerController extends Controller
         // Validate request data
         $request->validate([
             "provider" => ["required", "in:" . implode(",", $providers)],
-            "version" => "required|in:20,22,24",
+            "version" => "required|in:22,24,26",
             "name" => ['required', 'string', 'regex:/^[a-zA-Z0-9](?!.*--)(?!.*\.\.)[a-zA-Z0-9-\.]*$/', 'max:55', new ServerNameRule],
             "web_server" => "required|in:apache2,nginx,openlitespeed,mern",
-            "database_type" => ['required', 'in:mysql,mariadb,mongodb', new MernDatabaseTypeRule],
-            "nodejs" => ['required','boolean', new MernNodejsRule],
-            "yarn" => "nullable|boolean",
             "region" => "required|string",
             "availabilityZone" => "nullable|required_if:provider,lightsail|string",
             "sizeSlug" => "required",
@@ -269,7 +271,6 @@ class ServerController extends Controller
 
         $missingAmount = $plan->price_per_month - $user->credits;
         if($user->credits < $plan->price_per_month) {
-            \Log::info(" udjash");
             return ['success' => false, 'message' => 'The credits are insufficient. Please add $' . round($missingAmount) . ' to the credits before creating a server!', 'status' => 500];
         }
 
@@ -685,6 +686,13 @@ class ServerController extends Controller
 
         // Create instance in Vultr
         try {
+            // Vultr numbers its systems: one not known here is found by its name.
+            if ($request->version === null) {
+                $systems = json_decode((string) Client::vultr('os?per_page=500', 'GET', $cloudProvider->access_key), true)['os'] ?? [];
+                $request->version = collect($systems)->first(fn ($os) => str_starts_with($os['name'] ?? '', 'Ubuntu 26.04') && ($os['arch'] ?? '') === 'x64')['id']
+                    ?? throw new \Exception('Vultr does not offer Ubuntu 26.04 yet. Please choose another version.');
+            }
+
             $requestData = [
                 'hostname' => $instanceName,
                 'region' => $request->region,
@@ -752,13 +760,15 @@ class ServerController extends Controller
             $ip = $server->ip;
 
             // Deleting the server
-            Helper::handleServerDeletion($server, false);
+            app(ServerRemoval::class)->remove($server);
 
             // Create activity
             Helper::createActivity($user, 'Server', 'Delete', 'Server (' . $ip . ') has been deleted.');
             
             // Return a success response
             return response()->json(['message' => 'Server deleted successfully.'], 200);
+        } catch (CentralException $e) {
+            return response()->json(['message' => $e->getMessage()], 500);
         } catch (Exception $e) {
             // Log the exception
             report($e);
@@ -768,149 +778,46 @@ class ServerController extends Controller
         }
     }
 
-    /**
-     * Reconnect the specified server.
-     *
-     * @param  \App\Models\Server\Server  $server
-     * @return \Illuminate\Http\JsonResponse
-     */
-    public function serverReconnect(Server $server)
+    /** Asks a disconnected server again. */
+    public function serverReconnect(Server $server, CentralApi $api, CentralServers $central)
+    {
+        if (! ServerCreation::isFinished($server)) {
+            return response()->json(['message' => 'You cannot reconnect server!'], 500);
+        }
+
+        try {
+            if (! $api->isReachable($central->idOf($server))) {
+                return response()->json(['message' => 'The server does not answer. Please check that it is running.'], 500);
+            }
+        } catch (CentralException $e) {
+            return response()->json(['message' => $e->getMessage()], 500);
+        }
+        $server->update(['agent_status' => '1']);
+
+        return response()->json(['message' => 'Server reconnected successfully.'], 200);
+    }
+
+    /** How far a new server is; its page asks every few seconds. Never deletes anything. */
+    public function serverUpdate(Server $server, ServerCreation $creation)
     {
         try {
-
-            if(!$server->sa_server_id && in_array($server->agent_status, [0, 'failed'])) {
-                return response()->json(['message' => 'Server creation failed, Please try again!'], 500);
-            }
-
-            if (!in_array($server->agent_status, [0, 'failed'])) {
-                return response()->json(['message' => 'You cannot reconnect server!'], 500);
-            }
-
-            // Attempt to reconnect the server
-            $response = Client::serveravatar("organizations/{$server->sa_org_id}/servers/{$server->sa_server_id}/reconnect", 'GET');
-
-            // Handle any errors from the response
-            if (isset($response['error'])) {
-                return response()->json(['message' => $response['message']], 500);
-            }
-
-            // Update server status to indicate successful reconnection
-            $server->update(['agent_status' => 1]);
-
-            return response()->json(['message' => 'Server reconnected successfully.'], 200);
-        } catch (\Exception $e) {
-            report($e);
-            return response()->json(['message' => 'Something went really wrong!'], 500);
+            $progress = $creation->refresh($server);
+        } catch (CentralException $e) {
+            // The installation goes on; only the question failed.
+            $progress = ['label' => 'Waiting for ServerAvatar', 'percentage' => 5];
         }
-    }
+        $server->refresh();
+        $failed = ServerCreation::hasFailed($server);
 
-    /**
-     * Update the specified server status.
-     *
-     * @param  \App\Models\Server\Server  $server
-     * @return \Illuminate\Http\JsonResponse
-     */
-
-    public function serverUpdate(Server $server)
-    {
-        try {
-
-            // Check if the agent status is 'failed'
-            if (in_array($server->agent_status, [0, 'failed'])) {
-                Helper::handleServerDeletion($server);
-                return response()->json(['message' => 'Server creation failed, Please try again!'], 500);
-            }
-
-            // Check if the error message
-            $errorMessage = $server->metas()->where('name', 'error_message')->value('value');
-            if($errorMessage) {
-                Helper::handleServerDeletion($server);
-                return response()->json(['message' => $errorMessage], 500);
-            }
-
-            // Check if the server has an associated server ID
-            if (!$server->sa_server_id) {
-                return response()->json(['response' => null], 200);
-            }
-
-            // Fetch server status from the client
-            $response = Client::serveravatar("organizations/{$server->sa_org_id}/servers/{$server->sa_server_id}/status", 'GET');
-
-            // Handle errors from the response
-            if (isset($response['error'])) {
-                Helper::handleServerDeletion($server);
-                return response()->json(['message' => $response['message']], 500);
-            }
-
-            // Update server details if the agent status is not 1
-            if ($response && $server->agent_status != 1) {
-                $this->updateServerDetails($server, $response['server']);
-
-                // Check if the agent status is 'failed'
-                if (in_array($response['server']['agent_status'], [0, 'failed'])) {
-                    $server->update(['agent_status' => 'failed' , 'ssh_status' => 'failed']);
-                    Helper::handleServerDeletion($server);
-                    return response()->json(['message' => 'Server creation failed, Please try again!'], 500);
-                }
-            }
-
-            // Update server credentials if agent_status or ssh_status is 1
-            if ($response && $response['server']['agent_status'] == 1) {
-                $serverDetail = Client::serveravatar("self-hosted/servers/{$server->sa_server_id}", 'GET');
-                $this->updateServerCredentials($server, $serverDetail['server']);
-            }
-
-            // Set Current Server Provider
-            if(isset($response['server']['provider_name'])) {
-                $response['server']['provider_name'] = $server->provider_name;
-            }
-
-            // Return the response in JSON format
-            return response()->json(['response' => $response], 200);
-
-        } catch (\Exception $e) {
-            report($e);
-            Helper::handleServerDeletion($server);
-            return response()->json(['message' => 'Server creation failed, Please try again!'], 500);
-        }
-    }
-
-    /**
-     * Update the details of the specified server.
-     *
-     * @param  \App\Models\Server\Server  $server
-     * @param  array  $serverData
-     * @return void
-     */
-    private function updateServerDetails(Server $server, array $serverData)
-    {
-        $server->fill([
-            'agent_version' => $serverData['agent_version'],
-            'agent_status' => $serverData['agent_status'],
-            'ssh_status' => $serverData['ssh_status'],
-            'php_cli_version' => $serverData['php_cli_version'],
-            'operating_system' => $serverData['operating_system'],
-            'hostname' => $serverData['hostname'],
-            'timezone' => $serverData['timezone'],
-            'country_code' => $serverData['country_code'],
-        ])->save();
-    }
-
-    /**
-     * Update the server's credentials with the provided details.
-     *
-     * @param  \App\Models\Server\Server  $server
-     * @param  array  $serverDetail
-     * @return void
-     */
-    private function updateServerCredentials(Server $server, array $serverDetail)
-    {
-        $server->fill([
-            'username' => $serverDetail['username'],
-            'password' => $serverDetail['password'],
-            'database_username' => $serverDetail['database_username'],
-            'database_password' => $serverDetail['database_password'],
-            'redis_password' => $serverDetail['redis_password'],
-        ])->save();
+        return response()->json(['response' => [
+            'status' => match (true) {
+                $failed => 'failed',
+                ServerCreation::isFinished($server) => 'completed',
+                default => 'installing',
+            },
+            'label' => $failed ? ($server->metas()->where('name', 'error_message')->value('value') ?? 'The server could not be created.') : $progress['label'],
+            'configurationInPercentage' => $progress['percentage'],
+            'server' => $server->only(['id', 'name', 'ip', 'provider_name', 'version', 'web_server', 'agent_status']),
+        ]]);
     }
 }

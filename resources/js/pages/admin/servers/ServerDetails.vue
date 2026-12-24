@@ -215,7 +215,7 @@
       </div>
     </div>
     <div class="grid xl:grid-cols-3 grid-cols-1 xl:gap-5 my-5">
-      <div class="border border-primary p-5 py-4 rounded-md col-span-2">
+      <div class="border border-primary p-5 py-4 rounded-md col-span-3">
         <div class="sm:flex justify-between gap-5">
           <div class="">
             <p class="text-lg font-medium">Plan & Pricing Details</p>
@@ -276,98 +276,6 @@
               }}
             </p>
           </div>
-        </div>
-      </div>
-      <div
-        class="border border-primary p-5 py-4 rounded-md col-span-1 my-5 xl:my-0 text-tiny"
-      >
-        <div class="flex justify-between items-center mb-4">
-          <p>Username</p>
-          <button
-            @click="copyToClipboard(serverDetails.username)"
-            :disabled="!serverDetails.username"
-            class="border border-primary rounded px-1 flex justify-center items-center p-1 disabled:opacity-50"
-          >
-            <span
-              :class="[
-                'material-symbols-outlined text-blue-500 text-[18px]',
-              ]"
-              >content_copy
-            </span>
-          </button>
-        </div>
-        <div class="flex justify-between items-center mb-4">
-          <p>Password</p>
-          <button
-            @click="copyToClipboard(serverDetails.password)"
-            :disabled="!serverDetails.password"
-            class="border border-primary rounded px-1 flex justify-center items-center p-1 disabled:opacity-50"
-          >
-            <span
-              :class="[
-                'material-symbols-outlined text-blue-500 text-[18px]',
-              ]"
-              >content_copy
-            </span>
-          </button>
-        </div>
-        <div class="flex justify-between items-center mb-4">
-          <p>Database Username</p>
-          <button
-            @click="copyToClipboard(serverDetails.database_username)"
-            :disabled="!serverDetails.database_username"
-            class="border border-primary rounded px-1 flex justify-center items-center p-1 disabled:opacity-50"
-          >
-            <span
-              :class="[
-                'material-symbols-outlined text-blue-500 text-[18px]',
-              ]"
-              >content_copy
-            </span>
-          </button>
-        </div>
-        <div class="flex justify-between items-center mb-4">
-          <p>Database Password</p>
-          <button
-            @click="copyToClipboard(serverDetails.database_password)"
-            :disabled="!serverDetails.database_password"
-            class="border border-primary rounded px-1 flex justify-center items-center p-1 disabled:opacity-50"
-          >
-            <span
-              :class="[
-                'material-symbols-outlined text-blue-500 text-[18px]',
-              ]"
-              >content_copy
-            </span>
-          </button>
-        </div>
-
-        <div class="flex justify-between items-center mb-4">
-          <p>Redis Password</p>
-          <button
-            @click="copyToClipboard(serverDetails.redis_password)"
-            :disabled="!serverDetails.redis_password"
-            class="border border-primary rounded px-1 flex justify-center items-center p-1 disabled:opacity-50"
-          >
-            <span
-              :class="[
-                'material-symbols-outlined text-blue-500 text-[18px]',
-              ]"
-              >content_copy
-            </span>
-          </button>
-        </div>
-        <div class="flex justify-between items-center">
-          <p>SSH Login</p>
-          <button
-            @click="copyToClipboard(sshLoginCommand)"
-            :disabled="serverDetails.agent_status!=='1'"
-            class="border border-primary rounded px-1 flex justify-center items-center p-1 disabled:opacity-50"
-          >
-            <span class="material-symbols-outlined text-blue-500 text-[18px]">
-              content_copy
-            </span>
-          </button>
         </div>
       </div>
     </div>
@@ -455,11 +363,6 @@ export default {
   },
   mounted() {
     this.fetchServerDetails();
-  },
-  computed:{
-    sshLoginCommand(){
-      return `ssh ${this.serverDetails.username}@${this.serverDetails.ip} -p ${this.serverDetails.ssh_port}`
-    }
   },
   methods: {
     openUpdatePlanModal() {

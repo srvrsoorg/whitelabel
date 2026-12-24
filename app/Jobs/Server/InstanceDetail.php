@@ -8,45 +8,49 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use App\Models\Server\Server;
-use App\Models\Admin\Configuration\Plan;
-use App\Models\Admin\SiteSetting;
 use App\Enums\CloudProvider as CloudProviderEnum;
-use App\Jobs\Server\InstanceInstall;
-use App\Jobs\HostingUserDetail;
 use App\Http\Utilities\Client;
-use App\Http\Helper;
+use App\Services\Central\CentralApi;
+use App\Services\Central\CentralException;
+use App\Services\Server\CentralServers;
+use App\Services\Server\ServerCreation;
 use Aws\Exception\AwsException;
 
 class InstanceDetail implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    protected $server, $plan;
+    /** The web server chosen here => ServerAvatar's stack. */
+    public const STACKS = ['nginx' => 'lemp', 'apache2' => 'lamp', 'openlitespeed' => 'ols', 'mern' => 'mern'];
+
+    public int $tries = 10;
+
+    protected $server;
+
     /**
      * Create a new job instance.
      */
-    public function __construct(Server $server, Plan $plan)
+    public function __construct(Server $server)
     {
         $this->server = $server;
-        $this->plan = $plan;
     }
 
     /**
      * Execute the job.
      */
-    public function handle(): void
+    public function handle(CentralApi $api, CentralServers $central, ServerCreation $creation): void
     {
         $server = $this->server;
-        $serverInstance = $server->serverInstance;
-        $cloudProvider = $serverInstance->cloudProvider;
-        if(!$cloudProvider) {
-            $this->fail("Cloud provider not found for server ID {$server->id}.");
+        // Already in ServerAvatar, or ended: a second run makes nothing twice.
+        if ($server->sa_id_updated || ServerCreation::isFinished($server) || ServerCreation::hasFailed($server)) {
+            return;
         }
-        
-        $plan = $this->plan;
-        $organizationId = SiteSetting::value('sa_org_id');
-        if(!$cloudProvider) {
-            $this->fail("Cloud platform not found.");
+        $serverInstance = $server->serverInstance;
+        $cloudProvider = $serverInstance?->cloudProvider;
+        if (! $cloudProvider) {
+            $creation->failed($server, 'The cloud provider of this server is gone.');
+
+            return;
         }
 
         try {
@@ -76,27 +80,13 @@ class InstanceDetail implements ShouldQueue
                         ]
                     ]);
                 } catch (AwsException $aws) {
-                    $server->metas()->updateOrCreate(['name' => 'error_message'], ['value' => $aws->getAwsErrorMessage()]);
-
-                    $server->ssh_status = 'failed';
-                    $server->agent_status = 'failed';
-                    $server->save();
-
-                    Client::deleteServerInstance($serverInstance);
-                    $this->fail("Something went really wrong while creating server instance.");
+                    throw new \RuntimeException($aws->getAwsErrorMessage());
                 }
             } else if($cloudProvider->provider == CloudProviderEnum::DIGITALOCEAN()) {
                 $dropletDetail = Client::digitalOcean("droplets/{$serverInstance->instance_id}", "GET", $cloudProvider->access_key);
 
                 if(isset($dropletDetail['error'])) {
-                    $server->metas()->updateOrCreate(['name' => 'error_message'], ['value' => $dropletDetail['message']]);
-
-                    $server->ssh_status = 'failed';
-                    $server->agent_status = 'failed';
-                    $server->save();
-
-                    Client::deleteServerInstance($serverInstance);
-                    $this->fail("Something went really wrong while creating server instance.");
+                    throw new \RuntimeException($dropletDetail['message'] ?? 'The cloud provider did not give the details of the new server.');
                 }
 
                 $dropletDetail = json_decode($dropletDetail);
@@ -108,14 +98,7 @@ class InstanceDetail implements ShouldQueue
                 $instanceDetail = Client::vultr("instances/{$serverInstance->instance_id}", "GET", $cloudProvider->access_key);
 
                 if(isset($instanceDetail['error'])) {
-                    $server->metas()->updateOrCreate(['name' => 'error_message'], ['value' => $instanceDetail['message']]);
-
-                    $server->ssh_status = 'failed';
-                    $server->agent_status = 'failed';
-                    $server->save();
-
-                    Client::deleteServerInstance($serverInstance);
-                    $this->fail("Something went really wrong while creating server instance.");
+                    throw new \RuntimeException($instanceDetail['message'] ?? 'The cloud provider did not give the details of the new server.');
                 }
 
                 $instanceDetail = json_decode($instanceDetail);
@@ -127,14 +110,7 @@ class InstanceDetail implements ShouldQueue
                 $instanceDetail = Client::linode("linode/instances/{$serverInstance->instance_id}", "GET", $cloudProvider->access_key);
 
                 if(isset($instanceDetail['error'])) {
-                    $server->metas()->updateOrCreate(['name' => 'error_message'], ['value' => $instanceDetail['message']]);
-
-                    $server->ssh_status = 'failed';
-                    $server->agent_status = 'failed';
-                    $server->save();
-
-                    Client::deleteServerInstance($serverInstance);
-                    $this->fail("Something went really wrong while creating server instance.");
+                    throw new \RuntimeException($instanceDetail['message'] ?? 'The cloud provider did not give the details of the new server.');
                 }
 
                 $instanceDetail = json_decode($instanceDetail);
@@ -146,14 +122,7 @@ class InstanceDetail implements ShouldQueue
                 $instanceDetail = Client::hetzner("servers/{$serverInstance->instance_id}", "GET", $cloudProvider->access_key);
 
                 if(isset($instanceDetail['error'])) {
-                    $server->metas()->updateOrCreate(['name' => 'error_message'], ['value' => $instanceDetail['message']]);
-
-                    $server->ssh_status = 'failed';
-                    $server->agent_status = 'failed';
-                    $server->save();
-
-                    Client::deleteServerInstance($serverInstance);
-                    $this->fail("Something went really wrong while creating server instance.");
+                    throw new \RuntimeException($instanceDetail['message'] ?? 'The cloud provider did not give the details of the new server.');
                 }
 
                 $instanceDetail = json_decode($instanceDetail);
@@ -162,14 +131,7 @@ class InstanceDetail implements ShouldQueue
                 $ramMemory = $instanceDetail->server->server_type->memory*1024;
                 $ipv4Address = $instanceDetail->server->public_net->ipv4->ip;
             } else {
-                $server->metas()->updateOrCreate(['name' => 'error_message'], ['value' => "Something went really wrong while creating server instance."]);
-
-                $server->ssh_status = 'failed';
-                $server->agent_status = 'failed';
-                $server->save();
-
-                Client::deleteServerInstance($serverInstance);
-                $this->fail("Something went really wrong while creating server instance.");
+                throw new \RuntimeException("Something went really wrong while creating server instance.");
             }
 
             $serverInstance->ip = $ipv4Address;
@@ -182,62 +144,23 @@ class InstanceDetail implements ShouldQueue
             $server->ip = $ipv4Address;
             $server->save();
             
-            //serveravatar api key
-            $requestData = [
-                'organization_id' => $organizationId,
-                'web_server' => $server->web_server,
-                'database_type' => $server->database_type,
-                'version' => $server->version,
-                'nodejs' => $server->nodejs,
-                'yarn' => $server->yarn,
-                'name' => $server->name,
-                'hostname' => $serverInstance->name,
-                'root_password_available' => false,
-                'ip' => $serverInstance->ip,
-                'ssh_port' => 22,
-                'forceCleanup' => 1,
-            ];
+            // In ServerAvatar: the server and the command that installs it.
+            $added = $api->addServer($server->name, self::STACKS[$server->web_server]);
+            $central->link($server, (int) $added['id']);
+            $server->metas()->updateOrCreate(['name' => 'install_command'], ['value' => $added['install_command']]);
 
-            $serveravatarClient = Client::serveravatar('self-hosted/servers', 'POST', $requestData);
+            InstanceInstall::dispatch($server)->onQueue('instanceInstall')->delay(now()->addSeconds($cloudProvider->provider == CloudProviderEnum::VULTR() ? 120 : 60));
 
-            if(isset($serveravatarClient['error'])) {
-                Client::deleteServerInstance($serverInstance);
-                $server->metas()->updateOrCreate(['name' => 'error_message'], ['value' => $serveravatarClient['message']]);
-                $this->fail("ServerAvatar Server Error => ".$serveravatarClient['message']);
+        } catch (CentralException $e) {
+            if ($e->isUnavailable() && $this->attempts() < $this->tries) {
+                $this->release(60);
+
+                return;
             }
-
-            //Note: add filed based on serveravatar response
-            $server->metas()->create(['name' => "install_command",'value' => $serveravatarClient['command']]);
-
-            $server->sa_server_id = $serveravatarClient['server']['id'];
-            $server->sa_org_id = $serveravatarClient['server']['organization_id'];
-            $server->php_cli_version = $serveravatarClient['server']['php_cli_version'];
-            $server->ssh_port = $serveravatarClient['server']['ssh_port'];
-            $server->save();
-           
-            if($server->sa_server_id){
-                HostingUserDetail::dispatch($server)->onQueue('default');
-            }
-
-            if($cloudProvider->provider == CloudProviderEnum::VULTR()) {
-                InstanceInstall::dispatch($server, $plan)->onQueue('instanceInstall')->delay(now()->addSeconds(120));
-            } else {
-                InstanceInstall::dispatch($server, $plan)->onQueue('instanceInstall')->delay(now()->addSeconds(60));
-            }
-
+            $creation->failed($server, $e->getMessage());
         } catch (\Exception $e) {
             report($e);
-            if(!$server->metas()->where('name', 'error_message')->exists()) {
-                $server->metas()->updateOrCreate(['name' => 'error_message'],['value' => $e->getMessage()]);
-            }
-            $server->ssh_status = 'failed';
-            $server->agent_status = 'failed';
-            $server->save();
-            
-            if($serverInstance) {
-                Client::deleteServerInstance($serverInstance);
-            }
-            $this->fail($e->getMessage());
+            $creation->failed($server, $e->getMessage());
         }
     }
 }

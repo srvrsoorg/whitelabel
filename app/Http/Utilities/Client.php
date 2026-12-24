@@ -1,70 +1,11 @@
 <?php
 
 namespace App\Http\Utilities;
-use App\Models\Admin\{BasicDetail, SiteSetting};
 use Aws\Lightsail\LightsailClient;
 use Storage;
 use App\Enums\CloudProvider as CloudProviderEnum;
 
 class Client {
-
-    // Make a request to the Serveravatar API
-    public static function serveravatar($endpoint, $method, $requestData = null)
-    {
-        try {
-            // Get the Serveravatar API key from the database
-            $licenseKey = BasicDetail::where('key', 'license_key')->first();
-            
-            if (!$licenseKey) {
-                // Return an error response if the API key is not found
-                return ["error" => true, "message" => "Please set license key."];
-            }
-
-            // Initialize GuzzleHttp client with headers
-            $client = new \GuzzleHttp\Client([
-                'headers' => [
-                    'Authorization' =>  $licenseKey->value,
-                    'content-type' => 'application/json',
-                    'accept' => 'application/x-www-form-urlencoded',
-                    'User-Agent' => 'selfhosted'
-                ]
-            ]);
-
-            // Make a request to the Serveravatar API endpoint
-            $response = $client->request($method, config('app.serveravatar') . "/" . $endpoint, [
-                'connect_timeout' => 5000,
-                'form_params' => $requestData,
-            ]);
-            
-            if($response->getStatusCode() == 200 || $response->getStatusCode() == 201 || $response->getStatusCode() == 202) {
-                return json_decode($response->getBody(), true);
-            } else {
-                return ["error" => true, "body" => (string)$response->getBody()];
-            }        
-            
-        } catch (\GuzzleHttp\Exception\ServerException $e) {
-            report($e);
-            $response = $e->getResponse();
-            $responseBody = $response->getBody()->getContents();
-
-            $errorResponse = json_decode($responseBody, true);
-
-            // Extract the error message
-            $errorMessage = isset($errorResponse['message']) ? $errorResponse['message'] : 'Unknown server error.';
-
-            // Handle the error message as needed, and return it with the same status code
-            return ["error" => true, 'message' => $errorMessage];
-        } catch (\GuzzleHttp\Exception\ClientException $e) {
-            report($e);
-            $exception = (string)$e->getResponse()->getBody();
-            $exception = json_decode($exception);
-            return ["error" => true, "message" => isset($exception->message) ? $exception->message : "Something went wrong."];
-        } catch (\Exception $e) {
-            report($e->getMessage());
-            // Handle other exceptions
-            return ["error" => true, "message" => $e->getMessage()??"Something went wrong."];
-        }
-    }
 
     // Amazon lightsail driver
     public static function lightsail($key, $secret, $region)
