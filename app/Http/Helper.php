@@ -185,7 +185,7 @@ class Helper
 	// To get Location
     public static function getLocation($ip){
         try {
-            $client = new Client(['verify' => false]); // Disable SSL verification
+            $client = new Client;
 
             $response = $client->get("https://freeipapi.com/api/json/$ip");
             $contents = $response->getBody()->getContents();

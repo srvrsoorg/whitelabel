@@ -232,33 +232,18 @@
             <div class="mt-5" v-if="currentLog">
                 <div v-if="currentTab==='response'">
                     <div class="bg-slate-900 text-slate-100 rounded-lg p-4 overflow-auto 2xl:max-h-[450px] max-h-[300px] text-sm">
-                        <template v-if="wrapValue(currentLog.response_body).type === 'pre'">
-                            <pre class="whitespace-pre-wrap break-words">{{ wrapValue(currentLog.response_body).content }}</pre>
-                        </template>
-                        <template v-else-if="wrapValue(currentLog.response_body).type === 'html'">
-                            <div class="[&>a]:text-blue-400 [&>a]:underline [&>a]:hover:text-blue-300" v-html="wrapValue(currentLog.response_body).content"></div>
-                        </template>
+                        <pre class="whitespace-pre-wrap break-words">{{ asText(currentLog.response_body) }}</pre>
                     </div>
                 </div>
                 <div v-else-if="currentTab==='request_headers'">
                     <div class="bg-slate-900 text-slate-100 rounded-lg p-4 overflow-auto 2xl:max-h-[450px] max-h-[300px] text-sm">
-                        <template v-if="wrapValue(currentLog.request_headers).type === 'pre'">
-                            <pre>{{ wrapValue(currentLog.request_headers).content }}</pre>
-                        </template>
-                        <template v-else-if="wrapValue(currentLog.request_headers).type === 'html'">
-                            <div v-html="wrapValue(currentLog.request_headers).content"></div>
-                        </template>
+                        <pre>{{ asText(currentLog.request_headers) }}</pre>
                     </div>
                 </div>
 
                 <div v-else>
                     <div class="bg-slate-900 text-slate-100 rounded-lg p-4 overflow-auto 2xl:max-h-[450px] max-h-[300px] text-sm">
-                        <template v-if="wrapValue(currentLog.payload).type === 'pre'">
-                            <pre>{{ wrapValue(currentLog.payload).content }}</pre>
-                        </template>
-                        <template v-else-if="wrapValue(currentLog.payload).type === 'html'">
-                            <div v-html="wrapValue(currentLog.payload).content"></div>
-                        </template>
+                        <pre>{{ asText(currentLog.payload) }}</pre>
                     </div>
                 </div>
             </div>
@@ -342,19 +327,6 @@ export default {
         isArray(val) {
             return Array.isArray(val);
         },
-        isBoolean(val) {
-            return typeof val === 'boolean';
-        },
-        isNumber(val) {
-            return typeof val === 'number';
-        },
-        isString(val) {
-            return typeof val === 'string';
-        },
-        isHtml(val) {
-            // minimal HTML structure detection
-            return this.isString(val) && /<\/?[a-z][\s\S]*>/i.test(val);
-        },
         pretty(val) {
             try {
                 return JSON.stringify(val, null, 2);
@@ -375,23 +347,9 @@ export default {
               this.showAllEvents = !this.showAllEvents;
             }
         },
-        wrapValue(val) {
-            if (this.isObject(val) || this.isArray(val)) {
-                return { type: 'pre', content: this.pretty(val) };
-            }
-            if (this.isHtml(val)) {
-                if (val.includes('<!DOCTYPE html') || val.includes('<html')) {
-                return { type: 'pre', content: val };
-            }
-                return { type: 'html', content: val };
-            }
-            if (this.isBoolean(val) || this.isNumber(val)) {
-                return { type: 'pre', content: String(val) };
-            }
-            if (this.isString(val)) {
-                return { type: 'pre', content: val };
-            }
-            return { type: 'pre', content: String(val) };
+        // Always as text: the answer comes from somebody else's server.
+        asText(val) {
+            return this.isObject(val) || this.isArray(val) ? this.pretty(val) : String(val ?? "");
         },
         openLogDetailsModal(log){
             this.currentLog = log

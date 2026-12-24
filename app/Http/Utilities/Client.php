@@ -25,7 +25,7 @@ class Client {
     {
         try {
             // GuzzleHttp
-            $client = new \GuzzleHttp\Client(['verify'=>false,'headers' => ['Authorization' =>  "Bearer ".$token, 'content-type' => 'application/json']]);
+            $client = new \GuzzleHttp\Client(['headers' => ['Authorization' =>  "Bearer ".$token, 'content-type' => 'application/json']]);
             $response = $client->request($method, "https://api.linode.com/v4/".$endpoint,[
                 'connect_timeout' => 300,
                 'body' =>  $requestData,
@@ -67,7 +67,7 @@ class Client {
     {
         try {
             // GuzzleHttp
-            $client = new \GuzzleHttp\Client(['verify'=>false,'headers' => ['Authorization' =>  "Bearer ".$token, 'content-type' => 'application/json']]);
+            $client = new \GuzzleHttp\Client(['headers' => ['Authorization' =>  "Bearer ".$token, 'content-type' => 'application/json']]);
             $response = $client->request($method, "https://api.hetzner.cloud/v1/".$endpoint,[
                 'connect_timeout' => 300,
                 'body' =>  $requestData,
@@ -98,7 +98,7 @@ class Client {
     {
         try {
             // GuzzleHttp
-            $client = new \GuzzleHttp\Client(['verify'=>false,'headers' => ['Authorization' =>  "Bearer ".$token, 'content-type' => 'application/json']]);
+            $client = new \GuzzleHttp\Client(['headers' => ['Authorization' =>  "Bearer ".$token, 'content-type' => 'application/json']]);
             $response = $client->request($method, "https://api.vultr.com/v2/".$endpoint,[
                 'connect_timeout' => 300,
                 'body' =>  $requestData,
@@ -129,7 +129,7 @@ class Client {
     {
         try {
             // GuzzleHttp
-            $client = new \GuzzleHttp\Client(['verify'=>false,'headers' => ['Authorization' =>  "Bearer ".$token, 'content-type' => 'application/json']]);
+            $client = new \GuzzleHttp\Client(['headers' => ['Authorization' =>  "Bearer ".$token, 'content-type' => 'application/json']]);
             $response = $client->request($method, "https://api.digitalocean.com/v2/".$endpoint,[
                 'connect_timeout' => 300,
                 'body' =>  $requestData,

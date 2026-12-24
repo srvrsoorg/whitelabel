@@ -11,7 +11,6 @@ use App\Services\Central\CentralApi;
 use App\Services\Central\CentralException;
 use App\Services\Branding\ColorPalette;
 use Storage;
-use Str;
 
 class SiteSettingController extends Controller
 {
@@ -86,7 +85,7 @@ class SiteSettingController extends Controller
                 $logo = $request->file('logo');
 
                 if ($logo && $logo->isValid()) {
-                    $logoName = Str::uuid().'.'.$logo->getClientOriginalExtension();
+                    $logoName = $logo->getUuidName();
                     Storage::disk('public')->putFileAs('logo', $logo, $logoName);
                     $siteSetting->logo = $logoName;
                 } else {
@@ -102,7 +101,7 @@ class SiteSettingController extends Controller
                 $icon = $request->file('icon');
 
                 if ($icon && $icon->isValid()) {
-                    $smallLogoName = Str::uuid().'.'.$icon->getClientOriginalExtension();
+                    $smallLogoName = $icon->getUuidName();
                     Storage::disk('public')->putFileAs('icon', $icon, $smallLogoName);
                     $siteSetting->icon = $smallLogoName;
                 } else {
@@ -118,7 +117,7 @@ class SiteSettingController extends Controller
                 $favicon = $request->file('favicon');
 
                 if ($favicon && $favicon->isValid()) {
-                    $faviconName = Str::uuid().'.'.$favicon->getClientOriginalExtension();
+                    $faviconName = $favicon->getUuidName();
                     Storage::disk('public')->putFileAs('favicon', $favicon, $faviconName);
                     $siteSetting->favicon = $faviconName;
                 } else {

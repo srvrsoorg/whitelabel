@@ -67,7 +67,8 @@ class AppServiceProvider extends ServiceProvider
         }
 
         UploadedFile::macro('getUuidName', function () {
-            $extension = $this->getClientOriginalExtension();
+            // From what the file is, not from its name: a picture called x.html would run as a page.
+            $extension = $this->extension();
             $fileName = str()->uuid().'.'.$extension;
             return $fileName;
         });
