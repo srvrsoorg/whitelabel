@@ -34,7 +34,7 @@ class MachineStillRunning extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: "Please delete the machine of \"{$this->machine['server']}\" at {$this->cloud}");
+        return new Envelope(subject: "Your customer's server \"{$this->machine['server']}\" may still be running at {$this->cloud}");
     }
 
     public function content(): Content

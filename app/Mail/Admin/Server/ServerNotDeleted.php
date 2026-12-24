@@ -19,7 +19,7 @@ class ServerNotDeleted extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: "The unpaid server \"{$this->server->name}\" could not be deleted");
+        return new Envelope(subject: "Your customer's unpaid server \"{$this->server->name}\" could not be deleted");
     }
 
     public function content(): Content

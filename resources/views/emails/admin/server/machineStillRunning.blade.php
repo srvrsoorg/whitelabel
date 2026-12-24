@@ -1,21 +1,27 @@
 @component('mail::message')
 # Hello {{ $admin->name }},
 
-The server **{{ \App\Helpers\MailText::inline($machine["server"]) }}** is deleted in your panel, but {{ $cloud }} did not delete the machine. **It may still be running there and cost you money.**
+@if ($customer)
+This is about a server of your customer **{{ \App\Helpers\MailText::inline($customer->name) }}** ({{ $customer->email }}).
+@else
+This is about a server of one of your customers.
+@endif
 
 @switch ($reason)
 @case (\App\Enums\RemovalReason::UNPAID)
-Why it was deleted: the customer has not paid.
+The customer has not paid, so the customer's server **{{ \App\Helpers\MailText::inline($machine["server"]) }}** was deleted in your panel.
 @break
 @case (\App\Enums\RemovalReason::CREATION_FAILED)
-Why it was deleted: creating this server failed.
+Creating the customer's server **{{ \App\Helpers\MailText::inline($machine["server"]) }}** failed, so it had to be deleted.
 @break
 @case (\App\Enums\RemovalReason::ADMINISTRATOR)
-Why it was deleted: an administrator deleted it.
+An administrator deleted the customer's server **{{ \App\Helpers\MailText::inline($machine["server"]) }}** in your panel.
 @break
 @default
-Why it was deleted: the customer deleted it.
+The customer deleted the server **{{ \App\Helpers\MailText::inline($machine["server"]) }}** in your panel.
 @endswitch
+
+But {{ $cloud }} did not delete the machine. **It may still be running in your {{ $cloud }} account and cost you money.**
 
 **The error from {{ $cloud }}:**
 

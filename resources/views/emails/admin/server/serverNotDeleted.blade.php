@@ -1,11 +1,11 @@
 @component('mail::message')
 # Hello {{ $admin->name }},
 
-**{{ \App\Helpers\MailText::inline($customer->name) }}** ({{ $customer->email }}) has not paid, so the server **{{ \App\Helpers\MailText::inline($server->name) }}** had to be deleted. We tried it on two days, but it did not work. We don't try it again.
+Your customer **{{ \App\Helpers\MailText::inline($customer->name) }}** ({{ $customer->email }}) has not paid, so the customer's server **{{ \App\Helpers\MailText::inline($server->name) }}** had to be deleted. We tried it on two days, but it did not work. We don't try it again.
 
 {{ \App\Helpers\MailText::plain($error) }}
 
-**The server is still running and costs you money.**
+**The customer's server is still running and costs you money.**
 
 @component('mail::table')
 | | |

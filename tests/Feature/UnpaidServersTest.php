@@ -236,7 +236,7 @@ class UnpaidServersTest extends TestCase
     public function test_the_same_for_the_delete_button_and_a_failed_creation(): void
     {
         $this->cloud = [500, []];
-        $reasons = ['the customer deleted it' => null, 'an administrator deleted it' => null, 'creating this server failed' => null];
+        $reasons = ['The customer deleted the server' => null, 'An administrator deleted the customer' => null, 'Creating the customer' => null];
         $server = $this->server();
         Sanctum::actingAs($this->ann);
         $this->deleteJson("/api/servers/{$server->id}")->assertOk()->assertJsonMissing(['Error 500']);
