@@ -804,7 +804,7 @@ class ServerController extends Controller
             $progress = $creation->refresh($server);
         } catch (CentralException $e) {
             // The installation goes on; only the question failed.
-            $progress = ['label' => 'Waiting for ServerAvatar', 'percentage' => 5];
+            $progress = ['label' => 'Checking the progress', 'percentage' => 5];
         }
         $server->refresh();
         $failed = ServerCreation::hasFailed($server);

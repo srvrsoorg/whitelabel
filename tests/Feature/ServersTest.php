@@ -133,7 +133,7 @@ class ServersTest extends TestCase
         $this->serverOf($this->bob, ['ip' => '203.0.113.10', 'sa_server_id' => 2048]);
         $this->central = ['GET servers/find' => [200, ['data' => ['id' => 2048]]]];
 
-        $this->as($this->ann)->getJson("/api/servers/{$old->id}/panel")->assertStatus(500)->assertJsonPath('message', 'This server is not connected to ServerAvatar yet. Please contact your administrator.');
+        $this->as($this->ann)->getJson("/api/servers/{$old->id}/panel")->assertStatus(500)->assertJsonPath('message', 'This server is not connected yet. Please contact your administrator.');
         $this->assertSame([], $this->asked);
     }
 
@@ -161,6 +161,18 @@ class ServersTest extends TestCase
         $this->assertSame('', $check('blog'));
         $this->central = ['GET servers/check' => 'down'];
         $this->assertStringContainsString('could not be reached', $check('blog'));
+    }
+
+    public function test_a_customer_reads_nothing_about_the_resellers_plan_or_serveravatar(): void
+    {
+        $server = $this->serverOf($this->ann, ['sa_server_id' => 3000]);
+        foreach ([[403, ['message' => 'The Reseller Panel is not active on this account. The owner needs the Business plan.', 'code' => 'reseller_panel_inactive']], 'down'] as $answer) {
+            $this->central = ['POST servers/3000/login-link' => $answer, 'GET organizations' => $answer];
+            $message = $this->as($this->ann)->getJson("/api/servers/{$server->id}/panel")->assertStatus(500)->json('message');
+            $this->assertDoesNotMatchRegularExpression('/ServerAvatar|Business|Reseller/', $message);
+            $admin = $this->as(User::factory()->create(['role' => 'administrator']))->getJson('/api/admin/get-organizations')->assertStatus(500)->json('message');
+            $this->assertMatchesRegularExpression('/ServerAvatar|Business/', $admin);
+        }
     }
 
     // ---- Making a server ---------------------------------------------------
