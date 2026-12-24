@@ -41,7 +41,13 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
             return;
         }
 
-        Telescope::hideRequestParameters(['_token']);
+        // Its page is for the panel's administrators; keys, passwords and codes are for nobody.
+        Telescope::hideRequestParameters([
+            '_token', 'token', 'login_token', 'code', 'verify_code', 'session_id',
+            'current_password', 'new_password', 'new_password_confirmation', 'linode_root_password',
+            'client_id', 'client_secret', 'access_key', 'access_secret', 'license_key', 'secret',
+        ]);
+        Telescope::hideResponseParameters(['token', 'login_token', 'license_key', 'google2fa_url', 'backup_codes']);
 
         Telescope::hideRequestHeaders([
             'cookie',
