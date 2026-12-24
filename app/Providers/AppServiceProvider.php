@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use App\Models\Admin\Smtp;
 use App\Http\Helper;
@@ -24,6 +25,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Column changes without doctrine/dbal, which is not installed: a new install stopped at the first one.
+        Schema::useNativeSchemaOperationsIfPossible();
         try {
 
             // Set SMTP Detail

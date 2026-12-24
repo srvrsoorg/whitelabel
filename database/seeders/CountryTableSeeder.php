@@ -4,43 +4,36 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\File;
+use RuntimeException;
 
+/** Countries, states and cities from database/world.sql, which drops and makes its own tables. */
 class CountryTableSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        try {
-            $filePath = base_path('database/world.sql');
-            
-            // Check if the file exists
-            if (File::exists($filePath)) {
-                // Read the SQL file contents
-                $sql = File::get($filePath);
-                
-                // Split the SQL statements by semicolon
-                $statements = array_filter(explode(';', $sql));
+        $this->import();
+        $this->command?->info('Countries imported successfully!');
+    }
 
-                // Execute each statement individually
-                foreach ($statements as $statement) {
-                    // Avoid running empty statements
-                    if (trim($statement) != '') {
-                        DB::unprepared($statement . ';');
-                    }
+    /** One statement at a time, each ending with `;` at the end of a line. */
+    public function import(): void
+    {
+        $file = fopen(database_path('world.sql'), 'rb');
+        if ($file === false) {
+            throw new RuntimeException('database/world.sql is missing.');
+        }
+
+        try {
+            $statement = '';
+            while (($line = fgets($file)) !== false) {
+                $statement .= $line;
+                if (str_ends_with(rtrim($line), ';')) {
+                    DB::unprepared($statement);
+                    $statement = '';
                 }
-                
-                $this->command->info('Countries imported successfully!');
-            } else {
-                throw new \Exception('SQL file not found at: ' . $filePath);
             }
-        } catch (\Exception $e) {
-            // Log the error and show an error message
-            report($e);
-            $this->command->error('Failed to import countries: ' . $e->getMessage());
+        } finally {
+            fclose($file);
         }
     }
 }
-

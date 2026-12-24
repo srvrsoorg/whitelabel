@@ -59,7 +59,7 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
-    'serveravatar' => env('SERVERAVATAR_URL', 'https://api.serveravatar.com'),
+    'serveravatar' => env('SERVERAVATAR_URL', 'https://api.serveravatar.ai'),
 
     'color_palette_url' => env('COLOR_PALETTE_URL', 'https://www.tints.dev/api/brand/'),
 

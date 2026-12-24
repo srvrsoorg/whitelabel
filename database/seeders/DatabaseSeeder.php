@@ -20,7 +20,8 @@ class DatabaseSeeder extends Seeder
         // ]);
 
         $this->call([
-            CountryTableSeeder::class
+            CountryTableSeeder::class,
+            WebhookEventSeeder::class,
         ]);
     }
 }
