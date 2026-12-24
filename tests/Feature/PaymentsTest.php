@@ -343,7 +343,8 @@ class PaymentsTest extends TestCase
         $transaction = $this->gateway('Razorpay');
         $this->razorpay($transaction);
 
-        $this->postJson("/api/user/transactions/execute/{$transaction->key}")->assertOk()->assertJsonPath('transaction.payment_link', 'order_1');
+        $this->postJson("/api/user/transactions/execute/{$transaction->key}")->assertOk()->assertJsonPath('transaction.payment_link', 'order_1')
+            ->assertJsonPath('order', ['amount' => 1999, 'currency' => 'USD']);
         $sent = json_encode(RazorpayAnswers::$asked[0]);
         $this->assertStringContainsString('1999', $sent);
         $this->assertStringContainsString($transaction->key, $sent);
@@ -368,6 +369,40 @@ class PaymentsTest extends TestCase
         $this->razorpay($transaction, ['status' => 'failed']);
         $verify()->assertStatus(500);
         $this->assertNothingAdded($transaction, 0);
+    }
+
+    /** In yen: 1000 is 1000, not 100000. */
+    public function test_a_currency_without_cents_through_every_step(): void
+    {
+        BillingDetail::query()->update(['currency' => 'JPY']);
+        $pay = function (string $gateway) {
+            Payment::create(['provider' => $gateway, 'mode' => 'sandbox', 'client_id' => 'id', 'client_secret' => 'sk_test_x', 'enabled' => true]);
+
+            return Transaction::where('key', $this->postJson('/api/user/transactions', ['credits' => 1000, 'payment_gateway' => $gateway])->assertOk()->json('transaction.key'))->sole();
+        };
+
+        $transaction = $pay('Stripe');
+        $customer = ['id' => 'cus_1', 'object' => 'customer'];
+        $answers = ['post /v1/customers' => $customer, 'get /v1/customers/cus_1' => $customer, 'post /v1/customers/cus_1' => $customer, 'post /v1/checkout/sessions' => ['id' => 'cs_1', 'object' => 'checkout.session', 'url' => 'https://pay.test/cs_1']];
+        $stripe = $this->stripe($answers);
+        $this->postJson("/api/user/transactions/execute/{$transaction->key}")->assertOk();
+        $this->assertEquals(1000, $stripe->asked['post /v1/checkout/sessions']['line_items'][0]['price_data']['unit_amount_decimal']);
+        $this->verifyStripe($transaction, $this->checkoutSession($transaction, ['amount_total' => 100000, 'currency' => 'jpy']))->assertStatus(422);
+        $this->verifyStripe($transaction, $this->checkoutSession($transaction, ['amount_total' => 1000, 'currency' => 'jpy']))->assertOk();
+
+        $transaction = $pay('Razorpay');
+        $this->razorpay($transaction, ['amount' => 1000, 'currency' => 'JPY'], ['amount' => 1000, 'currency' => 'JPY']);
+        $this->postJson("/api/user/transactions/execute/{$transaction->key}")->assertOk()->assertJsonPath('order', ['amount' => 1000, 'currency' => 'JPY']);
+        $this->postJson("/api/user/transactions/verify/{$transaction->key}?razorpay_payment_id=pay_1")->assertOk();
+
+        $transaction = $pay('Paypal');
+        $unit = ['amount' => ['currency_code' => 'JPY', 'value' => '1000']];
+        $asked = $this->paypal([['id' => 'O1', 'links' => [['rel' => 'approve', 'href' => 'https://pay.test/O1']]], $this->order($transaction, 'COMPLETED', 'COMPLETED', $unit)]);
+        $this->postJson("/api/user/transactions/execute/{$transaction->key}")->assertOk();
+        $this->assertSame('1000', json_decode((string) $asked[0]->getBody(), true)['purchase_units'][0]['amount']['value']);
+        $this->verifyPaypal($transaction)->assertOk();
+
+        $this->assertEquals(3005, $this->user->fresh()->credits);
     }
 
     private function lemonSqueezy(string $key, array $attributes = [], string $secret = 'sk_test_x')

@@ -3,7 +3,6 @@
 namespace App\Services\Billing;
 
 use App\Enums\PaymentGateway;
-use App\Helpers\Currency;
 use App\Http\Helper;
 use App\Http\Utilities\Client;
 use App\Models\Admin\Configuration\Payment;
@@ -39,10 +38,16 @@ class PaymentCheck
         };
     }
 
-    /** In cents, as Stripe and Razorpay count. */
-    public static function cents(Transaction $transaction): int
+    /** What this transaction costs, as a whole number of its payment company. */
+    public static function units(Transaction $transaction): int
     {
-        return (int) round((float) Currency::formatAmount($transaction->final_amount, self::currency()) * 100);
+        return GatewayAmount::units($transaction->final_amount, self::currency(), (string) $transaction->payment_gateway);
+    }
+
+    /** The same with a point, for the companies that take it so. */
+    public static function decimal(Transaction $transaction): string
+    {
+        return GatewayAmount::decimal($transaction->final_amount, self::currency(), (string) $transaction->payment_gateway);
     }
 
     public static function currency(): string
@@ -67,7 +72,7 @@ class PaymentCheck
     {
         $session = $transaction->user->stripe()->checkout->sessions->retrieve($id);
 
-        $this->belongs($transaction, $session->client_reference_id ?? null, $session->amount_total ?? null, $session->currency ?? null);
+        $this->belongs($transaction, $session->client_reference_id ?? null, (int) ($session->amount_total ?? -1) === self::units($transaction), $session->currency ?? null);
         if (($session->status ?? null) !== 'complete') {
             throw PaymentNotAccepted::unpaid();
         }
@@ -114,7 +119,7 @@ class PaymentCheck
 
         $unit = $order['purchase_units'][0] ?? [];
         $value = $unit['amount']['value'] ?? null;
-        $this->belongs($transaction, $unit['custom_id'] ?? null, $value === null ? null : (int) round((float) $value * 100), $unit['amount']['currency_code'] ?? null);
+        $this->belongs($transaction, $unit['custom_id'] ?? null, $this->sameDecimal($transaction, $value), $unit['amount']['currency_code'] ?? null);
     }
 
     private function razorpay(Transaction $transaction, Payment $config, string $id): string
@@ -127,8 +132,8 @@ class PaymentCheck
 
         // The notes of the order: those of the payment can be set in the browser.
         $order = $api->order->fetch($payment['order_id']);
-        $this->belongs($transaction, $order['notes']['transaction_key'] ?? null, $order['amount'] ?? null, $order['currency'] ?? null);
-        if ($payment['status'] !== 'captured' || (int) $payment['amount'] < PaymentCheck::cents($transaction)) {
+        $this->belongs($transaction, $order['notes']['transaction_key'] ?? null, (int) ($order['amount'] ?? -1) === self::units($transaction), $order['currency'] ?? null);
+        if ($payment['status'] !== 'captured' || (int) $payment['amount'] < self::units($transaction)) {
             throw PaymentNotAccepted::unpaid();
         }
 
@@ -148,7 +153,7 @@ class PaymentCheck
             throw PaymentNotAccepted::unpaid();
         }
 
-        $this->belongs($transaction, $link['link_id'] ?? null, (int) round((float) ($link['link_amount'] ?? 0) * 100), $link['link_currency'] ?? null);
+        $this->belongs($transaction, $link['link_id'] ?? null, $this->sameDecimal($transaction, $link['link_amount'] ?? null), $link['link_currency'] ?? null);
 
         return (string) $link['cf_link_id'];
     }
@@ -165,25 +170,30 @@ class PaymentCheck
         if (! $answer->successful()) {
             throw new PaymentNotAccepted('Could not verify payment with LemonSqueezy.', false, 500);
         }
-        if ($answer->json('data.attributes.status') !== 'paid' || (int) $answer->json('data.attributes.total') < self::cents($transaction)) {
+        if ($answer->json('data.attributes.status') !== 'paid' || (int) $answer->json('data.attributes.total') < self::units($transaction)) {
             throw PaymentNotAccepted::unpaid();
         }
 
         return $transaction->transaction_id;
     }
 
-    private function belongs(Transaction $transaction, mixed $key, mixed $cents, mixed $currency): void
+    private function belongs(Transaction $transaction, mixed $key, bool $sameAmount, mixed $currency): void
     {
         $same = is_string($key) && hash_equals($transaction->key, $key)
-            && $cents !== null && (int) $cents === self::cents($transaction)
+            && $sameAmount
             && strcasecmp((string) $currency, self::currency()) === 0;
 
         if (! $same) {
             Log::warning('A payment was refused: it does not belong to the transaction.', [
-                'transaction_id' => $transaction->id, 'expected' => self::cents($transaction).' '.self::currency(), 'got' => $cents.' '.$currency, 'key_matches' => $key === $transaction->key,
+                'transaction_id' => $transaction->id, 'expected' => $transaction->final_amount.' '.self::currency(), 'same_key' => $key === $transaction->key, 'same_amount' => $sameAmount, 'currency' => $currency,
             ]);
             throw PaymentNotAccepted::notThisTransaction();
         }
+    }
+
+    private function sameDecimal(Transaction $transaction, mixed $value): bool
+    {
+        return is_numeric($value) && abs((float) $value - (float) self::decimal($transaction)) < 0.001;
     }
 
     /** It becomes part of an address at the payment company. */

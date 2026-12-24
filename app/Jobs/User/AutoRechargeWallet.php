@@ -4,6 +4,7 @@ namespace App\Jobs\User;
 
 use App\Enums\PaymentGateway as PaymentGatewayEnum;
 use App\Http\Helper;
+use App\Services\Billing\PaymentCheck;
 use App\Models\Admin\BillingDetail;
 use App\Models\Admin\Configuration\Payment as PaymentConfig;
 use App\Models\Billing\Transaction;
@@ -151,7 +152,7 @@ class AutoRechargeWallet implements ShouldQueue
             ]);
 
             $currency = Helper::currency()['currency'];
-            $finalAmount = (int) round((float) $transaction->final_amount * 100);
+            $finalAmount = PaymentCheck::units($transaction);
 
             Log::info('Auto recharge Stripe charge initiated.', [
                 'user_id' => $user->id,

@@ -25,7 +25,7 @@ export default {
                 .then(({ data }) => {
                     if (data.transaction.payment_gateway == "Razorpay") {
                         this.razorpay_order_id = data.transaction.payment_link;
-                        this.razorpayPayment(transaction);
+                        this.razorpayPayment(transaction, data.order);
                     } else {
                         if (typeof this.paying !== undefined) {
                             this.paying = false;
@@ -43,7 +43,7 @@ export default {
                 });
         },
         // Execute Razorpay Payment
-        async razorpayPayment(transaction) {
+        async razorpayPayment(transaction, order) {
             const result = await this.loadRazorPay();
             if (!result) {
                 this.$toast.error("Failed to load razorpay script");
@@ -51,8 +51,8 @@ export default {
             }
             const options = {
                 key: this.razorpay_key,
-                amount: transaction.final_amount,
-                currency: "INR",
+                amount: order.amount,
+                currency: order.currency,
                 name: this.app_name,
                 description: this.app_name,
                 order_id: this.razorpay_order_id,

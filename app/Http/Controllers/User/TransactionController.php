@@ -11,7 +11,6 @@ use App\Models\Admin\Configuration\Payment as PaymentConfig;
 use App\Http\Helper;
 use Razorpay\Api\Api;
 use App\Enums\PaymentGateway as PaymentGatewayEnum;
-use App\Helpers\Currency;
 use Exception;
 use App\Rules\AmountFormatRule;
 use App\Http\Utilities\Client;
@@ -331,7 +330,6 @@ class TransactionController extends Controller
         }
 
         $currency = Helper::currency()["currency"];
-        $finalAmount = Currency::formatAmount($transaction->final_amount, $currency);
 
         // Process payment based on the payment gateway
         if($provider == PaymentGatewayEnum::RAZORPAY()) {
@@ -342,7 +340,7 @@ class TransactionController extends Controller
                 $order = $api->order->create(array(
                     'receipt' => "$transaction->id",
                     'notes' => ['transaction_key' => $transaction->key],
-                    'amount' => PaymentCheck::cents($transaction),
+                    'amount' => PaymentCheck::units($transaction),
                     'currency' => $currency,
                 ));
 
@@ -372,7 +370,7 @@ class TransactionController extends Controller
                             "custom_id" => $transaction->key,
                             "amount" => [
                                 "currency_code" => $currency,
-                                "value" => $finalAmount,
+                                "value" => PaymentCheck::decimal($transaction),
                             ]
                         ]
                     ]
@@ -429,7 +427,7 @@ class TransactionController extends Controller
                 ]);
 
                 // Prepare Stripe checkout charge parameters
-                $checkoutCharge = $user->checkoutCharge(PaymentCheck::cents($transaction), 'Add wallet credits', 1, [
+                $checkoutCharge = $user->checkoutCharge(PaymentCheck::units($transaction), 'Add wallet credits', 1, [
                     'mode' => 'payment',
                     'client_reference_id' => $transaction->key,
                     'currency' => $currency,
@@ -460,7 +458,7 @@ class TransactionController extends Controller
 
                 $requestData = [
                     'link_id' => $transaction->key,
-                    'link_amount' => $finalAmount,
+                    'link_amount' => PaymentCheck::decimal($transaction),
                     'link_currency' => $currency,
                     'link_purpose' => $transaction->service,
                     'customer_details' => [
@@ -505,7 +503,7 @@ class TransactionController extends Controller
                         'data' => [
                             'type' => 'checkouts',
                             'attributes' => [
-                                'custom_price' => (int) round($finalAmount * 100),
+                                'custom_price' => PaymentCheck::units($transaction),
                                 'product_options' => [
                                     'redirect_url' => url(config('app.url') . "/verify-transaction/$transaction->key?state=" . request()->get('state')),
                                 ],
@@ -563,7 +561,9 @@ class TransactionController extends Controller
         // ✅ Success response
         return response()->json([
             'message' => "Payment link has been created successfully.",
-            'transaction' => $transaction
+            'transaction' => $transaction,
+            // What Razorpay's own window wants to know.
+            'order' => ['amount' => PaymentCheck::units($transaction), 'currency' => $currency],
         ],200);
     }
 

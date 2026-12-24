@@ -46,7 +46,7 @@ class LemonSqueezyWebhookController
 
         $transaction = Transaction::where('key', $transactionKey)->where('payment_gateway', PaymentGatewayEnum::LEMONSQUEEZY())->first();
         // At least the price: its tax may come on top.
-        if ($transaction && (int) ($attributes['total'] ?? 0) < PaymentCheck::cents($transaction)) {
+        if ($transaction && (int) ($attributes['total'] ?? 0) < PaymentCheck::units($transaction)) {
             Log::warning('A LemonSqueezy order was refused: it is less than the transaction.', ['transaction_id' => $transaction->id, 'order' => $data['data']['id'] ?? null]);
 
             return response()->json(['message' => 'The amount does not match the transaction.'], 200);
