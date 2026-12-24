@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Laravel\Sanctum\HasApiTokens;
+use App\Enums\UserStatus;
 use App\Traits\{DateTime, CustomBillable};
 use App\Models\User\{UserMeta, Login, TwoFa, TwoFaBackupCode, Activity, Payment, UserBillingDetail, UsageSummary, CreditReminder};
 use App\Models\Admin\AdminActivity;
@@ -78,6 +79,19 @@ class User extends Authenticatable
 
     // Dates that should be treated as date objects
     protected $dates = ['created_at', 'updated_at'];
+
+    /** Banned or locked: no login, and an open one ends. */
+    public function isBlocked(): bool
+    {
+        return in_array($this->status, [UserStatus::BANNED(), UserStatus::LOCKED()], true);
+    }
+
+    /** After a new password: whoever knew the old one is out. */
+    public function logoutEverywhere(?int $exceptToken = null): void
+    {
+        $this->tokens()->when($exceptToken, fn ($tokens) => $tokens->whereKeyNot($exceptToken))->delete();
+        $this->forceFill(['remember_token' => null])->save();
+    }
 
     // Check if the user is an administrator
     public function isSuperAdmin()

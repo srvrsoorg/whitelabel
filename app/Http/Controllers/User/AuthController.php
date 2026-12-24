@@ -118,6 +118,8 @@ class AuthController extends Controller
             // Update the user's password with the new hashed password
             $user->password = bcrypt($request->new_password);
             $user->save();
+            // This browser stays logged in.
+            $user->logoutEverywhere($user->currentAccessToken()?->id);
             
             // Log activity
             Helper::createActivity($user, 'Account', 'Update', 'Password has been changed.');

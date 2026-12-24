@@ -136,6 +136,7 @@ export default {
     ...mapActions(useAuthStore, [
       "setAuthenticated",
       "setAccessToken",
+      "setLoginToken",
       "setUser",
       "setIsAdmin",
     ]),
@@ -150,14 +151,15 @@ export default {
         })
         .then(({ data }) => {
           this.setUser(data.user);
-          this.setIsAdmin(data.user.is_admin);
 
           if (data.user.two_fa_enable) {
+            this.setLoginToken(data.login_token);
             this.$router.push({
               name: "Tfa",
             });
           } else {
             this.$toast.success(data.message);
+            this.setIsAdmin(data.user.is_admin);
             this.setAccessToken(data.token);
             this.setAuthenticated(true);
             this.$router.push("/");

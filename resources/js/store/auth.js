@@ -6,6 +6,7 @@ export const useAuthStore = defineStore({
     state: () => ({
         authenticated: false,
         access_token: null,
+        login_token: null, // of the right password, for the second step
         user: null,
         is_admin: false,
         switched_from_admin: false
@@ -16,7 +17,11 @@ export const useAuthStore = defineStore({
         },
         setAccessToken(value){
             this.access_token = value
+            this.login_token = null
             this.switched_from_admin = false
+        },
+        setLoginToken(value){
+            this.login_token = value
         },
         setUser(value){
             this.user = value
@@ -37,6 +42,7 @@ export const useAuthStore = defineStore({
         async authLogout(){
             this.authenticated = false
             this.access_token = null
+            this.login_token = null
             this.user = null
             this.is_admin = false
             this.switched_from_admin = false

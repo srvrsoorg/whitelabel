@@ -5,11 +5,11 @@ namespace App\Http\Controllers\User;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User\TwoFa;
-use App\Models\User;
 use App\Http\Helper;
 use PragmaRX\Google2FAQRCode\Google2FA;
 use App\Helpers\QrCode;
 use App\Interfaces\TwoFaRepositoryInterface;
+use App\Services\Auth\{LoginAttempts, TwoFactorLogin};
 
 class TwoFaController extends Controller
 {
@@ -213,120 +213,63 @@ class TwoFaController extends Controller
         }
     }
 
-        // Two Factor Authentication verify
-    public function twoFaVerify(Request $request)
+    /** The second step of a login: needs the pass of the first one, which has checked the password. */
+    public function twoFaVerify(Request $request, TwoFactorLogin $login, LoginAttempts $attempts)
     {
-        // Request Validations
         $request->validate([
-            'google_auth' => 'boolean',
-            'email' => 'required|email',
-            'code' => 'required|string'
+            'login_token' => 'nullable|string|max:255',
+            'code' => 'required|string|max:20',
         ]);
 
-        // Find user by email
-        $user = User::where('email', $request->email)->first();
-
-        if(!$user) {
-            // Unauthorized response
-            return response()->json([
-                'message' => "The provided email is not registered!"
-            ],401);
+        $user = $login->user($request->login_token);
+        if (! $user || $user->isBlocked()) {
+            return $this->loginAgain();
         }
+
+        $attempts->code($user);
 
         try {
-            // Check if two-factor authentication is enabled for the user
-            if(!$user->google2fa_enable && !$user->two_fa_enable) {
-                // Error response
-                return response()->json([
-                    'message' => "You cannot perform this action!"
-                ], 500);
+            if (! $login->codeIsRight($user, $request->code)) {
+                return response()->json(['message' => 'Invalid Code!'], 500);
             }
 
-            $loginApproved = false;
+            $login->forget($request->login_token);
+            $attempts->forgetCodes($user);
+            $user->storeLogin();
+            $user['is_admin'] = $user->isSuperAdmin();
 
-            // Verify authentication code
-            if($request->google_auth) {
-                $google2fa = new Google2FA();
-                $valid = $google2fa->verifyKey($user->google2fa_secret, $request->code, 0);
-                if($valid){
-                    $loginApproved = true;
-                }
-
-                $backupCodeToken = $user->backupCodes()->where('backup_code',$request->code)->first();
-                if($backupCodeToken && $backupCodeToken->used == 0 && $backupCodeToken->user && $backupCodeToken->user->email == $request->email) {
-                    $backupCodeToken->used = true;
-                    $backupCodeToken->save();
-
-                    $loginApproved = true;
-                }                
-            } else {
-                $twoFaToken = $user->twoFa()->where('token', $request->code)->first();
-                if($twoFaToken && $twoFaToken->expires_at >= now() && $twoFaToken->user && $twoFaToken->user->email == $request->email) {
-                    // Expire token
-                    $twoFaToken->expires_at = now();
-                    $twoFaToken->save();
-
-                    $loginApproved = true;
-                }
-
-                $backupCodeToken = $user->backupCodes()->where('backup_code',$request->code)->first();
-                if($backupCodeToken && $backupCodeToken->used == 0 && $backupCodeToken->user && $backupCodeToken->user->email == $request->email) {
-                    $backupCodeToken->used = true;
-                    $backupCodeToken->save();
-
-                    $loginApproved = true;
-                }
-            }
-
-            if($loginApproved) {
-                $user->storeLogin();
-                // Successful login response
-                return response()->json([
-                    'user' => $user,
-                    'token' => $user->createToken('auth_token')->plainTextToken,
-                    'tokenType' => "Bearer",
-                    'message' => 'You have successfully logged in.'
-                ], 200);
-            }
-
-            // Invalid code response
             return response()->json([
-                'message' => "Invalid Code!"
-            ], 500);
-        } catch(\Exception $e) {
-            // Error response
+                'user' => $user,
+                'token' => $user->createToken('auth_token')->plainTextToken,
+                'tokenType' => 'Bearer',
+                'message' => 'You have successfully logged in.',
+            ], 200);
+        } catch (\Exception $e) {
             report($e);
-            return response()->json([
-                'message' => "Something went really wrong!"
-            ], 500);
+
+            return response()->json(['message' => 'Something went really wrong!'], 500);
         }
+    }
+
+    private function loginAgain()
+    {
+        return response()->json(['message' => 'Your login has expired. Please log in with your password again!'], 401);
     }
 
     // Resend token verify
     public function twoFaResend(Request $request)
     {
-        // Validations
-        $request->validate([
-            'email' => 'required|email',
-        ]);
+        $request->validate(['login_token' => 'nullable|string|max:255']);
 
-        // Find user by email
-        $user = User::where('email', $request->email)->first();
-
-        if(!$user) {
-            // Unauthorized response
-            return response()->json([
-                'message' => "The provided email is not registered!"
-            ], 401);
+        $user = app(TwoFactorLogin::class)->user($request->login_token);
+        if (! $user || $user->isBlocked()) {
+            return $this->loginAgain();
         }
 
         try {
-            // Check if two-factor authentication is enabled for the user
-            if(!$user->two_fa_enable) {
-                // Error response
-                return response()->json([
-                    'message' => "You cannot perform this action!"
-                ], 500);
+            // The app makes its own codes.
+            if ($user->google2fa_enable) {
+                return response()->json(['message' => 'You cannot perform this action!'], 500);
             }
 
             $twoFaToken = TwoFa::where('user_id', $user->id)->first();

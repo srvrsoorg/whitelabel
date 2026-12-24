@@ -38,6 +38,7 @@
             </label>
             <button
               v-if="!useBackupcode && user && !user.google2fa_enable"
+              type="button"
               :class="[
                 isLightColor ? 'text-custom-700' : 'text-custom-500',
                 'text-tiny disabled:cursor-not-allowed disabled:opacity-50',
@@ -121,6 +122,7 @@
           <label
             >Do you have a
             <button
+              type="button"
               :class="[isLightColor ? 'text-custom-700' : 'text-custom-500']"
               @click="useBackupcode = false"
             >
@@ -152,13 +154,13 @@ export default {
     VOtpInput,
   },
   computed: {
-    ...mapState(useAuthStore, ["user"]),
+    ...mapState(useAuthStore, ["user", "login_token"]),
   },
   mounted() {
     this.startTimer();
   },
   methods: {
-    ...mapActions(useAuthStore, ["setAccessToken", "setAuthenticated"]),
+    ...mapActions(useAuthStore, ["setAccessToken", "setAuthenticated", "setUser", "setIsAdmin"]),
     complete(e) {
       if (e) {
         this.verifyCode();
@@ -178,12 +180,13 @@ export default {
       this.processing = true;
       await this.$axios
         .post(`/two-fa/verify`, {
-          google_auth: this.useBackupcode ? false : this.user.google2fa_enable,
+          login_token: this.login_token,
           code: this.code,
-          email: this.user.email,
         })
         .then(({ data }) => {
           this.$toast.success(data.message);
+          this.setUser(data.user);
+          this.setIsAdmin(data.user.is_admin);
           this.setAccessToken(data.token);
           this.setAuthenticated(true);
           this.$router.push("/");
@@ -197,7 +200,7 @@ export default {
       this.resendProcessing = true;
       await this.$axios
         .post(`/two-fa/resend`, {
-          email: this.user.email,
+          login_token: this.login_token,
         })
         .then(({ data }) => {
           this.$toast.success(data.message);

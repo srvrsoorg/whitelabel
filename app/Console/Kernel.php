@@ -3,6 +3,7 @@
 namespace App\Console;
 
 use Illuminate\Console\Scheduling\Schedule;
+use Laravel\Sanctum\PersonalAccessToken;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
 class Kernel extends ConsoleKernel
@@ -14,6 +15,10 @@ class Kernel extends ConsoleKernel
     {
         $schedule->command('telescope:prune --hours=24')->daily();
         $schedule->command('horizon:snapshot')->everyFiveMinutes();
+
+        // Logins that ended by themselves.
+        $schedule->call(fn () => PersonalAccessToken::whereRaw('coalesce(last_used_at, created_at) < ?', [now()->subDays((int) config('sanctum.idle_days'))])->delete())
+            ->name('ended-logins')->daily();
 
         // Subscription
         $schedule->command('billing:execute-hourly-subscriptions')->everyMinute();

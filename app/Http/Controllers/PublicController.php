@@ -14,6 +14,7 @@ use App\Enums\UserStatus as UserStatusEnum;
 use App\Models\User;
 use App\Models\User\UserMeta;
 use App\Mail\User\EmailVerification;
+use App\Services\Auth\{LoginAttempts, TwoFactorLogin};
 use Illuminate\Support\Facades\File;
 use DateTimeZone;
 use DateTime;
@@ -113,44 +114,46 @@ class PublicController extends Controller
             'email.exists' => 'The selected email is not registered.',
         ]);
 
+        $attempts = app(LoginAttempts::class);
+        $attempts->password($request->email, $request->ip());
+
         try {
-            $user = User::where('email', $request->email)->first();
-            if (in_array($user->status, [UserStatusEnum::BANNED(), UserStatusEnum::LOCKED()])) {
-                return response()->json([
-                    "message" => "Sorry! you are temporary $user->status!",
-                ],500);
+            if (! Auth::attempt(['email' => $request->email, 'password' => $request->password])) {
+                return response()->json(['message' => 'Invalid username or password!'], 500);
             }
 
-            if(Auth::attempt(['email' => $request->email, 'password' => $request->password])){ 
+            $attempts->passwordWasRight($request->email, $request->ip());
+            $user = auth()->user();
+            if ($user->isBlocked()) {
+                return response()->json(['message' => "Sorry! you are temporary $user->status!"], 500);
+            }
 
-                $user = auth()->user();
-                $user['is_admin'] = $user->isSuperAdmin();
+            $user['is_admin'] = $user->isSuperAdmin();
+            if ($user->two_fa_enable) {
+                Helper::twoFactorAuthentication($user);
 
-                if($user->two_fa_enable) {
-                    Helper::twoFactorAuthentication($user);
-                    $token = null;
-                    $tokenType = null;
-                } else {
-                    $user->storeLogin();
-                    $token = $user->createToken('auth_token')->plainTextToken;
-                    $tokenType = "Bearer";
-                }
-
+                // Not logged in yet: only what the page of the second step shows.
                 return response()->json([
-                    'user' => $user,
-                    'token' => $token,
-                    'tokenType' => $tokenType,
-                    'message' => 'You have successfully logged in.'
+                    'user' => $user->only(['name', 'email', 'avatar', 'two_fa_enable', 'google2fa_enable']),
+                    'token' => null,
+                    'tokenType' => null,
+                    'login_token' => app(TwoFactorLogin::class)->pass($user),
+                    'message' => 'Please enter your verification code.',
                 ], 200);
-            } else { 
-                return response()->json(['message'=>'Invalid username or password!'], 500);
-            }             
-        } catch(\Exception $e) {
-            // ❌ Error response: Handle and respond to any exceptions
-            report($e);
+            }
+
+            $user->storeLogin();
+
             return response()->json([
-                'message' => "Something went really wrong!"
-            ], 500);
+                'user' => $user,
+                'token' => $user->createToken('auth_token')->plainTextToken,
+                'tokenType' => 'Bearer',
+                'message' => 'You have successfully logged in.',
+            ], 200);
+        } catch (\Exception $e) {
+            report($e);
+
+            return response()->json(['message' => 'Something went really wrong!'], 500);
         }
     }
 
@@ -286,15 +289,15 @@ class PublicController extends Controller
             'token' => 'required',
         ]);
 
-        if (!$token = DB::table('password_resets')->where('token', $request->token)->first()) {
+        $token = DB::table('password_resets')->where('token', $request->token)->where('created_at', '>', now()->subMinutes(60))->first();
+        $user = $token ? User::where('email', $token->email)->first() : null;
+        if (! $user) {
             // Not found response
             return response()->json([
-                'message' => "Password reset token is invalid!"
+                'message' => "This password reset link is invalid or older than 60 minutes. Please request a new one!"
             ], 404);
         }
 
-        $user = User::where('email', $token->email)->first();
-      
         // Request Validations
         $request->validate([
             'password' => [
@@ -317,10 +320,8 @@ class PublicController extends Controller
             $user->password = bcrypt($request->password);
             $user->save();
 
-            // Revoke all tokens
-            foreach ($user->tokens as $token) {
-                $token->delete();
-            }
+            $user->logoutEverywhere();
+            app(LoginAttempts::class)->forgetCodes($user);
 
             // Delete the token
             DB::table('password_resets')->where('token', $request->token)->delete();
@@ -354,7 +355,10 @@ class PublicController extends Controller
                 // Update user's email verification timestamp and status
                 $user = $verificationToken->user;
                 $user->email_verified_at = now();
-                $user->status = UserStatusEnum::ACTIVE();
+                // Not for a banned or locked account.
+                if ($user->status === UserStatusEnum::PENDING()) {
+                    $user->status = UserStatusEnum::ACTIVE();
+                }
                 $user->save();
 
                 // Create activity

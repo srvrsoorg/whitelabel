@@ -27,11 +27,12 @@
             @enderror
           </div>
   
-          <div class="flex items-center mb-4">
-            <input id="remember" type="checkbox" class="rounded h-5 w-5 text-indigo-600 border-gray-300 focus:ring-indigo-500 focus:ring-2" name="remember" {{ old('remember') ? 'checked' : '' }}>
-            <label for="remember" class="ml-2 text-sm font-medium text-gray-700">Remember Me</label>
+          <div class="mb-4">
+            <label for="code" class="block text-sm font-medium text-gray-700 mb-2">Verification Code</label>
+            <input id="code" type="text" class="w-full px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" name="code" autocomplete="one-time-code" maxlength="20">
+            <span class="block text-gray-500 text-xs mt-2">Only with two factor authentication: the code of your authenticator app, or a backup code.</span>
           </div>
-  
+
           <div class="flex items-center justify-between">
             <button type="submit" class="inline-flex items-center px-4 py-2 bg-indigo-500 text-white rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 font-medium">
               Login

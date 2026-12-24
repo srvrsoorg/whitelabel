@@ -192,6 +192,11 @@ class UserController extends Controller
             // Save the updated user details  
             $user->save();
 
+            if ($request->password) {
+                $own = $user->is(auth()->user()) ? auth()->user()->currentAccessToken()?->id : null;
+                $user->logoutEverywhere($own);
+            }
+
             // Store Activity
             Helper::adminActivity(auth()->user(), 'User', 'Update', 'User (#' . $user->id . ') has been updated.');
 

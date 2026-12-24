@@ -48,6 +48,9 @@ return [
 
     'expiration' => null,
 
+    // A login ends when it was not used for so many days.
+    'idle_days' => 30,
+
     /*
     |--------------------------------------------------------------------------
     | Token Prefix
