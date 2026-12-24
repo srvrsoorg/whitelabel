@@ -35,7 +35,7 @@ class PasswordResetLink extends Mailable
     public function envelope()
     {
         return new Envelope(
-            subject: 'Password Reset Link',
+            subject: 'Reset your password for '.config('app.title'),
         );
     }
 

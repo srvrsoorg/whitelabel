@@ -31,7 +31,7 @@ class NotifyTicketCreated extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'New Ticket Created on - ' . config('app.title'),
+            subject: "New ticket #{$this->ticket->id}: {$this->ticket->title}",
         );
     }
 

@@ -1,22 +1,20 @@
 @component('mail::message')
-Dear {{ $user->name }},
+# Hello {{ $user->name }},
 
-Your new server on {{ config('app.title') }} is ready for hosting applications and databases.
+Your server **{{ $server->name }}** is ready. You can add your websites and databases now.
 
 @component('mail::table')
-| **Detail**              | **Information**                      |
-|:------------------------|:-------------------------------------|
-| **Server Name**         | {{ $server->name }}                  |
-| **Server IP**           | {{ $server->ip }}                    |
+| | |
+|:--|:--|
+| **Name** | {{ $server->name }} |
+| **IP address** | {{ $server->ip }} |
 @endcomponent
 
-You don't need a password: sign in to {{ config('app.title') }} and open the server from your dashboard.
-
-@component('mail::button', ['url' => config('app.url')])
-Open dashboard
+@component('mail::button', ['url' => url('/')])
+Open my servers
 @endcomponent
 
-If you have any questions, please contact us.
+You don't need a password for the server: log in to {{ config('app.title') }} and open it from your list.
 
-Thank you for choosing {{ config('app.title') }}.
+**Your next step:** point the DNS record of your domain to the IP address above.
 @endcomponent

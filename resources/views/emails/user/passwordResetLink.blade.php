@@ -1,15 +1,17 @@
 @component('mail::message')
+# Hello {{ $user->name }},
 
-Hello {{ $user->name }},
+You asked for a new password. Please click the button to choose one:
 
-We received a request to reset your password.
-
-To reset your password, click the button below or visit this link: [{{ url('/reset-password/'.$token) }}]({{ url('/reset-password/'.$token) }}).
-
-@component('mail::button', ['url' => url('/reset-password/'.$token), 'color' => 'success'])
-Reset Password
+@component('mail::button', ['url' => url('/reset-password/'.$token)])
+Choose a new password
 @endcomponent
 
-Please note: The link is valid for 60 minutes and can be used only once. If you did not request a password reset, you can safely ignore this email.
+The link works for 60 minutes and only once.
 
+If you did not ask for this, you can ignore this email. Your password stays the same.
+
+<x-slot:subcopy>
+If the button does not work, copy this address into your browser: [{{ url('/reset-password/'.$token) }}]({{ url('/reset-password/'.$token) }})
+</x-slot:subcopy>
 @endcomponent

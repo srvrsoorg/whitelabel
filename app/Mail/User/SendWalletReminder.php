@@ -2,6 +2,7 @@
 
 namespace App\Mail\User;
 
+use App\Helpers\MailText;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -31,7 +32,7 @@ class SendWalletReminder extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "Reminder: Your " . config('app.title') . " Credits Are Below the Minimum Balance",
+            subject: 'Your credits are low: '.MailText::money($this->availableCredits),
         );
     }
 

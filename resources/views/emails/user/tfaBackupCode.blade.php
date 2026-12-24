@@ -1,19 +1,15 @@
 @component('mail::message')
+# Hello {{ $userName }},
 
-Hello {{ $userName }},
-
-To help secure your account, we have generated Backup Codes for your Two-Factor Authentication. You can use these codes if you lose access to your Two-Factor Authentication device.
-
-Below are your Backup Codes:
+Here are your backup codes for {{ config('app.title') }}. With one of them you can log in when you don't have your phone or can't read your emails.
 
 @component('mail::table')
-| **Code**           | **Status**        |
-| :----------------- | :---------------- |
-@foreach($backupCodes as $backupCode)
-| {{ $backupCode->backup_code }} | @if($backupCode->used) <span style="color:red">Unavailable</span> @else <span style="color:green">Available</span> @endif |
+| Code | |
+|:--|:--|
+@foreach ($backupCodes as $backupCode)
+| **{{ $backupCode->backup_code }}** | {{ $backupCode->used ? 'Already used' : 'Not used yet' }} |
 @endforeach
 @endcomponent
 
-**Important:** Do not share your backup codes with anyone.
-
+Each code works only once. Please keep them in a safe place and don't give them to anyone.
 @endcomponent

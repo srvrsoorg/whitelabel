@@ -1,21 +1,22 @@
 @component('mail::message')
+# Hello {{ $transaction->user->name }},
 
-Hello {{ $transaction->user->name }},
-
-We’re pleased to inform you that your transaction on {{ config('app.title') }} has been successfully processed. Below are the details of your latest transaction for your reference:
+Thank you! We have received your payment, and the credits are in your wallet.
 
 @component('mail::table')
-| **Detail**              | **Information**                     |
-|:------------------------|:------------------------------------|
-| **Invoice Number**      | {{ $transaction->id }}              |
-| **Service**             | {{ $transaction->service }}         |
-| **Amount**              | @formatCurrency($transaction->final_amount) |
-| **Gateway**             | {{ $transaction->payment_gateway }} |
-| **Transaction ID**      | {{ $transaction->transaction_id }}  |
+| | |
+|:--|:--|
+| **Paid** | {{ \App\Helpers\MailText::money($transaction->final_amount) }} |
+| **Credits added** | {{ \App\Helpers\MailText::money($transaction->base_amount + $transaction->discount_amount) }} |
+@if ($transaction->tax_amount > 0)
+| **Tax included** | {{ \App\Helpers\MailText::money($transaction->tax_amount) }} |
+@endif
+| **Paid with** | {{ $transaction->payment_gateway }} |
+| **Invoice number** | {{ $transaction->id }} |
+| **Transaction ID** | {{ \App\Helpers\MailText::inline($transaction->transaction_id) }} |
 @endcomponent
 
-We appreciate your business and look forward to serving you again.
-
-Thank you for choosing {{ config('app.title') }}!
-
+@component('mail::button', ['url' => url('/billing/transactions/'.$transaction->key)])
+View invoice
+@endcomponent
 @endcomponent

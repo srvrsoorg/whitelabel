@@ -41,7 +41,6 @@ class CreditReminder implements ShouldQueue
             $today = today();
             $hasDueMailSentToday = false;
             $hasRetentionMailSentToday = false;
-            $hasEndMailSentToday = false;
 
             // Get all credit reminders for the user
             foreach ($creditReminders as $reminder) {
@@ -85,31 +84,19 @@ class CreditReminder implements ShouldQueue
                     ->whereDate('end_at', today())
                     ->get();
 
-                if ($creditReminders->isNotEmpty()) {
-                    if(!$hasEndMailSentToday) {
-                        // Collect server data
-                        $serverData = $creditReminders->map(function ($creditReminder) {
-                            $server = $creditReminder->server;
-                            return [
-                                'name' => $server->name,
-                                'ip' => $server->ip,
-                            ];
-                        })->toArray();
-
-                        // Send a single email with all reminders
-                        \Mail::to($user)->queue((new ServerDeletionMail($user, $serverData))->onQueue('subscription'));
-
-                        $hasEndMailSentToday = true;
+                $deleted = [];
+                foreach ($creditReminders as $creditReminder) {
+                    $server = $creditReminder->server;
+                    try {
+                        app(ServerRemoval::class)->remove($server);
+                        $deleted[] = ['name' => $server->name, 'ip' => $server->ip];
+                    } catch (CentralException $e) {
+                        // Not deleted. The other servers go on.
+                        report($e);
                     }
-
-                    foreach ($creditReminders as $creditReminder) {
-                        try {
-                            app(ServerRemoval::class)->remove($creditReminder->server);
-                        } catch (CentralException $e) {
-                            // Not deleted: tomorrow's run tries again. The other servers go on.
-                            report($e);
-                        }
-                    }
+                }
+                if ($deleted !== []) {
+                    \Mail::to($user)->queue((new ServerDeletionMail($user, $deleted))->onQueue('subscription'));
                 }
             }
         } catch (\Exception $e) {

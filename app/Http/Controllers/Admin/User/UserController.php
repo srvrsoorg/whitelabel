@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
 use App\Http\Helper;
+use App\Mail\User\PasswordChanged;
+use Illuminate\Support\Facades\Mail;
 use App\Enums\UserStatus as UserStatusEnum;
 use DB;
 
@@ -195,6 +197,7 @@ class UserController extends Controller
             if ($request->password) {
                 $own = $user->is(auth()->user()) ? auth()->user()->currentAccessToken()?->id : null;
                 $user->logoutEverywhere($own);
+                rescue(fn () => Mail::to($user)->queue((new PasswordChanged($user, $user->is(auth()->user()) ? $request->ip() : null))->onQueue('default')));
             }
 
             // Store Activity

@@ -1,26 +1,18 @@
 @component('mail::message')
+# Hello {{ $user->name }},
 
-Hi {{ $user->name }},
+Here is your code to log in to {{ config('app.title') }}:
 
-We've noticed a successful login to your account using Two-Factor Authentication from the following device:
+<div style="font-size: 30px; font-weight: bold; letter-spacing: 6px; text-align: center; color: #1a202c; background-color: #edf2f7; border-radius: 6px; padding: 16px; margin: 20px 0;">{{ $twoFa->token }}</div>
+
+It works for {{ $minutes }} {{ $minutes === 1 ? 'minute' : 'minutes' }} and only once. Please don't give it to anyone. We never ask for it.
 
 @component('mail::table')
-| **Attribute**            | **Details**               |
-| :----------------------- | :------------------------ |
-| **Email Address**        | {{ $user->email }}        |
-| **IP Address**           | {{ $ip }}                 |
-| **Login Timestamp**      | {{ $twoFa->created_at }}  |
-| **Web Browser**          | {{ $userAgent }}          |
+| | |
+|:--|:--|
+| **IP address** | {{ \App\Helpers\MailText::inline($ip) }} |
+| **Browser** | {{ \App\Helpers\MailText::inline($userAgent) }} |
 @endcomponent
 
-Your Verification Code is: **{{ $twoFa->token }}**
-
-@component('mail::panel')
-**Reminder:** This code is only valid for the next 5 minutes.
-@endcomponent
-
-**Please Note:** Never share your verification code with anyone.
-
-This is an automated notification to help secure your account.
-
+**If this was not you**, somebody knows your password. Please [set a new one]({{ url('/forgot-password') }}) right away.
 @endcomponent

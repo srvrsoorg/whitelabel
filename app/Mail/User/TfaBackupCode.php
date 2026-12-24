@@ -34,7 +34,7 @@ class TfaBackupCode extends Mailable
     public function envelope()
     {
         return new Envelope(
-            subject: 'Backup Codes',
+            subject: 'Your backup codes for '.config('app.title'),
         );
     }
 

@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Http\Helper;
+use App\Mail\User\PasswordChanged;
 use App\Services\Billing\CreditsLeft;
+use Illuminate\Support\Facades\Mail;
 use App\Models\User;
 use App\Enums\UserStatus as UserStatusEnum;
 use DB;
@@ -122,6 +124,7 @@ class AuthController extends Controller
             $user->save();
             // This browser stays logged in.
             $user->logoutEverywhere($user->currentAccessToken()?->id);
+            rescue(fn () => Mail::to($user)->queue((new PasswordChanged($user, $request->ip()))->onQueue('default')));
             
             // Log activity
             Helper::createActivity($user, 'Account', 'Update', 'Password has been changed.');

@@ -31,7 +31,7 @@ class AutoRechargeFailed extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "Action required: Auto recharge failed on " . config('app.title'),
+            subject: 'Auto recharge failed on '.config('app.title'),
         );
     }
 

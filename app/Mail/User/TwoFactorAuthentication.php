@@ -37,7 +37,7 @@ class TwoFactorAuthentication extends Mailable
     public function envelope()
     {
         return new Envelope(
-            subject: 'Two Factor Authentication',
+            subject: 'Your login code for '.config('app.title'),
         );
     }
 
@@ -54,7 +54,8 @@ class TwoFactorAuthentication extends Mailable
                 'user'=>$this->user,
                 'twoFa'=>$this->twoFa,
                 'ip'=>$this->ip,
-                'userAgent'=>$this->userAgent
+                'userAgent'=>$this->userAgent,
+                'minutes' => max(1, (int) ceil(now()->diffInMinutes($this->twoFa->expires_at))),
             ]
         );
     }

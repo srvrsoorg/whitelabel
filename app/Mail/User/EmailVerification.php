@@ -29,7 +29,7 @@ class EmailVerification extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Email Verification',
+            subject: 'Confirm your email address for '.config('app.title'),
         );
     }
 

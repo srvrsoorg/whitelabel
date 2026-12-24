@@ -29,7 +29,7 @@ class ServerCreated extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Server Has Successfully Created',
+            subject: 'Your server "'.$this->server->name.'" is ready',
         );
     }
 

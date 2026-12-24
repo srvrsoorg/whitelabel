@@ -2,62 +2,43 @@
 
 namespace App\Mail\User\CreditReminder;
 
+use App\Helpers\MailText;
+use App\Models\User;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
-use App\Models\User;
+use Illuminate\Support\Collection;
 
+/** The time to pay is over: the servers are deleted next. */
 class SecondCreditReminderMail extends Mailable
 {
     use Queueable, SerializesModels;
-    protected $user;
 
-    /**
-     * Create a new message instance.
-     */
-    public function __construct(User $user)
+    public function __construct(protected User $user) {}
+
+    /** Paid or removed since it was queued: there is nothing to remind of. */
+    public function send($mailer)
     {
-        $this->user = $user;
+        return $this->reminders()->isEmpty() ? null : parent::send($mailer);
     }
 
-    /**
-     * Get the message envelope.
-     */
     public function envelope(): Envelope
     {
-        return new Envelope(
-            subject: "Action Required: Prevent Deletion of Your Servers Due to Unpaid Bill",
-        );
+        return new Envelope(subject: 'Your servers will be deleted on '.MailText::date($this->reminders()->min('end_at') ?? now()));
     }
 
-    /**
-     * Get the message content definition.
-     */
     public function content(): Content
     {
-        $creditReminders = $this->user->creditReminders()
-            ->whereHas('server')
-            ->get();
-
-        return new Content(
-            markdown: 'emails.user.creditReminder.SecondCreditReminderMail',
-            with: [
-                "user" => $this->user,
-                "creditReminders" => $creditReminders,
-            ]
-        );
+        return new Content(markdown: 'emails.user.creditReminder.SecondCreditReminderMail', with: [
+            'user' => $this->user,
+            'creditReminders' => $this->reminders(),
+        ]);
     }
 
-    /**
-     * Get the attachments for the message.
-     *
-     * @return array<int, \Illuminate\Mail\Mailables\Attachment>
-     */
-    public function attachments(): array
+    private function reminders(): Collection
     {
-        return [];
+        return $this->user->creditReminders()->whereHas('server')->with('server')->orderBy('end_at')->get();
     }
 }

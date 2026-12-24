@@ -32,7 +32,7 @@ class ServerDeletionMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Server Deletion Due to Unpaid Bill',
+            subject: count($this->serverData) === 1 ? 'Your server was deleted' : 'Your servers were deleted',
         );
     }
 

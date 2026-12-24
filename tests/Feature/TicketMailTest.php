@@ -56,7 +56,7 @@ class TicketMailTest extends TestCase
             $html = $mail->render();
 
             return $mail->hasTo('ann@example.com') && $mail->hasSubject("New answer to your ticket #{$this->ticket->id}")
-                && str_contains($html, 'Open your server.<br>Then add it.') && str_contains($html, url("/tickets/{$this->ticket->id}"));
+                && str_contains($html, "Open your server.<br>\nThen add it.") && str_contains($html, url("/tickets/{$this->ticket->id}"));
         });
         Mail::assertQueuedCount(1);
     }

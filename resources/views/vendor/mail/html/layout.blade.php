@@ -46,8 +46,8 @@ width: 100% !important;
 </tr>
 <tr>
 	<td class="content-cell" style="padding-top:0px;">
-		<p style="margin-bottom:0px">Best Regards,<br>
-		Support - <a href="{{ url(config('app.url')) }}">{{ config('app.title') }}</a></p>
+		<p style="margin-bottom:0px">Best regards,<br>
+		<a href="{{ url(config('app.url')) }}">{{ config('app.title') }}</a></p>
 	</td>
 </tr>
 </table>

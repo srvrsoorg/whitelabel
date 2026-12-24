@@ -33,7 +33,7 @@ class SendTestMail extends Mailable
     public function envelope()
     {
         return new Envelope(
-            subject: 'Test Mail',
+            subject: 'Test email from '.config('app.title'),
         );
     }
 

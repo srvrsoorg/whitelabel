@@ -1,17 +1,15 @@
 @component('mail::message')
+# Hello {{ $user->name }},
 
-# Dear {{ $user->name }},
+We could not add credits to your account automatically. This is the reason:
 
-Your auto recharge attempt on **{{ config('app.title') }}** could not be completed.
+{{ \App\Helpers\MailText::plain($reason) }}
 
-**Reason:** {{ $reason }}
+Your credits are **{{ \App\Helpers\MailText::money($user->credits) }}**. Please check your card and your auto recharge settings, or add credits yourself, so that your servers go on without a break.
 
-Please review your default payment method and auto recharge settings, then try again.
-
-@component('mail::button', ['url' => url('/billing/auto-recharge'), 'color' => 'primary'])
-Open Auto Recharge Settings
+@component('mail::button', ['url' => url('/billing/auto-recharge')])
+Check auto recharge
 @endcomponent
 
-If you need help, you can raise a [support ticket]({{ url('/tickets') }}).
-
+If you have a question, please open a [support ticket]({{ url('/tickets') }}).
 @endcomponent

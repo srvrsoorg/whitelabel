@@ -5,6 +5,7 @@ namespace App\Providers;
 use Illuminate\Support\ServiceProvider;
 use App\Models\Admin\Smtp;
 use App\Http\Helper;
+use App\Services\Branding\ButtonColor;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Number;
@@ -53,6 +54,7 @@ class AppServiceProvider extends ServiceProvider
         }
 
         $siteSetting = Helper::siteSetting();
+        view()->share('brandButton', ButtonColor::for($siteSetting?->color_code));
         if($siteSetting) {
             // The brand's own name, in every email and page title.
             config()->set('app.title', $siteSetting->app_name);

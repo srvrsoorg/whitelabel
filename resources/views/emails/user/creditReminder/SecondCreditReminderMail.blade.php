@@ -1,47 +1,17 @@
-@php
-	$endDate = \Carbon\Carbon::parse($creditReminders->first()->end_at)->format('Y-m-d');
-    $showAutoRechargeButton = strtoupper((string) $user->getCountryCodeValue()) !== 'IN';
-@endphp
-
 @component('mail::message')
-# Dear {{ $user->name }},
+# Hello {{ $user->name }},
 
-We hope this message finds you well.
+Your balance is still **{{ \App\Helpers\MailText::money($user->credits) }}**, and the time to pay is over.
 
-This is a reminder regarding the deactivation of your **{{ config('app.title') }}** account. Your current outstanding credit balance is **@formatCurrency($user->credits)**. Kindly note that your services for your **{{ config('app.title') }}** account are deactivated. If the payment is not received by the **{{ $endDate }}**, your servers and all associated data will be permanently deleted, and recovery of any deleted data will not be possible.
+**If you don't add credits, these servers and everything on them will be deleted. They cannot be restored.**
 
-# Account Details:
+@include('emails.user.creditReminder.servers')
 
-**Current Credit: @formatCurrency($user->credits)**
+To keep them, your balance must be above {{ \App\Helpers\MailText::money(0) }} before that day:
 
-# Server Details:
-@component('mail::table')
-| **Server Name**              | **IP Address**          |
-|:-----------------------------|:------------------------|
-@foreach ($creditReminders as $reminder)
-    @if ($reminder->server)
-		| {{ $reminder->server->name }} | {{ $reminder->server->ip }} |
-	@endif
-@endforeach
-@endcomponent
-
-To avoid deletion of your server and data, make the payment by **{{ $endDate }}**.
-
-To add credits and proceed with the payment, click the button below. You will be redirected to your wallet, where you can click on "Add Credits" to complete the transaction.
 @component('mail::button', ['url' => url('/billing/wallet')])
-Add Credits
+Add credits now
 @endcomponent
 
-@if ($showAutoRechargeButton)
-You can also enable automatic top-ups to avoid service interruption in the future.
-
-@component('mail::button', ['url' => url('/billing/auto-recharge')])
-Setup Auto Recharge
-@endcomponent
-@endif
-
-If you have already made the payment, please disregard this message.
-
-If you have any questions or need further assistance, please raise a [support ticket]({{ url('/tickets') }}) from your dashboard.
-
+If you have already paid, please ignore this email. If you have a question, please open a [support ticket]({{ url('/tickets') }}).
 @endcomponent

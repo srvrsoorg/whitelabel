@@ -13,7 +13,7 @@ use App\Enums\PaymentGateway as PaymentGatewayEnum;
 use App\Enums\UserStatus as UserStatusEnum;
 use App\Models\User;
 use App\Models\User\UserMeta;
-use App\Mail\User\EmailVerification;
+use App\Mail\User\{EmailVerification, PasswordChanged};
 use App\Services\Auth\{LoginAttempts, TwoFactorLogin};
 use Illuminate\Support\Facades\File;
 use DateTimeZone;
@@ -321,6 +321,7 @@ class PublicController extends Controller
             $user->save();
 
             $user->logoutEverywhere();
+            rescue(fn () => Mail::to($user)->queue((new PasswordChanged($user, $request->ip()))->onQueue('default')));
             app(LoginAttempts::class)->forgetCodes($user);
 
             // Delete the token

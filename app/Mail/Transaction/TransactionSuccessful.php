@@ -2,6 +2,7 @@
 
 namespace App\Mail\Transaction;
 
+use App\Helpers\MailText;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -29,7 +30,7 @@ class TransactionSuccessful extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Transaction Successful',
+            subject: 'Payment received: '.MailText::money($this->transaction->final_amount),
         );
     }
 

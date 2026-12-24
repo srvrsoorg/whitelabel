@@ -1,27 +1,19 @@
 @component('mail::message')
+# Hello {{ $user->name }},
 
-# Dear {{ $user->name }},
+Your credits are now **{{ \App\Helpers\MailText::money($availableCredits) }}**. That is less than the {{ \App\Helpers\MailText::money($user->reminder_minimum_credit) }} you have set for this reminder.
 
-This is a friendly reminder that your **{{ config('app.title') }}** credits are **below your set minimum credits of @formatCurrency($user->reminder_minimum_credit)**.
+@if ($daysLeft !== null)
+With the servers you have today, this is enough for about **{{ $daysLeft }} {{ $daysLeft === 1 ? 'day' : 'days' }}**.
+@endif
 
-Currently, your available credits are **@formatCurrency($availableCredits)**.@if ($daysLeft !== null) With your servers of today this is enough for about **{{ $daysLeft }} {{ $daysLeft === 1 ? 'day' : 'days' }}**.@endif To prevent any interruptions in your services, please add more credits to your account.
-
-@component('mail::button', ['url' => url('/billing/wallet'), 'color' => 'primary'])
-Add Credits
+@component('mail::button', ['url' => url('/billing/wallet')])
+Add credits
 @endcomponent
 
 @if (strtoupper((string) $user->getCountryCodeValue()) !== 'IN')
-You can also set up auto recharge so credits are added automatically when balance drops.
-
-@component('mail::button', ['url' => url('/billing/auto-recharge'), 'color' => 'primary'])
-Setup Auto Recharge
-@endcomponent
+With [auto recharge]({{ url('/billing/auto-recharge') }}), credits are added automatically.
 @endif
 
-Keeping a sufficient balance ensures smooth server management and uninterrupted service.
-
-If you have any questions or need further assistance, please raise a [support ticket]({{ url('/tickets') }}) from your dashboard.
-
-Thanks for choosing **{{ config('app.title') }}**!
-
+You can change or stop this reminder in your [wallet]({{ url('/billing/wallet') }}).
 @endcomponent
