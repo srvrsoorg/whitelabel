@@ -11,6 +11,8 @@ use App\Mail\Admin\Ticket\CustomerReplied;
 use App\Mail\Admin\Ticket\NotifyTicketCreated;
 use App\Mail\Server\ServerCreated;
 use App\Mail\Server\ServerCreationFailed;
+use App\Mail\Server\ServerNotUpgraded;
+use App\Mail\Server\ServerUpgraded;
 use App\Mail\Transaction\TransactionSuccessful;
 use App\Mail\User\AutoRechargeFailed;
 use App\Mail\User\CreditReminder\CreditReminder;
@@ -109,6 +111,8 @@ class EmailsTest extends TestCase
             'machine still running' => [new MachineStillRunning($admin, $this->user, $this->server, new ServerInstance(['name' => 'my-shop-x1', 'instance_id' => '4711', 'region' => 'blr']), RemovalReason::UNPAID, 'Rate limit reached.'), 'Your customer\'s server "my-shop" may still be running at Vultr', ['This is about a server of your customer', 'has not paid', 'Rate limit reached.', 'ann@example.com', '-$3.20', '192.0.2.10', '4711', 'Check the balance', url("/admin/users/{$this->user->id}")]],
             'unpaid server not deleted' => [new ServerNotDeleted($admin, $this->user, $this->server, 'No answer.'), 'Your customer\'s unpaid server "my-shop" could not be deleted', ['Your customer', 'No answer.', '192.0.2.10', '-$3.20', 'on two days', url("/admin/server/{$this->server->id}/details")]],
             'upgrade failed' => [new ServerUpgradeFailed($admin, $this->failedUpgrade(), true), 'The upgrade of your customer\'s server "my-shop" failed', ['Your customer', 'ann@example.com', 'Limit reached.', '192.0.2.10', '$10.00 per month', url("/admin/server/{$this->server->id}/details")]],
+            'upgraded' => [new ServerUpgraded($this->failedUpgrade()), 'Your server "my-shop" has its new plan', ['192.0.2.10', '$10.00 per month', '$20.00 per month', 'from now on']],
+            'not upgraded' => [new ServerNotUpgraded($this->failedUpgrade(), true), 'The upgrade of your server "my-shop" did not work', ['192.0.2.10', '$10.00 per month', 'old plan']],
             'test' => [new SendTestMail($this->user), 'Test email from Demo Hosting', ['your email settings work']],
             'ticket answered' => [new TicketAnswered($question), "New answer to your ticket #{$ticket->id}", ['My domain', url("/tickets/{$ticket->id}")]],
             'ticket new' => [new NotifyTicketCreated($admin, $ticket), "New ticket #{$ticket->id}: My domain", ['Ann', 'how do I add it?', url("/admin/tickets/{$ticket->id}")]],

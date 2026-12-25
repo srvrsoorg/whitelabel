@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Jobs\Server\AdvanceUpgrade;
 use App\Mail\Admin\Server\ServerUpgradeFailed;
+use App\Mail\Server\ServerNotUpgraded;
+use App\Mail\Server\ServerUpgraded;
 use App\Models\Admin\Configuration\CloudProvider;
 use App\Models\Admin\Configuration\Plan;
 use App\Models\Server\Server;
@@ -256,7 +258,10 @@ class UpgradeTest extends TestCase
         $this->assertSame('Upgrade', $this->ann->activities()->latest('id')->value('action'));
         $page = $this->getJson("/api/servers/{$this->server->id}")->json('page');
         $this->assertEquals(['online', 'finished', 24, ['cores' => 2, 'ram_mb' => 4096, 'disk_gb' => 80]], [$page['status'], $page['upgrade']['status'], $page['cost']['monthly'], $page['plan']]);
-        Mail::assertNothingQueued();
+        Mail::assertQueued(ServerUpgraded::class, 1);
+        Mail::assertQueued(ServerUpgraded::class, fn (ServerUpgraded $mail) => $mail->hasTo('ann@example.com') && str_contains($mail->render(), '$8.00 per month') && str_contains($mail->render(), '$24.00 per month') && str_contains($mail->render(), '4 GB'));
+        Mail::assertNotQueued(ServerNotUpgraded::class);
+        Mail::assertNotQueued(ServerUpgradeFailed::class);
     }
 
     // ---- What goes wrong ---------------------------------------------------
@@ -274,6 +279,9 @@ class UpgradeTest extends TestCase
         $this->assertTrue($this->on, 'the server runs again');
         $this->assertOldPlan();
         Mail::assertQueued(ServerUpgradeFailed::class, 1);
+        Mail::assertQueued(ServerNotUpgraded::class, 1);
+        Mail::assertQueued(ServerNotUpgraded::class, fn (ServerNotUpgraded $mail) => $mail->hasTo('ann@example.com') && ! str_contains($mail->render(), 'limit reached') && ! str_contains($mail->render(), 'Account limit') && str_contains($mail->render(), 'is running with its old plan'));
+        Mail::assertNotQueued(ServerUpgraded::class);
         Mail::assertQueued(ServerUpgradeFailed::class, fn (ServerUpgradeFailed $mail) => $mail->hasTo('admin@example.com') && str_contains($mail->render(), 'Account limit reached (422)') && str_contains($mail->render(), "The customer's server is running."));
         $page = $this->getJson("/api/servers/{$this->server->id}");
         $this->assertStringNotContainsString('limit', $page->getContent());
@@ -397,6 +405,7 @@ class UpgradeTest extends TestCase
         $this->assertStringContainsString('did not start again', $upgrade->error);
         $this->assertOldPlan();
         Mail::assertQueued(ServerUpgradeFailed::class, fn (ServerUpgradeFailed $mail) => str_contains($mail->render(), 'please turn it on'));
+        Mail::assertQueued(ServerNotUpgraded::class, fn (ServerNotUpgraded $mail) => str_contains($mail->render(), 'may be offline'));
     }
 
     public function test_a_machine_that_does_not_shut_down_is_left_alone(): void

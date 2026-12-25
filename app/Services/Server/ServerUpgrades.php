@@ -4,6 +4,8 @@ namespace App\Services\Server;
 
 use App\Http\Helper;
 use App\Mail\Admin\Server\ServerUpgradeFailed;
+use App\Mail\Server\ServerNotUpgraded;
+use App\Mail\Server\ServerUpgraded;
 use App\Models\Admin\Configuration\Plan;
 use App\Models\Server\Server;
 use App\Models\Server\ServerUpgrade;
@@ -242,12 +244,16 @@ class ServerUpgrades
         });
         if ($upgrade->server->user) {
             Helper::createActivity($upgrade->server->user, 'Server', 'Upgrade', "Server ({$upgrade->server->ip}) has been upgraded.");
+            rescue(fn () => Mail::to($upgrade->server->user)->queue((new ServerUpgraded($upgrade))->onQueue('server')));
         }
     }
 
     private function fail(ServerUpgrade $upgrade, bool $runsAgain, ?string $error = null): void
     {
         $upgrade->update(['status' => ServerUpgrade::FAILED, 'finished_at' => now(), 'error' => $upgrade->error ?? $error]);
+        if ($upgrade->server?->user) {
+            rescue(fn () => Mail::to($upgrade->server->user)->queue((new ServerNotUpgraded($upgrade, $runsAgain))->onQueue('server')));
+        }
         if ($admin = User::where('role', 'administrator')->first()) {
             rescue(fn () => Mail::to($admin)->queue((new ServerUpgradeFailed($admin, $upgrade, $runsAgain))->onQueue('default')));
         }
