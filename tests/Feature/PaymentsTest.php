@@ -90,6 +90,20 @@ class PaymentsTest extends TestCase
         return $client;
     }
 
+    public function test_a_customer_does_not_read_about_the_resellers_keys(): void
+    {
+        $transaction = $this->gateway('Stripe');
+        $this->user->forceFill(['stripe_id' => 'cus_1'])->save();
+        // Every request is refused.
+        $this->stripe([]);
+        $this->postJson("/api/user/transactions/execute/{$transaction->key}?state=x")->assertStatus(500)
+            ->assertExactJson(['message' => 'Payments with Stripe are not possible at the moment. Please choose another way.']);
+        $this->assertSame(2, (int) $transaction->fresh()->status);
+
+        $transaction->update(['status' => 1]);
+        $this->postJson("/api/user/transactions/execute/{$transaction->key}")->assertJsonPath('message', 'This is already paid.');
+    }
+
     public function test_an_unpaid_order_has_no_payment_date(): void
     {
         $this->assertNull($this->gateway('Stripe')->paid_at);

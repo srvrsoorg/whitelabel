@@ -299,6 +299,14 @@ class TransactionController extends Controller
         ] : null;
     }
 
+    /** The reason is about the reseller's keys: for the log, never for a customer. */
+    private function notPossible(Transaction $transaction, ?string $reason): \Illuminate\Http\JsonResponse
+    {
+        \Log::warning('A payment could not be started.', ['provider' => $transaction->payment_gateway, 'transaction' => $transaction->id, 'reason' => $reason]);
+
+        return response()->json(['message' => "Payments with {$transaction->payment_gateway} are not possible at the moment. Please choose another way."], 500);
+    }
+
     /**
      * Execute the transaction identified by its key.
      *
@@ -312,7 +320,7 @@ class TransactionController extends Controller
         }
         if ((int) $transaction->status !== 2) {
             return response()->json([
-                'message' => (int) $transaction->status === 0 ? 'This transaction is failed. Please try again!' : 'Transaction already compeletd!',
+                'message' => (int) $transaction->status === 0 ? 'This payment failed. Please start a new one.' : 'This is already paid.',
             ], 500);
         }
 
@@ -350,9 +358,7 @@ class TransactionController extends Controller
             } catch (\Exception $e) {
                 // ❌ Error response: Handle and respond to any exceptions
                 report($e);
-                return response()->json([
-                    "message" => $e->getMessage() ? $e->getMessage() : "Something went wrong. Please try again.",
-                ],500);
+                return $this->notPossible($transaction, $e->getMessage());
             }
         } elseif ($provider == PaymentGatewayEnum::PAYPAL()){
             try {
@@ -388,20 +394,14 @@ class TransactionController extends Controller
                     }
                     // Check payment link is set
                     if(!$transaction->payment_link) {
-                        return response()->json([
-                            "message" => "Something went wrong. Please try again.",
-                        ],500);
+                        return $this->notPossible($transaction, null);
                     }
                 } else {
-                    return response()->json([
-                        "message" => "Something went wrong. Please try again.",
-                    ],500);
+                    return $this->notPossible($transaction, null);
                 }
             } catch (\Exception $e) {
                 report($e);
-                return response()->json([
-                    "message" => $e->getMessage() ? $e->getMessage() : "Something went wrong. Please try again."
-                ],500);
+                return $this->notPossible($transaction, $e->getMessage());
             }
         } elseif($provider == PaymentGatewayEnum::STRIPE()){
             try {
@@ -442,16 +442,12 @@ class TransactionController extends Controller
                     $transaction->payment_link = $checkoutCharge->url;
                     $transaction->save();
                 }else{
-                    return response()->json([
-                        "message" => "Something went wrong. Please try again.",
-                    ],500);
+                    return $this->notPossible($transaction, null);
                 }
             } catch (\Exception $e) {
                 // ❌ Error response: Handle and respond to any exceptions
                 report($e);
-                return response()->json([
-                    "message" => $e->getMessage() ? $e->getMessage() : "Something went wrong. Please try again.",
-                ],500);
+                return $this->notPossible($transaction, $e->getMessage());
             }
         } elseif($provider == PaymentGatewayEnum::CASHFREE()){
             try {
@@ -475,9 +471,7 @@ class TransactionController extends Controller
 
                 if (isset($response['error'])) {
                     // Error response
-                    return response()->json([
-                        "message" => $response['message'],
-                    ], 500);
+                    return $this->notPossible($transaction, $response['message']);
                 }
 
                 $paymentLink = json_decode($response);
@@ -485,15 +479,11 @@ class TransactionController extends Controller
                     $transaction->payment_link = $paymentLink->link_url;
                     $transaction->save();
                 } else {
-                    return response()->json([
-                        "message" => "Something went wrong. Please try again."
-                    ], 500);
+                    return $this->notPossible($transaction, null);
                 }
             } catch (\Exception $e) {
                 report($e);
-                return response()->json([
-                    "message" => $e->getMessage() ? $e->getMessage() : "Something went wrong. Please try again."
-                ],500);
+                return $this->notPossible($transaction, $e->getMessage());
             }
         } elseif ($provider == PaymentGatewayEnum::LEMONSQUEEZY()) {
             try {
@@ -537,18 +527,14 @@ class TransactionController extends Controller
                     ]);
 
                 if (!$response->successful() || !$url = $response->json('data.attributes.url')) {
-                    return response()->json([
-                        "message" => $response->json('errors.0.detail') ?? "Failed to create LemonSqueezy checkout.",
-                    ], 500);
+                    return $this->notPossible($transaction, $response->json('errors.0.detail'));
                 }
 
                 $transaction->payment_link = $url;
                 $transaction->save();
             } catch (\Exception $e) {
                 report($e);
-                return response()->json([
-                    "message" => $e->getMessage() ?: "Something went wrong. Please try again.",
-                ], 500);
+                return $this->notPossible($transaction, $e->getMessage());
             }
         } else {
             return response()->json([
