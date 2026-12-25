@@ -578,7 +578,9 @@ export default {
             timezone: data.user.timezone || "",
             password: "", // Avoid setting password from the API response
             status: data.user.status || "",
-            credits: data.user.credits || "",
+            credits: data.user.credits ?? "",
+            // As loaded: the backend applies only the difference, so a payment made meanwhile stays.
+            credits_shown: data.user.credits,
             isVerified:
               data.user && data.user.email_verified_at !== null ? true : false,
           };
@@ -618,6 +620,8 @@ export default {
         .patch(`/admin/users/${id}`, this.userInfo)
         .then(({ data }) => {
           this.$toast.success(data.message);
+          // Saved: the same change must not count again if the next load fails.
+          this.userInfo.credits_shown = this.userInfo.credits;
           this.fetchUser();
         })
         .catch(({ response }) => {

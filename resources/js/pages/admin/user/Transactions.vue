@@ -295,15 +295,18 @@
         </span>
         <hr class="my-2" />
         <div class="flex justify-between gap-5">
-          <span class="text-sm text-gray-500 font-medium">Base Amount</span>
+          <span class="text-sm text-gray-500 font-medium">Sub Total</span>
           <span class="text-sm font-medium">{{
-            formatCurrency(parseFloat(payload.base_amount))
+            formatSubTotal(payload)
           }}</span>
         </div>
-        <div class="flex justify-between gap-5 mt-1">
-          <span class="text-sm text-gray-500 font-medium">Discount Amount</span>
+        <div
+          v-if="Number(payload.discount_amount) > 0"
+          class="flex justify-between gap-5 mt-1"
+        >
+          <span class="text-sm text-gray-500 font-medium">Discount</span>
           <span class="text-sm font-medium">{{
-            formatCurrency(payload.discount_amount)
+            formatCurrency(-payload.discount_amount)
           }}</span>
         </div>
         <template v-if="payload.tax_details && payload.tax_details.length > 0">
@@ -322,7 +325,7 @@
         </template>
         <hr class="my-2" />
         <div class="flex justify-between gap-5">
-          <span class="text-sm text-gray-500 font-medium">Final Amount</span>
+          <span class="text-sm text-gray-500 font-medium">Total</span>
           <span
             :class="[
               isLightColor ? 'text-custom-700' : 'text-custom-500',

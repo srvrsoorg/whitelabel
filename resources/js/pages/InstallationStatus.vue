@@ -1,6 +1,6 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrum" />
-  <p class="text-xl font-medium pb-5">Installation Progress</p>
+  <p class="text-xl font-medium pb-5">Installation Status</p>
 
   <div class="mx-auto h-full shadow bg-white rounded-md p-5">
     <div
@@ -83,60 +83,75 @@
       </div>
     </div>
     <hr class="my-7" />
-    <div class="flex gap-5 items-center">
-      <img src="/images/Frame.png" class="w-9 h-9" />
-      <div>
-        <template v-if="response?.status === 'failed'">
+    <template v-if="hasFailed">
+      <div class="flex gap-5 items-start">
+        <span class="material-symbols-outlined text-[36px] text-red-500"
+          >error</span
+        >
+        <div class="min-w-0">
           <p class="font-medium">The installation has failed</p>
-          <p class="text-gray-500 text-tiny">
+          <p class="text-red-500 text-tiny break-words">{{ label }}</p>
+          <p class="text-gray-500 text-tiny mt-3">
             Please delete this server and create a new one. If it fails again,
             please
             <router-link :to="{ name: 'tickets' }" class="underline"
               >open a support ticket</router-link
             >.
           </p>
-        </template>
-        <template v-else>
+          <button
+            type="button"
+            class="mt-5 inline-flex h-10 items-center justify-center gap-1.5 rounded-md bg-red-600 px-4 text-sm font-medium text-white hover:bg-red-700"
+            @click="deleting = true"
+          >
+            <span class="material-symbols-outlined text-[20px]">delete</span>
+            Delete Server
+          </button>
+        </div>
+      </div>
+    </template>
+    <template v-else-if="response">
+      <div class="flex gap-5 items-center">
+        <img src="/images/Frame.png" class="w-9 h-9" />
+        <div>
           <p class="font-medium">Your server is being set up</p>
           <p class="text-gray-500 text-tiny">
             You can close this page, the installation will continue.
           </p>
-        </template>
-      </div>
-    </div>
-    <div class="mt-10">
-      <span
-        class="font-medium text-lg"
-        :class="response && response.status == 'failed' ? 'text-red-500' : ''"
-      >
-        {{
-          response && response.label
-            ? response.label.replace(/ServerAvatar/g, this.app_name)
-            : "Creating Server"
-        }}
-      </span>
-      <div class="text-sm">
-        <div class="mt-3" aria-hidden="true">
-          <div class="overflow-hidden rounded-full bg-gray-200">
-            <div
-              class="h-2 rounded-full bg-gradient-to-r from-blue-700 to-blue-500"
-              :style="{
-                width: (response?.configurationInPercentage || 3) + '%',
-              }"
-            ></div>
-          </div>
         </div>
-        <p class="text-gray-500 mt-2">
-          {{ response?.configurationInPercentage || 3 }}%
-        </p>
       </div>
-    </div>
+      <div class="mt-10">
+        <span class="font-medium text-lg">{{ label }}</span>
+        <div class="text-sm">
+          <div class="mt-3" aria-hidden="true">
+            <div class="overflow-hidden rounded-full bg-gray-200">
+              <div
+                class="h-2 rounded-full bg-gradient-to-r from-blue-700 to-blue-500"
+                :style="{ width: percentage + '%' }"
+              ></div>
+            </div>
+          </div>
+          <p class="text-gray-500 mt-2">{{ percentage }}%</p>
+        </div>
+      </div>
+    </template>
+    <Skeleton v-else :count="3" />
   </div>
+  <DeleteServer
+    :server="server"
+    :show="deleting"
+    @close="deleting = false"
+    @deleted="$router.push({ name: 'dashboard' })"
+  />
 </template>
 
 <script>
+import DeleteServer from "@/components/user/servers/DeleteServer.vue";
+
 export default {
   name: "InstallationStatus",
+  components: {
+    DeleteServer,
+  },
   data() {
     return {
       breadcrum: {
@@ -159,7 +174,22 @@ export default {
         operating_system: "",
       },
       response: null,
+      deleting: false,
     };
+  },
+  computed: {
+    hasFailed() {
+      return this.response?.status === "failed";
+    },
+    label() {
+      return (this.response?.label || "Creating the server").replace(
+        /ServerAvatar/g,
+        this.app_name
+      );
+    },
+    percentage() {
+      return this.response?.configurationInPercentage || 3;
+    },
   },
   props: {
     serverId: {

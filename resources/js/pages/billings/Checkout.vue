@@ -47,7 +47,7 @@
               Discount ({{ checkout.discount_percentage }}%)
             </p>
             <p class="text-[#2c3138] font-medium">
-              {{ formatCurrency(checkout.discount_amount) }}
+              {{ formatCurrency(-checkout.discount_amount) }}
             </p>
           </div>
           <template

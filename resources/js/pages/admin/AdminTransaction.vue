@@ -45,7 +45,7 @@
         v-for="admin_transaction in AdminTransaction"
         :key="admin_transaction"
       >
-        <td class="whitespace-nowrap py-4 px-4 pl-10">
+        <td class="whitespace-nowrap py-4 px-4 pl-6">
           <p>#{{ admin_transaction.id }}</p>
         </td>
         <td class="whitespace-nowrap xl:max-w-[300px] truncate py-4 px-4">
@@ -326,14 +326,14 @@
         </span>
         <hr class="my-2"/>
         <div class="flex justify-between gap-5">
-          <span class="text-sm text-gray-500 font-medium">Base Amount</span>
-          <span class="text-sm font-medium">{{ formatCurrency(parseFloat(transaction.base_amount)) }}</span>
+          <span class="text-sm text-gray-500 font-medium">Sub Total</span>
+          <span class="text-sm font-medium">{{ formatSubTotal(transaction) }}</span>
         </div>
-        <div class="flex justify-between gap-5 mt-1">
-          <span class="text-sm text-gray-500 font-medium">Discount Amount</span>
-          <span class="text-sm font-medium">{{ formatCurrency(transaction.discount_amount) }}</span>
+        <div v-if="Number(transaction.discount_amount) > 0" class="flex justify-between gap-5 mt-1">
+          <span class="text-sm text-gray-500 font-medium">Discount</span>
+          <span class="text-sm font-medium">{{ formatCurrency(-transaction.discount_amount) }}</span>
         </div>
-        <template v-if="transaction.tax_details.length > 0">   
+        <template v-if="transaction.tax_details?.length > 0">   
           <div class="flex justify-between gap-5 mt-1" v-for="tax in transaction.tax_details" :key="tax">
             <span class="text-sm text-gray-500 font-medium">{{ tax.label }} ({{ tax.tax }}%)</span>
             <span class="text-sm font-medium">{{ formatCurrency(tax.tax_amount) }}</span>
@@ -341,7 +341,7 @@
         </template>
         <hr class="my-2" />
         <div class="flex justify-between gap-5">
-          <span class="text-sm text-gray-500 font-medium">Final Amount</span>
+          <span class="text-sm text-gray-500 font-medium">Total</span>
           <span :class="[isLightColor ? 'text-custom-700' : 'text-custom-500', 'font-medium']">{{ formatCurrency(transaction.final_amount) }}</span>
         </div>
       </div>
@@ -562,9 +562,15 @@
         <span class="text-tiny font-medium">Amount Overview</span>
         <hr class="my-2" />
         <div class="flex justify-between items-center gap-5 text-tiny mt-2">
-          <span class="text-gray-500 min-w-fit">Base Amount</span>
+          <span class="text-gray-500 min-w-fit">Sub Total</span>
           <span class="truncate font-medium">
-            {{ formatCurrency(viewTransaction.base_amount) }}
+            {{ formatSubTotal(viewTransaction) }}
+          </span>
+        </div>
+        <div v-if="Number(viewTransaction.discount_amount) > 0" class="flex justify-between items-center gap-5 text-tiny mt-2">
+          <span class="text-gray-500 min-w-fit">Discount</span>
+          <span class="truncate font-medium">
+            {{ formatCurrency(-viewTransaction.discount_amount) }}
           </span>
         </div>
         <template v-if="viewTransaction.tax_details && viewTransaction.tax_details.length > 0">
@@ -575,15 +581,9 @@
             </span>
           </div>
         </template>
-        <div class="flex justify-between items-center gap-5 text-tiny mt-2">
-          <span class="text-gray-500 min-w-fit">Discount</span>
-          <span class="truncate font-medium">
-            {{ formatCurrency(viewTransaction.discount_amount) }}
-          </span>
-        </div>
         <hr class="my-2" />
         <div class="flex justify-between items-center gap-5 text-tiny mt-2">
-          <span class="font-medium">Final Amount</span>
+          <span class="font-medium">Total</span>
           <span
             class="truncate font-medium"
             :class="isLightColor ? 'text-custom-700' : 'text-custom-500'"
@@ -656,11 +656,11 @@ export default {
       userId: null,
       transaction_id: null,
       thead: [
-        { title: "ID", classes: "font-medium pl-10" },
+        { title: "ID", classes: "font-medium pl-6" },
         { title: "User", classes: "font-medium" },
         { title: "Description", classes: "font-medium whitespace-nowrap" },
         {
-          title: "Final Amount",
+          title: "Amount",
           classes: " whitespace-nowrap font-medium",
         },
         {

@@ -118,32 +118,6 @@
             />
           </div>
         </td>
-        <td class="whitespace-nowrap py-2 px-4 text-center">
-          <div class="flex justify-center">
-            <img
-              v-if="server.database_type === 'mysql'"
-              src="/logo/mysql.svg"
-              class="w-auto h-6 mx-auto"
-              v-tooltip="`MySQL`"
-            />
-            <img
-              v-else-if="server.database_type === 'mongodb'"
-              src="/logo/mongodb.png"
-              class="w-auto h-6"
-              v-tooltip="`MongoDB`"
-            />
-            <img
-              v-else
-              src="/service/mariadb-logo.png"
-              class="w-auto h-6"
-              v-tooltip="`MariaDB`"
-            />
-          </div>
-        </td>
-        <td class="whitespace-nowrap py-4 px-4">
-          <p>{{ server.ssh_port ? server.ssh_port : "-" }}</p>
-        </td>
-
         <td class="whitespace-nowrap py-9 px-4 items-center flex">
           <p
             v-if="server.agent_status == '1' || server.agent_status == '0'"
@@ -223,10 +197,10 @@
       </template>
     </Table>
     <template v-else>
-      <TableSkeleton :heads="8" v-if="refreshing" />
+      <TableSkeleton :heads="6" v-if="refreshing" />
       <Table :head="thead" v-else>
         <tr>
-          <td colspan="8" class="text-center text-sm px-6 py-4">
+          <td colspan="6" class="text-center text-sm px-6 py-4">
             {{ refreshing ? "Please wait..." : "No Servers Found" }}
           </td>
         </tr>
@@ -321,14 +295,6 @@ export default {
         {
           title: "Web Server",
           classes: "text-center whitespace-nowrap",
-        },
-        {
-          title: "Database",
-          classes: "text-center",
-        },
-        {
-          title: "SSH Port",
-          classes: " whitespace-nowrap",
         },
         {
           title: "Status",

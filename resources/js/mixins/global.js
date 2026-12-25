@@ -40,6 +40,10 @@ export default{
             const result = formattedAmount.replace(window.siteSettings?.currency, customCurrencySymbol).replace(/\s+/g, '');
             return result;
         },
+        // The base amount is what is left after the discount.
+        formatSubTotal({ base_amount, discount_amount }) {
+            return this.formatCurrency(Number(base_amount) + Number(discount_amount || 0));
+        },
         formatMonthlyPrice(amount) {
             return this.formatCurrency(amount, 2);
         }

@@ -93,41 +93,11 @@
             />
             <span v-else>-</span>
           </div>
-          <div class="flex justify-between items-center px-5 py-2.5">
-            <span class="text-tiny font-medium">Database</span>
-            <img
-              v-tooltip="'MySQL'"
-              src="/logo/mysql.svg"
-              alt=""
-              class="h-6"
-              v-if="serverDetails.database_type === 'mysql'"
-            />
-            <img
-              v-tooltip="'MariaDB'"
-              src="/service/mariadb-logo.png"
-              alt=""
-              class="h-6"
-              v-else-if="serverDetails.database_type === 'mariadb'"
-            />
-            <img
-              v-tooltip="'MongoDB'"
-              src="/logo/mongodb.png"
-              alt=""
-              class="h-6"
-              v-else-if="serverDetails.database_type === 'mongodb'"
-            />
-            <span v-else>-</span>
-          </div>
-          <div class="flex justify-between items-center px-5 py-2.5">
+          <div class="flex justify-between items-center gap-3 px-5 py-2.5">
             <span class="text-tiny font-medium">Operating System</span>
             <div class="flex items-center gap-1" v-if="serverDetails.version">
               <img src="/service/ubuntu.png" alt="" class="h-3.5" />
-              <span class="text-sm capitalize">{{
-                serverDetails.operating_system
-                  ? serverDetails.operating_system
-                  : "Ubuntu"
-              }}</span>
-              <span class="text-sm">{{ serverDetails.version }}</span>
+              <span class="text-sm capitalize whitespace-nowrap">{{ operatingSystem }}</span>
             </div>
             <span v-else>-</span>
           </div>
@@ -190,20 +160,6 @@
             </div>
           </div>
           <div class="flex justify-between items-center px-5 py-2.5">
-            <span class="text-tiny font-medium">SSH Port</span>
-            <span class="text-tiny">{{
-              serverDetails.ssh_port ? serverDetails.ssh_port : "-"
-            }}</span>
-          </div>
-          <div class="flex justify-between items-center px-5 py-2.5">
-            <span class="text-tiny font-medium">PHP CLI Version</span>
-            <span class="text-tiny">{{
-              serverDetails.php_cli_version
-                ? serverDetails.php_cli_version
-                : "-"
-            }}</span>
-          </div>
-          <div class="flex justify-between items-center px-5 py-2.5">
             <span class="text-tiny font-medium">Hostname</span>
             <span
               class="text-tiny max-w-40 truncate"
@@ -217,9 +173,9 @@
     <div class="grid xl:grid-cols-3 grid-cols-1 xl:gap-5 my-5">
       <div class="border border-primary p-5 py-4 rounded-md col-span-3">
         <div class="sm:flex justify-between gap-5">
-          <p class="text-lg font-medium">Plan & Pricing Details</p>
+          <p class="text-lg font-medium">Price & Usage</p>
           <Button @click="openUpdatePlanModal" v-if="serverDetails.subscription"
-            >Update Plan</Button
+            >Change Price</Button
           >
         </div>
         <div class="justify-between xs:flex mt-2">
@@ -278,7 +234,7 @@
   <Modal
     :show="openModal"
     @closeModal="closeModal"
-    :modalTitle="'Update Plan'"
+    :modalTitle="'Change Price'"
     :modelIcon="'draft_orders'"
   >
     <div class="flex justify-between gap-5 flex-wrap text-tiny">
@@ -355,6 +311,14 @@ export default {
       },
       processing: false,
     };
+  },
+  computed: {
+    operatingSystem() {
+      const { operating_system: name, version } = this.serverDetails;
+      if (!name) return `Ubuntu ${version}`;
+      // The name often has the version in it already, such as "Ubuntu 24.04.5 LTS".
+      return name.includes(version) ? name : `${name} ${version}`;
+    },
   },
   mounted() {
     this.fetchServerDetails();

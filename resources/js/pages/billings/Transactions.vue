@@ -35,18 +35,18 @@
             transaction.service
           }}</span>
         </td>
-        <td class="whitespace-nowrap py-4 px-4 pl-10">
+        <td class="whitespace-nowrap py-4 px-4">
           {{ formatCurrency(transaction.final_amount) }}
         </td>
-        <td class="whitespace-nowrap py-4 px-4 pl-10">
+        <td class="whitespace-nowrap py-4 px-4">
           {{ formatCurrency(transaction.discount_amount) }}
         </td>
-        <td class="whitespace-nowrap py-4 px-4 pl-10">
+        <td class="whitespace-nowrap py-4 px-4">
           {{ transaction.created_at }}
         </td>
-        <td class="whitespace-nowrap py-4 px-4 pl-10">
+        <td class="whitespace-nowrap py-4 px-4">
           <span
-            class="text-xs text-green-600 py-1.5 rounded-2xl min-w-[150px] flex items-center"
+            class="text-xs text-green-600 py-1.5 rounded-2xl flex items-center"
             v-if="transaction.status === 1"
           >
             <span class="material-symbols-outlined mr-1 text-[18px]">
@@ -56,7 +56,7 @@
           </span>
 
           <span
-            class="text-xs text-gray-600 py-1.5 rounded-2xl min-w-[150px] flex items-center"
+            class="text-xs text-gray-600 py-1.5 rounded-2xl flex items-center"
             v-if="transaction.status === 2"
           >
             <span class="material-symbols-outlined mr-1 text-[18px]">
@@ -65,7 +65,7 @@
             Pending
           </span>
           <span
-            class="text-xs text-red-600 py-1.5 rounded-2xl min-w-[150px] flex items-center"
+            class="text-xs text-red-600 py-1.5 rounded-2xl flex items-center"
             v-if="transaction.status === 0"
           >
             <span class="material-symbols-outlined mr-1 text-[18px]">
@@ -75,7 +75,7 @@
           </span>
 
           <span
-            class="text-xs text-blue-600 py-1.5 min-w-[150px] flex items-center"
+            class="text-xs text-blue-600 py-1.5 flex items-center"
             v-if="transaction.status === 3"
           >
             <span class="material-symbols-outlined text-[15px] pr-1">
@@ -84,7 +84,7 @@
             Refunded
           </span>
         </td>
-        <td class="whitespace-nowrap py-4 px-4 pr-10 text-center">
+        <td class="whitespace-nowrap py-4 px-4 text-center">
           <button
             :class="[
               'text-sm cursor-pointer border px-2.5 py-1.5 rounded-md ',
@@ -200,11 +200,11 @@ export default {
       thead: [
         { title: "Payment Gateway", classes: ["px-8 pl-10"] },
         { title: "Description" },
-        { title: "Amount", classes: ["pl-10"] },
-        { title: "Discount", classes: ["pl-10"] },
-        { title: "Date & Time", classes: ["pl-10"] },
-        { title: "Status", classes: ["pl-10"] },
-        { title: "Actions", classes: ["text-center pr-10"] },
+        { title: "Amount" },
+        { title: "Discount" },
+        { title: "Date & Time" },
+        { title: "Status" },
+        { title: "Actions", classes: ["text-center"] },
       ],
     };
   },

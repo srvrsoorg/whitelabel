@@ -108,7 +108,7 @@
         :key="admin_activity"
       >
         <td
-          class="whitespace-nowrap text-tiny py-5 px-4 font-medium truncate pl-10 max-w-[300px] flex"
+          class="whitespace-nowrap text-tiny py-5 px-4 font-medium truncate pl-10 max-w-[300px]"
         >
           <span
             v-tooltip="admin_activity.user && admin_activity.user.name"
@@ -126,17 +126,13 @@
         <td class="whitespace-nowrap text-[#2c3138] py-5 px-4">
           {{ admin_activity.action ? admin_activity.action : "-" }}
         </td>
-        <td
-          class="whitespace-nowrap text-[#2c3138] py-5 px-4 truncate max-w-[300px]"
-        >
-          <span v-tooltip="admin_activity.content">
-            {{ admin_activity.content ? admin_activity.content : "-" }}
-          </span>
+        <td class="text-[#2c3138] py-5 px-4 min-w-[280px] break-words">
+          {{ admin_activity.content ? admin_activity.content : "-" }}
         </td>
         <td
           class="whitespace-nowrap text-[#2c3138] py-5 px-4 truncate max-w-[300px]"
         >
-          {{ admin_activity.ip }}
+          {{ admin_activity.ip || "-" }}
         </td>
         <td class="whitespace-nowrap text-[#2c3138] py-5 px-4">
           {{ admin_activity.created_at ? admin_activity.created_at : "-" }}

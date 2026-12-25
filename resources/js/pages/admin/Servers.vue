@@ -60,7 +60,7 @@
       >
         <td class="whitespace-nowrap py-2 px-4 pl-10">#{{ server.id }}</td>
         <td
-          class="whitespace-nowrap py-4 px-4 max-w-[300px] min-w-[280px] text-sm"
+          class="whitespace-nowrap py-4 px-4 max-w-[300px] text-sm"
         >
           <div class="flex gap-3 items-center">
             <template v-if="CloudLogos && server.cloud_provider">
@@ -160,7 +160,7 @@
           </div>
           <span v-else>-</span>
         </td>
-        <td class="whitespace-nowrap py-2 px-4 truncate max-w-[100px]">
+        <td class="whitespace-nowrap py-2 px-4">
           <div class="text-gray-500" v-if="server.plan">
             <div class="flex items-center gap-2.5">
               <div class="flex items-center gap-0.5">
@@ -192,33 +192,6 @@
               :src="service[server.web_server].logo"
               :class="['w-auto', server.web_server == 'mern' ? 'h-4' : 'h-8']"
             />
-          </div>
-        </td>
-        <td class="py-2 px-4 text-center">
-          <div class="max-w-fit min-w-full">
-            <img
-              v-if="server.database_type === 'mysql'"
-              src="/logo/mysql.svg"
-              class="w-auto h-6 mx-auto"
-              v-tooltip="`MySQL`"
-            />
-            <img
-              v-else-if="server.database_type === 'mongodb'"
-              src="/logo/mongodb.png"
-              class="w-auto h-6 mx-auto"
-              v-tooltip="`MongoDB`"
-            />
-            <img
-              v-else-if="server.database_type === 'mariadb'"
-              src="/svg/mariadb.svg"
-              class="w-auto h-6 mx-auto"
-              v-tooltip="`MariaDB`"
-            />
-            <span
-              v-if="server.database_type === ''"
-              class="text-sm text-red-700"
-              >{{ server.database_type ? server.database_type : "-" }}</span
-            >
           </div>
         </td>
         <td class="whitespace-nowrap py-2 px-4 text-center cursor-pointer">
@@ -277,10 +250,10 @@
       </template>
     </Table>
     <template v-else>
-      <TableSkeleton :heads="8" v-if="refreshing" />
+      <TableSkeleton :heads="6" v-if="refreshing" />
       <Table :head="thead" v-else>
         <tr>
-          <td colspan="8" class="text-center text-sm px-6 py-5">
+          <td colspan="6" class="text-center text-sm px-6 py-5">
             {{ refreshing ? "Please wait..." : "No Servers Found" }}
           </td>
         </tr>
@@ -370,15 +343,11 @@ export default {
         "Server",
         "User",
         {
-          title: "Resources (Core/RAM/Disk)",
+          title: "Resources",
           classes: "whitespace-nowrap",
         },
         {
           title: "Web Server",
-          classes: "text-center",
-        },
-        {
-          title: "Database",
           classes: "text-center",
         },
         {

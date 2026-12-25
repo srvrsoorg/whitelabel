@@ -2,7 +2,7 @@
   <Breadcrumb :breadcrumb="breadcrumb" />
   <div class="container-fluid mx-auto">
     <div class="flex justify-between items-center mb-5">
-      <div class="text-[#2c3138] font-medium text-xl">Tax Invoice</div>
+      <div class="text-[#2c3138] font-medium text-xl">{{ title }}</div>
       <Button
         @click="print()"
         :class="[
@@ -30,7 +30,7 @@
           src="/logo/whitelabel-logo.png"
           :alt="app_name"
         />
-        <p class="text-xl font-semibold mt-4 xs:mt-0">TAX INVOICE</p>
+        <p class="text-xl font-semibold mt-4 xs:mt-0 uppercase">{{ title }}</p>
       </div>
       <div class="justify-between mt-5 gap-5 sm:flex">
         <div class="">
@@ -72,7 +72,9 @@
       >
         <div class="md:flex justify-between gap-5 gap-x-10">
           <div class="">
-            <p class="text-lg font-medium text-[#2c3138]">Invoice Details</p>
+            <p class="text-lg font-medium text-[#2c3138]">
+              {{ isInvoice ? "Invoice Details" : "Details" }}
+            </p>
             <div class="mt-2">
               <div class="text-[#2c3138] font-medium gap-5 sm:flex py-1">
                 <p
@@ -92,7 +94,7 @@
               </div>
               <div class="font-medium sm:flex gap-5 items-center py-1">
                 <p class="text-gray-500 text-tiny whitespace-nowrap min-w-36">
-                  Invoice Number
+                  {{ isInvoice ? "Invoice Number" : "Payment Number" }}
                 </p>
 
                 <span class="text-tiny">
@@ -101,10 +103,10 @@
               </div>
               <div class="font-medium sm:flex gap-5 items-center py-1">
                 <p class="text-gray-500 text-tiny whitespace-nowrap min-w-36">
-                  Invoice Date
+                  {{ isInvoice ? "Invoice Date" : "Date" }}
                 </p>
                 <span class="text-tiny">
-                  {{ transaction.paid_at ? transaction.paid_at : "" }}</span
+                  {{ date }}</span
                 >
               </div>
             </div>
@@ -158,15 +160,8 @@
                 </span>
 
                 <Badge
-                  v-if="transaction.status == 1"
-                  badgeTitle="Paid"
-                  variant="success"
-                  :rounded="true"
-                />
-                <Badge
-                  v-else
-                  badgeTitle="Unpaid"
-                  variant="danger"
+                  :badgeTitle="status.title"
+                  :variant="status.variant"
                   :rounded="true"
                 />
               </div>
@@ -192,11 +187,11 @@
           <div class="text-[#2c3138] font-medium flex justify-end gap-4">
             <div class="">
               <span class="text-[#2c3138] font-medium text-[18px]"
-                >Net Amount</span
+                >Amount</span
               >
               <div class="">
                 <span class="text-[#2c3138] text-[16px] py-2 flex justify-end">
-                  {{ formatCurrency(transaction.base_amount) }}
+                  {{ formatSubTotal(transaction) }}
                 </span>
               </div>
             </div>
@@ -205,7 +200,16 @@
             <div class="pt-3 flex gap-5 justify-between text-tiny">
               <p class="text-gray-500 truncate font-medium">Sub Total</p>
               <div class="text-[#2c3138] font-medium text-end">
-                {{ formatCurrency(transaction.base_amount) }}
+                {{ formatSubTotal(transaction) }}
+              </div>
+            </div>
+            <div
+              v-if="Number(transaction.discount_amount) > 0"
+              class="pt-3 flex justify-between gap-5 text-tiny"
+            >
+              <div class="text-gray-500 truncate font-medium">Discount</div>
+              <div class="text-[#2c3138] font-medium text-end">
+                {{ formatCurrency(-transaction.discount_amount) }}
               </div>
             </div>
             <template
@@ -229,12 +233,6 @@
                 </div>
               </div>
             </template>
-            <div class="pt-3 flex justify-between gap-5 text-tiny">
-              <div class="text-gray-500 truncate font-medium">Discount</div>
-              <div class="text-[#2c3138] font-medium text-end">
-                {{ formatCurrency(transaction.discount_amount) }}
-              </div>
-            </div>
           </div>
           <div class="pt-3 font-medium flex justify-between gap-5 w-full">
             <div
@@ -265,7 +263,7 @@ export default {
       breadcrumb: {
         title: "Billing",
         icon: "lab_profile",
-        pages: [{ name: "Transactions",  path: { name: "transactions" } }, { name: "Invoice" }],
+        pages: [{ name: "Transactions",  path: { name: "transactions" } }, { name: "Details" }],
       },
       transaction: null,
       thead: [
@@ -274,6 +272,31 @@ export default {
         { title: "Net Amount", classes: ["text-right"] },
       ],
     };
+  },
+  computed: {
+    // A refunded payment was paid, so it has an invoice too.
+    isInvoice() {
+      return [1, 3].includes(Number(this.transaction?.status));
+    },
+    title() {
+      if (!this.transaction) return "";
+      return this.isInvoice ? "Tax Invoice" : "Payment Details";
+    },
+    status() {
+      return (
+        {
+          0: { title: "Failed", variant: "danger" },
+          1: { title: "Paid", variant: "success" },
+          2: { title: "Pending", variant: "warning" },
+          3: { title: "Refunded", variant: "primary" },
+        }[this.transaction.status] ?? { title: "-", variant: "dark" }
+      );
+    },
+    date() {
+      if (this.isInvoice) return this.transaction.paid_at || "-";
+      const created = this.transaction.created_at;
+      return created ? new Date(created).toLocaleString("sv-SE") : "-";
+    },
   },
   created() {
     this.fetchTransaction();

@@ -99,7 +99,7 @@
       >
         <td class="whitespace-nowrap py-4 px-4" v-if="admin_activity.user"></td>
         <td class="whitespace-nowrap py-4 px-4 pl-10">
-          {{ admin_activity.ip }}
+          {{ admin_activity.ip || "-" }}
         </td>
         <td class="whitespace-nowrap py-4 px-4">
           {{ admin_activity.on }}
@@ -107,13 +107,8 @@
         <td class="whitespace-nowrap py-4 px-4">
           {{ admin_activity.action ? admin_activity.action : "-" }}
         </td>
-        <td>
-          <span
-            v-tooltip="admin_activity.content"
-            class="whitespace-nowrap py-4 px-4 truncate max-w-[300px]"
-          >
-            {{ admin_activity.content ? admin_activity.content : "-" }}
-          </span>
+        <td class="py-4 px-4 min-w-[280px] break-words">
+          {{ admin_activity.content ? admin_activity.content : "-" }}
         </td>
         <td class="whitespace-nowrap px-4 py-4">
           {{ admin_activity.created_at ? admin_activity.created_at : "-" }}

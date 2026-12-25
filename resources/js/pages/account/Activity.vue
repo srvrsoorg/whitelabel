@@ -98,7 +98,7 @@
         :key="user_activity"
       >
         <td class="whitespace-nowrap py-4 px-4 pl-10">
-          {{ user_activity.ip }}
+          {{ user_activity.ip || "-" }}
         </td>
         <td class="whitespace-nowrap py-4 px-4">
           {{ user_activity.on }}
@@ -106,10 +106,8 @@
         <td class="whitespace-nowrap py-4 px-4">
           {{ user_activity.action ? user_activity.action : "-" }}
         </td>
-        <td class="whitespace-nowrap py-4 px-4 max-w-[280px] truncate">
-          <span v-tooltip="user_activity.content">
-            {{ user_activity.content ? user_activity.content : "-" }}
-          </span>
+        <td class="py-4 px-4 min-w-[280px] break-words">
+          {{ user_activity.content ? user_activity.content : "-" }}
         </td>
         <td class="whitespace-nowrap py-4 px-4">
           {{ user_activity.created_at ? user_activity.created_at : "-" }}

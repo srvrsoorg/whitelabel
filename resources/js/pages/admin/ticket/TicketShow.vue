@@ -60,7 +60,7 @@
       >
         <div v-if="tickets !== null" class="space-y-1.5">
           <h1 class="font-semibold text-lg">#{{ tickets.id }}</h1>
-          <p class="text-md break-all line-clamp-1 max-w-fit" v-tooltip="tickets.title">
+          <p class="text-md [overflow-wrap:anywhere] line-clamp-1 max-w-fit" v-tooltip="tickets.title">
             {{ tickets.title }}
           </p>
         </div>
@@ -91,7 +91,7 @@
                     }}</span>
                   </div>
                   <div
-                    class="bg-[#F6F6F6] text-sm text-wrap break-all rounded-lg p-3 min-w-fit"
+                    class="bg-[#F6F6F6] text-sm text-wrap [overflow-wrap:anywhere] rounded-lg p-3 min-w-fit"
                   >
                     <p v-html="formatReplyText(reply.reply)" class=""></p>
                     <button
@@ -126,7 +126,7 @@
                       <h1 class="font-medium text-end max-w-[60px] truncate">{{ reply.support_agent.name }}</h1>
                     </div>
                     <div
-                      class="bg-[#E8F6F4] text-sm text-wrap break-all rounded-lg p-3 px-4"
+                      class="bg-[#E8F6F4] text-sm text-wrap [overflow-wrap:anywhere] rounded-lg p-3 px-4"
                     >
                       <p v-html="formatReplyText(reply.reply)" class=""></p>
                       <button
