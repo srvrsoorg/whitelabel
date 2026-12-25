@@ -483,6 +483,22 @@ class PaymentsTest extends TestCase
         Mail::assertQueuedCount(1);
     }
 
+    public function test_the_saved_cards_without_stripe(): void
+    {
+        $client = $this->stripe([]);
+
+        $this->getJson('/api/auto-recharge/payment-method-status')->assertOk()
+            ->assertExactJson(['has_default_payment_method' => false, 'default_payment_method' => null, 'payment_methods' => []]);
+        $this->deleteJson('/api/auto-recharge/default-payment-method')->assertStatus(422)->assertJsonValidationErrors('payment_method_id');
+        $this->deleteJson('/api/auto-recharge/default-payment-method', ['payment_method_id' => 'pm_1'])->assertNotFound();
+        $this->patchJson('/api/auto-recharge/default-payment-method', ['payment_method_id' => 'pm_1'])->assertNotFound();
+        $this->postJson('/api/auto-recharge/setup-session', ['gateway' => 'stripe'])->assertStatus(422);
+        $this->postJson('/api/auto-recharge/verify-setup-session', ['session_id' => 'cs_1'])->assertStatus(422);
+
+        $this->assertSame([], $client->asked);
+        $this->assertNull($this->user->fresh()->stripe_id);
+    }
+
     public function test_a_saved_card_must_come_from_the_customers_own_page(): void
     {
         Payment::create(['provider' => 'Stripe', 'client_id' => 'id', 'client_secret' => 'sk_test_x', 'enabled' => true]);

@@ -211,6 +211,12 @@ class WalletReminderController extends Controller
 
         try {
             $user = auth()->user();
+            if (!$user->stripeIsSetUp()) {
+                return response()->json([
+                    'message' => 'Stripe payment gateway is currently disabled.',
+                ], 422);
+            }
+
             $user->createOrGetStripeCustomer();
 
             $session = $user->stripe()->checkout->sessions->retrieve($request->session_id);
@@ -267,6 +273,14 @@ class WalletReminderController extends Controller
     {
         try {
             $user = auth()->user();
+            if (!$user->stripeIsSetUp()) {
+                return response()->json([
+                    'has_default_payment_method' => false,
+                    'default_payment_method' => null,
+                    'payment_methods' => [],
+                ], 200);
+            }
+
             $user->createOrGetStripeCustomer();
             $defaultPaymentMethod = $user->defaultPaymentMethod();
             $paymentMethods = $user->paymentMethods();
@@ -306,7 +320,6 @@ class WalletReminderController extends Controller
     {
         try {
             $user = auth()->user();
-            $user->createOrGetStripeCustomer();
             $paymentMethodId = request()->input('payment_method_id');
             if (!$paymentMethodId) {
                 return response()->json([
@@ -316,6 +329,14 @@ class WalletReminderController extends Controller
                     ],
                 ], 422);
             }
+
+            if (!$user->stripeIsSetUp()) {
+                return response()->json([
+                    'message' => 'Payment method not found.',
+                ], 404);
+            }
+
+            $user->createOrGetStripeCustomer();
 
             $paymentMethod = $user->stripe()->paymentMethods->retrieve($paymentMethodId, []);
             if (!$paymentMethod) {
@@ -363,6 +384,12 @@ class WalletReminderController extends Controller
 
         try {
             $user = auth()->user();
+            if (!$user->stripeIsSetUp()) {
+                return response()->json([
+                    'message' => 'Payment method not found.',
+                ], 404);
+            }
+
             $user->createOrGetStripeCustomer();
 
             $paymentMethod = $user->stripe()->paymentMethods->retrieve($request->payment_method_id, []);
