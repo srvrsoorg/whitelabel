@@ -73,19 +73,15 @@
                 class="flex items-start gap-3 mb-5"
               >
                 <div class="w-9 h-9 min-w-9 min-h-9 rounded-full" v-if="user">
-                  <img
+                  <UserAvatar
                     v-tooltip="user.email"
                     :src="user.avatar"
-                    alt=""
-                    class="h-9 w-9 rounded-full"
+                    :name="user.name"
+                    class="h-9 w-9 text-sm"
                   />
                 </div>
                 <div class="w-9 h-9 min-w-9 min-h-9 rounded-full" v-else>
-                  <img
-                    src="/logo/gravatar.jpg"
-                    alt=""
-                    class="h-9 w-9 rounded-full"
-                  />
+                  <UserAvatar name="Customer" class="h-9 w-9 text-sm" />
                 </div>
                 <div class="flex sm:max-w-[80%] flex-col space-y-2">
                   <div class="flex gap-3 items-center">
@@ -155,11 +151,11 @@
                     class="w-9 h-9 min-w-9 min-h-9 rounded-full"
                     v-if="reply.support_agent"
                   >
-                    <img
+                    <UserAvatar
                       v-tooltip="reply.support_agent.email"
                       :src="reply.support_agent.avatar"
-                      alt=""
-                      class="h-9 w-9 rounded-full"
+                      :name="reply.support_agent.name"
+                      class="h-9 w-9 text-sm"
                     />
                   </div>
                 </div>

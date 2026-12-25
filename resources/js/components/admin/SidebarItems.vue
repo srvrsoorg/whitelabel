@@ -162,7 +162,7 @@
           ]"
         >
           <div class="flex items-center max-w-64 gap-3 w-full" v-if="user">
-            <img :src="user.avatar" :alt="app_name" class="h-7 rounded-full" />
+            <UserAvatar :src="user.avatar" :name="user.name" class="h-9 w-9 text-sm" />
             <div class="w-40 max-w-40">
               <span class="truncate block" v-tooltip="user.name">{{
                 user.name

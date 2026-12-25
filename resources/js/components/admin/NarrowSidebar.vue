@@ -46,10 +46,10 @@
                   : 'hover:text-custom-500',
               ]"
             >
-              <img
+              <UserAvatar
                 :src="user.avatar"
-                :alt="app_name"
-                class="h-7 rounded-full mx-auto"
+                :name="user.name"
+                class="h-7 w-7 text-xs mx-auto"
               />
             </router-link>
 

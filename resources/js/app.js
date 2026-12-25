@@ -43,6 +43,9 @@ const PasswordVisibility = defineAsyncComponent(() =>
 const Badge = defineAsyncComponent(() =>
     import("@/components/uiElements/Badge.vue")
 );
+const UserAvatar = defineAsyncComponent(() =>
+    import("@/components/uiElements/UserAvatar.vue")
+);
 const Skeleton = defineAsyncComponent(() =>
     import("@/components/uiElements/Skeleton.vue")
 );
@@ -108,6 +111,7 @@ import VueProgressBar from "@aacassandra/vue3-progressbar";
 app.component("Button", Button);
 app.component("PasswordVisibility", PasswordVisibility);
 app.component("Badge", Badge);
+app.component("UserAvatar", UserAvatar);
 app.component("Skeleton", Skeleton);
 app.component("Breadcrumb", Breadcrumb);
 app.component("Modal", Modal);

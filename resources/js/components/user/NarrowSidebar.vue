@@ -32,11 +32,11 @@
             />
             <Disclosure>
               <DisclosureButton class="flex justify-center" v-if="user">
-                <img
-                  v-tooltip.right="user && user.name"
+                <UserAvatar
+                  v-tooltip.right="user.name"
                   :src="user.avatar"
-                  :alt="app_name"
-                  class="h-7 rounded-full"
+                  :name="user.name"
+                  class="h-7 w-7 text-xs"
                 />
               </DisclosureButton>
               <DisclosurePanel class="space-y-3">

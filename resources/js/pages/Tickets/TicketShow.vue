@@ -76,10 +76,10 @@
                   class="w-9 h-9 min-w-9 min-h-9 rounded-full"
                   v-if="reply.support_agent"
                 >
-                  <img
+                  <UserAvatar
                     :src="reply.support_agent.avatar"
-                    alt=""
-                    class="h-9 w-9 rounded-full"
+                    name="Admin"
+                    class="h-9 w-9 text-sm"
                   />
                 </div>
                 <div class="flex sm:max-w-[80%] flex-col space-y-2">
@@ -148,10 +148,10 @@
                     </div>
                   </div>
                   <div class="w-9 h-9 min-w-9 min-h-9 rounded-full" v-if="user">
-                    <img
+                    <UserAvatar
                       :src="user.avatar"
-                      alt=""
-                      class="h-9 w-9 rounded-full"
+                      :name="user.name"
+                      class="h-9 w-9 text-sm"
                     />
                   </div>
                 </div>
