@@ -33,6 +33,9 @@ class UpgradeTest extends TestCase
 
     private const COMPANIES = ['digitalocean', 'hetzner', 'linode', 'vultr'];
 
+    /** Hetzner's sizes have a number and a name. */
+    private const HETZNER = [1 => 'small', 2 => 'big', 3 => 'wide', 4 => 'arm', 5 => 'sold-out'];
+
     private User $ann;
 
     private Server $server;
@@ -88,7 +91,7 @@ class UpgradeTest extends TestCase
         if (preg_match('#^GET (instances/7|(servers|droplets)/7/actions/55|account/events.*)$#', $what)) {
             $this->busy -= $isBusy ? 1 : 0;
         }
-        $type = fn (string $name) => ['name' => $name, 'architecture' => $name === 'arm' ? 'arm' : 'x86', 'locations' => [['name' => 'here', 'available' => $name !== 'sold-out']]];
+        $type = fn (string $name) => ['id' => array_search($name, self::HETZNER, true), 'name' => $name, 'architecture' => $name === 'arm' ? 'arm' : 'x86', 'locations' => [['name' => 'here', 'available' => $name !== 'sold-out']]];
 
         return match ($what) {
             // DigitalOcean
@@ -104,7 +107,7 @@ class UpgradeTest extends TestCase
 
                 return [201, []];
             })(),
-            'POST servers/7/actions/change_type' => $this->on ? [422, ['error' => ['message' => 'server must be offline']]] : $this->resize($data['server_type'], turnsOn: true, answer: [201, ['action' => ['id' => 55]]]),
+            'POST servers/7/actions/change_type' => $this->on ? [422, ['error' => ['message' => 'server must be offline']]] : $this->resize(self::HETZNER[$data['server_type']] ?? $data['server_type'], turnsOn: true, answer: [201, ['action' => ['id' => 55]]]),
             'GET servers/7/actions/55' => [200, ['action' => ['status' => $isBusy ? 'running' : 'success']]],
             'POST servers/7/actions/poweron', 'POST linode/instances/7/boot', 'POST instances/7/start' => $this->turnOn(),
             // Linode: the new size shows at once, only the event says when it is done.
@@ -407,6 +410,21 @@ class UpgradeTest extends TestCase
         $this->assertOldPlan();
         Mail::assertQueued(ServerUpgradeFailed::class, fn (ServerUpgradeFailed $mail) => str_contains($mail->render(), 'please turn it on'));
         Mail::assertQueued(ServerNotUpgraded::class, fn (ServerNotUpgraded $mail) => str_contains($mail->render(), 'may be offline'));
+    }
+
+    /** The plan page saves the number. */
+    public function test_an_upgrade_at_hetzner_with_the_number_of_the_size(): void
+    {
+        $this->given('hetzner', ['sold-out' => [8, 9999, 200, 50]]);
+        foreach (self::HETZNER as $id => $name) {
+            Plan::where('size_slug', $name)->update(['size_slug' => (string) $id]);
+        }
+        $offered = $this->getJson("/api/servers/{$this->server->id}/upgrade")->assertOk()->json('plans');
+        $this->assertEquals([24], array_column($offered, 'monthly'), 'not the one that is sold out');
+
+        $this->order(Plan::where('size_slug', '2')->sole())->assertStatus(202);
+        $this->assertSame(ServerUpgrade::FINISHED, $this->letItRun()->status);
+        $this->assertSame(['big', true, '2'], [$this->size, $this->on, $this->server->fresh()->plan->size_slug]);
     }
 
     public function test_a_machine_that_does_not_shut_down_is_left_alone(): void

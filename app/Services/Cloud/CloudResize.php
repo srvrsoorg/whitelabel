@@ -54,7 +54,7 @@ class CloudResize
             return collect($this->api->send($account, 'GET', 'server_types?per_page=50')['server_types'])
                 ->filter(fn (array $size) => $size['architecture'] === $now['server_type']['architecture']
                     && collect($size['locations'] ?? [])->contains(fn (array $location) => $location['name'] === $place && ($location['available'] ?? false)))
-                ->pluck('name')->values()->all();
+                ->flatMap(self::hetznerNames(...))->values()->all();
         }
 
         return null;
@@ -151,9 +151,20 @@ class CloudResize
 
         return match (true) {
             in_array($now['status'], ['rebuilding', 'migrating'], true) => ResizeProgress::BUSY,
-            $now['server_type']['name'] === $size => ResizeProgress::DONE,
+            in_array($size, self::hetznerNames($now['server_type']), true) => ResizeProgress::DONE,
             default => ResizeProgress::IDLE,
         };
+    }
+
+    /**
+     * Plans keep the number of a size (109), Hetzner also takes its name (cpx22): both mean the same.
+     *
+     * @param  array<string, mixed>  $size
+     * @return list<string>
+     */
+    private static function hetznerNames(array $size): array
+    {
+        return [$size['name'], (string) $size['id']];
     }
 
     private function atLinode(ServerInstance $machine, CarbonInterface $since): ResizeProgress
