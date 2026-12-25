@@ -19,6 +19,7 @@ use App\Models\User;
 use App\Repositories\Server\ServerRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -71,6 +72,48 @@ class BillingTest extends TestCase
         $this->charge();
 
         $this->assertPaid(0.1, '2026-06-10 10:00:00');
+    }
+
+    public function test_a_month_costs_the_price_of_the_month(): void
+    {
+        foreach ([4, 5, 10] as $price) {
+            $this->subscription->usageSummaries()->delete();
+            $this->subscription->update(['monthly_price' => $price]);
+            $this->user->fresh()->update(['credits' => 100]);
+            for ($hour = 0; $hour < 720; $hour++) {
+                Carbon::setTestNow(Carbon::parse('2026-06-01 00:59:00')->addHours($hour));
+                $this->charge();
+            }
+            $this->assertEqualsWithDelta(100 - $price, (float) $this->user->fresh()->credits, 0.0001);
+            $this->assertEqualsWithDelta($price, (float) $this->subscription->usageSummaries()->sole()->deduct_amount, 0.0001);
+        }
+    }
+
+    public function test_a_new_price_counts_from_its_hour(): void
+    {
+        foreach (range(1, 10) as $hour) {
+            Carbon::setTestNow(Carbon::parse('2026-06-10 10:00:00')->addHours($hour));
+            if ($hour === 6) {
+                $this->subscription->update(['monthly_price' => 144]);
+            }
+            $this->charge();
+        }
+
+        // Five hours of 0.1 and five of 0.2.
+        $this->assertEqualsWithDelta(1.5, (float) $this->subscription->usageSummaries()->sole()->deduct_amount, 0.0001);
+    }
+
+    public function test_a_late_queue_with_several_jobs_charges_an_hour_once(): void
+    {
+        $locked = 0;
+        DB::listen(function ($query) use (&$locked) {
+            $locked += (int) (str_contains($query->sql, 'subscriptions') && str_ends_with($query->sql, 'for update'));
+        });
+        $jobs = [new DeductHourlyCharges($this->subscription->fresh()), new DeductHourlyCharges($this->subscription->fresh()), new DeductHourlyCharges($this->subscription->fresh())];
+        array_map(fn ($job) => $job->handle(), $jobs);
+
+        $this->assertPaid(0.1, '2026-06-10 10:00:00');
+        $this->assertSame(3, $locked, 'Each job waits for the one before.');
     }
 
     public function test_an_hour_that_is_not_over_costs_nothing(): void
