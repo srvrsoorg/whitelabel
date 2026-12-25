@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,9 +14,8 @@
 		<link rel="icon" href="/favicon.ico">  
 	@endif
 
-	<link rel="dns-prefetch" href="//fonts.gstatic.com">
-    <link rel="dns-prefetch" href="//maxst.icons8.com">
-    <link rel="dns-prefetch" href="//cdnjs.cloudflare.com">
+	{{-- Before the page is drawn, so that the dark theme has no white flash. --}}
+	<script>try{var t=localStorage.getItem("theme");if(t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}</script>
 
 	<script>
 		window.siteSettings = @json($siteSettings)
