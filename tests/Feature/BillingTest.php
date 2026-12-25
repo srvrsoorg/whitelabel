@@ -107,6 +107,34 @@ class BillingTest extends TestCase
         $this->assertSame(4, app(ServerRepository::class)->getServer($this->subscription->server)['server']->subscription->total_hours);
     }
 
+    public function test_an_administrator_elsewhere_sees_the_same_hours(): void
+    {
+        $this->user->update(['timezone' => 'Asia/Kolkata']);
+        $this->charge();
+        $admin = User::factory()->create(['role' => 'administrator', 'timezone' => 'America/New_York']);
+        foreach ([[$this->user, '/api/usage-summaries', '2026-06-10 15:30:00', '2026-06-10 14:30:00'], [$admin, "/api/admin/users/{$this->user->id}/usage-summaries", '2026-06-10 06:00:00', '2026-06-10 05:00:00']] as [$reader, $page, $until, $since]) {
+            Sanctum::actingAs($reader);
+            $row = $this->getJson($page)->assertOk()->json('usageSummaries.data.0');
+            // Both times are those of the person who reads them.
+            $this->assertSame([1, $until, $since], [$row['hours'], $row['last_deduct_at'], $row['created_at']]);
+            $this->assertSame(1, app(ServerRepository::class)->getServer($this->subscription->server)['server']->subscription->total_hours);
+        }
+    }
+
+    public function test_a_clock_change_adds_no_hour(): void
+    {
+        // Berlin goes from 2 to 3 o'clock on 29 March 2026.
+        $this->user->update(['timezone' => 'Europe/Berlin']);
+        Carbon::setTestNow('2026-03-29 00:30:00');
+        $this->charge();
+        Carbon::setTestNow('2026-03-29 03:30:00');
+        $this->charge();
+        Sanctum::actingAs($this->user->fresh());
+
+        $this->assertSame(4, $this->getJson('/api/usage-summaries')->assertOk()->json('usageSummaries.data.0.hours'));
+        $this->assertSame(4, app(ServerRepository::class)->getServer($this->subscription->server)['server']->subscription->total_hours);
+    }
+
     public function test_reminders_go_out_every_second_day_and_never_twice(): void
     {
         $this->user->creditReminders()->create([

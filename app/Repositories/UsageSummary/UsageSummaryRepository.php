@@ -57,15 +57,12 @@ class UsageSummaryRepository implements UsageSummaryRepositoryInterface
         // Execute the query and get the results
         $usageSummaries = $query->orderBy('created_at', 'desc')->paginate(request()->input('per_page'));
 
-        // Adjust the last_deduct_at timezones
-        $usageSummaries->getCollection()->transform(function ($usageSummary) use ($user) {
-            $createdAt = $usageSummary->created_at;
-            $lastDeductAt = Carbon::parse($usageSummary->last_deduct_at)
-                ->timezone(optional($user)->timezone ?? config('app.timezone'))
-                ->format('Y-m-d H:i:s');
-
-            $usageSummary->hours = (int) Carbon::parse($createdAt)->diffInHours($lastDeductAt, true);
-            $usageSummary->last_deduct_at = $lastDeductAt;
+        $usageSummaries->getCollection()->transform(function ($usageSummary) {
+            // As saved, in UTC: the shown times are those of the reader, and a clock change moves them.
+            $until = Carbon::parse($usageSummary->last_deduct_at);
+            $usageSummary->hours = (int) Carbon::parse($usageSummary->getRawOriginal('created_at'))->diffInHours($until, true);
+            // For the reader, an administrator too, like "created_at".
+            $usageSummary->last_deduct_at = $until->timezone(auth()->user()?->timezone ?? config('app.timezone'))->format('Y-m-d H:i:s');
             return $usageSummary;
         });
 
