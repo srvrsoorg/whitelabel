@@ -92,6 +92,11 @@ class CloudProviderPlanController extends Controller
                 }
             }
 
+            // The page sends every size of the location: one that is not there any more can't be ordered.
+            if ($slugs = array_filter(array_column($request->plans, 'slug'))) {
+                $cloudProvider->plans()->whereRegion($request->region)->whereNotIn('size_slug', $slugs)->update(['visible' => false]);
+            }
+
             // Store Admin Activity
             $onSale = $cloudProvider->plans()->whereRegion($request->region)->whereVisible(true)->count();
             ActivityLog::administrator('Cloud Provider Plan', 'Update', 'Plans of '.ActivityLog::cloud($cloudProvider)." in the location {$request->region} saved. On sale there now: {$onSale}.");

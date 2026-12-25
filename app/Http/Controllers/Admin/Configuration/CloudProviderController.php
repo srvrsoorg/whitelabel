@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Configuration;
 
 use App\Services\ActivityLog;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Collection;
 use Illuminate\Http\Request;
 use App\Models\Admin\Configuration\{CloudProvider, Plan};
 use App\Enums\CloudProvider as CloudProviderEnums;
@@ -1239,8 +1240,10 @@ class CloudProviderController extends Controller
 
             $data = json_decode($data);
 
+            $sizes = self::linodeSizesIn($data->data, Client::linode("regions/$region/availability", "GET", $cloudProvider->access_key));
+
             // Map Linode plans to desired format
-            $sizes = collect($data->data)->map(function($row) use ($region) {
+            $sizes = $sizes->map(function($row) use ($region) {
                 if($row->class == "standard" || $row->class == "nanode") {
                     $name = "Shared CPU";
                 } else if($row->class == "highmem") {
@@ -1284,6 +1287,26 @@ class CloudProviderController extends Controller
                 'message' => "Invalid request!"
             ],500);
         }
+    }
+
+    /**
+     * Only the sizes that can be ordered in the location. Without an answer about that: all of them.
+     *
+     * @param  array<int, object>  $sizes
+     * @param  string|array<string, mixed>  $availability  the answer of Linode, or an error
+     */
+    public static function linodeSizesIn(array $sizes, string|array $availability): Collection
+    {
+        $answer = is_string($availability) ? json_decode($availability) : [];
+        $missing = collect($answer->data ?? $answer)->where('available', false)->pluck('plan');
+
+        return collect($sizes)->reject(fn (object $size) => $missing->contains($size->id))->values();
+    }
+
+    /** Hetzner ends a size in one location and keeps selling it in others; its price stays in the list. */
+    public static function hetznerEnded(object $size, string $region): bool
+    {
+        return (collect($size->locations ?? [])->firstWhere('name', $region)->deprecation ?? $size->deprecation ?? null) !== null;
     }
 
     /**
@@ -1341,7 +1364,7 @@ class CloudProviderController extends Controller
 
                 $price = collect($row->prices)->where('location',$region)->values();
                 
-                if(sizeof($price) > 0 && $row->architecture!='arm') {
+                if(sizeof($price) > 0 && $row->architecture!='arm' && ! self::hetznerEnded($row, (string) $region)) {
                     $basePrice = $price[0]->price_monthly->net;
                     $priceWithSurcharge = $basePrice + 0.50; // Add 0.50 euros surcharge
                     $bandwidth = $price[0]->included_traffic / 1073741824; // Convert included_traffic to GB
