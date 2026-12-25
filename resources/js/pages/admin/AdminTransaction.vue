@@ -2,7 +2,7 @@
   <Breadcrumb :breadcrumb="breadcrumb" />
   <div class="sm:flex justify-between items-center gap-4">
     <p class="text-2xl font-semibold tracking-tight">Transactions</p>
-    <div class="xs:flex justify-end sm:mt-0 mt-3 items-center gap-5">
+    <div class="flex justify-end sm:mt-0 mt-3 items-center gap-5">
       <div class="relative xl:min-w-60 w-full">
         <select
         class="field min-w-40"
@@ -16,8 +16,7 @@
       </select>
        
       </div>
-      <div class="flex justify-end gap-5 items-center mt-5 xs:mt-0">
-       
+      <div class="flex justify-end gap-5 items-center">
         <RefreshButton :loading="refreshing" @click="fetchAdminTransaction(pagination.current_page)" />
       </div>
     </div>

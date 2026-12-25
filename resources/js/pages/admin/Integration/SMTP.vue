@@ -216,7 +216,7 @@
       </div>
     </div>
 
-    <div class="flex justify-between items-center gap-4 my-5 sm:my-10 float-end">
+    <div class="flex justify-end items-center gap-4 px-5 pt-5">
       <Button @click="openUpdateSMTP"> Save Settings </Button>
       <Button :disabled="process" @click="sendMail">
         <Icon v-if="process" name="spinner" class="animate-spin" />

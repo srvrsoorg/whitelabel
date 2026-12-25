@@ -19,7 +19,7 @@
       >
         <td class="whitespace-nowrap py-2 px-4 pl-5">#{{ server.id }}</td>
         <td
-          class="whitespace-nowrap py-3 px-4 max-w-[300px] text-sm"
+          class="card-title whitespace-nowrap py-3 px-4 max-w-[300px] text-sm"
         >
           <div class="flex gap-3 items-center">
             <template v-if="CloudLogos && server.cloud_provider">
@@ -34,8 +34,8 @@
             <template v-else-if="hasOneCloudProvider">
               <div class="w-7 min-w-7 max-w-7"></div>
             </template>
-            <div class="">
-              <div class="flex items-center gap-2.5">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
               <router-link
                 :to="{
                   name: 'serverDetails',
@@ -106,7 +106,7 @@
           <ServerResources :plan="server.plan" />
         </td>
         <td class="py-2 px-4 text-center">
-          <div class="max-w-fit mx-auto" v-if="service">
+          <div class="flex justify-center" v-if="service">
             <img
               v-tooltip="service[server.web_server].title"
               :src="service[server.web_server].logo"

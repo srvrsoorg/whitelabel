@@ -20,7 +20,7 @@
           </span>
         </td>
         <td
-          class="whitespace-nowrap py-3 px-4 truncate sm:max-w-40 sm:min-w-20 sm:pl-14 sm:text-center text-nowrap"
+          class="whitespace-nowrap py-3 px-4"
         >
           {{ item.created_at ? item.created_at : "-" }}
         </td>
@@ -90,7 +90,7 @@ export default {
         },
         {
           title: "Date & Time ",
-          classes: "text-nowrap  sm:text-center",
+          classes: "text-nowrap",
         },
       ],
     };

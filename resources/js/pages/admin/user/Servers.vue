@@ -22,7 +22,7 @@
         <td class="whitespace-nowrap py-3 px-4 pl-5">
           <p>#{{ server.id }}</p>
         </td>
-        <td class="whitespace-nowrap py-3 px-4 text-sm min-w-[280px]">
+        <td class="card-title whitespace-nowrap py-3 px-4 text-sm min-w-[280px]">
           <div class="flex gap-3 items-center">
             <template v-if="CloudLogo && server.cloud_provider">
               <img
@@ -72,7 +72,7 @@
         </td>
 
         <td class="whitespace-nowrap py-3 px-4 text-center">
-          <div class="max-w-fit mx-auto" v-if="service">
+          <div class="flex justify-center" v-if="service">
             <img
               v-tooltip="service[server.web_server].title"
               :src="service[server.web_server].logo"

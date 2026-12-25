@@ -125,6 +125,7 @@
 /* Short messages after an action */
 .Vue-Toastification__toast.Vue-Toastification__toast {
     --tone: var(--brand);
+    min-width: min(326px, 100vw);
     min-height: 0;
     padding: 12px 14px;
     border: 1px solid var(--border);
@@ -270,6 +271,94 @@ input[type="number"] {
 
 .error-bar {
     background: red;
+}
+
+.table-compact th,
+.table-compact td {
+    padding-left: 10px;
+    padding-right: 10px;
+}
+.table-compact td .truncate,
+.table-compact td.truncate {
+    max-width: 150px;
+}
+
+.table-cards table,
+.table-cards tbody {
+    display: block;
+}
+.table-cards thead {
+    display: none;
+}
+.table-cards tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 12px;
+}
+.table-cards tr {
+    @apply panel;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 0;
+}
+.table-cards td {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    min-width: 0;
+    max-width: none;
+    padding: 6px 16px;
+    text-align: right;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.table-cards td::before {
+    content: attr(data-label);
+    margin-right: auto;
+    flex: none;
+    color: var(--muted-foreground);
+    font-weight: 400;
+    text-align: left;
+}
+.table-cards td .flex {
+    justify-content: flex-end;
+}
+.table-cards td .flex-col {
+    align-items: flex-end;
+}
+.table-cards td [class*="max-w-"] {
+    max-width: none;
+}
+.table-cards td .truncate {
+    white-space: normal;
+}
+.table-cards td[data-label=""]::before {
+    content: none;
+}
+.table-cards td.card-title {
+    order: -1;
+    margin-bottom: 6px;
+    padding: 6px 16px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+}
+.table-cards td.card-title::before {
+    content: none;
+}
+.table-cards td.card-title > * {
+    flex: 1;
+}
+.table-cards td.card-title .flex {
+    justify-content: flex-start;
+}
+.table-cards td.card-title .flex-wrap {
+    justify-content: space-between;
+}
+.table-cards td[colspan] {
+    justify-content: center;
+    padding: 24px 16px;
+    text-align: center;
 }
 
 .custom-scrollbar::-webkit-scrollbar {

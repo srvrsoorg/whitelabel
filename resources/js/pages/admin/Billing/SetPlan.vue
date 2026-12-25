@@ -103,35 +103,23 @@
       </div>
     </div>
   </div>
-  <div class="h-full overflow-x-auto rounded-md shadow mt-5" v-if="sizes.length > 0">
-  <table class="w-full">
-    <thead class="bg-card-head sticky top-0 min-w-full whitespace-nowrap">
-      <tr>
-        <th v-if="this.cloudProvider.provider === 'hetzner' || cloudProvider.provider === 'linode'" class="px-4 mx-10 py-4 text-left text-sm font-medium text-foreground">Name</th>
-        <th class="px-4 mx-10 py-4 text-left text-sm font-medium text-foreground">Core(s)</th>
-        <th class="px-4 mx-10 py-4 text-left text-sm font-medium text-foreground">Memory</th>
-        <th class="px-4 mx-10 py-4 text-left text-sm font-medium text-foreground">Storage</th>
-        <th class="px-4 mx-10 py-4 text-left text-sm font-medium text-foreground">Bandwidth</th>
-        <th class="px-4 mx-10 py-4 text-left text-sm font-medium text-foreground">Price</th>
-         <th
-          class="px-4 mx-10 py-4 text-left text-sm font-medium text-foreground flex items-center gap-1"
-        >
-          {{ `Amount (${currencySymbol})` }}
+  <Table v-if="sizes.length > 0" :head="thead">
+      <template #head="{ title }">
+        <span v-if="title === amountTitle" class="flex items-center gap-1">
+          {{ title }}
           <span class="text-brand-text cursor-pointer inline-flex" v-tooltip="`This input field allows setting a custom price that users will be charged when they create a server. The value entered here will be shown to users instead of the actual provider price and will be used for billing purposes.`"><Icon name="info" :size="16" /></span>
-        </th>
-        <th class="px-4 mx-10 py-4 text-left text-sm font-medium text-foreground tracking-wider">
-            <label for="toggleAllPlan" class="cursor-pointer">Active</label>
-            <input
-                type="checkbox"
-                id="toggleAllPlan"
-                class="h-4 w-4 ml-2 cursor-pointer rounded border-line focus:ring-0"
-                v-model="isAllVisibleChecked"
-            />
-        </th>
-      </tr>
-    </thead>
-
-    <tbody class="bg-card divide-y divide-line">
+        </span>
+        <template v-else-if="title === 'Active'">
+          <label for="toggleAllPlan" class="cursor-pointer">Active</label>
+          <input
+            type="checkbox"
+            id="toggleAllPlan"
+            class="h-4 w-4 ml-2 cursor-pointer rounded border-line focus:ring-0"
+            v-model="isAllVisibleChecked"
+          />
+        </template>
+        <template v-else>{{ title }}</template>
+      </template>
       <tr
         class="hover:bg-muted/50"
         v-for="(size, index) in sizeList"
@@ -168,7 +156,8 @@
             type="text"
             :id="`amount_${index}`"
             v-model="size.amount"
-            class="field"
+            :aria-label="amountTitle"
+            class="field w-32"
           />
         </td>
 
@@ -193,9 +182,7 @@
           </Switch>
         </td>
       </tr>
-    </tbody>
-  </table>
-  </div>
+  </Table>
   <div v-else class="mt-5">
     <TableSkeleton :heads="7" v-if="refreshing" />
   </div>
@@ -258,6 +245,13 @@ export default {
     Switch,
   },
   computed: {
+    amountTitle() {
+      return `Amount (${this.currencySymbol})`;
+    },
+    thead() {
+      const named = ["hetzner", "linode"].includes(this.cloudProvider?.provider);
+      return [...(named ? ["Name"] : []), "Core(s)", "Memory", "Storage", "Bandwidth", "Price", this.amountTitle, "Active"];
+    },
     cloudProviderId() {
       return this.$route.params.id;
     },

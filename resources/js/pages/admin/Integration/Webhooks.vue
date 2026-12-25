@@ -7,7 +7,7 @@
             </h1>
             <span v-tooltip="'Set up a webhook URL to receive instant notifications for key events like user actions, transactions, and ticket updates — delivered as structured JSON payloads to your system.'" class="inline-flex text-brand-text cursor-pointer"><Icon name="info" :size="18" /></span>
         </div>
-        <div class="flex gap-5 items-center mt-4 sm:mt-0">
+        <div class="flex justify-end gap-5 items-center mt-3 sm:mt-0">
             <Button @click="openCreateWebhookModal"> Create </Button>
             <div class="flex items-center gap-5 sm:mt-0">
                 <RefreshButton :loading="refreshing" @click="fetchWebhooks(pagination.current_page)" />

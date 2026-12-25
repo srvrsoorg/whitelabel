@@ -51,9 +51,9 @@
           #{{ ticket.id }}
         </td>
         <td
-          class="whitespace-nowrap py-3 px-4 text-sm max-w-[300px] flex truncate"
+          class="whitespace-nowrap py-3 px-4 text-sm max-w-[300px] truncate"
         >
-          <span class="truncate pt-1" v-tooltip="ticket.title">
+          <span class="truncate" v-tooltip="ticket.title">
             {{ ticket.title }}
           </span>
         </td>

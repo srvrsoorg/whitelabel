@@ -65,7 +65,7 @@
         <template v-if="servers.length > 0">
           <Table :head="thead" margin="mt-0" class="hidden xl:block">
             <tr v-for="server in servers" :key="server.id" class="transition-colors hover:bg-muted/50">
-              <td class="max-w-[260px] py-3 pl-5 pr-4 2xl:max-w-[360px]">
+              <td class="card-title max-w-[260px] py-3 pl-5 pr-4 2xl:max-w-[360px]">
                 <ServerIdentity :server="server" />
               </td>
               <td class="px-4 py-3"><ServerStatus :value="server.agent_status" /></td>

@@ -1,8 +1,8 @@
 <template>
   <div :class="[...customClass, margin || 'mt-5']">
-    <div class="panel overflow-hidden">
-      <div :class="['custom-scrollbar overflow-x-auto', bodyHeight]">
-        <table class="min-w-full text-sm">
+    <div :class="mode === 'cards' ? 'table-cards' : ['panel overflow-hidden', { 'table-compact': mode === 'compact' }]">
+      <div ref="box" :class="['custom-scrollbar overflow-x-auto', bodyHeight]">
+        <table ref="table" class="min-w-full text-sm">
           <thead v-if="head.length" class="sticky top-0 z-10 whitespace-nowrap bg-card-head">
             <tr class="border-b border-line">
               <th
@@ -12,7 +12,7 @@
                 :class="['h-11 px-4 text-left align-middle font-medium text-muted-fg', header?.classes]"
               >
                 <Skeleton v-if="header === null" :count="1" />
-                <template v-else>{{ header.title ?? header }}</template>
+                <slot v-else name="head" :title="header.title ?? header">{{ header.title ?? header }}</slot>
               </th>
             </tr>
           </thead>
@@ -43,6 +43,54 @@ export default {
     bodyHeight: {
       type: String
     }
-  }
+  },
+  data() {
+    return { mode: "full" };
+  },
+  mounted() {
+    this.labelCells();
+    this.observer = new ResizeObserver(() => this.fit());
+    this.observer.observe(this.$refs.box);
+    this.observer.observe(this.$refs.table);
+  },
+  updated() {
+    this.labelCells();
+    this.fit();
+  },
+  beforeUnmount() {
+    this.observer.disconnect();
+  },
+  methods: {
+    // Nothing may hide to the right: a wide screen gets tighter columns first, then rows become cards.
+    fit() {
+      const { box, table } = this.$refs;
+      const space = box?.clientWidth;
+      if (!space) return;
+      if (this.mode === "cards") {
+        const wideNow = space >= 900 && this.cardsAt < 900;
+        if (space >= this.cardsBelow || wideNow) this.mode = "full";
+      } else if (table.offsetWidth > space + 1) {
+        if (this.mode === "full" && space >= 900) {
+          this.compactBelow = table.offsetWidth;
+          this.mode = "compact";
+        } else {
+          this.cardsBelow = table.offsetWidth;
+          this.cardsAt = space;
+          this.mode = "cards";
+        }
+      } else if (this.mode === "compact" && space >= this.compactBelow) {
+        this.mode = "full";
+      }
+    },
+    labelCells() {
+      const titles = this.head.map((header) => header?.title ?? header ?? "");
+      for (const row of this.$refs.table.tBodies[0].rows) {
+        for (const cell of row.cells) {
+          const title = cell.colSpan > 1 ? "" : titles[cell.cellIndex];
+          cell.dataset.label = !title || title === "Actions" ? "" : title;
+        }
+      }
+    },
+  },
 }
 </script>

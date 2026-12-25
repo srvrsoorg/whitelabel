@@ -15,8 +15,8 @@
         <td class="whitespace-nowrap py-3 pl-5 px-4">
           {{ transaction.payment_gateway }}
         </td>
-        <td class="whitespace-nowrap py-3 px-4 flex max-w-[250px]">
-          <span v-tooltip="transaction.service" class="truncate pt-1">{{
+        <td class="whitespace-nowrap py-3 px-4 truncate max-w-[250px]">
+          <span v-tooltip="transaction.service" class="truncate">{{
             transaction.service
           }}</span>
         </td>
