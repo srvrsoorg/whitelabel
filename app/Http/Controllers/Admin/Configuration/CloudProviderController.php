@@ -1240,7 +1240,7 @@ class CloudProviderController extends Controller
             $data = json_decode($data);
 
             // Map Linode plans to desired format
-            $sizes = collect($data->data)->map(function($row) {
+            $sizes = collect($data->data)->map(function($row) use ($region) {
                 if($row->class == "standard" || $row->class == "nanode") {
                     $name = "Shared CPU";
                 } else if($row->class == "highmem") {
@@ -1258,7 +1258,7 @@ class CloudProviderController extends Controller
                     'ram_size_in_mb'=> $row->memory,
                     'cpu_core' => $row->vcpus,
                     'disk_size_in_gb' => $row->disk/1024,
-                    'price' => $row->price->monthly,
+                    'price' => self::linodePrice($row, (string) $region),
                     'bandwidth' => $row->transfer
                 ];
             });
@@ -1284,6 +1284,17 @@ class CloudProviderController extends Controller
                 'message' => "Invalid request!"
             ],500);
         }
+    }
+
+    /**
+     * What a size costs a month in this location: some locations have a higher price. The newer
+     * sizes have only a price per hour; a month has 730 hours at Linode.
+     */
+    public static function linodePrice(object $size, string $region): float
+    {
+        $price = collect($size->region_prices ?? [])->firstWhere('id', $region) ?? $size->price;
+
+        return round((float) ($price->monthly ?? $price->hourly * 730), 2);
     }
 
     /**
