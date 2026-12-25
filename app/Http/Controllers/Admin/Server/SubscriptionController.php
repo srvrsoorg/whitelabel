@@ -23,7 +23,7 @@ class SubscriptionController extends Controller
     public function update(Request $request, User $user, Server $server, Subscription $subscription){
         // Validate the incoming request data
         $request->validate([
-            "amount" => "required|numeric",
+            "amount" => "required|numeric|min:0|max:999999",
         ]);
 
         try {

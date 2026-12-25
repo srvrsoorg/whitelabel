@@ -116,6 +116,33 @@ class BillingTest extends TestCase
         $this->assertSame(3, $locked, 'Each job waits for the one before.');
     }
 
+    public function test_no_hour_is_lost_when_the_panel_is_off_at_the_end_of_a_month(): void
+    {
+        Carbon::setTestNow('2026-06-30 20:00:00');
+        $this->charge();
+        Carbon::setTestNow('2026-07-01 06:00:00');
+        $this->charge();
+        $this->charge();
+
+        // One in June, ten after it at the hourly price of July.
+        $this->assertSame(['0.100', '0.968'], $this->subscription->usageSummaries()->orderBy('id')->pluck('deduct_amount')->all());
+        $this->assertEqualsWithDelta(98.932, (float) $this->user->fresh()->credits, 0.0001);
+    }
+
+    public function test_a_clock_that_went_back_charges_nothing(): void
+    {
+        $this->charge();
+        Carbon::setTestNow('2026-06-10 04:00:00');
+        $this->charge();
+
+        $this->assertPaid(0.1, '2026-06-10 10:00:00');
+    }
+
+    public function test_the_database_uses_the_clock_of_the_panel(): void
+    {
+        $this->assertSame('+00:00', DB::selectOne('select @@session.time_zone as zone')->zone);
+    }
+
     public function test_an_hour_that_is_not_over_costs_nothing(): void
     {
         $this->charge();

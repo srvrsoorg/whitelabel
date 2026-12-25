@@ -90,10 +90,13 @@ class DeductHourlyCharges implements ShouldQueue
         
         $hourlyRate = $subscription->monthly_price / (now()->daysInMonth * 24);
 
-        // Default to 1 hour ago if not set
-        $lastDeductAt = $activeCharges->last_deduct_at ? $activeCharges->last_deduct_at : now()->subHour()->toDateTimeString();
+        // A new month goes on where the last one ended, also when the panel was off in between.
+        // The first hour of a server is charged when it is ready.
+        $lastDeductAt = $activeCharges->last_deduct_at
+            ?? $subscription->usageSummaries()->whereKeyNot($activeCharges->id)->max('last_deduct_at')
+            ?? now()->subHour()->toDateTimeString();
         // Whole hours only: what is left of an hour is charged when it is over.
-        $hoursDiff = (int) now()->diffInHours($lastDeductAt, true);
+        $hoursDiff = max(0, (int) now()->parse($lastDeductAt)->diffInHours(now()));
 
         if(!$activeCharges->last_deduct_at) {
             $activeCharges->timestamps = false;
@@ -105,7 +108,7 @@ class DeductHourlyCharges implements ShouldQueue
         if ($hoursDiff > 0) {
             // Credits have three digits. Rounding every hour alone would add up over the month,
             // so an hour costs what the month costs with it, less what it cost without it.
-            $before = (int) now()->parse($activeCharges->created_at ?? $lastDeductAt)->diffInHours($lastDeductAt, true);
+            $before = (int) now()->parse($activeCharges->getRawOriginal('created_at') ?? $lastDeductAt)->diffInHours($lastDeductAt, true);
             $totalDeduction = round(($before + $hoursDiff) * $hourlyRate, 3) - round($before * $hourlyRate, 3);
             $subscription->user->decrement('credits', $totalDeduction);
             $activeCharges->timestamps = false;

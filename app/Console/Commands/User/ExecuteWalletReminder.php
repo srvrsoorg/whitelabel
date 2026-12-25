@@ -33,7 +33,7 @@ class ExecuteWalletReminder extends Command
             User::whereNotNull('reminder_minimum_credit')
                 ->whereHas('servers')
                 ->where('status', UserStatusEnum::ACTIVE())
-                ->chunk(10, function($users) {
+                ->chunkById(10, function($users) {
                     foreach ($users as $user) {
                         WalletReminder::dispatch($user)->onQueue('default')->delay(5);
                     }

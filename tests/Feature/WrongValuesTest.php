@@ -6,6 +6,8 @@ use App\Mail\User\PasswordChanged;
 use App\Models\Admin\BillingDetail;
 use App\Models\Admin\Configuration\CloudProvider;
 use App\Models\Admin\Configuration\Plan;
+use App\Models\Server\Server;
+use App\Models\Server\Subscription;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -38,6 +40,23 @@ class WrongValuesTest extends TestCase
         $save(['is_visible' => false, 'amount' => null] + self::PLAN)->assertOk();
         $save(self::PLAN)->assertOk();
         $this->assertSame(9.0, (float) Plan::sole()->price_per_month);
+    }
+
+    public function test_a_price_of_a_server_is_never_below_zero(): void
+    {
+        Sanctum::actingAs(User::factory()->create(['role' => 'administrator']));
+        $server = Server::factory()->create(['user_id' => User::factory()->create()->id]);
+        $company = CloudProvider::create(['provider' => 'vultr', 'access_key' => 'x', 'key' => 'x']);
+        $plan = new Plan;
+        $plan->forceFill(['provider_id' => $company->id, 'region' => 'x', 'ram' => '2048', 'disk' => '1', 'size_slug' => 'x'])->save();
+        $subscription = Subscription::create(['user_id' => $server->user_id, 'server_id' => $server->id, 'plan_id' => $plan->id, 'monthly_price' => 10]);
+        $save = fn ($amount) => $this->patchJson("/api/admin/users/{$server->user_id}/servers/{$server->id}/subscriptions/{$subscription->id}", ['amount' => $amount]);
+
+        $save(-5)->assertJsonValidationErrors('amount');
+        $save(12)->assertOk();
+        $this->assertSame(12.0, (float) $subscription->fresh()->monthly_price);
+        $this->postJson('/api/admin/billing-details', ['due_days' => -1, 'retention_period' => -1, 'new_registration_free_credits' => -1, 'minimum_recharge_amount' => -1])
+            ->assertJsonValidationErrors(['due_days', 'retention_period', 'new_registration_free_credits', 'minimum_recharge_amount']);
     }
 
     public function test_the_timezone_is_a_real_one(): void

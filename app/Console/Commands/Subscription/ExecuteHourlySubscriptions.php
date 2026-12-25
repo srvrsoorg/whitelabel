@@ -43,7 +43,7 @@ class ExecuteHourlySubscriptions extends Command
                                     ->orWhere('last_deduct_at', '<=', $oneHourAgo);
                           });
                 })
-                ->chunk(100, function ($subscriptions) {
+                ->chunkById(100, function ($subscriptions) {
                     foreach ($subscriptions as $subscription) {
                         // Dispatch the job to deduct hourly charges for each subscription
                         DeductHourlyCharges::dispatch($subscription)->onQueue('subscription')->delay(now()->addSeconds(30));

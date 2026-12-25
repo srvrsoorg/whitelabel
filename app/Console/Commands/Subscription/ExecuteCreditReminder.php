@@ -31,7 +31,7 @@ class ExecuteCreditReminder extends Command
             // Retrieve users with credits less than or equal to 0 and who have credit reminders
             User::where('credits', '<=', 0)
                 ->whereHas('creditReminders')
-                ->chunk(100, function ($users) {
+                ->chunkById(100, function ($users) {
                     foreach ($users as $user) {
                         // Dispatch the job to send a credit reminder email
                         CreditReminder::dispatch($user)
