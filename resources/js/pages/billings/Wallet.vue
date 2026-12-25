@@ -7,9 +7,9 @@
       class="p-7 bg-cover rounded-xl col-span-2"
       :style="{ backgroundImage: 'url(/images/backgrnd.png)' }"
     >
-      <div class="grid sm:grid-cols-4 grid-cols-1 mb-5">
+      <div class="sm:flex justify-between gap-5 mb-5">
         <div
-          class="text-[#2c3138] justify-self-start font-medium text-xl sm:col-span-3"
+          class="text-[#2c3138] font-medium text-xl"
         >
           <div class="sm:flex gap-5">
             <img src="/images/wallet1.png" class="xl:h-auto w-14 h-12" alt="" />
@@ -21,7 +21,7 @@
             </div>
           </div>
         </div>
-        <div class="mt-3 sm:mt-0 flex sm:justify-end items-center">
+        <div class="mt-3 sm:mt-0 flex flex-col flex-shrink-0 justify-center sm:items-end whitespace-nowrap">
           <p
             :class="[
               isLightColor ? 'text-custom-700' : 'text-custom-500',
@@ -29,6 +29,9 @@
             ]"
           >
             {{ formatCurrency(credits) }}
+          </p>
+          <p v-if="creditsLast" class="text-gray-500 text-sm">
+            {{ creditsLast }}
           </p>
         </div>
       </div>
@@ -225,7 +228,7 @@
             <p class="">
               {{
                 item.subscription
-                  ? formatCurrency(item.subscription.monthly_price)
+                  ? formatMonthlyPrice(item.subscription.monthly_price)
                   : "-"
               }}
             </p>
@@ -399,6 +402,13 @@ export default {
       if (this.user) {
         return parseFloat(this.user.credits);
       }
+    },
+    // null: no paid server, no credits, or postpaid billing.
+    creditsLast() {
+      const days = this.user?.credits_days_left;
+      if (days == null) return "";
+      if (days < 1) return "Less than one day left";
+      return `Enough for about ${days} ${days === 1 ? "day" : "days"}`;
     },
     saveDisabled() {
       return (
