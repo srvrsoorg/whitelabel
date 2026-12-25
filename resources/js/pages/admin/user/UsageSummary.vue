@@ -44,7 +44,7 @@
           <p class="">
             {{
               usage.subscription
-                ? formatCurrency(usage.subscription.monthly_price)
+                ? formatMonthlyPrice(usage.subscription.monthly_price)
                 : "-"
             }}
           </p>

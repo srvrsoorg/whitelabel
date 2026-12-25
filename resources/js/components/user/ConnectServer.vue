@@ -223,7 +223,7 @@
                           <i
                             class="fa-solid fa-circle text-[5px] 2xl:pt-0 pt-1.5"
                           ></i>
-                          <span>PHP (From 7.2 to 8.4)</span>
+                          <span>Multiple PHP versions</span>
                         </div>
                         <div class="py-1 flex 2xl:items-center gap-2">
                           <i
@@ -281,7 +281,7 @@
                           <i
                             class="fa-solid fa-circle text-[5px] 2xl:pt-0 pt-1.5"
                           ></i>
-                          <span>LSPHP (From 8.1 to 8.3)</span>
+                          <span>Multiple PHP versions</span>
                         </div>
                         <div class="py-1 flex 2xl:items-center gap-2">
                           <i
@@ -305,7 +305,7 @@
                         <i
                           class="fa-solid fa-circle text-[5px] 2xl:pt-0 pt-1.5"
                         ></i>
-                        <span>PHP (From 7.2 to 8.4)</span>
+                        <span>Multiple PHP versions</span>
                       </div>
                       <div class="py-1 flex 2xl:items-center gap-2">
                         <i
@@ -646,7 +646,7 @@
                     {{ (list.bandwidth * 0.001).toFixed(1) }} TB
                   </td>
                   <td class="whitespace-nowrap px-4 py-4">
-                    {{ formatCurrency(list.price) }} / Month
+                    {{ formatMonthlyPrice(list.price) }} / Month
                   </td>               
                   <td class="text-center px-4 py-4">
                     <RadioGroup v-model="server.sizeSlug">

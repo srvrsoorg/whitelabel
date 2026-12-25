@@ -231,7 +231,7 @@
           <p class="text-lg font-medium">General Purpose</p>
           <div>
             <span class="text-lg font-medium" v-if="serverDetails">
-              {{ formatCurrency(serverDetails?.subscription?.monthly_price) }}
+              {{ formatMonthlyPrice(serverDetails?.subscription?.monthly_price) }}
             </span>
             <span class="text-lg font-medium" v-else>-</span>
             <span
@@ -291,7 +291,7 @@
       <span
         >{{
           serverDetails && serverDetails?.subscription
-            ? formatCurrency(serverDetails?.subscription?.monthly_price)
+            ? formatMonthlyPrice(serverDetails?.subscription?.monthly_price)
             : 0
         }}/Month</span
       >

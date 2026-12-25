@@ -28,13 +28,20 @@ export default{
                 pauseOnHover: false,
             })
         },
-        formatCurrency(amount) {
+        formatCurrency(amount, decimals = 3) {
             const customCurrencySymbol = window.siteSettings?.currency_symbol || '$';
             const num = Number(amount);
             if (isNaN(num)) return '-';
-            const formattedAmount = this.$n(num, 'currency');
+            const formattedAmount = this.$n(num, {
+                key: 'currency',
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals,
+            });
             const result = formattedAmount.replace(window.siteSettings?.currency, customCurrencySymbol).replace(/\s+/g, '');
             return result;
-          }
+        },
+        formatMonthlyPrice(amount) {
+            return this.formatCurrency(amount, 2);
+        }
     }
 }

@@ -90,317 +90,120 @@
         </div>
       </div>
       <div class="h-full mt-5">
-        <Table :head="thead" v-if="servers.length > 0">
-          <tr
-            class="border-b border-primary text-[#2c3138] text-sm"
-            v-for="server in servers"
-            :key="server.id"
-          >
-            <td class="whitespace-nowrap py-3 pl-10 px-4 min-w-[300px]">
-              <div class="flex items-center gap-5">
-                  <div class="flex justify-center items-center gap-4">
-                      <span class="relative flex h-2.5 w-2.5">
-                          <!-- Pinging effect -->
-                          <span
-                            :class="[
-                                'absolute inline-flex animate-ping h-full w-full rounded-full opacity-75',
-                                ['0', 'failed'].includes(server.agent_status)
-                                ? 'bg-red-500'
-                                : server.agent_status === '1'
-                                ? 'bg-green-500'
-                                : 'bg-gray-600',
-                                ]"
-                            ></span>
-                        <!-- Actual icon -->
-                        <i
-                            :class="[
-                            'relative fa-solid fa-circle text-[10px] capitalize',
-                            ['0', 'failed'].includes(server.agent_status)
-                                ? 'text-red-500'
-                                : server.agent_status === '1'
-                                ? 'text-green-500'
-                                : 'text-gray-500',
-                            ]"
-                            v-tooltip="
-                            server.agent_status === '0'
-                                ? 'Disconnected'
-                                : server.agent_status === '1'
-                                ? 'Connected'
-                                : server.agent_status
-                            "
-                        ></i>
-                    </span>
-                  <template v-if="CloudLogos && server.provider_name">
-                    <img
-                      :src="CloudLogos[server.provider_name].logo"
-                      class="w-7 h-auto"
-                      v-tooltip="`${CloudLogos[server.provider_name].title}`"
-                    />
-                  </template>
-                  <template v-else>
-                    <span :class="server.provider_name ? '' : 'w-7'">
-                      {{ server.provider_name ? server.provider_name : "" }}
-                    </span>
-                  </template>
-                  <span
-                    v-if="server.provider_name === ''"
-                    class="text-red-700"
-                    >{{ server.provider_name }}</span
-                  >
-                </div>
-                <div class="max-w-[200px]">
-                  <button
-                    v-if="server.agent_status == '1'"
-                    @click="redirectToHostingPanel(server.id)"
-                    class="-pl-[1px] truncate block text-[14px] font-medium"
-                    role="link"
-                    tabindex="0"
-                    v-tooltip="server.name"
-                  >
-                    {{ server.name }}
-                  </button>
-                  <p
-                    v-else-if="server.agent_status === '0'"
-                    class="-pl-[1px] truncate block text-[14px] font-medium"
-                    v-tooltip="server.name"
-                  >
-                    {{ server.name }}
-                  </p>
-                  <router-link
-                    v-else
-                    :to="{ name: 'InstallationStatus', params: { server: server.id } }"
-                    class="-pl-[1px] truncate block text-[14px] font-medium"
-                    role="link"
-                    tabindex="0"
-                    v-tooltip="server.name"
-                  >
-                    {{ server.name }}
-                  </router-link>
-                  <span class="flex text-gray-500 py-0.5 items-center">
-                    {{ server.ip ? server.ip : "-" }}
-                    <span
-                      @click="copyToClipboard(server.ip)"
-                      class="material-symbols-outlined cursor-pointer text-blue-500 text-sm pl-1 "
-                    >
-                      content_copy
-                    </span>
-                  </span>
-                  <p class="text-[#777A7E]">
-                    {{ server.created_at ? server.created_at : "-" }}
-                  </p>
-                </div>
-              </div>
-            </td>
-            <td
-              class="whitespace-nowrap py-1 px-4 text-sm truncate max-w-[150px]"
+        <template v-if="servers.length > 0">
+          <Table :head="thead" class="hidden xl:block">
+            <tr
+              class="border-b border-primary text-[#2c3138] text-sm"
+              v-for="server in servers"
+              :key="server.id"
             >
-              <div class="text-gray-500 py-0.5 flex items-center gap-2.5" v-if="server.plan">
-                <div class="flex items-center gap-0.5">
-                  <span class="material-symbols-outlined text-[18px]" v-tooltip="'Core'">
-                    database
-                  </span>
-                  <p>
-                    {{ server.plan.cores}}
-                  </p>
-                </div>
-                <div class="flex items-center gap-0.5">
-                  <span class="material-symbols-outlined text-[20px]" v-tooltip="'RAM'">
-                    memory
-                  </span>
-                  <p class="">
-                    {{ (server.plan.ram /1024).toFixed(1) }} GB
-                  </p>
-                </div>
-                <div class="flex items-center gap-0.5">
-                  <span class="material-symbols-outlined text-[18px]" v-tooltip="'Disk'">
-                    sd_card
-                  </span>
-                  <p>
-                    {{ server.plan.disk ? server.plan.disk : "-" }}
-                    GB
-                  </p>
-                </div>
-              </div>
-              <div v-else>-</div>
-            </td>
-
-            <td class="py-2 px-4 text-center">
-              <div class="flex justify-center">
-                <img
-                  v-if="server.web_server === 'nginx'"
-                  src="/logo/nginx.svg"
-                  class="w-auto h-9"
-                  v-tooltip="`Nginx`"
+              <td class="py-3 pl-5 pr-4 max-w-[245px] 2xl:max-w-[340px]">
+                <ServerIdentity
+                  :server="server"
+                  @open="redirectToHostingPanel(server.id)"
                 />
+              </td>
+              <td class="py-2 px-4">
+                <ServerResources :plan="server.plan" />
+              </td>
+              <td class="py-2 px-4">
                 <img
-                  v-else-if="server.web_server === 'openlitespeed'"
-                  src="/logo/ols.svg"
-                  class="w-auto h-9"
-                  v-tooltip="`Openlitespeed`"
+                  v-if="webServers[server.web_server]"
+                  :src="webServers[server.web_server].logo"
+                  :alt="webServers[server.web_server].title"
+                  :class="['w-auto mx-auto', webServers[server.web_server].size]"
+                  v-tooltip="webServers[server.web_server].title"
                 />
-                <img
-                  v-else-if="server.web_server === 'mern'"
-                  src="/logo/node.svg"
-                  class="w-auto h-5"
-                  v-tooltip="`NodeJs`"
-                />
-                <img
-                  v-else-if="server.web_server === 'apache2'"
-                  src="/service/apache.svg"
-                  class="w-auto h-9"
-                  v-tooltip="`Apache`"
-                />
-                <span v-if="server.web_server === ''" class="text-red-700">{{
-                  server.web_server ? server.web_server : "-"
-                }}</span>
-              </div>
-            </td>
-
-            <td class="py-2 px-4 text-center">
-              <div class="flex justify-center">
-                <img
-                  v-if="server.database_type === 'mysql'"
-                  src="/logo/mysql.svg"
-                  class="w-auto h-6"
-                  v-tooltip="`MySQL`"
-                />
-                <img
-                  v-else-if="server.database_type === 'mongodb'"
-                  src="/logo/mongodb.png"
-                  class="w-auto h-6"
-                  v-tooltip="`MongoDB`"
-                />
-                <img
-                  v-else-if="server.database_type === 'mariadb'"
-                  src="/svg/mariadb.svg"
-                  class="w-auto h-6"
-                  v-tooltip="`MariaDB`"
-                />
-                <span v-if="server.database_type === ''" class="text-red-700">{{
-                  server.database_type ? server.database_type : "-"
-                }}</span>
-              </div>
-            </td>
-
-            <td class="whitespace-nowrap py-2 px-4 text-base text-center">
-              <div class="flex justify-center px-4">
-                <span class="text-tiny flex items-center">
+                <p v-else class="text-center">-</p>
+              </td>
+              <td class="whitespace-nowrap py-2 px-4">
+                {{ monthlyPrice(server) }}
+              </td>
+              <td class="whitespace-nowrap py-2 px-4">
+                <div class="flex justify-center items-center gap-2 font-medium">
                   <img
                     v-if="server.version"
-                    :src="`/logo/ubuntu.svg`"
-                    v-tooltip="`Ubuntu`"
+                    src="/logo/ubuntu.svg"
+                    alt="Ubuntu"
+                    v-tooltip="'Ubuntu'"
                     class="w-auto h-7"
                   />
-                  <span class="px-2 flex font-medium capitalize">
-                    {{ server.version ? server.version : "-" }}
-                  </span>
-                </span>
-              </div>
-            </td>
-            <td class="whitespace-nowrap py-2 px-4 text-center cursor-pointer">
-              <div>
-                <button
-                  :disabled="isProcessing"
-                  v-if="server.agent_status === '0'"
-                  @click="reconnect(server.id)"
-                  v-tooltip="'Reconnect'"
-                >
-                  <span
-                    :class="[
-                      'material-symbols-outlined',
-                      'p-1.5 bg-blue-50 rounded-md text-[20px]',
-                      isLightColor ? 'text-blue-700' : 'text-blue-500',
-                    ]"
-                  >
-                    <span
-                      style="display: inline-block; transform: rotate(-45deg)"
-                    >
-                      link
-                    </span>
-                  </span>
-                </button>
-
-                <button
-                  v-else-if="server.agent_status == 1"
-                  @click="redirectToHostingPanel(server.id)"
-                  v-tooltip="'Server Panel'"
-                >
-                  <span
-                    :class="[
-                      'material-symbols-outlined',
-                      'p-1.5 bg-custom-50 rounded-md text-[20px]',
-                      isLightColor ? 'text-custom-700' : 'text-custom-500',
-                    ]"
-                  >
-                    readiness_score
-                  </span>
-                </button>
-
-                <router-link
-                  v-else
-                  :to="{
-                    name: 'InstallationStatus',
-                    params: {
-                      server: server.id,
-                    },
-                  }"
-                  v-tooltip="'Installation Status'"
-                >
-                  <span
-                    :class="[
-                      'material-symbols-outlined',
-                      'p-1.5 bg-custom-50 rounded-md text-[20px]',
-                      isLightColor ? 'text-custom-700' : 'text-custom-500',
-                    ]"
-                  >
-                    readiness_score
-                  </span>
-                </router-link>
-
-                <button
-                  @click="openDeleteServers(server)"
-                  :class="[
-                    'material-symbols-outlined p-1.5 ml-3 rounded-md text-[20px] bg-red-50',
-                    isLightColor ? 'text-red-700' : 'text-red-500',
-                  ]"
-                  v-tooltip="'Delete'"
-                >
-                  delete
-                </button>
-              </div>
-            </td>
-          </tr>
-
-          <template #pagination>
-            <div
-              v-if="pagination.total > 10"
-              :class="[
-                pagination.total > 10 ? 'justify-between' : 'justify-end',
-                'sm:flex gap-3  py-5 px-4',
-              ]"
-            >
-              <div v-if="pagination.total > 10">
-                <Perpage v-model="per_page" :initialPerPage="pagination.per_page" @change="handlePerPageChange" />
-              </div>
-              <div v-if="servers.length > 0" class="mt-5 sm:mt-0">
-                <Pagination
-                  :pagination="pagination"
-                  @page-change="handlePageChange"
+                  {{ server.version || "-" }}
+                </div>
+              </td>
+              <td class="py-2 pl-4 pr-6">
+                <ServerActions
+                  class="justify-center"
+                  :server="server"
+                  :reconnecting="isProcessing"
+                  @open="redirectToHostingPanel(server.id)"
+                  @reconnect="reconnect(server.id)"
+                  @remove="openDeleteServers(server)"
                 />
-              </div>
-            </div>
-          </template>
-        </Table>
-        <template v-else>
-          <TableSkeleton :heads="6" v-if="refreshing" />
-          <Table :head="thead" v-else>
-            <tr>
-              <td colspan="6" class="text-center text-sm px-6 py-5">
-                {{ refreshing ? "Please Wait" : "No Servers Found" }}
               </td>
             </tr>
           </Table>
+
+          <ul class="xl:hidden grid md:grid-cols-2 gap-4">
+            <li
+              v-for="server in servers"
+              :key="server.id"
+              class="flex flex-col min-w-0 rounded-md bg-white shadow border border-primary p-4 text-[#2c3138] text-sm"
+            >
+              <ServerIdentity
+                :server="server"
+                @open="redirectToHostingPanel(server.id)"
+              />
+              <dl class="my-4 pt-4 border-t border-primary space-y-2.5">
+                <div class="flex justify-between items-center gap-4">
+                  <dt class="text-gray-500">Price</dt>
+                  <dd class="font-medium">{{ monthlyPrice(server) }}</dd>
+                </div>
+                <div class="flex justify-between items-center gap-4">
+                  <dt class="text-gray-500">Resources</dt>
+                  <dd><ServerResources :plan="server.plan" /></dd>
+                </div>
+                <div class="flex justify-between items-center gap-4">
+                  <dt class="text-gray-500">Web Server</dt>
+                  <dd>{{ webServers[server.web_server]?.title || "-" }}</dd>
+                </div>
+                <div class="flex justify-between items-center gap-4">
+                  <dt class="text-gray-500">OS</dt>
+                  <dd>{{ server.version ? `Ubuntu ${server.version}` : "-" }}</dd>
+                </div>
+              </dl>
+              <ServerActions
+                class="mt-auto"
+                show-labels
+                :server="server"
+                :reconnecting="isProcessing"
+                @open="redirectToHostingPanel(server.id)"
+                @reconnect="reconnect(server.id)"
+                @remove="openDeleteServers(server)"
+              />
+            </li>
+          </ul>
+
+          <div
+            v-if="pagination.total > 10"
+            class="sm:flex justify-between gap-3 py-5"
+          >
+            <Perpage v-model="per_page" :initialPerPage="pagination.per_page" @change="handlePerPageChange" />
+            <div class="mt-5 sm:mt-0">
+              <Pagination
+                :pagination="pagination"
+                @page-change="handlePageChange"
+              />
+            </div>
+          </div>
         </template>
+        <TableSkeleton v-else-if="refreshing" :heads="3" />
+        <p
+          v-else
+          class="rounded-md bg-white shadow border border-primary text-center text-sm px-6 py-5"
+        >
+          No Servers Found
+        </p>
         <Confirmation
           :show="openConfirmation"
           :showLoader="showLoader"
@@ -449,9 +252,11 @@
 </template>
 
 <script>
-import CloudLogo from "@/CloudProviders.js";
 import CloudPlatformInfo from "@/components/CloudPlatformInfo.vue";
 import ConnectServer from "@/components/user/ConnectServer.vue";
+import ServerActions from "@/components/user/servers/ServerActions.vue";
+import ServerIdentity from "@/components/user/servers/ServerIdentity.vue";
+import ServerResources from "@/components/user/servers/ServerResources.vue";
 import { mapState } from "pinia";
 import { useAuthStore } from "@/store/auth";
 
@@ -460,6 +265,9 @@ export default {
   components: {
     CloudPlatformInfo,
     ConnectServer,
+    ServerActions,
+    ServerIdentity,
+    ServerResources,
   },
 
   computed: {
@@ -486,12 +294,17 @@ export default {
       processing: false,
       isSearching:false,
       servers: [],
-      CloudLogos: CloudLogo,
+      webServers: {
+        nginx: { title: "Nginx", logo: "/logo/nginx.svg", size: "h-9" },
+        apache2: { title: "Apache", logo: "/service/apache.svg", size: "h-9" },
+        openlitespeed: { title: "OpenLiteSpeed", logo: "/logo/ols.svg", size: "h-9" },
+        mern: { title: "NodeJs", logo: "/logo/node.svg", size: "h-5" },
+      },
       search: "",
       thead: [
         {
           title: "Name",
-          classes: ["max-w-[10rem] w-10 pl-10"],
+          classes: ["w-10 pl-5"],
         },
         {
           title: "Resources (Core/RAM/Disk)",
@@ -502,8 +315,8 @@ export default {
           classes: ["w-10 text-center whitespace-nowrap"],
         },
         {
-          title: "Database",
-          classes: ["w-10 text-center"],
+          title: "Price",
+          classes: ["w-10"],
         },
         {
           title: "OS",
@@ -511,7 +324,7 @@ export default {
         },
         {
           title: "Actions",
-          classes: ["xl:max-w-[10rem] xl:w-10 text-center"],
+          classes: ["w-10 text-center"],
         },
       ],
       pagination: {
@@ -533,6 +346,12 @@ export default {
     };
   },
   methods: {
+    // null: nothing is charged for this server (yet). 0 is a real price.
+    monthlyPrice({ monthly_price }) {
+      return monthly_price == null
+        ? "-"
+        : `${this.formatMonthlyPrice(monthly_price)} / month`;
+    },
     openDeleteServers(server) {
       this.openConfirmation = true;
       this.id = server.id;
