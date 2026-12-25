@@ -12,6 +12,17 @@ export default [
         },
     },
     {
+        name: "customerServer",
+        path: "/server/:server(\\d+)",
+        component: () => import("@/pages/ServerDetails.vue"),
+        meta: {
+            middleware: ["auth"],
+            title: `Details | Server`,
+            layout: userLayout,
+            setupReqiures: true,
+        },
+    },
+    {
         path: '/server/:server/status',
         name: "InstallationStatus",
         component: () => import("@/pages/InstallationStatus.vue"),

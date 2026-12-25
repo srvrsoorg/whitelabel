@@ -98,10 +98,7 @@
               :key="server.id"
             >
               <td class="py-3 pl-5 pr-4 max-w-[245px] 2xl:max-w-[340px]">
-                <ServerIdentity
-                  :server="server"
-                  @open="redirectToHostingPanel(server.id)"
-                />
+                <ServerIdentity :server="server" />
               </td>
               <td class="py-2 px-4">
                 <ServerResources :plan="server.plan" />
@@ -150,10 +147,7 @@
               :key="server.id"
               class="flex flex-col min-w-0 rounded-md bg-white shadow border border-primary p-4 text-[#2c3138] text-sm"
             >
-              <ServerIdentity
-                :server="server"
-                @open="redirectToHostingPanel(server.id)"
-              />
+              <ServerIdentity :server="server" />
               <dl class="my-4 pt-4 border-t border-primary space-y-2.5">
                 <div class="flex justify-between items-center gap-4">
                   <dt class="text-gray-500">Price</dt>
@@ -204,48 +198,12 @@
         >
           No Servers Found
         </p>
-        <Confirmation
+        <DeleteServer
+          :server="serverData"
           :show="openConfirmation"
-          :showLoader="showLoader"
-          :confirmationTitle="'Delete Server'"
-          :btnBgColor="'bg-red-500'"
-          :submitBtnTitle="`Yes, I'm Sure`"
-          @confirm="deleteServer"
-          @closeModal="closeModal"
-        >
-          <template #icon>
-            <span class="material-symbols-outlined text-red-500 text-[22px]">
-              dns
-            </span>
-          </template>
-          <template v-slot:content
-            ><span class="text-tiny text-gray-600"
-              >Are you sure you want to delete your server?
-            </span>
-            <div class="pt-1 xs:flex items-center gap-2 my-4">
-              <p class="text-tiny font-medium text-gray-800 min-w-52">
-                Server Name
-              </p>
-              <p class="text-gray-500 text-tiny truncate">
-                {{ serverData ? serverData.name : "-" }}
-              </p>
-            </div>
-            <div class="xs:flex items-center gap-2 my-5">
-              <P class="text-tiny font-medium text-gray-800 min-w-52"
-                >Server IP</P
-              >
-              <p class="text-gray-500 text-tiny">
-                {{ serverData ? serverData.ip : "-" }}
-              </p>
-            </div>
-            <hr />
-            <p class="my-5 mt-4 font-medium text-tiny">
-              Once you delete your server your all data will be lost and you
-              won't be able to recover it later. Therefore, before deleting your
-              server make sure that you have taken backups of your data.
-            </p>
-          </template>
-        </Confirmation>
+          @close="openConfirmation = false"
+          @deleted="getServers()"
+        />
       </div>
     </template>
   </template>
@@ -254,6 +212,7 @@
 <script>
 import CloudPlatformInfo from "@/components/CloudPlatformInfo.vue";
 import ConnectServer from "@/components/user/ConnectServer.vue";
+import DeleteServer from "@/components/user/servers/DeleteServer.vue";
 import ServerActions from "@/components/user/servers/ServerActions.vue";
 import ServerIdentity from "@/components/user/servers/ServerIdentity.vue";
 import ServerResources from "@/components/user/servers/ServerResources.vue";
@@ -265,6 +224,7 @@ export default {
   components: {
     CloudPlatformInfo,
     ConnectServer,
+    DeleteServer,
     ServerActions,
     ServerIdentity,
     ServerResources,
@@ -290,7 +250,6 @@ export default {
       refreshing: false,
       openConfirmation: false,
       serverData: null,
-      showLoader: false,
       processing: false,
       isSearching:false,
       servers: [],
@@ -354,12 +313,7 @@ export default {
     },
     openDeleteServers(server) {
       this.openConfirmation = true;
-      this.id = server.id;
       this.serverData = server;
-    },
-    closeModal() {
-      this.openConfirmation = false;
-      this.id = "";
     },
     async getProviders() {
       this.processing = true;
@@ -389,26 +343,6 @@ export default {
           this.processing = false;
         });
     },
-    async deleteServer() {
-      this.showLoader = true;
-      await this.$axios
-        .delete(`/servers/${this.id}`)
-        .then(({ data }) => {
-          this.$toast.success(data.message);
-          this.closeModal();
-          this.getServers();
-        })
-        .catch(({ response }) => {
-          this.$toast.error(response.data.message);
-          this.closeModal();
-        })
-        .finally(() => {
-          this.openConfirmation = false;
-          this.showLoader = false;
-          this.getServers();
-        });
-    },
-
     async reconnect(id) {
       if (this.isProcessing) return;
       this.isProcessing = true;

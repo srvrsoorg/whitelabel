@@ -20,26 +20,12 @@
     />
     <span v-else class="min-w-7">{{ server.provider_name }}</span>
     <div class="min-w-0">
-      <button
-        v-if="server.agent_status === '1'"
-        type="button"
-        @click="$emit('open')"
-        class="max-w-full truncate block text-left text-[14px] font-medium"
-        v-tooltip="server.name"
-      >
-        {{ server.name }}
-      </button>
-      <p
-        v-else-if="server.agent_status === '0'"
-        class="truncate text-[14px] font-medium"
-        v-tooltip="server.name"
-      >
-        {{ server.name }}
-      </p>
       <router-link
-        v-else
-        :to="{ name: 'InstallationStatus', params: { server: server.id } }"
-        class="truncate block text-[14px] font-medium"
+        :to="{ name: detailsRoute, params: { server: server.id } }"
+        :class="[
+          'block max-w-full truncate text-[14px] font-medium hover:underline',
+          isLightColor ? 'text-custom-700' : 'text-custom-500',
+        ]"
         v-tooltip="server.name"
       >
         {{ server.name }}
@@ -72,10 +58,14 @@ export default {
       required: true,
     },
   },
-  emits: ["open"],
   computed: {
     provider() {
       return CloudLogos[this.server.provider_name];
+    },
+    detailsRoute() {
+      return ["0", "1"].includes(this.server.agent_status)
+        ? "customerServer"
+        : "InstallationStatus";
     },
     status() {
       switch (this.server.agent_status) {
