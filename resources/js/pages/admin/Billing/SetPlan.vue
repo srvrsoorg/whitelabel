@@ -7,7 +7,7 @@
       v-if="cloudProvider"
     >
       <div>
-        <h2 class="text-tiny text-gray-500">Server Provider</h2>
+        <h2 class="text-tiny text-gray-500">Cloud Provider</h2>
         <h5 class="text-lg font-medium">
           {{ CloudLogos[cloudProvider.provider].title }}
         </h5>
@@ -190,7 +190,7 @@
               'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-0',
             ]"
           >
-            <span class="sr-only">Use setting</span>
+            <span class="sr-only">Active</span>
             <span
               aria-hidden="true"
               :class="[
@@ -213,7 +213,7 @@
         v-if="processing"
         class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
       ></i>
-      {{ processing ? "Please wait" : "Save" }}
+      {{ processing ? "Please wait..." : "Save" }}
     </Button>
   </div>
 </template>
@@ -239,7 +239,7 @@ export default {
             name: "Integrations",
           },
           {
-            name: "Cloud Platforms",
+            name: "Cloud Providers",
             path: { name: "integrateCloudPlatForms" }
           },
           {

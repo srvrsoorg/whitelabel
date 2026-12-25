@@ -163,7 +163,7 @@
             </div>
           </template>
           <div v-else class="flex justify-center">
-            <p class="text-gray-500 text-tiny">No Reply Data</p>
+            <p class="text-gray-500 text-tiny">No replies yet</p>
           </div>
         </perfectScrollbar>
       </div>

@@ -83,7 +83,7 @@
                             'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-0',
                         ]"
                     >
-                        <span class="sr-only">Use setting</span>
+                        <span class="sr-only">Active</span>
                         <span
                         aria-hidden="true"
                         :class="[
@@ -156,7 +156,7 @@
             <Table :head="thead" v-else>
                 <tr>
                     <td colspan="7" class="text-center text-sm px-6 py-5">
-                        {{ refreshing ? "Please Wait" : "No Webhooks Found" }}
+                        {{ refreshing ? "Please wait..." : "No Webhooks Found" }}
                     </td>
                 </tr>
             </Table>
@@ -279,7 +279,7 @@
                     :clear-on-select="false"
                     :searchable="true"
                     :hideSelected="false"
-                    placeholder="Select an events"
+                    placeholder="Select events"
                     label="name"
                     track-by="id"
                     class="mt-1"
@@ -330,7 +330,7 @@
                     v-if="savingWebhook"
                     class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
                 ></i>
-                {{ savingWebhook ? "Please wait" : isUpdate ? "Update" : "Create" }}
+                {{ savingWebhook ? "Please wait..." : isUpdate ? "Update" : "Create" }}
             </Button>
         </div>
     </Modal>
@@ -353,7 +353,7 @@ export default {
                 ]
             },
             refreshing: false,
-            thead: ['ID', 'Name', 'URL', 'Events',' Last Event Hit', {title: 'Status', classes: 'text-center'}, {title: 'Actions', classes: 'text-center'}],
+            thead: ['ID', 'Name', 'URL', 'Events','Last Sent', {title: 'Status', classes: 'text-center'}, {title: 'Actions', classes: 'text-center'}],
             webhooks: [],
             pagination: null,
             per_page: 10,

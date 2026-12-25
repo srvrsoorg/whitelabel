@@ -284,9 +284,8 @@
           >
 
           <p class="text-sm text-gray-500 w-full">
-            You can use any Custom Tax Label and Tax Number Except GST Number
-            and VAT ID. This Custom Tax Label and Number will display in the
-            Invoice.
+            Add other tax numbers here, not your GST number or VAT ID. They are
+            shown on your invoices.
           </p>
           <small
             id="country_name_message"
@@ -378,7 +377,7 @@
     </template>
     <template #content>
       <p class="text-tiny text-gray-600">
-        Are you sure you want to update your Billing Details?
+        Do you want to update your billing details?
       </p>
       <div class="my-5 text-tiny font-medium flex gap-3">
         <div>
@@ -389,8 +388,7 @@
           </span>
         </div>
         <span>
-          After updating your Billing Details new invoice will be created on
-          updated details.
+          New invoices will show the new details. Old invoices stay as they are.
         </span>
       </div>
     </template>

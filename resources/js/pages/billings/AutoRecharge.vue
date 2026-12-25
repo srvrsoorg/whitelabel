@@ -4,7 +4,7 @@
     <div class="mb-6 sm:mb-7">
       <h1 class="text-[#2c3138] font-medium text-xl tracking-tight">Auto Recharge</h1>
       <p class="text-gray-500 text-sm mt-1">
-        Configure automatic wallet recharge and a default payment method.
+        Add credits automatically when your balance is low.
       </p>
     </div>
 
@@ -15,10 +15,12 @@
       <div class="flex items-start gap-3">
         <span class="material-symbols-outlined text-amber-500 text-2xl">warning</span>
         <div>
-          <h2 class="text-base font-medium text-[#2c3138]">Auto Recharge unavailable</h2>
+          <h2 class="text-base font-medium text-[#2c3138]">Auto recharge is not available</h2>
           <p class="text-sm text-gray-600 mt-1">
-            Auto Recharge requires Stripe, but Stripe is not enabled by admin yet.
-            Please contact admin to enable Stripe payment gateway.
+            If you would like to use it, please
+            <router-link :to="{ name: 'tickets' }" class="font-medium underline"
+              >open a support ticket</router-link
+            >.
           </p>
         </div>
       </div>
@@ -33,7 +35,7 @@
           <div>
             <p class="font-medium text-base text-[#2c3138]">Auto Recharge Settings</p>
             <p class="text-xs sm:text-sm text-gray-500 mt-1">
-              Automatically recharge wallet when credits go below your configured threshold.
+              Your wallet is recharged when your credits fall below the amount you set.
             </p>
           </div>
         </div>
@@ -129,7 +131,7 @@
           </div>
 
           <div v-else class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs sm:text-sm text-amber-700">
-            Auto recharge is disabled. Enable it to configure threshold, amount, and payment gateway.
+            Auto recharge is off. Turn it on to choose the amounts and the payment method.
           </div>
 
           <Button class="w-full sm:w-auto mt-4 px-5 py-2.5 text-sm font-medium" :disabled="savingSettings" @click="saveSettings">
@@ -137,7 +139,7 @@
               v-if="savingSettings"
               class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
             ></i>
-            {{ savingSettings ? "Please Wait" : "Save Settings" }}
+            {{ savingSettings ? "Please wait..." : "Save Settings" }}
           </Button>
         </template>
       </div>
@@ -238,7 +240,7 @@
           :disabled="savingPaymentMethod"
           @click="saveDefaultPaymentMethod"
         >
-          {{ savingPaymentMethod ? "Please Wait" : "Add New Card" }}
+          {{ savingPaymentMethod ? "Please wait..." : "Add New Card" }}
         </Button>
 
         <p class="text-xs text-gray-500 mt-3">
@@ -327,7 +329,7 @@ export default {
           this.form.auto_recharge_payment_gateway = "Stripe";
         })
         .catch(({ response }) => {
-          this.$toast.error(response?.data?.message || "Unable to fetch payment gateways.");
+          this.$toast.error(response?.data?.message || "The payment methods could not be loaded. Please try again.");
         })
         .finally(() => {
           this.providersFetched = true;

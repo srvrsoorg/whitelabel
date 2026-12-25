@@ -297,7 +297,7 @@
         v-if="processing"
         class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
       ></i>
-      {{ processing ? "Please wait" : "Save" }}
+      {{ processing ? "Please wait..." : "Save" }}
     </Button>
     <Button class="flex items-center gap-1" @click="openModal">
       <span class="material-symbols-outlined text-[18px]"> add </span>
@@ -388,7 +388,7 @@
             v-if="processing"
             class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
           ></i>
-          {{ processing ? "Please wait" : "Add" }}
+          {{ processing ? "Please wait..." : "Add" }}
         </Button>
       </div>
       <button @click="closeModal" type="button" class="rounded-md border font-medium px-4 py-2 text-center text-sm">

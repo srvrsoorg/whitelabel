@@ -7,79 +7,14 @@
     <h1 class="text-xl text-[#31363f] font-medium">Dashboard</h1>
     <template v-if="!isSetupComplete ">
       <div class="bg-[#F6F6F6] shadow-sm rounded-md p-10 my-5">
-        <div class="xl:flex gap-5">
-          <div class="flex-1">
-            <p class="text-xl font-medium">Reseller Panel</p>
-            <div>
-              <p class="text-tiny text-gray-500">
-                Welcome to your reseller panel, where you can
-                completely customize your hosting panel, manage servers
-                efficiently, and seamlessly integrate other services.
-              </p>
-            </div>
-            <div class="flex gap-5 mt-10">
-              <span
-                :class="[
-                  isLightColor ? 'text-custom-700' : 'text-custom-500',
-                  'material-symbols-outlined  text-2xl',
-                ]"
-              >
-                open_with
-              </span>
-              <div class="flex flex-col">
-                <p class="text-lg font-medium">Full Customization</p>
-                <p class="text-tiny text-gray-500">
-                  Take full control of your hosting by customizing branding,
-                  features, and settings to meet your requirements.
-                </p>
-              </div>
-            </div>
-            <div class="flex gap-5 my-6">
-              <span
-                :class="[
-                  isLightColor ? 'text-custom-700' : 'text-custom-500',
-                  'material-symbols-outlined  text-2xl',
-                ]"
-              >
-                open_with
-              </span>
-              <div class="flex flex-col">
-                <p class="text-lg font-medium">User-Friendly Interface</p>
-                <p class="text-tiny text-gray-500">
-                  Effortlessly manage your platform with a user-friendly
-                  interface designed for efficient operations.
-                </p>
-              </div>
-            </div>
-            <div class="flex gap-5 mt-6">
-              <span
-                :class="[
-                  isLightColor ? 'text-custom-700' : 'text-custom-500',
-                  'material-symbols-outlined  text-2xl',
-                ]"
-              >
-                open_with
-              </span>
-              <div class="flex flex-col">
-                <p class="text-lg font-medium">Easy Integration</p>
-                <p class="text-tiny text-gray-500">
-                  Effortless integration with various platforms to enhance
-                  functionality.
-                </p>
-              </div>
-            </div>
-          </div>
-          <div class="xl:block hidden">
-            <div class="">
-              <img src="/images/Group1.png" class="w-80" />
-            </div>
-          </div>
-        </div>
-        <div class="mt-10" v-if="setup">
+        <div v-if="setup">
           <div class="text-xl font-medium flex items-center gap-2">
-            <p>"Important points"</p>
+            <p>Getting Started</p>
             <img src="/logo/Group.png" class="w-5" />
           </div>
+          <p class="text-tiny text-gray-500">
+            Complete these steps before your customers use the panel.
+          </p>
           <div class="sm:flex gap-5 justify-between border-b items-center py-5">
             <div class="sm:flex gap-5">
               <div>
@@ -108,9 +43,7 @@
                   </div>
                 </div>
                 <p class="text-tiny text-gray-500 sm:pl-14 mt-2 sm:mt-0">
-                  Easily configure and customize your application branding with
-                  a straightforward process using the reseller
-                  panel.
+                  Set the name, logo and colors of your panel.
                 </p>
               </div>
             </div>
@@ -171,8 +104,7 @@
                   </div>
                 </div>
                 <p class="text-tiny text-gray-500 sm:pl-14 mt-2 sm:mt-0">
-                  Easily customize and manage your billing details, tax details
-                  and other billing settings.
+                  Add your billing details, taxes and other billing settings.
                 </p>
               </div>
             </div>
@@ -232,8 +164,7 @@
                   </div>
                 </div>
                 <p class="text-tiny text-gray-500 sm:pl-14 mt-2 sm:mt-0">
-                  Enable and configure your email functionality easily by adding
-                  the SMTP credentials to the reseller panel.
+                  Add your SMTP details, so the panel can send emails.
                 </p>
               </div>
             </div>
@@ -294,9 +225,7 @@
                   </div>
                 </div>
                 <p class="text-tiny text-gray-500 sm:pl-14 mt-2 sm:mt-0">
-                  The reseller panel supports multiple payment
-                  methods, allowing users to effortlessly adjust their plans
-                  with various payment integration methods.
+                  Choose how your customers can pay.
                 </p>
               </div>
             </div>
@@ -357,9 +286,7 @@
                   </div>
                 </div>
                 <p class="text-tiny text-gray-500 sm:pl-14 mt-2 sm:mt-0">
-                  Easily customize and manage your plans and subscriptions with
-                  various flexible options and different payment integration
-                  methods.
+                  Choose the plans you sell and their prices.
                 </p>
               </div>
             </div>
@@ -549,7 +476,7 @@
               :class="isLightColor ? 'bg-custom-700' : 'bg-custom-500'"
             ></div>
             <div class="w-full">
-              <span class="text-gray-500">6 Months</span>
+              <span class="text-gray-500">Last 6 Months</span>
               <div class="flex justify-between w-full mt-1.5">
                 <span class="text-xl font-medium">{{
                   userSummary.user_last6Months
@@ -684,7 +611,7 @@
         <div
           class="xl:col-span-2 md:col-span-3 sm:col-span-2 col-span-1 bg-white rounded-lg border border-gray-200 shadow-sm px-3 py-3 h-full"
         >
-          <span class="font-medium">Users from Country</span>
+          <span class="font-medium">Users by Country</span>
           <hr class="mt-3" />
           <template
             v-for="(data, index) in userCountryCount.slice(0, 5)"
@@ -884,7 +811,7 @@
             <div class="sm:border-r border-gray-300 pr-4">
               <div class="flex gap-2.5 w-full">
                 <div class="w-full">
-                  <span class="text-gray-500">6 Months</span>
+                  <span class="text-gray-500">Last 6 Months</span>
                   <div class="flex justify-between w-full mt-2.5">
                     <span
                       class="text-xl font-medium truncate pr-2"
@@ -1120,7 +1047,7 @@
           </div>
           <div class="sm:border-r border-gray-200 pr-3">
             <div class="flex gap-5 justify-between items-center w-full">
-              <span class="text-gray-500">6 Months</span>
+              <span class="text-gray-500">Last 6 Months</span>
               <div
                 class="rounded-md flex items-center justify-center px-1 py-0.5"
                 :class="
@@ -1388,7 +1315,7 @@
                   :class="isLightColor ? 'bg-custom-700' : 'bg-custom-500'"
                 ></div>
                 <div class="flex-1 max-w-full pr-2">
-                  <span class="text-gray-500 block">6 Months</span>
+                  <span class="text-gray-500 block">Last 6 Months</span>
                   <p class="text-xl font-medium block truncate">
                     {{
                       formatCurrency(
@@ -1572,7 +1499,7 @@
                   :class="isLightColor ? 'bg-custom-700' : 'bg-custom-500'"
                 ></div>
                 <div class="flex-1 max-w-full pr-2">
-                  <span class="text-gray-500 block">6 Months</span>
+                  <span class="text-gray-500 block">Last 6 Months</span>
                   <p class="text-xl font-medium block truncate">
                     {{ ticketSummary.ticket_last6Months }}
                   </p>

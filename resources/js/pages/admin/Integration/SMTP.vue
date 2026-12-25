@@ -204,7 +204,7 @@
               name="fromname"
               id="from_name"
               class="block w-full rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
-              placeholder="ServerAvatar Cloud Technologies PVT LTD"
+              placeholder="Your company name"
             />
           </div>
         </div>
@@ -243,7 +243,7 @@
               name="email"
               id="from_email"
               class="block w-full rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
-              placeholder="noreply@serveravatar.com"
+              placeholder="noreply@example.com"
             />
           </div>
         </div>
@@ -318,7 +318,7 @@
           v-if="process"
           class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
         ></i>
-        {{ process ? "Please wait" : "Send Test Mail" }}
+        {{ process ? "Please wait..." : "Send Test Mail" }}
       </Button>
     </div>
   </div>
@@ -350,8 +350,7 @@
           </span>
         </div>
         <span>
-          The Changes will be effected immediatley. Please review the details
-          carefully.
+          The changes apply immediately. Please check them carefully.
         </span>
       </div>
       <div class="my-5 text-tiny font-medium flex gap-3">
@@ -363,8 +362,7 @@
           </span>
         </div>
         <span>
-          Before updating the details, We recommend you to send a test email to
-          verify that the settings are correctly configured.
+          We recommend sending a test email before you update the settings.
         </span>
       </div>
     </template>

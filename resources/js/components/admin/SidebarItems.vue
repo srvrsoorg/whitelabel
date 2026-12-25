@@ -209,7 +209,7 @@
           <span class="material-symbols-outlined text-[22px] text-rose-600">
             logout
           </span>
-          Logout
+          Log Out
         </button>
       </nav>
     </div>

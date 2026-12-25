@@ -6,7 +6,7 @@ export default [
         component: () => import("@/pages/admin/Billing/PromoCodes.vue"),
         meta: {
             middleware: ["auth", "admin"],
-            title: "Promo codes | Billing",
+            title: "Promo Codes | Billing",
             setupReqiures: true,
             layout: AdminLayout,
         },

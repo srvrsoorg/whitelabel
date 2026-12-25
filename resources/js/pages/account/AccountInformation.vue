@@ -253,7 +253,7 @@
             v-if="processing"
             class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
           ></i>
-          {{ processing ? "Please wait" : "Update" }}
+          {{ processing ? "Please wait..." : "Update" }}
         </Button>
       </div>
     </div>
@@ -267,10 +267,8 @@
       <div class="mt-3 rounded-lg bg-[#F8F9FA] border">
         <div class="sm:flex justify-between items-start gap-8 p-5">
           <p class="text-gray-500 text-tiny">
-            Deleting your account will instantly revoke all access to servers,
-            and your data will be removed from our current database. If you have
-            servers in your account, the management panel and support for those
-            servers will also be revoked. Please consider your decision wisely.
+            Your account will be closed, and you won't be able to log in again. This can't be
+            undone. Please delete all your servers first.
           </p>
           <div class="flex justify-end mt-4 sm:mt-0">
             <Button
@@ -333,7 +331,7 @@
       <div class="my-5">
         <p v-if="user" class="font-medium text-tiny">
           {{
-            `Once you delete your account your all data on ${user.email}  will be lost and you won't be able to recover it back.`
+            `The account ${user.email} and its credits will be lost. This can't be undone.`
           }}
         </p>
       </div>

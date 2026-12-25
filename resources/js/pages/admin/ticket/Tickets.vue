@@ -147,7 +147,7 @@
               class="flex items-center font-bold"
             >
               <span
-                v-tooltip="'Closed Ticket'"
+                v-tooltip="'Close Ticket'"
                 class="material-symbols-outlined text-[20px] bg-red-50 p-1 rounded-md text-red-500"
                 v-if="ticket.status === 'open'"
               >
@@ -195,7 +195,7 @@
       <Table :head="thead" v-else>
         <tr>
           <td colspan="6" class="text-center text-sm px-6 py-5">
-            {{ refreshing ? "Please Wait" : "No Tickets Found" }}
+            {{ refreshing ? "Please wait..." : "No Tickets Found" }}
           </td>
         </tr>
       </Table>

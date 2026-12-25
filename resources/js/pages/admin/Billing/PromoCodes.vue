@@ -2,7 +2,7 @@
   <Breadcrumb :breadcrumb="breadcrumb" />
   <div class="sm:flex justify-between items-center gap-5">
     <h1 class="text-xl text-[#31363f] whitespace-nowrap font-medium">
-      Promo code
+      Promo Codes
     </h1>
     <div class="xs:flex justify-end sm:mt-0 mt-3 items-center gap-5">
       <div class="relative w-full sm:min-w-[350px]">
@@ -131,7 +131,7 @@
       <Table :head="thead" v-else>
         <tr>
           <td colspan="7" class="text-center text-sm px-6 py-5">
-            {{ refreshing ? "Please Wait" : "No Promo Codes Found" }}
+            {{ refreshing ? "Please wait..." : "No promo codes yet" }}
           </td>
         </tr>
       </Table>
@@ -197,8 +197,9 @@ New Customers Only: users who signed up within the last 30 days and have not use
     </div>
     <div class="rounded-md px-4 py-2 mt-3 mb-2 text-[#308DEA] bg-[#EFF6FF]">
       <p class="text-sm">
-        <b class="font-medium">Note:</b> You can set both "Usable" and "Expires
-        at". The promo code expires as soon as any one limit is reached.
+        <b class="font-medium">Note:</b> You can set both "Usage
+        Limit" and "Expires On". The promo code ends as soon as one of them is
+        reached.
       </p>
     </div>
     <div class="grid md:grid-cols-3 grid-cols-1 gap-x-4">
@@ -224,7 +225,7 @@ New Customers Only: users who signed up within the last 30 days and have not use
         ></small>
       </div>
       <div class="py-1">
-        <label for="usable" class="text-tiny font-medium">Usable </label>
+        <label for="usable" class="text-tiny font-medium">Usage Limit </label>
         <input
           v-model="promoCode.usable"
           onwheel="this.blur()"
@@ -241,7 +242,7 @@ New Customers Only: users who signed up within the last 30 days and have not use
       </div>
       <div class="py-1">
         <label for="expires at days" class="text-tiny font-medium"
-          >Expires at
+          >Expires On
         </label>
         <input
           v-model="promoCode.expires_date"
@@ -287,7 +288,7 @@ New Customers Only: users who signed up within the last 30 days and have not use
           ></i>
           {{
             processing
-              ? "Please wait"
+              ? "Please wait..."
               : modalType === "create"
               ? "Create"
               : "Update"
@@ -332,7 +333,7 @@ export default {
             name: "Billing",
           },
           {
-            name: "Promo codes",
+            name: "Promo Codes",
           },
         ],
       },
@@ -370,7 +371,7 @@ export default {
           classes: "",
         },
         {
-          title: "Expired At",
+          title: "Expires On",
           classes: "max-w-[150px] min-w-[150px]",
         },
         {

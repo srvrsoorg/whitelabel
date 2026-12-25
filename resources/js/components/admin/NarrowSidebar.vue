@@ -54,7 +54,7 @@
             </router-link>
 
             <button
-              v-tooltip.right="'Logout'"
+              v-tooltip.right="'Log Out'"
               @click="logout"
               exact-active-class="text-gray-500"
               :class="[

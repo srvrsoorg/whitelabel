@@ -86,11 +86,22 @@
     <div class="flex gap-5 items-center">
       <img src="/images/Frame.png" class="w-9 h-9" />
       <div>
-        <p class="font-medium">Real-Time Server Status</p>
-        <p class="text-gray-500 text-tiny">
-          View real-time data and performance metrics for your server to stay
-          informed about its current status.
-        </p>
+        <template v-if="response?.status === 'failed'">
+          <p class="font-medium">The installation has failed</p>
+          <p class="text-gray-500 text-tiny">
+            Please delete this server and create a new one. If it fails again,
+            please
+            <router-link :to="{ name: 'tickets' }" class="underline"
+              >open a support ticket</router-link
+            >.
+          </p>
+        </template>
+        <template v-else>
+          <p class="font-medium">Your server is being set up</p>
+          <p class="text-gray-500 text-tiny">
+            You can close this page, the installation will continue.
+          </p>
+        </template>
       </div>
     </div>
     <div class="mt-10">

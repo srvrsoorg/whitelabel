@@ -199,8 +199,8 @@
       </template>
       <template #content>
         <p class="text-tiny text-gray-600">
-          Your websites are offline for one or two minutes. Running work will be
-          stopped.
+          Your websites will be offline for one or two minutes. Anything still
+          running on the server will be stopped.
         </p>
       </template>
     </Confirmation>
@@ -291,7 +291,7 @@ export default {
         notices.push({
           color: BLUE,
           busy: true,
-          text: `${upgrade.message} You can close this page. The upgrade goes on.`,
+          text: `${upgrade.message} You can close this page. The upgrade will continue.`,
         });
       } else if (upgrade && Date.now() - new Date(upgrade.finished_at) < DAY) {
         notices.push(
@@ -304,7 +304,7 @@ export default {
         notices.push({
           color: BLUE,
           busy: true,
-          text: "Your server is restarting. It is back in one or two minutes.",
+          text: "Your server is restarting. It will be back in one or two minutes.",
         });
       }
       if (status === "unpaid") {
@@ -312,7 +312,7 @@ export default {
           color: YELLOW,
           icon: "account_balance_wallet",
           text: "Please add credits to use this server again.",
-          link: { label: "Add credits", to: { name: "wallet" } },
+          link: { label: "Add Credits", to: { name: "wallet" } },
         });
       } else if (status === "installing") {
         notices.push({
@@ -366,7 +366,7 @@ export default {
               label: "Monthly",
               value: cost.monthly == null ? "-" : this.formatMonthlyPrice(cost.monthly),
             },
-            { label: "Until now", value: this.formatCurrency(cost.until_now, 2) },
+            { label: "So far", value: this.formatCurrency(cost.until_now, 2) },
             { label: "Hours", value: cost.hours },
           ],
         },

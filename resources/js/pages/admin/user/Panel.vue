@@ -88,7 +88,7 @@
               class="disabled:pointer-events-none disabled:opacity-50 bg-custom-600 gap-1.5 flex items-center text-white text-tiny rounded-md focus:outline-none focus:ring-0 px-2.5 py-2 text-center dark:focus:ring-0"
             >
               <span class="material-symbols-outlined text-[20px]"> switch_account </span>
-              <p class="text-tiny whitespace-nowrap">{{ switchingAccount ? "Logging in..." : "Login" }}</p>
+              <p class="text-tiny whitespace-nowrap">{{ switchingAccount ? "Logging in..." : "Log In" }}</p>
             </button>
           </div>
           <div
@@ -185,15 +185,15 @@ export default {
     },
     loginDisabledTooltip() {
       if (!this.user) return "";
-      if (this.user.is_admin) return "You cannot login to another admin account.";
-      if (this.user.status === "banned") return "You cannot login to a banned user account.";
-      if (this.user.status === "locked") return "You cannot login to a locked user account.";
+      if (this.user.is_admin) return "You cannot log in to another admin account.";
+      if (this.user.status === "banned") return "You cannot log in to a banned user account.";
+      if (this.user.status === "locked") return "You cannot log in to a locked user account.";
       return "";
     },
     loginTooltip() {
       if (!this.user) return "";
       if (this.isLoginDisabled) return this.loginDisabledTooltip;
-      return `Login as ${this.user.email}`;
+      return `Log in as ${this.user.email}`;
     },
     isDeleteDisabled() {
       if (!this.user) return true;

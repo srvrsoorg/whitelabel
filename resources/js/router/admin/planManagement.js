@@ -6,7 +6,7 @@ export default [
         component: () => import("@/pages/admin/Billing/Plan.vue"),
         meta: {
             middleware: ["auth", "admin"],
-            title: "Cloud Platforms Settings",
+            title: "Cloud Providers",
             setupReqiures: true,
             layout: AdminLayout,
         },
@@ -17,7 +17,7 @@ export default [
             component: () => import("@/pages/admin/Billing/SetPlan.vue"),
             meta: {
                 middleware: ["auth", "admin"],
-                title: "Cloud Platform Plans | Integrations",
+                title: "Cloud Provider Plans | Integrations",
                 setupReqiures: true,
                 layout: AdminLayout,
             },

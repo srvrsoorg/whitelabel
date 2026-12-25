@@ -65,7 +65,7 @@
           >
             <label
               class="font-medium text-nowrap text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
-              >Tag Line</label
+              >Tagline</label
             >
           </div>
           <div class="xl:col-span-8 2xl:col-span-8 sm:col-span-12 col-span-12">
@@ -75,7 +75,7 @@
               name="tagLine"
               id="tag_line"
               class="w-full block rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
-              placeholder="Enter Tag Line"
+              placeholder="Enter a tagline"
             />
           </div>
         </div>
@@ -299,7 +299,7 @@
             >
               cloud_upload
             </span>
-            <p class="text-tiny">Upload Only Icon</p>
+            <p class="text-tiny">Upload an Icon</p>
           </button>
         </div>
       </div>
@@ -323,9 +323,7 @@
       <div class="py-5 grid sm:grid-cols-3 gap-x-5 rounded-md">
         <div class="sm:col-span-2">
           <p class="text-tiny py-2">
-            Every server you create in your reseller panel is created with
-            ServerAvatar and will be managed directly through the reseller
-            panel of your organization.
+            All servers of this panel are created in this organization.
           </p>
         </div>
         <div class="flex items-center justify-end sm:col-span-1">
@@ -368,7 +366,7 @@
       >
         manufacturing
       </span>
-      <p class="font-medium">Advance Settings</p>
+      <p class="font-medium">Advanced Settings</p>
     </div>
     <div
       class="grid sm:grid-cols-2 grid-cols-1 mt-5 xl:gap-x-32 2xl:gap-x-52 sm:gap-x-14 gap-1 px-7 mb-3 md:mb-6"
@@ -471,8 +469,8 @@
           </span>
         </div>
         <span>
-          This changes will be reflected on every user's white-label panel.
-          Please review and confirm the details before proceeding.
+          These changes are visible to all your customers. Please check them
+          before you continue.
         </span>
       </div>
     </template>

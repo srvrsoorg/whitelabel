@@ -38,10 +38,8 @@
           </div>
           <div class="sm:w-[85%]">
             <p class="text-gray-500 text-tiny my-2 px-3 sm:px-0">
-              When you enable two-factor authentication using the switch
-              provided above, it will automatically set up 2FA via email. For
-              2FA using an application, go to the 'Authenticator App' tab and
-              enable it there.
+              When this is on, you get a code by email each time you log in. To use an
+              app instead, turn it on and open the "Authenticator App" tab.
             </p>
             <div class="my-3 flex justify-between items-center gap-5 w-full">
               <h1 class="text-tiny text-gray-500 font-medium px-3 sm:px-0">
@@ -86,9 +84,8 @@
           >
             <p>
               <span class="font-medium">Note:</span>
-              If you did not receive 2FA authentication on your email, you can
-              use one of these backup codes. You can only use each backup code
-              once. We recommend keeping a safe record of these backup codes.
+              If you can't get a code, log in with one of these backup codes. Each
+              code works once. Keep them in a safe place.
             </p>
           </div>
           <div class="grid xl:grid-cols-6 grid-cols-1 gap-5 mt-5">
@@ -123,7 +120,7 @@
                   @click="saveCodeFile"
                 >
                   <span class="material-symbols-outlined text-xl"> note </span>
-                  <p>Download Backup Code</p>
+                  <p>Download Backup Codes</p>
                 </button>
                 <button
                   class="w-full flex sm:items-center justify-center gap-1 text-tiny text-gray-500"
@@ -225,7 +222,7 @@
               <div>
                 <h5 class="font-bold mt-5">Step: 1</h5>
                 <p class="mt-1 text-tiny text-gray-500 font-medium">
-                  Scan this barcode with your
+                  Scan this QR code with your
                   <span class="text-custom-500 font-medium"
                     >authentication</span
                   >
@@ -236,7 +233,7 @@
               <div>
                 <h5 class="font-bold mt-5">Step: 2</h5>
                 <p class="text-tiny mt-1 text-gray-500">
-                  Enter the 6-digit authentication code to Enable 2FA
+                  Enter the 6-digit code from the app to turn it on
                 </p>
                 <div class="mt-4">
                   <div class="form-group">
@@ -267,7 +264,7 @@
                       v-if="authenticatorApp.processing"
                       class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
                     ></i>
-                    {{ authenticatorApp.processing ? "Please wait" : "Enable" }}
+                    {{ authenticatorApp.processing ? "Please wait..." : "Enable" }}
                   </Button>
                 </div>
               </div>
@@ -295,7 +292,7 @@
                   v-if="authenticatorApp.processing"
                   class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
                 ></i>
-                {{ authenticatorApp.processing ? "Please wait" : "Disable" }}
+                {{ authenticatorApp.processing ? "Please wait..." : "Disable" }}
               </button>
             </div>
           </template>
@@ -392,7 +389,7 @@
               id="new_password_confirmation"
               name="new_password_confirmation"
               :type="showNewConfirmPassword ? 'text' : 'password'"
-              placeholder="Enter New Confirm Password"
+              placeholder="Repeat the new password"
               v-model="ChangePassword.new_password_confirmation"
               :class="{ 'tracking-widest': !showNewConfirmPassword }"
               class="block w-full rounded-md border border-primary focus:border-primary py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 placeholder:tracking-normal text-sm leading-6 focus:ring-0"
@@ -414,13 +411,13 @@
       <div class="text-end">
         <Button :disabled="process" @click="updatePassword('changePassword')">
           <i v-if="process" class="fa-solid fa-circle-notch fa-spin px-5"></i>
-          {{ process ? "Please wait" : "Change Password" }}
+          {{ process ? "Please wait..." : "Change Password" }}
         </Button>
       </div>
       <div class="text-end mt-5 sm:mt-0">
         <Button :disabled="changeProcess" @click="updatePassword('logout')">
           <i v-if="changeProcess" class="fa-solid fa-circle-notch fa-spin"></i>
-          {{ changeProcess ? "Please wait" : "Change Password & Logout" }}
+          {{ changeProcess ? "Please wait..." : "Change Password & Log Out" }}
         </Button>
       </div>
     </div>
@@ -443,7 +440,7 @@ export default {
         pages: [{ name: "Account" },{ name: "Security" }],
       },
       tabs: [
-        { name: "Recovery Codes", value: "recovery_code" },
+        { name: "Backup Codes", value: "recovery_code" },
         { name: "Authenticator App", value: "authenticator_app" },
       ],
       currentTab: "",

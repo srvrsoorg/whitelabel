@@ -9,20 +9,16 @@
             <div class="mb-5 text-center">
               <img
                 src="/images/object.png"
-                alt="ServerAvatar"
+                alt=""
                 width="200"
                 class="mx-auto"
               />
             </div>
             <p class="mt-8 mb-5 text-xl font-bold text-center">
-              Verification ongoing, making progress!
-            </p>
-            <p class="mb-5 text-center text-gray-700">
-              Thank you for your patience as we verify your account and set up
-              logins.
+              Verifying your email address...
             </p>
             <p class="text-center text-gray-700">
-              This process may require a few moments.
+              This may take a few seconds.
             </p>
           </div>
         </div>

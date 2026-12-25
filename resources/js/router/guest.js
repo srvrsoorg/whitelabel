@@ -17,7 +17,7 @@ export default [
         component: () => import("@/pages/guest/Login.vue"),
         meta: {
             middleware: ["guest"], // Middleware for guest access
-            title: `Login`, // Title for the route
+            title: `Log In`, // Title for the route
             layout: GuestLayout,
             setupReqiures: true,
         },

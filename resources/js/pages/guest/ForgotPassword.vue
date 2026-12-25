@@ -60,7 +60,7 @@
               v-if="processing"
               class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
             ></i>
-            {{ processing ? "Please Wait" : "Send" }}
+            {{ processing ? "Please wait..." : "Send" }}
           </Button>
 
           <div class="text-center w-full mt-3">

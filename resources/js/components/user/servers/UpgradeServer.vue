@@ -27,7 +27,7 @@
         {{ refusal }}
       </p>
       <div class="rounded-md bg-gray-50 px-4 py-3 text-sm">
-        <p class="text-gray-500">Your plan now</p>
+        <p class="text-gray-500">Your current plan</p>
         <div class="mt-1 flex flex-wrap justify-between gap-x-4 gap-y-1 font-medium">
           <span>{{ describe(current) }}</span>
           <span>{{ formatMonthlyPrice(current.monthly) }} / month</span>
@@ -74,8 +74,7 @@
         <router-link
           :to="{ name: 'wallet' }"
           :class="[linkClass, 'font-medium underline']"
-        >
-          Add credits
+        > Add Credits
         </router-link>
       </p>
 
@@ -121,8 +120,9 @@
       </dl>
       <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-gray-600">
         <li>
-          Your server and your websites are offline during the upgrade. This
-          usually takes 1 to 10 minutes, with a lot of data longer.
+          Your server and your websites will be offline during the upgrade. This
+          usually takes 1 to 10 minutes, or longer if you have a
+          lot of data.
         </li>
         <li class="font-medium text-gray-900">
           You cannot go back to a smaller plan.

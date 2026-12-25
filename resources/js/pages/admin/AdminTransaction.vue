@@ -213,7 +213,7 @@
       <Table :head="thead" v-else>
         <tr>
           <td colspan="8" class="text-center text-sm px-6 py-5">
-            {{ refreshing ? "Please Wait" : "No Transactions Found" }}
+            {{ refreshing ? "Please wait..." : "No Transactions Found" }}
           </td>
         </tr>
       </Table>
@@ -317,12 +317,12 @@
             ></small>
           </div>
         </div>
-        <Button class="max-w-fit min-w-fit md:mt-8 mt-4" @click="getTotal" :disabled="gettingTotal">{{gettingTotal ? 'Please wait' : 'Get a Total'}}</Button>
+        <Button class="max-w-fit min-w-fit md:mt-8 mt-4" @click="getTotal" :disabled="gettingTotal">{{gettingTotal ? 'Please wait...' : 'Calculate Total'}}</Button>
       </div>
       <div class="border rounded-md px-3 py-2 mt-5" v-if="showCostOverview">
         <span class="text-tiny font-medium">Final Cost Overview</span>
         <span class="text-[11px] mt-0.5 text-gray-500 block">
-          Review your total cost, including taxes. Ensure all details are correct  before proceeding with payment.
+          The total, including taxes.
         </span>
         <hr class="my-2"/>
         <div class="flex justify-between gap-5">
@@ -360,11 +360,11 @@
             class="block w-full rounded-md capitalize border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 mt-2 focus:ring-0"
           >
             <option value="">Select Payment</option>
-            <option value="Paypal">Paypal</option>
+            <option value="Paypal">PayPal</option>
             <option value="Razorpay">Razorpay</option>
             <option value="Stripe">Stripe</option>
             <option value="Cashfree">Cashfree</option>
-            <option value="Lemonsqueezy">Lemonsqueezy</option>
+            <option value="Lemonsqueezy">Lemon Squeezy</option>
           </select>
           <small
             class="text-red-500 error_message text-xs"
@@ -445,7 +445,7 @@
                 name="refund_id"
                 id="refund_id"
                 class="border text-gray-900 text-sm mt-2 rounded-lg border-gray-300 focus:border-sa-500 focus:ring-0 block w-full p-2"
-                placeholder="Enter Refunded ID"
+                placeholder="Enter refund ID"
               />
               <small
                 class="text-red-500 error_message text-xs"
@@ -457,7 +457,7 @@
             <label
               for="refunded_at"
               class="text-tiny after:content-['*'] after:ml-0.5 after:text-red-500 font-medium"
-              >Refund At</label
+              >Refunded On</label
             >
             <input
               type="date"
@@ -501,7 +501,7 @@
             v-if="processing"
             class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
           ></i>
-          {{ processing ? "Please wait" : "Update" }}
+          {{ processing ? "Please wait..." : "Update" }}
         </Button>
         <button @click="closeModal" type="button" class="rounded-md border font-medium px-4 py-2 text-center text-sm">
           Cancel

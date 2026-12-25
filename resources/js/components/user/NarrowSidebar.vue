@@ -66,7 +66,7 @@
                 >
                   <button
                     @click="logout"
-                    v-tooltip.right="'Logout'"
+                    v-tooltip.right="'Log Out'"
                     :class="[
                       textColorClass,
                       sidebarHoverLinks,

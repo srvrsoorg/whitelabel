@@ -21,7 +21,7 @@
       </div>
       <h2 class="text-xl font-medium mt-8">Set New Password</h2>
       <p class="text-xs mt-1 font-light text-gray-500">
-        Your new password must be different from old one.
+        Your new password must be different from your old one.
       </p>
       <form class="mt-4" action="javascript:void(0)" @submit="resetPassword()">
         <div>
@@ -87,7 +87,7 @@
             v-if="processing"
             class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
           ></i>
-          {{ processing ? "Please Wait" : "Save Password" }}
+          {{ processing ? "Please wait..." : "Save Password" }}
         </Button>
         <div class="mt-5 text-center text-sm">
           <router-link

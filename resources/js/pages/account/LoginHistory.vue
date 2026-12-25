@@ -65,7 +65,7 @@
       <Table :head="thead" v-else>
         <tr>
           <td colspan="6" class="text-center text-sm px-6 py-5">
-            {{ refreshing ? "Please Wait" : "No Data Found" }}
+            {{ refreshing ? "Please wait..." : "No logins found" }}
           </td>
         </tr>
       </Table>

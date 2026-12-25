@@ -38,7 +38,7 @@
               name="name"
               v-model="billingDetails.name"
               id="name"
-              placeholder="ServerAvatar Cloud Technologies PVT LTD"
+              placeholder="Your company name"
               class="w-full block rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
             />
           </div>
@@ -119,7 +119,7 @@
               name="email"
               id="email"
               class="block w-full rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
-              placeholder="noreply@serveravatar.com"
+              placeholder="noreply@example.com"
             />
           </div>
         </div>
@@ -676,7 +676,7 @@
             >
             <span
               v-tooltip="
-                `Set a deadline for users to make a payment before their service gets suspended or terminated. This sets the due date for invoices, ensuring timely payments and preventing service disruptions.`
+                `Number of days customers have to add credits after their balance runs out. After that, they can't open the panels of their servers.`
               "
               :class="[
                 isLightColor ? 'text-custom-700' : 'text-custom-500',
@@ -725,7 +725,7 @@
             >
             <span
               v-tooltip="
-                `This option allows you to set the duration for how long your user's servers and data will remain after the due date has passed. The server and data will be permanently deleted after the retention period ends.`
+                `Number of days the servers are kept after the payment is due. After that, they are deleted permanently.`
               "
               :class="[
                 isLightColor ? 'text-custom-700' : 'text-custom-500',
@@ -782,8 +782,8 @@
     <div class="xl:px-10 px-5 sm:my-5 mt-3">
       <div class="sm:flex gap-8">
         <p class="text-sm text-gray-500 pt-0.5 flex-1">
-          You can use any Custom Tax Label and Tax Number like GST Number and
-          VAT ID. This Custom Tax Label and Number will display in the Invoice.
+          Add your tax numbers here, for example GST number or VAT ID. They are
+          shown on the invoices.
         </p>
       </div>
     </div>

@@ -19,9 +19,9 @@
           />
         </div>
       </div>
-      <h2 class="text-xl font-medium mt-5">Login</h2>
+      <h2 class="text-xl font-medium mt-5">Log In</h2>
       <p class="text-gray-500 text-sm mt-1">
-        Quickly access to {{ app_name }} dashboard
+        Log in to {{ app_name }}
       </p>
       <form class="mt-5" action="javascript:void(0)" @submit="login()">
         <div>
@@ -83,7 +83,7 @@
               v-if="processing"
               class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
             ></i>
-            {{ processing ? "Please Wait" : " Login" }}
+            {{ processing ? "Please wait..." : "Log In" }}
           </Button>
         </div>
       </form>
@@ -93,13 +93,13 @@
             :to="{ name: 'forgotPassword' }"
             :class="[isLightColor ? 'text-custom-700' : 'text-custom-500']"
           >
-            Forgot your Password?
+            Forgot your password?
           </router-link>
         </div>
       </div>
       <div class="flex items-center justify-center mt-2" v-if="allowRegistration">
         <div class="text-sm leading-6 text-gray-500">
-          <span class="">You don't have an account? </span>
+          <span class="">Don't have an account? </span>
           <router-link
             :to="{ name: 'register' }"
             :class="[

@@ -155,7 +155,7 @@
             <span class="material-symbols-outlined text-[18px]">
               {{ server.agent_status == "1" ? " task_alt" : "cancel" }}</span
             >
-            {{ server.agent_status == "1" ? "Connected" : "Disconnect" }}
+            {{ server.agent_status == "1" ? "Connected" : "Disconnected" }}
           </p>
           <p v-else class="flex items-center gap-1 text-sm text-gray-600">
             <span class="material-symbols-outlined text-[20px]"> cached </span>
@@ -227,7 +227,7 @@
       <Table :head="thead" v-else>
         <tr>
           <td colspan="8" class="text-center text-sm px-6 py-4">
-            {{ refreshing ? "Please Wait" : "No Servers Found" }}
+            {{ refreshing ? "Please wait..." : "No Servers Found" }}
           </td>
         </tr>
       </Table>
@@ -249,7 +249,7 @@
     </template>
     <template v-slot:content
       ><span class="text-tiny text-gray-600"
-        >Are you Sure you want to delete this server?
+        >Do you want to delete this server?
       </span>
       <div class="pt-1 xs:flex items-center gap-2 my-5">
         <p class="text-tiny font-medium text-gray-800 min-w-52">Server Name</p>
@@ -265,8 +265,7 @@
       </div>
       <hr />
       <p class="my-5 text-tiny font-medium">
-        Once you deleted the server all data associated with it will be deleted
-        and it is not possible to recover it later.
+        The server and all its data will be deleted. This can't be undone.
       </p>
     </template>
   </Confirmation>

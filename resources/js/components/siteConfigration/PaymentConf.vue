@@ -57,7 +57,7 @@
                 'relative inline-flex h-6 w-11 my-1 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-0',
               ]"
             >
-              <span class="sr-only">Use setting</span>
+              <span class="sr-only">Active</span>
               <span
                 aria-hidden="true"
                 :class="[
@@ -74,10 +74,8 @@
             v-if="payment.provider === 'Stripe'"
           >
             <p>
-              <b class="font-medium">Note:</b> Your Stripe payment gateway
-              environment isn't static; it's configured based on your account
-              settings. Ensure your settings are adjusted correctly to match the
-              intended environment for your account.
+              <b class="font-medium">Note:</b> Your Stripe keys decide if payments are real. With test
+              keys, no real money is charged.
             </p>
           </div>
           <div
@@ -263,7 +261,7 @@
                     'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-0',
                   ]"
                 >
-                  <span class="sr-only">Use setting</span>
+                  <span class="sr-only">Test mode</span>
                   <span
                     aria-hidden="true"
                     :class="[

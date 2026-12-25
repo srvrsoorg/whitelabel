@@ -91,7 +91,7 @@
       <Table :head="thead" v-else>
         <tr>
           <td colspan="6" class="text-center px-6 py-4 text-sm">
-            {{ refreshing ? "Please Wait" : "No Summary Found" }}
+            {{ refreshing ? "Please wait..." : "No Summary Found" }}
           </td>
         </tr>
       </Table>

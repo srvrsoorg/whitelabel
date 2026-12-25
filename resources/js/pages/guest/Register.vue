@@ -23,7 +23,7 @@
       </div>
       <h2 class="text-xl font-medium mt-7 px-2.5">Register</h2>
       <p class="text-gray-500 text-sm mt-1 font-normal px-2.5">
-        Quickly access to  {{ app_name }}  dashboard
+        Create your {{ app_name }} account
       </p>
       <form
         action="javascript:void(0)"
@@ -189,7 +189,7 @@
               v-if="processing"
               class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
             ></i>
-            {{ processing ? "Please Wait" : " Register" }}
+            {{ processing ? "Please wait..." : "Register" }}
           </Button>
         </div>
       </form>
@@ -204,8 +204,7 @@
                 : 'text-custom-500 hover:text-custom-600',
               'font-medium',
             ]"
-          >
-            Login
+          > Log In
           </router-link>
         </div>
       </div>

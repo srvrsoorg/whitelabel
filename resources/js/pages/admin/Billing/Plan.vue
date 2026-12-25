@@ -15,7 +15,7 @@
     <div
       class="text-xl flex items-center whitespace-nowrap text-[#31363f] font-medium"
     >
-      Cloud Platforms
+      Cloud Providers
     </div>
 
     <div class="flex gap-5 justify-end mt-2 xs:mt-0">
@@ -107,7 +107,7 @@
               'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-0',
             ]"
           >
-            <span class="sr-only">Use setting</span>
+            <span class="sr-only">Active</span>
             <span
               aria-hidden="true"
               :class="[
@@ -151,7 +151,7 @@
             :colspan="6"
             class="text-center whitespace-nowrap py-4 px-4"
           >
-            {{ refreshing ? "Please Wait" : "No Data Found" }}
+            {{ refreshing ? "Please wait..." : "No cloud providers yet" }}
           </td>
         </tr>
       </Table>
@@ -293,7 +293,7 @@
           v-if="processing"
           class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
         ></i>
-        {{ processing ? "Please wait" : modalType === 'update' ? "Update" : "Add"  }}
+        {{ processing ? "Please wait..." : modalType === 'update' ? "Update" : "Add"  }}
       </Button>
     </div>
   </Modal>
@@ -302,7 +302,7 @@
     :show="openConfimationModel"
     :showLoader="showLoader"
     :submitBtnTitle="`Yes, I'm sure`"
-    :confirmationTitle="'Delete Cloud Platform'"
+    :confirmationTitle="'Delete Cloud Provider'"
     :btnBgColor="'bg-red-500'"
     @confirm="deleteProvider"
     @closeModal="closeModal"
@@ -335,7 +335,7 @@ export default {
             name: "Integrations",
           },
           {
-            name: "Cloud Platforms",
+            name: "Cloud Providers",
           },
         ],
       },
@@ -395,7 +395,7 @@ export default {
           value: "lightsail",
         },
         {
-          name: "Digitalocean",
+          name: "DigitalOcean",
           value: "digitalocean",
         },
         {
@@ -442,10 +442,10 @@ export default {
   methods: {
     openModal(type, idData) {
       if (type === "create") {
-        this.modelTitle = "Add Cloud Platform";
+        this.modelTitle = "Add Cloud Provider";
         this.createCloud.provider = "";
       } else if (type === "update") {
-        this.modelTitle = "Update Cloud Platform";
+        this.modelTitle = "Update Cloud Provider";
         this.providerData = idData;
         this.providerId = idData.id;
         this.createCloud = { ...idData };

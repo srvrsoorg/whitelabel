@@ -10,8 +10,7 @@
         v-if="user.email_verified_at === null"
         class="font-medium text-tiny bg-yellow-100 text-yellow-600 p-2 px-3 rounded-md"
       >
-        Note: Your email address has not been verified. Please verify your email
-        to connect a server.
+        Please verify your email address to create a server.
       </span>
     </div>
     <div class="relative" v-if="providerList.length > 1">
@@ -275,7 +274,7 @@
                           <i
                             class="fa-solid fa-circle text-[5px] 2xl:pt-0 pt-1.5"
                           ></i>
-                          <span>Openlitespeed</span>
+                          <span>OpenLiteSpeed</span>
                         </div>
                         <div class="py-1 flex 2xl:items-center gap-2">
                           <i
@@ -499,7 +498,7 @@
                     class="block w-full rounded-md border border-primary focus:border-primary py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
                   >
                     <option :value="null" selected>
-                      Select a Availability Zone
+                      Select an availability zone
                     </option>
                     <option
                       v-for="zone in selectAvailability"
@@ -544,7 +543,7 @@
               <h1
                 class="bg-[#F6F6F6] p-4 xl:text-center text-left rounded-t-md font-medium text-[15px]"
               >
-                Select Server Plans
+                Select a Plan
               </h1>
               <perfectScrollbar
                 v-if="server.region !== null && selectPlan.length > 0"
@@ -699,7 +698,7 @@
                     colspan="6"
                     class="text-center text-sm whitespace-nowrap py-4 px-4"
                   >
-                    {{ refreshing ? "Please Wait" : "No Data Found" }}
+                    {{ refreshing ? "Please wait..." : "No plans found" }}
                   </td>
                 </tr>
               </Table>
@@ -807,7 +806,7 @@
         <div
           v-if="user.email_verified_at === null"
           v-tooltip="
-            'Your email address has not been verified. Please verify your email to connect a server.'
+            'Please verify your email address to create a server.'
           "
         >
           <Button :disabled="user.email_verified_at === null">
@@ -815,7 +814,7 @@
               v-if="processing"
               class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
             ></i>
-            {{ processing ? "Please wait" : "Connect Now" }}
+            {{ processing ? "Please wait..." : "Create Server" }}
           </Button>
         </div>
         <Button :disabled="processing" @click="createServer" v-else>
@@ -823,7 +822,7 @@
             v-if="processing"
             class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
           ></i>
-          {{ processing ? "Please wait" : "Connect Now" }}
+          {{ processing ? "Please wait..." : "Create Server" }}
         </Button>
       </div>
     </div>

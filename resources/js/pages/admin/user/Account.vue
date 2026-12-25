@@ -393,7 +393,7 @@
           >
             <div class="col-span-12">
               <span class="block text-tiny font-medium">
-                E-mail Verification
+                Email Verification
               </span>
             </div>
             <div class="row-span-2">
@@ -443,7 +443,7 @@
             v-if="processing"
             class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
           ></i>
-          {{ processing ? "Please wait" : "Update" }}
+          {{ processing ? "Please wait..." : "Update" }}
         </Button>
       </div>
     </div>

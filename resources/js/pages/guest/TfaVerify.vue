@@ -22,7 +22,7 @@
       </div>
       <hr />
       <p class="text-gray-500 text-sm mt-3 font-normal" v-if="user">
-        You're Signing as
+        You're logging in as
       </p>
       <p class="text-gray-500 text-tiny font-bold mt-0.5">
         {{ user ? user.email : "" }}
@@ -48,7 +48,7 @@
             >
               {{
                 resendProcessing
-                  ? "Please wait"
+                  ? "Please wait..."
                   : `Resend Code ${timer != 60 ? `(${timer})` : ``}`
               }}
             </button>
@@ -80,13 +80,13 @@
           class="text-xs text-gray-500 mt-2 inline-block"
           v-if="!useBackupcode && user && !user.google2fa_enable"
         >
-          Please enter the 6 digit code sent to {{ user.email }}
+          Please enter the 6-digit code sent to {{ user.email }}
         </p>
         <p
           class="text-xs text-gray-500 mt-2"
           v-else-if="!useBackupcode && user && user.google2fa_enable"
         >
-          You will receive verification code from the Authenticator App.
+          Enter the 6-digit code from your authenticator app.
         </p>
         <p class="text-xs text-gray-500 mt-2" v-else>
           Enter one of the backup codes
@@ -96,7 +96,7 @@
             v-if="processing"
             class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
           ></i>
-          {{ processing ? "Please wait" : "Confirm" }}
+          {{ processing ? "Please wait..." : "Confirm" }}
         </Button>
         <div class="mt-2 text-xs text-gray-500" v-if="!useBackupcode">
           <label class="inline-block"

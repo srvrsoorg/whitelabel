@@ -193,7 +193,7 @@
       <Table :head="thead" v-else>
         <tr>
           <td colspan="6" class="text-center text-sm px-6 py-5">
-            {{ refreshing ? "Please Wait" : "No Tickets Found" }}
+            {{ refreshing ? "Please wait..." : "No Tickets Found" }}
           </td>
         </tr>
       </Table>
@@ -251,13 +251,13 @@
         ></small>
       </div>
       <div>
-        <label class="font-medium text-tiny">Server(optional)</label>
+        <label class="font-medium text-tiny">Server (optional)</label>
         <select
           v-model="ticket.server_id"
           id="server_id"
           class="w-full mt-2 block rounded-md border border-primary focus:border-primary py-1.5 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
         >
-          <option value="">Select Servers</option>
+          <option value="">Select a server</option>
           <option
             v-for="server in serverData"
             :key="server.id"
@@ -285,7 +285,7 @@
         id="description"
         cols="30"
         rows="6"
-        placeholder="Describe the query/question/issue in detail"
+        placeholder="Describe your question or problem"
         class="w-full mt-2 block rounded-md border border-primary focus:border-primary py-1.5 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
       ></textarea>
       <small
@@ -310,7 +310,7 @@
             ]"
           >
             <span class="material-symbols-outlined text-lg"> upload </span>
-            <span class="">Add Attchment</span>
+            <span class="">Add Attachment</span>
           </button>
         </div>
         <div v-if="fileURL" class="flex flex-col">
@@ -339,7 +339,7 @@
           v-if="processing"
           class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
         ></i>
-        {{ processing ? "Please wait" : "Create" }}
+        {{ processing ? "Please wait..." : "Create" }}
       </Button>
       </div>
     </div>
@@ -366,8 +366,8 @@
       </p>
       <div class="my-5" v-if="ticketStatus == 'closed'">
         <p class="text-tiny font-medium">
-          If your query is answered or issue has been resolved you can close
-          your ticket.
+          If your question is answered, you can close the ticket. You can open it
+          again later.
         </p>
       </div>
     </template>

@@ -5,7 +5,7 @@
       <div class="sm:col-span-3 col-span-4">
         <div class="flex items-center gap-3">
           <img src="/logo/alert.png" class="w-7" />
-          <p class="font-medium text-xl">Integrations Required</p>
+          <p class="font-medium text-xl">Setup Not Finished</p>
         </div>
         <div class="flex gap-4 my-4 xl:items-center mt-7">
           <div>
@@ -22,9 +22,8 @@
           </div>
           <div>
             <p class="text-gray-500">
-              Certain required configurations have not been set up by an
-              administrator. As a result, you are currently unable to create a
-              server.
+              You can't create a server yet, because the setup of this panel is not
+              finished.
             </p>
           </div>
         </div>
@@ -44,8 +43,15 @@
           </div>
           <div>
             <p class="text-gray-500">
-              Please reach out to support to ensure that all necessary
-              requirements are properly configured.
+              <template v-if="is_admin">
+                Please complete the settings below.
+              </template>
+              <template v-else>
+                Please
+                <router-link :to="{ name: 'tickets' }" class="underline"
+                  >open a support ticket</router-link
+                >.
+              </template>
             </p>
           </div>
         </div>
@@ -65,8 +71,7 @@
           </div>
           <div>
             <p class="text-gray-500">
-              Once all the required configurations are completed, you will be
-              able to create a server.
+              As soon as the setup is finished, you can create a server.
             </p>
           </div>
         </div>
@@ -78,8 +83,7 @@
     <template v-if="is_admin">
       <div class="text-[16px] font-medium xl:py-0 mt-5 mb-3">
         <p>
-          Click on the links below to access the settings and complete the setup
-          process:
+          Complete the setup here:
         </p>
       </div>
       <div class="mt-2 sm:mt-0 inline-block" v-if="!isSetProviders">
@@ -90,7 +94,7 @@
             isLightColor ? 'text-custom-700' : 'text-custom-500',
           ]"
         >
-          <span>Manage Cloud Platform Integrations</span>
+          <span>Manage Cloud Providers</span>
           <span
             :class="[
               'text-blue-600 material-symbols-outlined cursor-pointer -rotate-45 pr-1.5 xs:pr-0 text-[20px] ',
@@ -135,7 +139,7 @@ export default {
       breadcrumb: {
         icon: "integration_instructions",
         pages: [
-        { name: "Integrations Required" }
+        { name: "Setup Not Finished" }
         ],
       },
     };

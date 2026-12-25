@@ -35,12 +35,12 @@
                                             v-model="secs"
                                             class="mt-1 w-full cursor-pointer text-sm text-gray-900 border border-slate-300 focus:ring-0 focus:border-sa-500 rounded-md py-2.5 focus:outline-none"
                                         >
-                                            <option value="0">0 Second</option>
-                                            <option value="1">1 Second</option>
-                                            <option value="2">2 Second</option>
-                                            <option value="3">3 Second</option>
-                                            <option value="4">4 Second</option>
-                                            <option value="5">5 Second</option>
+                                            <option value="0">0 seconds</option>
+                                            <option value="1">1 second</option>
+                                            <option value="2">2 seconds</option>
+                                            <option value="3">3 seconds</option>
+                                            <option value="4">4 seconds</option>
+                                            <option value="5">5 seconds</option>
                                         </select>
                                         <small
                                             class="text-red-500 error_message"
@@ -56,7 +56,7 @@
                             </button>
                             <Button @click="updateTimer()" :disabled="updating">
                                 <i  v-if="updating" class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"></i>
-                                {{ updating ? "Please wait" : "Update" }}
+                                {{ updating ? "Please wait..." : "Update" }}
                             </Button>
                         </div>
             </div>

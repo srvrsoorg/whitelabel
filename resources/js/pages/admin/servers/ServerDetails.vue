@@ -72,7 +72,7 @@
           ]"
         >
           <div class="flex justify-between items-center px-5 py-2.5">
-            <span class="text-tiny font-medium">Server Provider</span>
+            <span class="text-tiny font-medium">Cloud Provider</span>
             <img
               v-tooltip="cloudProviders[serverDetails.provider_name].title"
               :src="cloudProviders[serverDetails.provider_name].logo"
@@ -217,18 +217,13 @@
     <div class="grid xl:grid-cols-3 grid-cols-1 xl:gap-5 my-5">
       <div class="border border-primary p-5 py-4 rounded-md col-span-3">
         <div class="sm:flex justify-between gap-5">
-          <div class="">
-            <p class="text-lg font-medium">Plan & Pricing Details</p>
-            <span class="text-sm">
-              Server's current plan and pricing information shown here.
-            </span>
-          </div>
+          <p class="text-lg font-medium">Plan & Pricing Details</p>
           <Button @click="openUpdatePlanModal" v-if="serverDetails.subscription"
             >Update Plan</Button
           >
         </div>
         <div class="justify-between xs:flex mt-2">
-          <p class="text-lg font-medium">General Purpose</p>
+          <p class="text-lg font-medium">Price</p>
           <div>
             <span class="text-lg font-medium" v-if="serverDetails">
               {{ formatMonthlyPrice(serverDetails?.subscription?.monthly_price) }}
@@ -326,7 +321,7 @@
           v-if="processing"
           class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
         ></i>
-        {{ processing ? "Please wait" : "Update" }}
+        {{ processing ? "Please wait..." : "Update" }}
       </Button>
     </div>
   </Modal>

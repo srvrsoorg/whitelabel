@@ -5,8 +5,8 @@
         This panel is not ready yet
       </h1>
       <p class="mt-6 text-base leading-7 text-gray-600">
-        Its setup is still running, or it did not finish. Open this application
-        in your ServerAvatar account to see what is missing.
+        It is still being set up. Please try again later. If this is your panel,
+        you can see what is missing in the account where you created it.
       </p>
     </div>
   </div>

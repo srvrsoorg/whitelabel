@@ -24,7 +24,7 @@
                 class="w-full block rounded-lg border border-gray-200 focus:border-gray-300 py-1.5 ring-gray-200 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
                 v-model="current.type"
               >
-                <option value="">All Type</option>
+                <option value="">All types</option>
                 <option
                   :value="type_value"
                   v-for="(type_value, type_key) in types"
@@ -39,7 +39,7 @@
                 class="w-full block rounded-lg border border-gray-200 focus:border-gray-200 py-1.5 ring-gray-200 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
                 v-model="current.action"
               >
-                <option value="">All Action</option>
+                <option value="">All actions</option>
                 <option
                   :value="action"
                   v-for="(action, key) in actions"
@@ -168,7 +168,7 @@
       <Table :head="thead" v-else>
         <tr>
           <td colspan="6" class="text-center text-sm px-6 py-5">
-            {{ refreshing ? "Please Wait" : "No Activities Found" }}
+            {{ refreshing ? "Please wait..." : "No Activities Found" }}
           </td>
         </tr>
       </Table>

@@ -1,7 +1,7 @@
 <template>
   <div>
     <label class="text-tiny mr-1.5 "
-      >Result Per Page :
+      >Results per page:
     </label>
     <select
       v-model="per_page"

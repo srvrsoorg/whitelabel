@@ -6,8 +6,7 @@
         <div class="bg-[#F6F6F6] shadow-md px-6 py-6 rounded-r-md">
           <span class="text-2xl font-medium text-[#2c3138]">Checkout</span>
           <span class="mt-2 text-tiny font-medium text-gray-400 block"
-            >Effortless transactions await on our streamlined checkout screen,
-            ensuring smooth purchases every time.</span
+            >Check your order and pay.</span
           >
 
           <div
@@ -34,7 +33,7 @@
             class="flex justify-between py-1.5"
           >
             <p class="text-gray-400 font-medium text-tiny">
-              Min Transaction Required
+              Minimum Payment
             </p>
             <p class="text-[#2c3138] font-medium">
               {{ formatCurrency(minimumAmount) }}
@@ -300,7 +299,7 @@ export default {
         ) {
           this.removePromoCode();
           this.$toast.error(
-            `To take advantage of the promo code, please make a transaction totaling more than ${window.siteSettings.currency_symbol}${this.minimumAmount}.`
+            `To use this promo code, the total must be at least ${this.formatCurrency(this.minimumAmount, 2)}.`
           );
         }
       },
@@ -357,9 +356,7 @@ export default {
             this.payload.promo_code = null;
             $(`#promo_code_message`)
               .html(
-                `To take advantage of the promo code, please make a transaction totaling more than ${this.formatCurrency(
-                  this.minimumAmount
-                )}.`
+                `To use this promo code, the total must be at least ${this.formatCurrency(this.minimumAmount, 2)}.`
               )
               .fadeIn();
           } else {
@@ -444,7 +441,7 @@ export default {
             this.checkout.discount_percentage = data.promo_code.discount;
           } else {
             this.payload.promo_code = null;
-            $("#promo_code_message").html("Promo code is expired!");
+            $("#promo_code_message").html("This promo code has expired.");
             $("#promo_code_message").show();
           }
           this.getPaymentDetail();
@@ -465,7 +462,7 @@ export default {
 
       if (totalAmount < this.minimumAmount) {
         this.$toast.error(
-          `The required minimum transaction amount is ${window.siteSettings.currency_symbol}${this.minimumAmount}`
+          `The total must be at least ${this.formatCurrency(this.minimumAmount, 2)}.`
         );
         this.$router.push("/billing/wallet");
         this.paying = false;

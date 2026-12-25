@@ -105,7 +105,7 @@
             ></i>
             {{
               isProcessing && activeTransactionKey === transaction.key
-                ? "Please wait"
+                ? "Please wait..."
                 : "Pay Now"
             }}
           </button>
@@ -164,7 +164,7 @@
       <Table :head="thead" v-else>
         <tr>
           <td colspan="7" class="text-center text-sm px-6 py-5">
-            {{ refreshing ? "Please Wait" : "No Transactions Found" }}
+            {{ refreshing ? "Please wait..." : "No Transactions Found" }}
           </td>
         </tr>
       </Table>

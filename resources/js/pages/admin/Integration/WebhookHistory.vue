@@ -116,7 +116,7 @@
             <Table :head="thead" v-else>
                 <tr>
                     <td colspan="5" class="text-center text-sm px-6 py-5">
-                        {{ refreshing ? "Please Wait" : "No History Found" }}
+                        {{ refreshing ? "Please wait..." : "No History Found" }}
                     </td>
                 </tr>
             </Table>

@@ -8,10 +8,10 @@
                             class="w-60 mx-auto"
                             src="/images/transaction-verify.png"
                         />
-                        <p class="mt-12 text-2xl font-medium text-center">Payment Verification in Progress!</p>
+                        <p class="mt-12 text-2xl font-medium text-center">Checking your payment</p>
                     </div>
                 <p class="mt-6 text-center font-normal">Please wait while we verify the transaction and update your account.</p>
-                <p class="mt-2 text-center font-normal">It may take few more seconds.</p>
+                <p class="mt-2 text-center font-normal">This may take a few seconds.</p>
             </div>
         </div>
     </div>

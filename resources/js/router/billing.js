@@ -67,14 +67,7 @@ export default [
         },
     },
     {
-        name: "billingDetails",
         path: "/billing/details",
-        component: () => import("@/pages/billings/BillingDetails.vue"),
-        meta: {
-            middleware: ["auth"],
-            title: `Billing Details`, // Title for the route
-            layout: userLayout,
-            setupReqiures: true,
-        },
+        redirect: { name: "settings" },
     },
 ];

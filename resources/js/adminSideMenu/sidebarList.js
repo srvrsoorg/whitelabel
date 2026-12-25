@@ -49,7 +49,7 @@ export default [
         children: [
             {
                 id: 1,
-                name: "Cloud Platforms",
+                name: "Cloud Providers",
                 url: "/admin/integration/cloud-platforms",
             },
             {
@@ -77,7 +77,7 @@ export default [
         children: [
             {
                 id: 2,
-                name: "Promo codes",
+                name: "Promo Codes",
                 url: "/admin/billing/promoCode",
             },
             {

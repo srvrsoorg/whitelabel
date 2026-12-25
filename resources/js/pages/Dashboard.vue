@@ -62,7 +62,7 @@
             <div
               v-if="user.email_verified_at === null"
               v-tooltip="
-                'Your email address has not been verified. Please verify your email to connect a server.'
+                'Please verify your email address to create a server.'
               "
             >
               <Button

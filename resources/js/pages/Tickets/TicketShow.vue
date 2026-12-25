@@ -159,7 +159,7 @@
             </div>
           </template>
           <div v-else class="flex justify-center">
-            <p class="text-gray-500 text-tiny">No Reply Data</p>
+            <p class="text-gray-500 text-tiny">No replies yet</p>
           </div>
         </perfectScrollbar>
       </div>
@@ -298,8 +298,8 @@
         class="my-5 text-tiny font-medium"
         v-if="tickets && tickets.status !== 'closed'"
       >
-        If your query is answered or issue has been resolved you can close your
-        ticket.
+        If your question is answered, you can close the ticket. You can open it
+        again later.
       </p>
     </template>
   </Confirmation>

@@ -15,9 +15,6 @@
             <img src="/images/wallet1.png" class="xl:h-auto w-14 h-12" alt="" />
             <div class="justify-center sm:mt-0 mt-5">
               <p>Available Credits</p>
-              <p class="text-gray-500 text-tiny">
-                The up-to-date amount of funds you can use from your wallet.
-              </p>
             </div>
           </div>
         </div>
@@ -71,8 +68,10 @@
         <div
           class="bg-[#fcf2cc] mt-5 text-[#f09030] text-tiny px-4 py-2 rounded-md"
         >
-          <b class="font-medium">Note: </b>Your admin has not enabled any
-          payment gateway. Please contact your admin.
+          Payments are not available at the moment. Please
+          <router-link :to="{ name: 'tickets' }" class="font-medium underline"
+            >open a support ticket</router-link
+          >.
         </div>
       </template>
     </div>
@@ -85,7 +84,7 @@
             <div class="flex flex-col gap-1 flex-1">
               <p class="text- font-medium leading-tight">Minimum Credit Reminder</p>
               <p class="text-xs text-gray-500 leading-tight">
-                Set a management credit limit for low balance alerts.
+                Get an email when your credits are low.
               </p>
             </div>
           </div>
@@ -94,7 +93,7 @@
           <div class="mb-4">
             <h3 class="text-tiny font-medium">Minimum Threshold</h3>
             <p class="text-gray-500 text-xs leading-relaxed">
-              Get an email alert when credits drop below a set amount.
+              The email is sent when your credits fall below this amount.
             </p>
           </div>
           <div class="mt-auto flex flex-col sm:flex-row gap-3 sm:gap-4">
@@ -124,14 +123,14 @@
               :disabled="saveDisabled"
               @click="updateReminderMinCredit()"
             >
-                {{ minimumCreditReminder.processing ? 'Please Wait' : 'Save' }}
+                {{ minimumCreditReminder.processing ? 'Please wait...' : 'Save' }}
             </Button>
           </div>
         </div>
       </div>
     </div>
     <div class="my-5">
-      <h1 class="text-xl font-medium">Real Time Usage</h1>
+      <h1 class="text-xl font-medium">Usage</h1>
     </div>
     <div class="sm:flex justify-between items-center gap-2 sm:gap-x-10 rounded-md border border-gray-200 p-4">
       <div class="flex gap-4 items-center">
@@ -141,9 +140,7 @@
           <div class="flex flex-col">
             <span class="text-[18px] font-medium">Current Month Usage</span>
             <span class="text-gray-500 py-0.5 text-[14px]">
-              View your total credit usage for this month in this section. It
-              provides a clear overview of how much credit you’ve spent, making it
-              easier to manage your monthly budget.
+              Credits you have used this month.
             </span>
           </div>
         </div>
@@ -272,7 +269,7 @@
         <Table :head="thead" v-else>
           <tr>
             <td colspan="6" class="text-center text-sm px-6 py-5">
-              {{ refreshing ? "Please Wait" : "No Data Found" }}
+              {{ refreshing ? "Please wait..." : "No usage yet" }}
             </td>
           </tr>
         </Table>
@@ -442,9 +439,9 @@ export default {
       const amount = parseFloat(this.amount);
       if (!this.paymentGateways.length) {
         this.errorMessage =
-          "Your admin has not enabled any payment gateway. Please contact your admin.";
+          "Payments are not available at the moment.";
       } else if (amount < this.minimumAmount) {
-        this.errorMessage = `The credits field must be at least ${this.minimumAmount}.`;
+        this.errorMessage = `Please add at least ${this.formatCurrency(this.minimumAmount, 2)}.`;
       } else {
         if (amount >= this.minimumAmount) {
           this.$router.push({

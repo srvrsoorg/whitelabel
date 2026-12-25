@@ -232,7 +232,7 @@
       <Table :head="thead" v-else>
         <tr>
           <td colspan="7" class="text-center text-sm px-6 py-5">
-            {{ refreshing ? "Please Wait" : "No Users Found" }}
+            {{ refreshing ? "Please wait..." : "No Users Found" }}
           </td>
         </tr>
       </Table>
@@ -461,7 +461,7 @@
           v-if="processing"
           class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
         ></i>
-        {{ processing ? "Please wait" : "Create" }}
+        {{ processing ? "Please wait..." : "Create" }}
       </Button>
     </div>
   </Modal>
@@ -712,12 +712,12 @@ export default {
         this.title = "Ban User";
         this.action = "banned";
         this.reason = user.ban_lock_reason ? user.ban_lock_reason.value : "";
-        this.message = `Are you sure you want to ban the user ${user.email}?`;
+        this.message = `Do you want to ban ${user.email}?`;
       } else {
-        this.title = "Active User";
+        this.title = "Activate User";
         this.action = "active";
         this.reason = user.ban_lock_reason ? user.ban_lock_reason.value : "";
-        this.message = `Are you sure you want to Active the user ${user.email}?`;
+        this.message = `Do you want to activate ${user.email}?`;
       }
     },
     openModal() {

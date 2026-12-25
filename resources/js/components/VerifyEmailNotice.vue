@@ -19,7 +19,7 @@
               v-if="processing"
               class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
             ></i>
-            {{ processing ? "Please wait" : "Resend Verification Link" }}
+            {{ processing ? "Please wait..." : "Resend Verification Link" }}
           </button>
         </span>
       </p>
