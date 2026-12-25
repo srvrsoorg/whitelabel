@@ -53,6 +53,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('/user/logout', 'logout');
         Route::post('/user/delete', 'delete');
         Route::patch('/user/confirmation-timer', 'updateConfirmationTimer');
+        Route::patch('/user/theme', 'updateTheme');
         Route::post('/user/switch-back-to-admin', 'switchBackToAdmin');
     });
     Route::get('user/resend-verification-link', [PublicController::class, 'resendVerificationLink']);

@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Admin\Installation;
 
+use App\Services\Branding\CentralBrand;
+use App\Services\Central\CentralException;
+use Illuminate\Http\JsonResponse;
 use App\Services\ActivityLog;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -9,12 +12,14 @@ use App\Models\Admin\{SiteSetting, BillingDetail, Smtp};
 use App\Models\Admin\Configuration\{Payment, Plan};
 use App\Http\Helper;
 use App\Services\Central\CentralApi;
-use App\Services\Central\CentralException;
 use App\Services\Branding\ColorPalette;
 use Storage;
 
 class SiteSettingController extends Controller
 {
+    /** What a change of the brand names in the log. */
+    private const BRAND = ['app_name' => 'name|text', 'tag_line' => 'tag line|text', 'color_code' => 'colour|text', 'logo' => 'logo', 'logo_dark' => 'dark logo', 'icon' => 'icon', 'icon_dark' => 'dark icon', 'favicon' => 'favicon'];
+
     /**
      * Retrieve and return site settings.
      *
@@ -46,6 +51,10 @@ class SiteSettingController extends Controller
             'app_name' => 'required|alpha|max:255',
             'logo' => 'nullable|image|mimes:jpeg,jpg,png,ico',
             'icon' => 'nullable|image|mimes:jpeg,jpg,png,ico',
+            'logo_dark' => 'nullable|image|mimes:jpeg,jpg,png,ico',
+            'icon_dark' => 'nullable|image|mimes:jpeg,jpg,png,ico',
+            'remove_logo_dark' => 'sometimes|boolean',
+            'remove_icon_dark' => 'sometimes|boolean',
             'favicon' => 'nullable|image|mimes:jpeg,jpg,png,ico',
             'color_code' => ['required', 'max:255', 'regex:/^([a-f0-9]{6}|[a-f0-9]{3})$/i'],
             'tag_line' => 'required|string',
@@ -65,7 +74,7 @@ class SiteSettingController extends Controller
                 $siteSetting = new SiteSetting;
             }
 
-            $names = ['app_name' => 'name|text', 'tag_line' => 'tag line|text', 'color_code' => 'colour|text', 'logo' => 'logo', 'icon' => 'icon', 'favicon' => 'favicon', 'sa_org_id' => 'organization of new servers', 'analytics' => 'analytics', 'header' => 'header code', 'footer' => 'footer code'];
+            $names = self::BRAND + ['sa_org_id' => 'organization of new servers', 'analytics' => 'analytics', 'header' => 'header code', 'footer' => 'footer code'];
             $before = $siteSetting->only(array_keys($names));
 
             // Create or Update
@@ -132,6 +141,23 @@ class SiteSettingController extends Controller
                 }
             }
 
+            // For the dark theme. Without one the normal picture is shown there too.
+            foreach (['logo_dark', 'icon_dark'] as $dark) {
+                $file = $request->file($dark);
+                if ($file === null && ! $request->boolean("remove_{$dark}")) {
+                    continue;
+                }
+                if ($siteSetting->{$dark}) {
+                    Storage::disk('public')->delete($dark.'/'.basename($siteSetting->{$dark}));
+                }
+                $siteSetting->{$dark} = null;
+                if ($file !== null) {
+                    $name = $file->getUuidName();
+                    Storage::disk('public')->putFileAs($dark, $file, $name);
+                    $siteSetting->{$dark} = $name;
+                }
+            }
+
             // Save the site setting
             $siteSetting->save();
             
@@ -156,6 +182,33 @@ class SiteSettingController extends Controller
         }
     }
     
+    /** Copies the Whitelabel of the reseller's ServerAvatar account over the brand here. */
+    public function copyBrand(CentralBrand $central): JsonResponse
+    {
+        $settings = SiteSetting::query()->firstOrFail();
+        $before = $settings->only(array_keys(self::BRAND));
+        try {
+            $missing = $central->copyTo($settings);
+        } catch (CentralException $e) {
+            return response()->json(['message' => $e->getMessage()], 503);
+        }
+        if ($missing === null) {
+            return response()->json(['message' => 'There is no Whitelabel in your ServerAvatar account yet. Please fill it in there first.'], 409);
+        }
+
+        // The emails are made by processes that know only the old brand.
+        \Artisan::call('queue:restart');
+        $changes = ActivityLog::changes($before, $settings->only(array_keys(self::BRAND)), self::BRAND);
+        if ($changes !== '') {
+            ActivityLog::administrator('Whitelabel', 'Update', "Whitelabel copied from ServerAvatar. Changed: {$changes}.");
+        }
+
+        return response()->json([
+            'message' => $missing === [] ? 'Your Whitelabel is copied.' : 'Your Whitelabel is copied, but not every picture. Please upload the missing ones here.',
+            'missing' => $missing,
+        ]);
+    }
+
     /**
      * Delete the old file if it exists.
      *

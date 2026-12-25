@@ -90,6 +90,11 @@ class PaymentsTest extends TestCase
         return $client;
     }
 
+    public function test_an_unpaid_order_has_no_payment_date(): void
+    {
+        $this->assertNull($this->gateway('Stripe')->paid_at);
+    }
+
     public function test_stripe_checkout(): void
     {
         $transaction = $this->gateway('Stripe');

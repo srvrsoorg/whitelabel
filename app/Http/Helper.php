@@ -72,6 +72,10 @@ class Helper
 	            $siteSetting->favicon = $favicon;
 	            $siteSetting->logo = $logo;
 	            $siteSetting->icon = $icon;
+	            // For the dark theme; null: the normal one is shown there too.
+	            foreach (['logo_dark', 'icon_dark'] as $dark) {
+	                $siteSetting->{$dark} = $siteSetting->{$dark} ? url("/storage/{$dark}/{$siteSetting->{$dark}}") : null;
+	            }
 
 
 	            // Check billing exists

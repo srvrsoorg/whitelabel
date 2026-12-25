@@ -83,7 +83,7 @@ class Transaction extends Model
     protected function paidAt(): Attribute
     {
         return Attribute::make(
-            get: fn ($value) => Carbon::parse($value)->timezone(optional($this->user)->timezone ?? config('app.timezone'))->format('Y-m-d H:i:s')
+            get: fn ($value) => $value === null ? null : Carbon::parse($value)->timezone(optional($this->user)->timezone ?? config('app.timezone'))->format('Y-m-d H:i:s')
         );
     }
 }

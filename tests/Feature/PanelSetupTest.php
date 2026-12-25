@@ -8,11 +8,14 @@ use App\Models\User;
 use Database\Seeders\CountryTableSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Factory;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Symfony\Component\Console\Output\BufferedOutput;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -97,6 +100,40 @@ class PanelSetupTest extends TestCase
         $this->assertStringNotContainsString('S3cret!pass', $output);
         Http::assertSent(fn ($request) => $request->url() === 'https://central.test/api/v1/reseller-panel/license?domain=panel.example.com'
             && $request->hasHeader('Authorization', 'Bearer '.self::KEY));
+    }
+
+    public function test_a_new_panel_starts_with_the_resellers_whitelabel(): void
+    {
+        Storage::fake('public');
+        $file = UploadedFile::fake()->image('x.png', 2, 2);
+        $png = (string) file_get_contents($file->getPathname());
+        Http::fake([
+            'central.test/api/v1/reseller-panel/license*' => Http::response(['data' => ['active' => true]]),
+            'central.test/api/v1/reseller-panel/branding' => Http::response(['data' => ['name' => 'RaviCloud', 'tag_line' => 'Fast', 'color' => '1a2b3c', 'images' => ['logo']]]),
+            'central.test/api/v1/reseller-panel/branding/images/logo' => Http::response($png),
+        ]);
+        [$exit, $output] = $this->setUpPanel();
+
+        $this->assertSame(0, $exit, $output);
+        $this->assertStringContainsString('The brand is copied.', $output);
+        $settings = SiteSetting::query()->sole();
+        $this->assertSame(['RaviCloud', '1a2b3c', 12], [$settings->app_name, $settings->color_code, (int) $settings->sa_org_id]);
+        Storage::disk('public')->assertExists("logo/{$settings->logo}");
+    }
+
+    public function test_the_setup_goes_on_without_the_brand(): void
+    {
+        foreach (['no Whitelabel' => Http::response(['data' => null]), 'an older Central' => Http::response(['message' => 'Not found.'], 404), 'no answer' => Http::response('', 502)] as $case => $answer) {
+            SiteSetting::query()->forceDelete();
+            User::query()->forceDelete();
+            Http::swap(new Factory);
+            Http::fake(['central.test/*/license*' => Http::response(['data' => ['active' => true]]), 'central.test/*/branding' => $answer]);
+            [$exit, $output] = $this->setUpPanel();
+
+            $this->assertSame(0, $exit, $case);
+            $this->assertStringContainsString('The panel is ready.', $output);
+            $this->assertSame('Hosting', SiteSetting::query()->sole()->app_name, $case);
+        }
     }
 
     public function test_the_administrator_can_log_in(): void

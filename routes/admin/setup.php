@@ -23,6 +23,7 @@ Route::middleware(['auth:sanctum', 'adminOnly'])->prefix('/admin')->group(functi
         Route::get('/get-organizations', 'getOrganization'); // Get Organizations list
         Route::get('/setup', 'setup'); // Get Setup List
         Route::patch('/site-setting', 'update'); // Update site-setting
+        Route::post('/site-setting/copy-brand', 'copyBrand'); // The Whitelabel from ServerAvatar
         Route::post('/billing-details', 'billingDetailStore'); // Store Billing-details
     });
 

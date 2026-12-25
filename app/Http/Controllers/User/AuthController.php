@@ -270,6 +270,15 @@ class AuthController extends Controller
         }
     }
 
+    /** The theme of the pages, for every device of this user. */
+    public function updateTheme(Request $request)
+    {
+        $data = $request->validate(['theme' => 'required|in:light,dark,system']);
+        auth()->user()->update($data);
+
+        return response()->json(['message' => 'The theme is saved.']);
+    }
+
     /**
      * Switch back to the original admin account from a switched session.
      *

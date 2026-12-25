@@ -7,6 +7,7 @@ use App\Http\Helper;
 use App\Models\Admin\BasicDetail;
 use App\Models\Admin\SiteSetting;
 use App\Models\User;
+use App\Services\Branding\CentralBrand;
 use App\Services\Branding\ColorPalette;
 use Database\Seeders\CountryTableSeeder;
 use Database\Seeders\WebhookEventSeeder;
@@ -14,6 +15,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
+use Throwable;
 
 /**
  * The first setup of a new panel: tables, lists, licence and administrator. May run again after a
@@ -27,7 +29,7 @@ class PanelSetup
 
     private const COLOR = '159C8C';
 
-    public function __construct(private readonly CentralLicense $license) {}
+    public function __construct(private readonly CentralLicense $license, private readonly CentralBrand $brand) {}
 
     /**
      * @param  array{email: string, password: string, license_key: string, organization_id: int}  $input
@@ -69,7 +71,25 @@ class PanelSetup
         });
 
         Artisan::call('storage:link', ['--force' => true]);
+        $this->copyBrand($say);
         $say('The panel is ready.');
+    }
+
+    /** The panel works without it: an administrator can copy it later in the site settings. */
+    private function copyBrand(callable $say): void
+    {
+        $say('Copying the brand.');
+        try {
+            $missing = $this->brand->copyTo(SiteSetting::query()->firstOrFail());
+            $say(match (true) {
+                $missing === null => 'There is no Whitelabel, so the panel starts with the default brand.',
+                $missing === [] => 'The brand is copied.',
+                default => 'The brand is copied, without: '.implode(', ', $missing).'.',
+            });
+        } catch (Throwable $e) {
+            report($e);
+            $say('The brand could not be copied. It can be done later in the site settings.');
+        }
     }
 
     /** One administrator: a second run takes the one an unfinished setup left. */

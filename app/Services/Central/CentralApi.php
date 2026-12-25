@@ -5,6 +5,7 @@ namespace App\Services\Central;
 use App\Models\Admin\BasicDetail;
 use App\Models\Admin\SiteSetting;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 
 /**
@@ -64,6 +65,38 @@ class CentralApi
         $this->request('DELETE', "servers/{$id}", array_filter(['ip' => $ip]));
     }
 
+    /**
+     * The reseller's own Whitelabel.
+     *
+     * @return array{name: ?string, tag_line: ?string, color: ?string, images: array<int, string>}|null null: there is none
+     */
+    public function branding(): ?array
+    {
+        $brand = $this->request('GET', 'branding')['data'] ?? null;
+        if (! is_array($brand)) {
+            return null;
+        }
+        $text = fn (string $key): ?string => is_string($brand[$key] ?? null) ? trim($brand[$key]) : null;
+        $color = strtolower(ltrim((string) $text('color'), '#'));
+
+        return [
+            'name' => $text('name'),
+            'tag_line' => $text('tag_line'),
+            'color' => preg_match('/\A[0-9a-f]{6}\z/', $color) ? $color : null,
+            'images' => array_values(array_filter((array) ($brand['images'] ?? []), 'is_string')),
+        ];
+    }
+
+    /** One of its images as a file; null when it can't be had now. */
+    public function brandingImage(string $image): ?string
+    {
+        try {
+            return $this->ask('GET', 'branding/images/'.rawurlencode($image))->body();
+        } catch (CentralException) {
+            return null;
+        }
+    }
+
     private function organizationId(): int
     {
         return (int) SiteSetting::query()->value('sa_org_id');
@@ -88,6 +121,18 @@ class CentralApi
      */
     private function request(string $method, string $path, array $data = []): array
     {
+        $body = $this->ask($method, $path, $data)->json();
+
+        return is_array($body) ? $body : [];
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     *
+     * @throws CentralException
+     */
+    private function ask(string $method, string $path, array $data = []): Response
+    {
         $key = BasicDetail::query()->where('key', 'license_key')->first()?->value;
 
         try {
@@ -97,10 +142,10 @@ class CentralApi
             throw CentralException::unavailable();
         }
 
-        $body = $response->json();
         if ($response->successful()) {
-            return is_array($body) ? $body : [];
+            return $response;
         }
+        $body = $response->json();
         // Only a refusal in ServerAvatar's own words counts as one; a proxy's error page says nothing.
         if ($response->clientError() && is_array($body) && is_string($body['message'] ?? null)) {
             throw CentralException::refused($response->status(), is_string($body['code'] ?? null) ? $body['code'] : null, $body['message']);

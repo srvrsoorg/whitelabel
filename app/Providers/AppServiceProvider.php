@@ -58,7 +58,8 @@ class AppServiceProvider extends ServiceProvider
         if($siteSetting) {
             // The brand's own name, in every email and page title.
             config()->set('app.title', $siteSetting->app_name);
-            view()->share('logo', $siteSetting->icon);
+            // For the emails. Most mail programs show no SVG: the name is there then.
+            view()->share('logo', collect([$siteSetting->icon, $siteSetting->logo])->first(fn (?string $url) => $url !== null && ! str_ends_with($url, '.svg')));
             view()->share('currencySymbol', $siteSetting->currency_symbol);
             config()->set("currency.default", $siteSetting->currency);
             config()->set("currency.symbol", $siteSetting->currency_symbol);
