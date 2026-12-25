@@ -68,4 +68,21 @@ class CloudSizesTest extends TestCase
 
         $this->assertSame(['ash 22', 'fsn1 108'], $cloud->plans()->whereVisible(true)->get()->map(fn ($plan) => "{$plan->region} {$plan->size_slug}")->sort()->values()->all());
     }
+
+    public function test_a_size_too_small_for_the_panel_is_neither_shown_nor_sold(): void
+    {
+        $answer = CloudProviderController::bigEnough(response()->json(['currency' => 'EUR', 'sizes' => [
+            ['name' => 'Shared', 'list' => [['slug' => 'a', 'ram_size_in_mb' => 1024], ['slug' => 'b', 'ram_size_in_mb' => 2048]]],
+            ['name' => 'Nano', 'list' => [['slug' => 'c', 'ram_size_in_mb' => 512]]],
+        ]]))->getData(true);
+        $this->assertEquals(['currency' => 'EUR', 'sizes' => [['name' => 'Shared', 'list' => [['slug' => 'b', 'ram_size_in_mb' => 2048]]]]], $answer);
+        $this->assertSame(['message' => 'x'], CloudProviderController::bigEnough(response()->json(['message' => 'x'], 500))->getData(true));
+
+        // A plan of version 7 may still be switched on.
+        $cloud = CloudProvider::forceCreate(['provider' => 'hetzner', 'access_key' => 'K', 'key' => 'k', 'visible' => true]);
+        foreach (['1024', '2048', '16384', '512.0'] as $ram) {
+            $cloud->plans()->create(['region' => 'fsn1', 'size_slug' => $ram, 'type' => 'x', 'cores' => 1, 'ram' => $ram, 'disk' => 20, 'server_price' => 5, 'price_per_month' => 9, 'visible' => true]);
+        }
+        $this->assertSame(['2048', '16384'], $cloud->plans()->onSale()->pluck('ram')->all());
+    }
 }

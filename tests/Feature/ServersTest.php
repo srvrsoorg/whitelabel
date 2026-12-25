@@ -249,6 +249,20 @@ class ServersTest extends TestCase
         Mail::assertQueued(ServerCreationFailed::class, 1);
     }
 
+    public function test_a_server_that_is_gone_in_serveravatar_does_not_wait_for_ever(): void
+    {
+        $server = $this->newServer();
+        $this->central = ['GET servers/3000' => 'down'];
+        (new ServerUpdate($server))->handle(app(ServerCreation::class));
+        $this->assertSame('installing', $server->fresh()->agent_status, 'no answer says nothing about the server');
+
+        // Every other path answers "not in your account" here, the removal too.
+        $this->central = [];
+        $this->as($this->ann)->patchJson("/api/servers/{$server->id}/update")->assertOk()->assertJsonPath('response.status', 'failed')->assertJsonPath('response.label', 'The installation failed.');
+        $this->assertSame(['failed', null], [$server->fresh()->agent_status, $server->fresh()->sa_server_id]);
+        Mail::assertQueued(ServerCreationFailed::class, 1);
+    }
+
     public function test_a_ready_server_never_fails_whatever_serveravatar_says(): void
     {
         foreach (['1', '0'] as $status) {
@@ -406,7 +420,7 @@ class ServersTest extends TestCase
         BillingDetail::create(['billing_mode' => 'prepaid', 'currency' => 'EUR', 'currency_symbol' => '€']);
         $provider = CloudProvider::create(['provider' => 'vultr', 'access_key' => 'x', 'access_secret' => 'x', 'key' => 'x', 'visible' => true]);
         $plan = new Plan;
-        $plan->forceFill(['provider_id' => $provider->id, 'region' => 'blr', 'ram' => '1', 'disk' => '1', 'size_slug' => 's', 'price_per_month' => 12, 'visible' => true])->save();
+        $plan->forceFill(['provider_id' => $provider->id, 'region' => 'blr', 'ram' => '2048', 'disk' => '1', 'size_slug' => 's', 'price_per_month' => 12, 'visible' => true])->save();
         $this->central = ['GET servers/check' => [200, ['data' => ['available' => true]]]];
         foreach (['11.689' => '€0.32', '2' => '€10.00'] as $credits => $missing) {
             $this->ann->forceFill(['credits' => $credits, 'email_verified_at' => now()])->save();

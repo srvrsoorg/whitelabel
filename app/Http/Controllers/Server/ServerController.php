@@ -171,7 +171,7 @@ class ServerController extends Controller
             }
 
             // Get the Server Plan
-            $plan = $cloudProvider->plans()->whereRegion($request->region)->where("size_slug", $request->sizeSlug)->whereVisible(true)->first();
+            $plan = $cloudProvider->plans()->whereRegion($request->region)->where("size_slug", $request->sizeSlug)->onSale()->first();
 
             // Create ssh key detail
             $serverInstance = $cloudProvider->serverInstances()->create([
@@ -274,7 +274,7 @@ class ServerController extends Controller
         }
 
         // Check if selected plan exists for the specified region and size slug
-        if (!$plan = $cloudProvider->plans()->whereRegion($request->region)->where("size_slug", $request->sizeSlug)->whereVisible(true)->first()) {
+        if (!$plan = $cloudProvider->plans()->whereRegion($request->region)->where("size_slug", $request->sizeSlug)->onSale()->first()) {
             return ['success' => false, 'message' => 'This plan is not available any more. Please choose another one.', 'status' => 404];
         }
 

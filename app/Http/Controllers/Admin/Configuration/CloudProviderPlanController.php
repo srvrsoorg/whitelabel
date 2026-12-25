@@ -98,7 +98,7 @@ class CloudProviderPlanController extends Controller
             }
 
             // Store Admin Activity
-            $onSale = $cloudProvider->plans()->whereRegion($request->region)->whereVisible(true)->count();
+            $onSale = $cloudProvider->plans()->whereRegion($request->region)->onSale()->count();
             ActivityLog::administrator('Cloud Provider Plan', 'Update', 'Plans of '.ActivityLog::cloud($cloudProvider)." in the location {$request->region} saved. On sale there now: {$onSale}.");
 
             // Success response

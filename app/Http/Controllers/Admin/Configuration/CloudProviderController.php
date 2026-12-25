@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Configuration;
 
 use App\Services\ActivityLog;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Collection;
 use Illuminate\Http\Request;
 use App\Models\Admin\Configuration\{CloudProvider, Plan};
@@ -984,15 +985,15 @@ class CloudProviderController extends Controller
             $region = request()->get('region');
 
             if ($cloudProvider->provider == CloudProviderEnums::LIGHTSAIL()) {
-                return $this->handleLightsailSizes($cloudProvider, $region);
+                return self::bigEnough($this->handleLightsailSizes($cloudProvider, $region));
             } elseif ($cloudProvider->provider == CloudProviderEnums::DIGITALOCEAN()) {
-                return $this->handleDigitalOceanSizes($cloudProvider, $region);
+                return self::bigEnough($this->handleDigitalOceanSizes($cloudProvider, $region));
             } elseif ($cloudProvider->provider == CloudProviderEnums::VULTR()) {
-                return $this->handleVultrSizes($cloudProvider, $region);
+                return self::bigEnough($this->handleVultrSizes($cloudProvider, $region));
             } elseif ($cloudProvider->provider == CloudProviderEnums::LINODE()) {
-                return $this->handleLinodeSizes($cloudProvider, $region);
+                return self::bigEnough($this->handleLinodeSizes($cloudProvider, $region));
             } elseif ($cloudProvider->provider == CloudProviderEnums::HETZNER()) {
-                return $this->handleHetznerSizes($cloudProvider, $region);
+                return self::bigEnough($this->handleHetznerSizes($cloudProvider, $region));
             } else {
                 // ❌ Not Found
                 return response()->json([
@@ -1006,6 +1007,20 @@ class CloudProviderController extends Controller
                 'message' => "Something went wrong. Please try again."
             ],500);
         }
+    }
+
+    /** Without the sizes that are too small for ServerAvatar's panel: a server of them is never ready. */
+    public static function bigEnough(JsonResponse $answer): JsonResponse
+    {
+        $data = $answer->getData(true);
+        if (! isset($data['sizes'])) {
+            return $answer;
+        }
+        $data['sizes'] = collect($data['sizes'])
+            ->map(fn (array $type) => ['list' => collect($type['list'])->where('ram_size_in_mb', '>=', Plan::MIN_RAM_MB)->values()->all()] + $type)
+            ->filter(fn (array $type) => $type['list'] !== [])->values()->all();
+
+        return $answer->setData($data);
     }
 
     /**

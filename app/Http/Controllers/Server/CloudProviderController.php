@@ -45,7 +45,7 @@ class CloudProviderController extends Controller
     {
         try {
             // Fetch regions available for the cloud provider
-            $regions = $cloudProvider->plans()->where('visible', true)->distinct('region')->pluck('region')->toArray();
+            $regions = $cloudProvider->plans()->onSale()->distinct('region')->pluck('region')->toArray();
 
             switch ($cloudProvider->provider) {
                 case CloudProviderEnums::LIGHTSAIL():
@@ -266,7 +266,7 @@ class CloudProviderController extends Controller
                 ], 500);
             }
 
-            $plans = $cloudProvider->plans()->whereRegion($region)->whereVisible(true)->get();
+            $plans = $cloudProvider->plans()->whereRegion($region)->onSale()->get();
 
             if ($cloudProvider->provider == CloudProviderEnums::LIGHTSAIL()) {
                 return $this->handleLightsailSizes($cloudProvider, $region, $plans);

@@ -49,7 +49,15 @@ class ServerCreation
             return ['label' => 'Creating Server', 'percentage' => 3];
         }
 
-        $state = $this->api->server($this->central->idOf($server));
+        try {
+            $state = $this->api->server($this->central->idOf($server));
+        } catch (CentralException $e) {
+            if (! $e->isNotFound()) {
+                throw $e;
+            }
+            // It was there and is gone: removed after its installation stopped, or by hand.
+            $state = ['status' => 'failed'];
+        }
         if (($state['status'] ?? null) === 'ready') {
             $this->ready($server, $state);
 
@@ -144,6 +152,11 @@ class ServerCreation
                 $this->api->deleteServer((int) $server->sa_server_id, $server->ip);
                 $server->forceFill(['sa_server_id' => null, 'sa_id_updated' => false])->save();
             } catch (CentralException $e) {
+                if ($e->isNotFound()) {
+                    $server->forceFill(['sa_server_id' => null, 'sa_id_updated' => false])->save();
+
+                    return;
+                }
                 // Kept: removing the server from the list tries again.
                 report($e);
             }
