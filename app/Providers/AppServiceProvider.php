@@ -7,7 +7,9 @@ use App\Models\Admin\Smtp;
 use App\Http\Helper;
 use App\Services\Branding\ButtonColor;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Mail\SendQueuedMailable;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Number;
 
 class AppServiceProvider extends ServiceProvider
@@ -75,6 +77,11 @@ class AppServiceProvider extends ServiceProvider
             $fileName = str()->uuid().'.'.$extension;
             return $fileName;
         });
+
+        // A mail server that is away for some minutes must not cost a customer the email.
+        Queue::createPayloadUsing(fn ($connection, $queue, array $payload) => ($payload['data']['command'] ?? null) instanceof SendQueuedMailable
+            ? ['maxTries' => 5, 'backoff' => '60,300,900,3600']
+            : []);
 
         Blade::directive('formatCurrency', function ($amount) {
             return "<?php echo \Illuminate\Support\Number::currency(floatval($amount), config('currency.default'), config('currency.locale')); ?>";

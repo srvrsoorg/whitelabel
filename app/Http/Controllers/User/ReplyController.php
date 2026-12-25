@@ -70,7 +70,7 @@ class ReplyController extends Controller
 
         // Validate the request data
         $request->validate([
-            'reply' => 'nullable|required_without:attachment',
+            'reply' => 'nullable|required_without:attachment|string|max:16000',
             'attachment' => 'nullable|required_without:reply|mimes:jpeg,jpg,png,webp|max:1024',
         ],[
             'attachment.max' => 'The image must not be greater than 1 MB.',

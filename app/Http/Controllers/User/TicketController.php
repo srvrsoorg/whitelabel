@@ -58,7 +58,7 @@ class TicketController extends Controller
             'title' => ['required', 'string', 'max:255', 'not_regex:/\p{Cc}/u'],
             'server_id' => ['nullable', 'integer', Rule::exists('servers', 'id')->where('user_id', auth()->id())->whereNull('deleted_at')],
             'department' => 'required|string|max:255',
-            'description' => 'required|string',
+            'description' => 'required|string|max:16000',
             'attachment' => 'nullable|mimes:jpeg,jpg,png,webp|max:1024',
         ],[
             'attachment.max' => 'The image must not be greater than 1 MB.'

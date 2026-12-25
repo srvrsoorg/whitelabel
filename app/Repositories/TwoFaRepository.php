@@ -57,9 +57,9 @@ class TwoFaRepository implements TwoFaRepositoryInterface
         $data['backup_codes'] = $user->backupCodes()->select(['backup_code', 'used'])->get()->toArray();
 
         // Backup Code date
-        $cretedAt = $user->backupCodes()->first()->created_at;
-        $data['generated_at']['date'] = date("M j, Y", strtotime($cretedAt));
-        $data['generated_at']['time'] = date("g:i A", strtotime($cretedAt));
+        $cretedAt = $user->backupCodes()->first()?->created_at;
+        $data['generated_at']['date'] = $cretedAt ? date("M j, Y", strtotime($cretedAt)) : null;
+        $data['generated_at']['time'] = $cretedAt ? date("g:i A", strtotime($cretedAt)) : null;
 
         $data['available'] = $user->backupCodes()->where('used', false)->count();
         $data['used'] = $user->backupCodes()->where('used', true)->count();
@@ -85,9 +85,9 @@ class TwoFaRepository implements TwoFaRepositoryInterface
         $data['backup_codes'] = $user->backupCodes()->select(['backup_code', 'used'])->get()->toArray();
 
         // Backup Code date
-        $cretedAt = $user->backupCodes()->first()->created_at;
-        $data['generated_at']['date'] = date("M j, Y", strtotime($cretedAt));
-        $data['generated_at']['time'] = date("g:i A", strtotime($cretedAt));
+        $cretedAt = $user->backupCodes()->first()?->created_at;
+        $data['generated_at']['date'] = $cretedAt ? date("M j, Y", strtotime($cretedAt)) : null;
+        $data['generated_at']['time'] = $cretedAt ? date("g:i A", strtotime($cretedAt)) : null;
 
         $data['available'] = $user->backupCodes()->where('used', false)->count();
         $data['used'] = $user->backupCodes()->where('used', true)->count();

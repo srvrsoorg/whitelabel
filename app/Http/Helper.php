@@ -262,7 +262,7 @@ class Helper
 	}
 
     // Tax calculation based on setting
-	public static function calculateTaxAmount($amount, string $countryCode, string $regionCode)
+	public static function calculateTaxAmount($amount, ?string $countryCode, ?string $regionCode)
 	{
 		try{
 			// Fetch all tax records

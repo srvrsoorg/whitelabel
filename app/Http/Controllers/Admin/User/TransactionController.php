@@ -102,19 +102,19 @@ class TransactionController extends Controller
         // Validate incoming request data
         $request->validate([
             'transaction_id' => 'nullable|string|max:255',
-            'service' => 'required|max:255',
+            'service' => 'required|string|max:255',
             'base_amount' => ['required', 'numeric', new AmountFormatRule],
             'discount_amount' => ['required', 'numeric', new AmountFormatRule],
             'tax_amount' => ['required', 'numeric', new AmountFormatRule],
             'final_amount' => ['required', 'numeric', new AmountFormatRule],
             'tax_details' => 'nullable',
-            'promo_code_id' => 'nullable',
+            'promo_code_id' => 'nullable|integer|exists:promo_codes,id',
             'payment_gateway' => 'required|in:Razorpay,Paypal,Stripe,Cashfree,Lemonsqueezy',
             'status' => 'required|in:0,1,2,3',
             'refund_id' => 'nullable|required_if:status,3|max:255',
             'refund_reason' => 'nullable|required_if:status,3|max:255',
             'refunded_at_human' => 'nullable|required_if:status,3|date_format:Y-m-d',
-            'payment_link' => 'nullable',
+            'payment_link' => 'nullable|string|max:2000',
             'paid_at_human' => 'nullable|date_format:Y-m-d'
         ],[
             'service.required' => "The description field is required.",
@@ -225,19 +225,19 @@ class TransactionController extends Controller
         // Validate incoming request
         $request->validate([
             'transaction_id' => 'required|string|max:255',
-            'service' => 'required|max:255',
+            'service' => 'required|string|max:255',
             'base_amount' => ['required', 'numeric', new AmountFormatRule],
             'discount_amount' => ['required', 'numeric', new AmountFormatRule],
             'tax_amount' => ['required', 'numeric', new AmountFormatRule],
             'final_amount' => ['required', 'numeric', new AmountFormatRule],
             'tax_details' => 'nullable',
-            'promo_code_id' => 'nullable',
+            'promo_code_id' => 'nullable|integer|exists:promo_codes,id',
             'payment_gateway' => 'required|in:Razorpay,Paypal,Stripe,Cashfree,Lemonsqueezy',
             'status' => 'required|in:0,1,2,3',
             'refund_id' => 'nullable|required_if:status,3|max:255',
             'refund_reason' => 'nullable|required_if:status,3|max:255',
             'refunded_at_human' => 'nullable|required_if:status,3|date_format:Y-m-d',
-            'payment_link' => 'nullable',
+            'payment_link' => 'nullable|string|max:2000',
             'paid_at_human' => 'nullable|date_format:Y-m-d',
         ],[
             'service.required' => 'The description field is required.',

@@ -16,7 +16,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::post('servers/{server}/upgrade', [UpgradeController::class, 'store']);
 
     // Map the 'servers' resource to the 'ServerController' class
-    Route::resource('servers', ServerController::class);
+    Route::resource('servers', ServerController::class)->only(['index', 'store', 'show', 'destroy']);
     
     // Define a route for the index function of PanelController
     Route::get('servers/{server}/panel', [PanelController::class, 'index']);

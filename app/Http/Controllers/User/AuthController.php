@@ -51,11 +51,11 @@ class AuthController extends Controller
         // Validate the request
         $validatedData = $request->validate([
             'name' => ['required', 'string', new NameRule, 'min:3', 'max:255'],
-            'country_name' => 'required|string',
-            'country_code' => 'required|string',
-            'region_name' => 'required|string',
-            'region_code' => 'required|string',
-            'timezone' => 'required|string',
+            'country_name' => 'required|string|max:255',
+            'country_code' => 'required|string|max:255',
+            'region_name' => 'required|string|max:255',
+            'region_code' => 'required|string|max:255',
+            'timezone' => 'required|string|timezone:all_with_bc',
         ]);
 
         try {

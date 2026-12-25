@@ -242,10 +242,10 @@ class SiteSettingController extends Controller
             'address' => 'required|string',
             'city' => ['required', 'string', new NameRule, 'max:255'],
             'postal_code' => 'required|regex:/^[A-Z0-9\s\-]+$/i|min:3|max:15',
-            'country' => 'required|string',
-            'country_code' => 'required|string',
-            'region' => 'required|string',
-            'region_code' => 'required|string',
+            'country' => 'required|string|max:255',
+            'country_code' => 'required|string|max:255',
+            'region' => 'required|string|max:255',
+            'region_code' => 'required|string|max:255',
             'billing_mode' => 'required|in:prepaid,postpaid',
             'new_registration_free_credits' => 'required|numeric|max:2000',
             'minimum_recharge_amount' => 'required|numeric|max:2000',
@@ -255,6 +255,7 @@ class SiteSettingController extends Controller
             'currency_symbol' => 'required|string|max:255',
             'currency_locale' => 'nullable|string|max:20',
             'tax_numbers' => [
+                "bail",
                 "nullable",
                 "array",
                 function ($attribute, $value, $fail) {

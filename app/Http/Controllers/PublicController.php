@@ -39,10 +39,10 @@ class PublicController extends Controller
         $request->validate([
             'name' => ['required', 'string', new NameRule, 'min:3', 'max:255'],
             'email' => 'required|email|max:255|unique:users,email,NULL,id,deleted_at,NULL',
-            'country_name' => 'required|string',
-            'country_code' => 'required|string',
-            'region_name' => 'required|string',
-            'region_code' => 'required|string',
+            'country_name' => 'required|string|max:255',
+            'country_code' => 'required|string|max:255',
+            'region_name' => 'required|string|max:255',
+            'region_code' => 'required|string|max:255',
             'password' => 'required|min:8|max:32|regex:/^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&._+\-])[A-Za-z\d@$!%*?&._+\-]{8,32}$/'
         ],[
             'password.regex' => 'The password must contain at least one uppercase letter, one digit, and one special character (@$!%*?&_+-.).'

@@ -23,8 +23,8 @@ class PaymentController extends Controller
         // Validate incoming request data
         $request->validate([
             'provider' => 'required|in:Stripe,Paypal,Razorpay,Cashfree,Lemonsqueezy',
-            'client_id' => 'required|max:2000',
-            'client_secret' => 'required|max:255',
+            'client_id' => 'required|string|max:2000',
+            'client_secret' => 'required|string|max:255',
             'mode' => [
                 'nullable',
                 'required_if:provider,Paypal',
@@ -35,7 +35,7 @@ class PaymentController extends Controller
                     ['in:sandbox,live']
                 ),
             ],
-            'variant_id' => 'nullable|required_if:provider,Lemonsqueezy|max:255',
+            'variant_id' => 'nullable|required_if:provider,Lemonsqueezy|string|max:255',
         ],[
             'mode.required_if' => "The mode field is required.",
             'variant_id.required_if' => "The variant ID field is required.",

@@ -16,7 +16,7 @@ use App\Http\Controllers\Admin\Configuration\{CloudProviderController, CloudProv
 */
 
 Route::middleware(['auth:sanctum', 'adminOnly'])->prefix('admin')->group(function () {
-    Route::resource('cloud-providers',CloudProviderController::class);
+    Route::resource('cloud-providers',CloudProviderController::class)->except(['create', 'edit']);
 
     Route::controller(CloudProviderController::class)->prefix('cloud-providers')->group( function () {
         Route::get('/generate-key/{server-key-name}', 'generateKey');

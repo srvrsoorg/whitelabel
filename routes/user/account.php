@@ -20,8 +20,6 @@ Route::controller(TwoFaController::class)->group(function () {
 
 Route::middleware(['auth:sanctum'])->controller(ActivityController::class)->group(function () {
     Route::get('/activities', 'userIndex');
-    Route::get('/servers/{server}/activities', 'serverIndex');
-    Route::get('/servers/{server}/applications/{application}/activities', 'applicationIndex');
 });
 
 Route::middleware(['auth:sanctum'])->controller(LoginHistoryController::class)->group(function () {

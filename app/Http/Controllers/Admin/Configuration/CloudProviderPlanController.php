@@ -6,6 +6,7 @@ use App\Services\ActivityLog;
 use App\Services\LogLine;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use App\Models\Admin\Configuration\{CloudProvider, Plan};
 
 class CloudProviderPlanController extends Controller
@@ -58,10 +59,26 @@ class CloudProviderPlanController extends Controller
     {
         // Validate the incoming request data
         $request->validate([
-            "region" => "required|string",
-            "region_code" => "nullable|string",
+            "region" => "required|string|max:255",
+            "region_code" => "nullable|string|max:255",
             "plans" => "required|array",
+            "plans.*" => "array",
+            "plans.*.slug" => ["nullable", fn ($attribute, $value, $fail) => is_scalar($value) || $fail('The plans could not be read. Please load the page again.')],
         ]);
+
+        // A plan on sale without its price would be free, with a price below 0 it would even add credits.
+        foreach (array_filter($request->plans, fn ($plan) => ! empty($plan['is_visible'])) as $plan) {
+            foreach (['amount', 'price'] as $price) {
+                if (! is_numeric($plan[$price] ?? null) || $plan[$price] < 0 || $plan[$price] > 999999) {
+                    throw ValidationException::withMessages(['plans' => 'Please enter a price for every plan that is on sale.']);
+                }
+            }
+            foreach (['cpu_core', 'ram_size_in_mb', 'disk_size_in_gb'] as $size) {
+                if (! is_numeric($plan[$size] ?? null) || $plan[$size] <= 0) {
+                    throw ValidationException::withMessages(['plans' => 'The plans could not be read. Please load the page again.']);
+                }
+            }
+        }
 
         try {
             // Loop through each plan provided in the request
@@ -76,14 +93,14 @@ class CloudProviderPlanController extends Controller
                         ],[
                             'region_code' => $request->region_code,
                             'name' => isset($plan['plan_name'])?$plan['plan_name']:null,
-                            'type' => $plan['name'],
+                            'type' => $plan['name'] ?? 'standard',
                             'cores' => $plan['cpu_core'],
                             'ram' => $plan['ram_size_in_mb'],
                             'disk' => $plan['disk_size_in_gb'],
                             'bandwidth' => isset($plan['bandwidth'])?$plan['bandwidth']:20,
                             'server_price' => $plan['price'],
                             'price_per_month' => $plan['amount'],
-                            'visible' => $plan['is_visible'],
+                            'visible' => true,
                         ]);
                     } else if($serverPlan = $cloudProvider->plans()->whereRegion($request->region)->where('size_slug', $plan['slug'])->first()) {
                         // If the plan is not visible, update its visibility status to false
