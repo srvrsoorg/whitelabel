@@ -158,7 +158,8 @@
           <dt class="text-sm text-gray-500">{{ item.label }}</dt>
           <dd class="mt-1 flex h-6 items-center gap-2 text-tiny font-medium text-[#31363f]">
             <img v-if="item.logo" :src="item.logo" alt="" class="h-5 w-auto flex-shrink-0" />
-            <span class="truncate" v-tooltip="item.value">{{ item.value }}</span>
+            <span v-if="item.loading" class="h-4 w-20 animate-pulse rounded bg-gray-200"></span>
+            <span v-else class="truncate" v-tooltip="item.value">{{ item.value }}</span>
           </dd>
         </div>
       </dl>
@@ -256,7 +257,8 @@ export default {
       loading: false,
       server: null,
       page: null,
-      city: "",
+      // null: still loading. Empty: not known, the code is shown.
+      city: null,
       dialog: null,
       opening: false,
       reconnecting: false,
@@ -378,7 +380,7 @@ export default {
           value: this.provider?.title || this.server.provider_name || "-",
           logo: this.provider?.logo,
         },
-        { label: "Location", value: this.location },
+        { label: "Location", value: this.location, loading: this.city === null },
         {
           label: "Operating System",
           value: this.server.version ? `Ubuntu ${this.server.version}` : "-",
@@ -388,9 +390,8 @@ export default {
       ];
     },
   },
-  async mounted() {
-    await this.fetchServer();
-    if (this.server) this.fetchCity();
+  mounted() {
+    this.fetchServer();
   },
   beforeUnmount() {
     this.isGone = true;
@@ -411,6 +412,7 @@ export default {
         const { data } = await this.$axios.get(`/servers/${this.$route.params.server}`);
         this.server = data.server;
         this.page = data.page;
+        if (this.city === null) this.fetchCity();
       } catch ({ response }) {
         if (response?.status === 404) {
           this.$toast.error("This server does not exist any more.");
@@ -430,15 +432,20 @@ export default {
     },
     async fetchCity() {
       const { code } = this.page.location;
-      if (!code || !this.server.cloud_provider_id) return;
+      if (!code || !this.server.cloud_provider_id) {
+        this.city = "";
+        return;
+      }
+      let city = "";
       try {
         const { data } = await this.$axios.get(
           `/cloud-providers/${this.server.cloud_provider_id}/regions`
         );
-        this.city = Object.values(data).find(({ value }) => value === code)?.name || "";
+        city = Object.values(data).find(({ value }) => value === code)?.name || "";
       } catch {
         // The code of the location is shown instead.
       }
+      this.city = city;
     },
     async openPanel() {
       this.opening = true;

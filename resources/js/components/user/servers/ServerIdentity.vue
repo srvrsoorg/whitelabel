@@ -21,7 +21,7 @@
     <span v-else class="min-w-7">{{ server.provider_name }}</span>
     <div class="min-w-0">
       <router-link
-        :to="{ name: detailsRoute, params: { server: server.id } }"
+        :to="{ name: 'customerServer', params: { server: server.id } }"
         :class="[
           'block max-w-full truncate text-[14px] font-medium hover:underline',
           isLightColor ? 'text-custom-700' : 'text-custom-500',
@@ -61,11 +61,6 @@ export default {
   computed: {
     provider() {
       return CloudLogos[this.server.provider_name];
-    },
-    detailsRoute() {
-      return ["0", "1"].includes(this.server.agent_status)
-        ? "customerServer"
-        : "InstallationStatus";
     },
     status() {
       switch (this.server.agent_status) {
