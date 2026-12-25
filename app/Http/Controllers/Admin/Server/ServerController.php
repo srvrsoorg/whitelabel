@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Server;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Server\Server;
+use App\Models\Server\ServerUpgrade;
 use App\Interfaces\Server\ServerRepositoryInterface;
 use App\Http\Utilities\Client;
 use App\Enums\RemovalReason;
@@ -100,6 +101,11 @@ class ServerController extends Controller
      * @return \Illuminate\Http\JsonResponse
      */
     public function destroy(Server $server){
+        // The machine is in the middle of it.
+        if (ServerUpgrade::isRunningFor($server)) {
+            return response()->json(['message' => 'This server is being upgraded now. Please delete it when the upgrade is over.'], 409);
+        }
+
         try {
             // Store the server's IP address
             $ip = $server->ip;

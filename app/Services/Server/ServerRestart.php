@@ -3,6 +3,7 @@
 namespace App\Services\Server;
 
 use App\Models\Server\Server;
+use App\Models\Server\ServerUpgrade;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
@@ -41,6 +42,9 @@ class ServerRestart
         }
         if ($server->serverInstance === null) {
             return 'This server cannot be restarted here. Please open a support ticket.';
+        }
+        if (ServerUpgrade::isRunningFor($server)) {
+            return 'This server is being upgraded now.';
         }
         // One at a time, also with two clicks in the same moment.
         if (! Cache::add($this->key($server), true, self::SECONDS)) {

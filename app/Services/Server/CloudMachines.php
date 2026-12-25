@@ -5,19 +5,16 @@ namespace App\Services\Server;
 use App\Enums\CloudProvider;
 use App\Http\Utilities\Client;
 use App\Models\Server\ServerInstance;
+use App\Services\Cloud\CloudApi;
+use App\Services\Cloud\CloudRefused;
+use App\Services\Cloud\CloudSilent;
 use Aws\Exception\AwsException;
-use Illuminate\Support\Facades\Http;
 use Throwable;
 
 /** The machines in the reseller's own cloud accounts. */
 class CloudMachines
 {
-    private const ENDPOINTS = [
-        'digitalocean' => 'https://api.digitalocean.com/v2/droplets/',
-        'hetzner' => 'https://api.hetzner.cloud/v1/servers/',
-        'linode' => 'https://api.linode.com/v4/linode/instances/',
-        'vultr' => 'https://api.vultr.com/v2/instances/',
-    ];
+    public function __construct(private readonly CloudApi $api) {}
 
     /** Deletes a machine. @return string|null why it may still be running; null: it is gone */
     public function delete(ServerInstance $machine): ?string
@@ -41,46 +38,22 @@ class CloudMachines
     /** @param  array<string, string>  $data */
     private function ask(ServerInstance $machine, string $method, string $path, array $data, string $atLightsail, bool $goneIsFine = false): ?string
     {
-        $account = $machine->cloudProvider;
-        if ($account === null) {
-            return 'This cloud account is no longer in your panel.';
-        }
-
         try {
-            return $account->provider === CloudProvider::LIGHTSAIL()
-                ? $this->askLightsail($machine, $atLightsail, $goneIsFine)
-                : $this->askByNumber($machine, $method, $path, $data, $goneIsFine);
+            if ($machine->cloudProvider?->provider === CloudProvider::LIGHTSAIL()) {
+                return $this->askLightsail($machine, $atLightsail, $goneIsFine);
+            }
+            $this->api->machine($machine, $method, $path, $data);
+
+            return null;
+        } catch (CloudRefused $e) {
+            return $goneIsFine && $e->getCode() === 404 ? null : $e->getMessage();
+        } catch (CloudSilent $e) {
+            return $e->getMessage();
         } catch (Throwable $e) {
             report($e);
 
             return 'There was no answer.';
         }
-    }
-
-    /** @param  array<string, string>  $data */
-    private function askByNumber(ServerInstance $machine, string $method, string $path, array $data, bool $goneIsFine): ?string
-    {
-        $provider = $machine->cloudProvider->provider;
-        $number = (string) $machine->instance_id;
-        // Without its number the address would be the one of all machines.
-        if (! isset(self::ENDPOINTS[$provider]) || ! preg_match('/\A[A-Za-z0-9-]{1,64}\z/', $number)) {
-            return 'The number of the machine is not known.';
-        }
-
-        $answer = Http::withToken($machine->cloudProvider->access_key)->acceptJson()->connectTimeout(10)->timeout(60)
-            ->send($method, self::ENDPOINTS[$provider].$number.$path, $data === [] ? [] : ['json' => $data]);
-        if ($answer->successful() || ($goneIsFine && $answer->status() === 404)) {
-            return null;
-        }
-
-        // Linode; Hetzner; Vultr; DigitalOcean.
-        foreach (['errors.0.reason', 'error.message', 'error', 'message'] as $place) {
-            if (is_string($answer->json($place)) && $answer->json($place) !== '') {
-                return $answer->json($place)." ({$answer->status()})";
-            }
-        }
-
-        return "Error {$answer->status()}";
     }
 
     private function askLightsail(ServerInstance $machine, string $what, bool $goneIsFine): ?string

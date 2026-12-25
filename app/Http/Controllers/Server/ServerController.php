@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\Admin\Configuration\CloudProvider;
 use App\Models\Admin\BillingDetail;
 use App\Models\Server\Server;
+use App\Models\Server\ServerUpgrade;
 use App\Enums\CloudProvider as CloudProviderEnum;
 use App\Enums\RemovalReason;
 use App\Jobs\Server\InstanceDetail;
@@ -757,6 +758,11 @@ class ServerController extends Controller
      */
     public function destroy(Server $server)
     {
+        // The machine is in the middle of it.
+        if (ServerUpgrade::isRunningFor($server)) {
+            return response()->json(['message' => 'This server is being upgraded now. Please delete it when the upgrade is over.'], 409);
+        }
+
         try {
             // Retrieve the authenticated user
             $user = auth()->user();

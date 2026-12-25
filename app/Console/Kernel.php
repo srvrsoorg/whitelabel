@@ -24,6 +24,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('billing:execute-hourly-subscriptions')->everyMinute();
         $schedule->command('execute-credit-reminder')->daily();
 
+        $schedule->command('servers:continue-upgrades')->everyMinute();
+
         // User Wallet Reminder
         $schedule->command('execute:wallet-reminder')->daily();
         $schedule->command('execute:auto-recharge')->hourly();

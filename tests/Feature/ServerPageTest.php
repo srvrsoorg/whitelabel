@@ -93,7 +93,8 @@ class ServerPageTest extends TestCase
             'plan' => ['cores' => 2, 'ram_mb' => 4096, 'disk_gb' => 80],
             'cost' => ['monthly' => 12.5, 'until_now' => 9.25, 'hours' => 505, 'since' => '2026-05-30T10:00:00+00:00'],
             'restarting' => false,
-            'can' => ['open' => true, 'restart' => true],
+            'can' => ['open' => true, 'restart' => true, 'upgrade' => true, 'delete' => true],
+            'upgrade' => null,
         ], $response->json('page'));
         $this->assertStringNotContainsString('secret-key', $response->getContent());
         $this->assertStringNotContainsString('7.77', $response->getContent());
@@ -104,17 +105,17 @@ class ServerPageTest extends TestCase
         $page = fn (Server $server) => $this->getJson("/api/servers/{$server->id}")->assertOk()->json('page');
 
         foreach (['1' => ['online', true], '0' => ['offline', true], 'installing' => ['installing', false], 'failed' => ['failed', false]] as $agent => [$status, $can]) {
-            $this->assertEquals([$status, ['open' => $can, 'restart' => $can]], [($p = $page($this->server(['agent_status' => (string) $agent])))['status'], $p['can']]);
+            $this->assertEquals([$status, ['open' => $can, 'restart' => $can]], [($p = $page($this->server(['agent_status' => (string) $agent])))['status'], array_slice($p['can'], 0, 2)]);
             $this->assertSame([null, 0, null], [$p['cost']['monthly'], $p['cost']['hours'], $p['cost']['since']]);
         }
 
         $old = $this->server(['server_instance_id' => null, 'plan_id' => null]);
-        $this->assertEquals([null, ['open' => true, 'restart' => false]], [($p = $page($old))['plan'], $p['can']]);
+        $this->assertEquals([null, ['open' => true, 'restart' => false]], [($p = $page($old))['plan'], array_slice($p['can'], 0, 2)]);
 
         $this->unpaid($late = $this->server(), '2026-06-16');
-        $this->assertEquals(['unpaid', ['open' => false, 'restart' => false]], [($p = $page($late))['status'], $p['can']]);
+        $this->assertEquals(['unpaid', ['open' => false, 'restart' => false]], [($p = $page($late))['status'], array_slice($p['can'], 0, 2)]);
         $this->unpaid($reminded = $this->server(), '2026-06-21');
-        $this->assertEquals(['online', ['open' => true, 'restart' => true]], [($p = $page($reminded))['status'], $p['can']]);
+        $this->assertEquals(['online', ['open' => true, 'restart' => true]], [($p = $page($reminded))['status'], array_slice($p['can'], 0, 2)]);
     }
 
     /** @return array<string, array{string, string, array<string, string>}> */

@@ -28,8 +28,13 @@ class MachineStillRunning extends Mailable
     public function __construct(protected User $admin, protected ?User $customer, Server $server, ServerInstance $machine, protected RemovalReason $reason, protected string $error)
     {
         $provider = (string) ($machine->cloudProvider?->provider ?? $server->provider_name);
-        $this->cloud = self::NAMES[$provider] ?? (Str::ucfirst($provider) ?: 'the cloud company');
+        $this->cloud = self::cloudName($provider);
         $this->machine = ['server' => $server->name, 'ip' => $server->ip, 'name' => $machine->name, 'number' => $machine->instance_id, 'region' => $machine->region];
+    }
+
+    public static function cloudName(string $provider): string
+    {
+        return self::NAMES[$provider] ?? (Str::ucfirst($provider) ?: 'the cloud company');
     }
 
     public function envelope(): Envelope

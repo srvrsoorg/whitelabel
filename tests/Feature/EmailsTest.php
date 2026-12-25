@@ -6,6 +6,7 @@ use App\Enums\RemovalReason;
 use App\Jobs\Subscription\CreditReminder as ReminderJob;
 use App\Mail\Admin\Server\MachineStillRunning;
 use App\Mail\Admin\Server\ServerNotDeleted;
+use App\Mail\Admin\Server\ServerUpgradeFailed;
 use App\Mail\Admin\Ticket\CustomerReplied;
 use App\Mail\Admin\Ticket\NotifyTicketCreated;
 use App\Mail\Server\ServerCreated;
@@ -26,6 +27,7 @@ use App\Mail\User\TwoFactorAuthentication;
 use App\Models\Admin\BillingDetail;
 use App\Models\Server\Server;
 use App\Models\Server\ServerInstance;
+use App\Models\Server\ServerUpgrade;
 use App\Models\Server\Subscription;
 use App\Models\User;
 use App\Services\Branding\ButtonColor;
@@ -106,11 +108,17 @@ class EmailsTest extends TestCase
             'deleted' => [new ServerDeletionMail($this->user, [['name' => 'my-shop', 'ip' => '192.0.2.10']]), 'Your server was deleted', ['my-shop', '-$3.20', 'Your account is still there']],
             'machine still running' => [new MachineStillRunning($admin, $this->user, $this->server, new ServerInstance(['name' => 'my-shop-x1', 'instance_id' => '4711', 'region' => 'blr']), RemovalReason::UNPAID, 'Rate limit reached.'), 'Your customer\'s server "my-shop" may still be running at Vultr', ['This is about a server of your customer', 'has not paid', 'Rate limit reached.', 'ann@example.com', '-$3.20', '192.0.2.10', '4711', 'Check the balance', url("/admin/users/{$this->user->id}")]],
             'unpaid server not deleted' => [new ServerNotDeleted($admin, $this->user, $this->server, 'No answer.'), 'Your customer\'s unpaid server "my-shop" could not be deleted', ['Your customer', 'No answer.', '192.0.2.10', '-$3.20', 'on two days', url("/admin/server/{$this->server->id}/details")]],
+            'upgrade failed' => [new ServerUpgradeFailed($admin, $this->failedUpgrade(), true), 'The upgrade of your customer\'s server "my-shop" failed', ['Your customer', 'ann@example.com', 'Limit reached.', '192.0.2.10', '$10.00 per month', url("/admin/server/{$this->server->id}/details")]],
             'test' => [new SendTestMail($this->user), 'Test email from Demo Hosting', ['your email settings work']],
             'ticket answered' => [new TicketAnswered($question), "New answer to your ticket #{$ticket->id}", ['My domain', url("/tickets/{$ticket->id}")]],
             'ticket new' => [new NotifyTicketCreated($admin, $ticket), "New ticket #{$ticket->id}: My domain", ['Ann', 'how do I add it?', url("/admin/tickets/{$ticket->id}")]],
             'ticket reply' => [new CustomerReplied($admin, $question), "New reply on ticket #{$ticket->id}", ['Ann', 'how do I add it?']],
         ];
+    }
+
+    private function failedUpgrade(): ServerUpgrade
+    {
+        return ServerUpgrade::create(['server_id' => $this->server->id, 'to_plan_id' => 1, 'old_price' => 10, 'new_price' => 20, 'status' => ServerUpgrade::FAILED, 'error' => 'Limit reached.']);
     }
 
     public function test_every_email(): void
