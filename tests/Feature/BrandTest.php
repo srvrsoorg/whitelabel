@@ -208,7 +208,7 @@ class BrandTest extends TestCase
     {
         $ann = User::factory()->create(['role' => 'customer']);
         Sanctum::actingAs($ann->fresh());
-        $this->assertSame('system', $this->getJson('/api/user/me')->json('user.theme') ?? $ann->fresh()->theme);
+        $this->assertSame('light', $this->getJson('/api/user/me')->json('user.theme') ?? $ann->fresh()->theme);
         $this->patchJson('/api/user/theme', ['theme' => 'dark'])->assertOk();
         $this->assertSame('dark', $ann->fresh()->theme);
         $this->patchJson('/api/user/theme', ['theme' => 'pink'])->assertStatus(422);
