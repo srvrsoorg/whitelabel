@@ -137,7 +137,7 @@
               type="file"
               ref="fileInput"
               accept=".jpeg,.jpg,.png,.webp"
-              id="attachment"
+              id="attachment" aria-label="Attachment"
               class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
             />
             <button
@@ -176,6 +176,7 @@
             rows="1"
             @keydown="checkCtrlEnter"
             placeholder="Type your message..."
+            aria-label="Message"
             class="auto-resize !h-auto w-full rounded-md bg-transparent py-2 text-sm placeholder:text-muted-fg focus:ring-0"
             style="border: none; outline: none"
           ></textarea>

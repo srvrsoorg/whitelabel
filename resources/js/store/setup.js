@@ -8,11 +8,13 @@ export const useSetupStore = defineStore({
         smtpComplete: false
     }),
     actions: {
+        // False when there was no answer, so nobody is sent to "not ready yet" by mistake.
         async getSetupStatus(){
-            await axios.get('/installation-steps').then(({data}) => {
+            return axios.get('/installation-steps').then(({data}) => {
                 this.setupComplete = data.site_setting
                 this.smtpComplete = data.smtp
-            }).catch(() => {})
+                return true
+            }).catch(() => false)
         },
     },
     persist: {

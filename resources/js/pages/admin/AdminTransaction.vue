@@ -58,11 +58,11 @@
                 </div>
               </router-link>
 
-              <div class="whitespace-nowrap text-muted-fg truncate items-center max-w-[150px]">
+              <div class="whitespace-nowrap text-muted-fg truncate items-center max-w-[150px] min-[1400px]:max-w-[240px]">
                 <div class="flex items-center">
                   <span
                     v-tooltip="admin_transaction.user.email"
-                    class="ma-w-[130px] truncate"
+                    class="truncate"
                   >
                     {{
                       admin_transaction.user.email
@@ -627,7 +627,7 @@ export default {
       this.transaction = {
         transaction_id: transaction.transaction_id,
         service: transaction.service,
-        amount: 0,
+        amount: Number(transaction.base_amount) + Number(transaction.discount_amount),
         base_amount: transaction.base_amount,
         coupon_code: "",
         refund_id: transaction.refund_id,

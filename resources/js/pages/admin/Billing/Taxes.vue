@@ -1,7 +1,7 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
   <h1 class="text-2xl font-semibold tracking-tight">Taxes</h1>
-  <div class="panel mt-5 sm:py-4">
+  <div class="panel mt-5 pb-4">
     <div class="panel-head">
       <span class="icon-tile"><Icon name="contract" :size="18" /></span>
       <h2 class="text-[15px] font-semibold tracking-tight">Default Tax Settings</h2>
@@ -70,7 +70,7 @@
     v-for="(country, country_index) in tax.country"
     :key="country_index"
   >
-    <div class="panel mt-5 sm:pt-5">
+    <div class="panel mt-5">
       <div class="panel-head">
       <span class="icon-tile"><Icon name="contract" :size="18" /></span>
       <h2 class="text-[15px] font-semibold tracking-tight">Country Specific Settings - {{ country.country }}</h2>

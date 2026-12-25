@@ -84,7 +84,7 @@
         <td class="whitespace-nowrap text-center py-3 px-4 text-sm">
           <div class="flex items-center gap-2">
             <router-link
-              :to="{ name: 'adminTicketShow', params: { id: ticket.id } }"
+              aria-label="View" :to="{ name: 'adminTicketShow', params: { id: ticket.id } }"
               v-tooltip="'View'" class="btn-row w-8">
               <span
                 class="inline-flex"

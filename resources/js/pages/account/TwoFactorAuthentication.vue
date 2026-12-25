@@ -345,7 +345,7 @@ export default {
             this.getGoogle2FaQrCode();
           }
         })
-        .catch(({ response: data }) => {
+        .catch(({ response: { data } }) => {
           this.$toast.error(data.message);
         });
     },
@@ -355,7 +355,7 @@ export default {
         .then(({ data }) => {
           this.setBackupData(data);
         })
-        .catch(({ response: data }) => {
+        .catch(({ response: { data } }) => {
           this.$toast.error(data.message);
         });
     },
@@ -372,7 +372,7 @@ export default {
         .then(({ data }) => {
           this.authenticatorApp.qrCode = data.google2fa_url;
         })
-        .catch(({ response: data }) => {
+        .catch(({ response: { data } }) => {
           this.$toast.error(data.message);
         });
     },
@@ -409,7 +409,7 @@ export default {
           this.setBackupData(data.data);
           this.$toast.success(data.message);
         })
-        .catch(({ response: data }) => {
+        .catch(({ response: { data } }) => {
           this.$toast.error(data.message);
         })
         .finally(() => {
@@ -510,9 +510,3 @@ export default {
   },
 };
 </script>
-<style>
-.otp-input.is-complete {
-  background-color: #f8f9fa !important;
-  border-color: #e4e4e4 !important;
-}
-</style>

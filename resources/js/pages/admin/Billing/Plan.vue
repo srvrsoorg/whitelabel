@@ -444,7 +444,7 @@ export default {
           this.cloudPlatForms.data = data.cloudProvider;
         })
         .catch(({ response }) => {
-          this.$toast.error(response.cloud_provider.data.message);
+          this.$toast.error(response.data.message);
         })
         .finally(() => {
           this.refreshing = false;
@@ -507,7 +507,7 @@ export default {
           this.$toast.success(data.message);
         })
         .catch(({ response }) => {
-          this.$toast.errro(response.data.message);
+          this.$toast.error(response.data.message);
         });
     },
   },

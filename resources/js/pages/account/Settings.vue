@@ -1,5 +1,6 @@
 <template>
     <Breadcrumb :breadcrumb="breadcrumb" />
+    <h1 class="text-2xl font-semibold tracking-tight">Settings</h1>
     <div class="panel mt-5 md:w-4/5 xl:w-3/5">
         <div class="panel-head">
       <span class="icon-tile"><Icon name="settings" :size="18" /></span>

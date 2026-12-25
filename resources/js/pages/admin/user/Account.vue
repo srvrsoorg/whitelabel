@@ -1,5 +1,5 @@
 <template>
-  <div class="panel mt-5 xl:pt-4">
+  <div class="panel mt-5">
     <div class="panel-head">
       <span class="icon-tile"><Icon name="account_circle" :size="18" /></span>
       <h2 class="text-[15px] font-semibold tracking-tight">Update Profile</h2>
@@ -9,7 +9,7 @@
       <div>
         <div class="space-y-1.5">
           <div>
-            <label
+            <label for="name"
               class="font-medium text-nowrap text-sm required"
               >Full Name</label
             >
@@ -36,7 +36,7 @@
       <div>
         <div class="space-y-1.5">
           <div>
-            <label
+            <label for="email"
               class="font-medium text-sm required"
               >Email</label
             >
@@ -312,12 +312,13 @@
               </span>
             </div>
             <div class="row-span-2">
-              <span class="block text-sm text-muted-fg"> Verified </span>
+              <span class="block text-sm text-muted-fg">{{ userInfo.isVerified ? "Verified" : "Not verified" }}</span>
             </div>
             <div class="row-span-3 xs:items-center flex">
               <input
                 type="checkbox"
                 name="verified"
+                aria-label="Email Verification"
                 v-model="userInfo.isVerified"
                 class="h-5 w-5 items-end rounded border-line cursor-pointer text-brand-text"
               />
@@ -333,6 +334,7 @@
           <input
             type="checkbox"
             name="admin_access"
+            aria-label="Admin Access Control"
             v-model="userInfo.is_admin"
             :disabled="user.id == $route.params.user"
             class="h-5 w-5 items-end rounded border-line focus:ring-brand cursor-pointer text-brand-text"
@@ -347,7 +349,7 @@
       </div>
     </div>
 
-    <div class="flex flex-row-reverse p-5 xl:px-10">
+    <div class="flex flex-row-reverse p-5">
       <div class="text-end rounded-md">
         <Button :disabled="processing" @click="updateProfile">
           <Icon v-if="processing" name="spinner" class="animate-spin" />
@@ -493,7 +495,7 @@ export default {
               data.user && data.user.email_verified_at !== null ? true : false,
           };
         })
-        .catch(({ response: data }) => {
+        .catch(({ response: { data } }) => {
           this.$toast.error(data.message);
         })
     },

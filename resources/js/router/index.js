@@ -42,8 +42,10 @@ router.beforeEach(async (to, from, next) => {
     const hasSetupProperty = to.meta.hasOwnProperty("setupReqiures");
 
     if (hasSetupProperty) {
-        await useSetupStore().getSetupStatus();
-        const setupComplete = useSetupStore().setupComplete;
+        const answered = await useSetupStore().getSetupStatus();
+        const setupComplete = answered
+            ? useSetupStore().setupComplete
+            : to.meta.setupReqiures;
 
         if (to.meta.setupReqiures && !setupComplete) {
             next({ name: "setupPending" });

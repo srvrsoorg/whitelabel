@@ -232,12 +232,16 @@ input[type="number"] {
 .multiselect__tag-icon::after { color: var(--brand-foreground) !important; }
 .multiselect__spinner { background: var(--card) !important; }
 
-.otp-input-container{
-    gap: 20px;
-    flex-wrap: wrap;
+.otp-input-container {
+    gap: 8px;
+    max-width: 320px;
+}
+.otp-input-container > div {
+    flex: 1 1 0;
+    min-width: 0;
 }
 .otp-input {
-    width: 45px;
+    width: 100%;
     height: 45px;
     padding: 5px;
     font-size: 20px;
@@ -254,6 +258,10 @@ input[type="number"] {
 .otp-input::-webkit-inner-spin-button, .otp-input::-webkit-outer-spin-button {
     -webkit-appearance: none;
     margin: 0;
+}
+
+[type="checkbox"]:not(:checked) {
+    background-color: var(--card);
 }
 
 .success-bar {

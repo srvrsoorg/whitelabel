@@ -1,7 +1,7 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
   <h1 class="text-2xl font-semibold tracking-tight">Settings</h1>
-  <div class="panel mt-5 sm:py-4">
+  <div class="panel mt-5">
     <div class="panel-head">
       <span class="icon-tile"><Icon name="lab_profile" :size="18" /></span>
       <h2 class="text-[15px] font-semibold tracking-tight">Billing Details</h2>
@@ -10,8 +10,8 @@
       <div>
         <div class="space-y-1.5">
           <div>
-            <label
-              class="font-medium text-sm required"
+            <label for="name"
+              class="block font-medium text-sm required"
               >Name</label
             >
           </div>
@@ -71,7 +71,7 @@
       <div>
         <div class="space-y-1.5">
           <div>
-            <label
+            <label for="email"
               class="font-medium text-sm whitespace-nowrap required"
               >Email Address</label
             >
@@ -139,8 +139,8 @@
     <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
       <div class="space-y-1.5">
         <div>
-          <label
-            class="font-medium text-sm required"
+          <label for="address"
+            class="block font-medium text-sm required"
             >Address</label
           >
         </div>
@@ -231,7 +231,7 @@
           >
 
           <p class="text-sm text-muted-fg w-full">
-            Add other tax numbers here, not your GST number or VAT ID. They are
+            Add your tax numbers here, for example GST number or VAT ID. They are
             shown on your invoices.
           </p>
           <small
@@ -284,13 +284,13 @@
             class="field"
             placeholder="Enter Number"
           />
-          <button type="button" @click="removeTax(index)">
+          <button type="button" aria-label="Remove" @click="removeTax(index)">
             <Icon name="delete" class="text-danger" />
           </button>
         </div>
       </div>
     </div>
-    <div class="text-end rounded-md xl:px-14 px-5 sm:my-0 my-5">
+    <div class="px-5 pb-5 pt-2.5 text-end">
       <Button :disabled="processing" @click="openBillingUpdate"> Save </Button>
     </div>
   </div>

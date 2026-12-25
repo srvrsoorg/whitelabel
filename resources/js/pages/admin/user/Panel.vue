@@ -151,7 +151,7 @@ export default {
         .then(({ data }) => {
           this.user = data.user;
         })
-        .catch(({ response: data }) => {
+        .catch(({ response: { data } }) => {
           this.$toast.error(data.message);
         });
     },

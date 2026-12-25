@@ -25,7 +25,11 @@ instance.interceptors.request.use(
 instance.interceptors.response.use(
     (response) => response,
     (error) => {
-        
+        // The pages read error.response, which is missing without a connection.
+        error.response ??= {
+            status: 0,
+            data: { message: "No connection. Please try again." },
+        };
         if (error.response.status === 401 || error.response.status === 403) {
             // Log out the user in case of unauthorized (401) or forbidden (403) responses.
             useAuthStore().authLogout();

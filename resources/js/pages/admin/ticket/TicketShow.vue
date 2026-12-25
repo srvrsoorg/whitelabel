@@ -86,13 +86,13 @@
                 <div class="flex justify-end items-start gap-3">
                   <div class="flex sm:max-w-[80%] flex-col space-y-2">
                     <div class="flex justify-end items-center gap-3">
-                      <span class="text-sm text-muted-fg">{{
+                      <span class="whitespace-nowrap text-sm text-muted-fg">{{
                         reply.created_at_human
                       }}</span>
-                      <h1 class="font-medium text-end max-w-40 truncate">{{ reply.support_agent.name }}</h1>
+                      <h1 class="whitespace-nowrap text-end font-medium">{{ reply.support_agent.name }}</h1>
                     </div>
                     <div
-                      class="bg-brand/10 text-sm text-wrap [overflow-wrap:anywhere] rounded-lg p-3 px-4"
+                      class="ml-auto w-fit bg-brand/10 text-sm text-wrap [overflow-wrap:anywhere] rounded-lg p-3 px-4"
                     >
                       <p v-html="formatReplyText(reply.reply)" class=""></p>
                       <button
@@ -142,7 +142,7 @@
               type="file"
               ref="fileInput"
               accept=".jpeg,.jpg,.png,.webp"
-              id="attachment"
+              id="attachment" aria-label="Attachment"
               class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
             />
             <button
@@ -181,6 +181,7 @@
             rows="1"
             @keydown="checkCtrlEnter"
             placeholder="Type your message..."
+            aria-label="Message"
             class="auto-resize !h-auto w-full rounded-md bg-transparent py-2 text-sm placeholder:text-muted-fg focus:ring-0"
             style="border: none; outline: none"
           ></textarea>

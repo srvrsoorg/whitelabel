@@ -117,7 +117,7 @@ export default {
           }
         })
         .catch(({ response }) => {
-          this.$toast.errro(response.data.message);
+          this.$toast.error(response.data.message);
         });
     },
   },

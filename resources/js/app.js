@@ -200,6 +200,26 @@ app.use(VTooltip, {
     disposeTimeout: 5000,
 });
 
+// Buttons with only an icon get their tooltip as the name for screen readers.
+const nameFromTooltip = (el, { value }) => {
+    const text = typeof value === "string" ? value : value?.content;
+    if (text && el.matches("a, button") && !el.textContent.trim()) {
+        el.setAttribute("aria-label", text);
+    }
+};
+const tooltip = app.directive("tooltip");
+app.directive("tooltip", {
+    ...tooltip,
+    mounted(el, binding, ...rest) {
+        tooltip.mounted?.(el, binding, ...rest);
+        nameFromTooltip(el, binding);
+    },
+    updated(el, binding, ...rest) {
+        tooltip.updated?.(el, binding, ...rest);
+        nameFromTooltip(el, binding);
+    },
+});
+
 axios.interceptors.request.use((config) => {
     app.config.globalProperties.$Progress.start();
     return config;

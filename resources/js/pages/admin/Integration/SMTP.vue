@@ -2,7 +2,7 @@
   <Breadcrumb :breadcrumb="breadcrumb" />
   <p class="text-2xl font-semibold tracking-tight text-foreground">SMTP</p>
 
-  <div class="panel mt-5 sm:py-4">
+  <div class="panel mt-5 pb-4">
     <div class="panel-head">
       <span class="icon-tile"><Icon name="mail" :size="18" /></span>
       <h2 class="text-[15px] font-semibold tracking-tight">SMTP</h2>
@@ -41,7 +41,7 @@
         <div class="space-y-1.5">
           <div>
             <label
-              class="font-medium text-sm required"
+              class="block font-medium text-sm required"
               >Password</label
             >
           </div>
@@ -99,7 +99,7 @@
         <div class="space-y-1.5">
           <div>
             <label
-              class="font-medium text-sm required"
+              class="block font-medium text-sm required"
               >Port</label
             >
           </div>
@@ -190,7 +190,7 @@
         <div class="space-y-1.5">
           <div>
             <label
-              class="font-medium text-sm required"
+              class="block font-medium text-sm required"
               >Encryption
             </label>
           </div>

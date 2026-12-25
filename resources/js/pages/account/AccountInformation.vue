@@ -10,7 +10,7 @@
       <div>
         <div class="space-y-1.5">
           <div>
-            <label
+            <label for="name"
               class="font-medium text-nowrap text-sm required"
               >Full Name</label
             >
@@ -38,7 +38,7 @@
       <div>
         <div class="space-y-1.5">
           <div>
-            <label
+            <label for="email"
               class="font-medium text-sm required"
               >Email</label
             >
@@ -184,7 +184,7 @@
       </div>
     </div>
 
-    <div class="flex flex-row-reverse p-5 xl:px-14" v-if="user">
+    <div class="flex flex-row-reverse p-5" v-if="user">
       <div class="text-end">
         <Button :disabled="processing" @click="updateProfile">
           <Icon v-if="processing" name="spinner" class="animate-spin" />

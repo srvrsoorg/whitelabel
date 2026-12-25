@@ -134,7 +134,7 @@ export default {
             this.getBackupCode();
           }
         })
-        .catch(({ response: data }) => {
+        .catch(({ response: { data } }) => {
           this.$toast.error(data.message);
         });
     },
@@ -144,7 +144,7 @@ export default {
         .then(({ data }) => {
           this.setBackupData(data);
         })
-        .catch(({ response: data }) => {
+        .catch(({ response: { data } }) => {
           this.$toast.error(data.message);
         });
     },
@@ -163,7 +163,7 @@ export default {
           this.setBackupData(data.data);
           this.$toast.success(data.message);
         })
-        .catch(({ response: data }) => {
+        .catch(({ response: { data } }) => {
           this.$toast.error(data.message);
         })
         .finally(() => {

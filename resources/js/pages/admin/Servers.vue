@@ -307,7 +307,7 @@ export default {
           };
         })
         .catch(({ response }) => {
-          this.$toast.error(response.servers.data.message);
+          this.$toast.error(response.data.message);
         })
         .finally(() => {
           this.refreshing = false;

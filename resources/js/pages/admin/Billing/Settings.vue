@@ -3,7 +3,7 @@
   <p class="text-2xl flex gap-3 justify-between font-semibold tracking-tight text-foreground">
     Settings
   </p>
-  <div class="panel mt-5 sm:py-4">
+  <div class="panel mt-5 pb-4">
     <div class="panel-head">
       <span class="icon-tile"><Icon name="prescriptions" :size="18" /></span>
       <h2 class="text-[15px] font-semibold tracking-tight">Billing Details</h2>
@@ -12,7 +12,7 @@
       <div>
         <div class="space-y-1.5">
           <div>
-            <label
+            <label for="name"
               class="font-medium text-nowrap text-sm required"
               >Full Name</label
             >
@@ -40,8 +40,8 @@
       <div>
         <div class="space-y-1.5">
           <div>
-            <label
-              class="font-medium text-sm required"
+            <label for="city"
+              class="block font-medium text-sm required"
               >City</label
             >
           </div>
@@ -70,7 +70,7 @@
       <div>
         <div class="space-y-1.5">
           <div>
-            <label
+            <label for="email"
               class="font-medium text-nowrap text-sm required"
               >Email</label
             >
@@ -98,7 +98,7 @@
       <div>
         <div class="space-y-1.5">
           <div>
-            <label
+            <label for="postal_code"
               class="font-medium text-sm text-nowrap required"
             >
               Postal Code</label
@@ -128,7 +128,7 @@
     <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
       <div class="space-y-1.5">
         <div>
-          <label
+          <label for="address"
             class="font-medium text-nowrap text-sm required"
             >Address</label
           >
@@ -231,7 +231,7 @@
       </div>
     </div>
   </div>
-  <div class="panel mt-5 sm:py-4">
+  <div class="panel mt-5 pb-4">
     <div class="panel-head">
       <span class="icon-tile"><Icon name="settings_applications" :size="18" /></span>
       <h2 class="text-[15px] font-semibold tracking-tight">Billing Settings</h2>
@@ -260,7 +260,7 @@
       <div>
         <div class="space-y-1.5">
           <div class="items-center flex gap-1">
-            <label
+            <label for="currency"
               class="font-medium text-nowrap text-sm after:content-['*'] after:text-danger"
             >
               Currency</label
@@ -305,7 +305,7 @@
       <div>
         <div class="space-y-1.5">
           <div class="items-center flex gap-1">
-            <label class="font-medium text-nowrap text-sm">
+            <label for="currency_locale" class="font-medium text-nowrap text-sm">
               Currency Format
             </label>
             <span
@@ -408,7 +408,7 @@
       <div>
         <div class="space-y-1.5">
           <div class="items-center flex gap-1">
-            <label
+            <label for="new_registration_free_credits"
               class="font-medium text-nowrap text-sm required"
             >
               Free Signup Credit</label
@@ -451,7 +451,7 @@
       <div>
         <div class="space-y-1.5">
           <div class="items-center flex gap-1">
-            <label
+            <label for="minimum_recharge_amount"
               class="font-medium text-nowrap text-sm required"
               >Min. Recharge</label
             >
@@ -495,8 +495,8 @@
       <div>
         <div class="space-y-1.5">
           <div class="items-center flex gap-1">
-            <label
-              class="font-medium text-sm required"
+            <label for="due_days"
+              class="block font-medium text-sm required"
             >
               Payment Due</label
             >
@@ -531,7 +531,7 @@
       <div>
         <div class="space-y-1.5">
           <div class="items-center gap-1 flex">
-            <label
+            <label for="retention_period"
               class="font-medium text-nowrap text-sm required"
             >
               Retention Time</label
@@ -566,7 +566,7 @@
       </div>
     </div>
   </div>
-  <div class="panel mt-5 sm:py-4 pb-3">
+  <div class="panel mt-5 pb-4">
     <div class="panel-head">
       <span class="icon-tile"><Icon name="contract" :size="18" /></span>
       <h2 class="text-[15px] font-semibold tracking-tight">Tax Identification Numbers</h2>
@@ -614,7 +614,7 @@
             class="field"
             placeholder="Enter Number"
           />
-          <button type="button" @click="removeTax(index)">
+          <button type="button" aria-label="Remove" @click="removeTax(index)">
             <Icon name="delete" class="text-danger" />
           </button>
         </div>

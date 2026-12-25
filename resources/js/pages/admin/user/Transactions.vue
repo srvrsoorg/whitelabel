@@ -69,17 +69,19 @@
 
         <td class="whitespace-nowrap cursor-pointer py-3 px-4">
           <div class="flex gap-3 justify-center items-center">
-            <span
+            <button
+              type="button"
               v-tooltip="'Update'"
               @click="openModal('edit', user_transaction)"
-              class="inline-flex p-1.5 rounded-md text-success bg-success/10"
-            ><Icon name="edit_square" :size="20" /></span>
+              class="btn-row w-8"
+            ><Icon name="edit_square" /></button>
 
-            <span
+            <button
+              type="button"
               v-tooltip="'Delete'"
               @click="deleteModel(user_transaction.id)"
-              class="inline-flex p-1.5 rounded-md text-danger bg-danger/10"
-            ><Icon name="delete" :size="20" /></span>
+              class="btn-row btn-row-danger w-8"
+            ><Icon name="delete" /></button>
           </div>
         </td>
       </tr>
@@ -123,6 +125,10 @@
     @closeModal="closeModal"
   >
     <form>
+      <p v-if="!isEditing" class="mb-4 text-sm text-muted-fg">
+        This only saves the payment. To give credits, change "Credits" in the
+        user's profile.
+      </p>
       <div class="grid xl:grid-cols-2 md:grid-cols-2 grid-cols-1 gap-2.5 md:gap-4">
         <div class="">
           <label
@@ -567,14 +573,14 @@ export default {
           tax_details: [],
         };
       } else if (action === "edit") {
-        this.modalTitle = " History";
+        this.modalTitle = "Update Transaction";
         this.buttonType = "Update"
         this.isEditing = true;
         this.transaction_id = transaction.id;
         this.payload = {
           transaction_id: transaction.transaction_id,
           service: transaction.service,
-          amount: 0,
+          amount: Number(transaction.base_amount) + Number(transaction.discount_amount),
           base_amount: transaction.base_amount,
           coupon_code: "",
           refund_id: transaction.refund_id,
