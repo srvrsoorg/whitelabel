@@ -40,7 +40,7 @@ class TicketController extends Controller
             // Log and handle exceptions
             report($e);
             return response()->json([
-                "message" => "Something went really wrong!",
+                "message" => "Something went wrong. Please try again.",
             ],500);
         }
     }
@@ -103,13 +103,13 @@ class TicketController extends Controller
 
             // Success response
             return response()->json([
-                "message" => "Ticket has been created successfully.",
+                "message" => "Your ticket is created.",
             ],200);
         } catch (\Exception $e) {
             // Log and handle exceptions
             report($e);
             return response()->json([
-                "message" => "Something went really wrong!",
+                "message" => "Something went wrong. Please try again.",
             ],500);
         }
     }
@@ -125,7 +125,7 @@ class TicketController extends Controller
             // Check if the authenticated user owns the ticket
             if(!auth()->user()->tickets()->where("id", $ticket->id)->exists()){
                 return response()->json([
-                    "message" => "You cannot access this ticket!",
+                    "message" => "This is not your ticket.",
                 ],403);
             }
 
@@ -140,7 +140,7 @@ class TicketController extends Controller
             // Log and handle exceptions
             report($e);
             return response()->json([
-                "message" => "Something went really wrong!",
+                "message" => "Something went wrong. Please try again.",
             ],500);
         }
     }
@@ -157,7 +157,7 @@ class TicketController extends Controller
             // Check if the authenticated user owns the ticket
             if(!auth()->user()->tickets()->where("id", $ticket->id)->exists()){
                 return response()->json([
-                    "message" => "You cannot access this ticket!",
+                    "message" => "This is not your ticket.",
                 ],403);
             }
 
@@ -171,7 +171,7 @@ class TicketController extends Controller
             // Check if the ticket is already in the given status
             if ($ticket->status == $action) {
                 return response()->json([
-                    "message" => "Ticket is already $action!"
+                    "message" => "The ticket is already $action."
                 ],500);
             }
 
@@ -183,7 +183,7 @@ class TicketController extends Controller
             // Log and handle exceptions
             report($e);
             return response()->json([
-                "message" => "Something went really wrong!"
+                "message" => "Something went wrong. Please try again."
             ],500);
         }
     }
@@ -206,7 +206,7 @@ class TicketController extends Controller
             // Log and handle exceptions
             report($e);
             return response()->json([
-                "message" => "Something went really wrong!"
+                "message" => "Something went wrong. Please try again."
             ],500);
         }
     }

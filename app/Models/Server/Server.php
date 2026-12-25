@@ -66,8 +66,12 @@ class Server extends Model
         return ServerFactory::new();
     }
 
-    /** Saved by older versions; v8 never gets or shows a server's passwords. Its number in ServerAvatar is nobody's concern. */
-    protected $hidden = ['sa_org_id', 'sa_server_id', 'sa_id_updated', 'username', 'password', 'database_username', 'database_password', 'redis_password', 'key'];
+    /**
+     * Saved by older versions; v8 never gets or shows a server's passwords. Its number in ServerAvatar is
+     * nobody's concern. PHP, the database and the SSH port are chosen on the server itself: nobody knows
+     * them here, the columns only have their old defaults.
+     */
+    protected $hidden = ['php_cli_version', 'database_type', 'ssh_port', 'sa_org_id', 'sa_server_id', 'sa_id_updated', 'username', 'password', 'database_username', 'database_password', 'redis_password', 'key'];
 
     protected $casts = ['sa_id_updated' => 'boolean'];
 

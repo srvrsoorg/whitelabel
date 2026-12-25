@@ -44,7 +44,7 @@ class PromoCodeController extends Controller
             // Log and handle exceptions
             report($e);
             return response()->json([
-                "message" => "Something went wrong!",
+                "message" => "Something went wrong. Please try again.",
             ],500);
         }
     }
@@ -70,7 +70,7 @@ class PromoCodeController extends Controller
             // Log and handle exceptions
             report($e);
             return response()->json([
-                "message" => "Something went wrong!",
+                "message" => "Something went wrong. Please try again.",
             ],500);
         }
     }
@@ -89,7 +89,7 @@ class PromoCodeController extends Controller
             if(!$promoCode = PromoCode::where('code', $promo_code)->first()) {
                 // Error response
                 return response()->json([
-                    'message' => "Invalid promo code!"
+                    'message' => "This promo code is not valid."
                 ],500);
             }
 
@@ -117,7 +117,7 @@ class PromoCodeController extends Controller
             // Log and handle exceptions
             report($e);
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ],500);
         }
     }
@@ -155,13 +155,13 @@ class PromoCodeController extends Controller
 
             // ✅ Success response: Promo Code Created Successfully.
             return response()->json([
-                "message" => "Promo code created successfully.",
+                "message" => "The promo code is created.",
             ],200);
         } catch (\Exception $e) {
              // Log and handle exceptions
             report($e);
             return response()->json([
-                "message" => "Something went wrong!",
+                "message" => "Something went wrong. Please try again.",
             ],500);
         }
     }
@@ -209,13 +209,13 @@ class PromoCodeController extends Controller
 
             // ✅ Success response: Promo Code Updated.
             return response()->json([
-                "message" => "Promo code updated successfully.",
+                "message" => "The promo code is saved.",
             ],200);
         } catch (\Exception $e) {
             // Log and handle exceptions
             report($e);
             return response()->json([
-                "message" => "Something went really wrong!",
+                "message" => "Something went wrong. Please try again.",
             ],500);
         }
     }
@@ -239,13 +239,13 @@ class PromoCodeController extends Controller
 
             // Success response
             return response()->json([
-                "message" => "Promo code has been deleted.",
+                "message" => "The promo code is deleted.",
             ],200);
         } catch (\Exception $e) {
             // Log and handle exceptions
             report($e);
             return response()->json([
-                "message" => "Something went really wrong!",
+                "message" => "Something went wrong. Please try again.",
             ],500);
         }
     }

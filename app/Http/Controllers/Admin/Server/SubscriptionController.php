@@ -52,13 +52,13 @@ class SubscriptionController extends Controller
 
             // Return a success response: subscription updated successfully.
             return response()->json([
-                "message" => "Subscription updated successfully."
+                "message" => "The new price is saved."
             ],200);
         } catch (\Exception $e) {
             // Log the exception and return JSON response with error message
             report($e);
             return response()->json([
-                "message" => "Something went really wrong!",
+                "message" => "Something went wrong. Please try again.",
             ],500);
         }
     }

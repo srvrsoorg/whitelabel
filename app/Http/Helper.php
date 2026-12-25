@@ -219,9 +219,9 @@ class Helper
     	if($promoCode->type == "discount" && $user->email_verified_at == null) {
     		return "The email address ($user->email) needs to be verified before applying this promo code!";
     	} else if ($promoCode->expires_at && $promoCode->expires_at < now()) {
-            return "This promo code is expired!";
+            return "This promo code has expired.";
         } else if ($promoCode->usable && $promoCode->usable <= $promoCode->usage) {
-            return "This promo code is expired!";
+            return "This promo code has expired.";
         } else if (Carbon::parse($user->created_at)->addDays(30) < now() && $promoCode->customer_type == 'new_customer') {
             return "This promo code is available for new customers only!";
         } else if ($user->transactions()->where('promo_code_id', $promoCode->id)->where('status', 1)->count()) {
@@ -229,7 +229,7 @@ class Helper
         } else if($promoCode->type == "discount" && $promoCode->customer_type == 'new_customer' && $user->transactions()->whereNotNull('promo_code_id')->where('status', 1)->count()) {
         	return "This promo code is available for new customers only!";
         } else if($promoCode->customer_type == null) {
-        	return "This promo code is expired!";
+        	return "This promo code has expired.";
         }
 
         return true;

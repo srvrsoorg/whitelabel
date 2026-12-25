@@ -14,6 +14,7 @@ use App\Enums\RemovalReason;
 use App\Jobs\Server\InstanceDetail;
 use App\Http\Utilities\Client;
 use App\Http\Helper;
+use App\Helpers\MailText;
 use App\Rules\ServerNameRule;
 use App\Services\Central\CentralApi;
 use App\Services\Central\CentralException;
@@ -85,7 +86,7 @@ class ServerController extends Controller
             report($e);
             
             // Return JSON response with error message
-            return response()->json(['message' => "Error occurred while fetching servers! Please try again later."], 500);
+            return response()->json(['message' => "The servers could not be loaded. Please try again."], 500);
         }
     }
 
@@ -99,7 +100,7 @@ class ServerController extends Controller
     {
         // Check if any billing details exist in the database
         if(!BillingDetail::exists()) {
-            return response()->json(['message' => 'Billing details have not been set! Please contact the administrator.'], 500);
+            return response()->json(['message' => 'You can\'t create a server yet. Please open a support ticket.'], 500);
         }
 
         // Retrieve the authenticated user
@@ -107,7 +108,7 @@ class ServerController extends Controller
 
         // Check if email not verify
         if(!$user->email_verified_at) {
-            return response()->json(['message' => 'Your email address has not been verified! Please verify your email to proceed.'], 400);
+            return response()->json(['message' => 'Please confirm your email address first.'], 400);
         }
 
         // Validations
@@ -120,7 +121,7 @@ class ServerController extends Controller
             // Check if the user has insufficient credits
             if ($user->credits <= 0) {
                 return response()->json([
-                    'message' => 'You cannot create a server due to insufficient credits.'
+                    'message' => 'You need more credits to create a server.'
                 ], 500);
             }
 
@@ -214,7 +215,7 @@ class ServerController extends Controller
             
             // Success response
             return response()->json([
-                'message' => "The server creation process has been started.",
+                'message' => "Your server is being created.",
                 'server' => $server
             ],200);
         } catch (Exception $e) {
@@ -269,17 +270,16 @@ class ServerController extends Controller
     {
         // Check if cloud provider exists
         if (!$cloudProvider) {
-            return ['success' => false, 'message' => 'Cloud platform not found!', 'status' => 404];
+            return ['success' => false, 'message' => 'This cloud provider was not found.', 'status' => 404];
         }
 
         // Check if selected plan exists for the specified region and size slug
         if (!$plan = $cloudProvider->plans()->whereRegion($request->region)->where("size_slug", $request->sizeSlug)->whereVisible(true)->first()) {
-            return ['success' => false, 'message' => 'Selected plan not found!', 'status' => 404];
+            return ['success' => false, 'message' => 'This plan is not available any more. Please choose another one.', 'status' => 404];
         }
 
-        $missingAmount = $plan->price_per_month - $user->credits;
         if($user->credits < $plan->price_per_month) {
-            return ['success' => false, 'message' => 'The credits are insufficient. Please add $' . round($missingAmount) . ' to the credits before creating a server!', 'status' => 500];
+            return ['success' => false, 'message' => 'You need '.MailText::money(ceil(round(($plan->price_per_month - $user->credits) * 100, 4)) / 100).' more credits for this plan.', 'status' => 500];
         }
 
         $providerVersions = $this->getProviderVersions();
@@ -747,7 +747,7 @@ class ServerController extends Controller
             report($e);
             
             // Return a response with an error message
-            return response()->json(['message' => "Error occurred while fetching server details!"], 500);
+            return response()->json(['message' => "The server could not be loaded. Please try again."], 500);
         }
     }
 
@@ -775,7 +775,7 @@ class ServerController extends Controller
             ActivityLog::customer($user, 'Server', 'Delete', 'Server '.ActivityLog::server($server).' deleted.');
             
             // Return a success response
-            return response()->json(['message' => 'Server deleted successfully.'], 200);
+            return response()->json(['message' => 'The server is deleted.'], 200);
         } catch (CentralException $e) {
             return response()->json(['message' => $e->getMessage()], 500);
         } catch (Exception $e) {
@@ -783,7 +783,7 @@ class ServerController extends Controller
             report($e);
             
             // Return an error response
-            return response()->json(['message' => "Error occurred while deleting server!"], 500);
+            return response()->json(['message' => "The server could not be deleted. Please try again."], 500);
         }
     }
 
@@ -791,7 +791,7 @@ class ServerController extends Controller
     public function serverReconnect(Server $server, CentralApi $api, CentralServers $central)
     {
         if (! ServerCreation::isFinished($server)) {
-            return response()->json(['message' => 'You cannot reconnect server!'], 500);
+            return response()->json(['message' => 'This server is not ready yet.'], 500);
         }
 
         try {
@@ -803,7 +803,7 @@ class ServerController extends Controller
         }
         $server->update(['agent_status' => '1']);
 
-        return response()->json(['message' => 'Server reconnected successfully.'], 200);
+        return response()->json(['message' => 'The server is connected again.'], 200);
     }
 
     /** How far a new server is; its page asks every few seconds. Never deletes anything. */

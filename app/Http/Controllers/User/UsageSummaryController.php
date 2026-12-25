@@ -43,7 +43,7 @@ class UsageSummaryController extends Controller
             
             // Return a JSON response with an error message
             return response()->json([
-                "message" => "Error occurred while fetching usage summaries! Please try again later!"
+                "message" => "The usage could not be loaded. Please try again."
             ],500);
         }
     }

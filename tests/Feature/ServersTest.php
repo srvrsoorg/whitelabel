@@ -8,6 +8,7 @@ use App\Jobs\Server\ServerUpdate;
 use App\Mail\Server\ServerCreated;
 use App\Mail\Server\ServerCreationFailed;
 use App\Models\Admin\BasicDetail;
+use App\Models\Admin\BillingDetail;
 use App\Models\Admin\Configuration\CloudProvider;
 use App\Models\Admin\Configuration\Plan;
 use App\Models\Admin\SiteSetting;
@@ -25,8 +26,8 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Sanctum\Sanctum;
-use RuntimeException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use RuntimeException;
 use Tests\TestCase;
 
 /**
@@ -137,7 +138,7 @@ class ServersTest extends TestCase
         $this->serverOf($this->bob, ['ip' => '203.0.113.10', 'sa_server_id' => 2048]);
         $this->central = ['GET servers/find' => [200, ['data' => ['id' => 2048]]]];
 
-        $this->as($this->ann)->getJson("/api/servers/{$old->id}/panel")->assertStatus(500)->assertJsonPath('message', 'This server is not connected yet. Please contact your administrator.');
+        $this->as($this->ann)->getJson("/api/servers/{$old->id}/panel")->assertStatus(500)->assertJsonPath('message', 'This server is not connected yet. Please open a support ticket.');
         $this->assertSame([], $this->asked);
     }
 
@@ -376,5 +377,41 @@ class ServersTest extends TestCase
         $this->assertEquals(['failed' => null, 'free' => 0, 'installing' => null, 'offline' => 9.5, 'ready' => 12], $prices);
         $this->assertNull($prices['installing']);
         $this->assertNull($prices['failed']);
+    }
+
+    public function test_the_machine_is_called_as_the_server(): void
+    {
+        $this->assertSame("sudo -n hostnamectl set-hostname my-shop.de && printf '127.0.1.1 %s\\n' my-shop.de | sudo -n tee -a /etc/hosts >/dev/null; install", RemoteInstall::withName('My-Shop.de', 'install'));
+        foreach (['a; rm -rf /' => 'a-rm-rf', "x\n\$(id)`id`'\"" => 'x-id-id', '-.-a-.' => 'a'] as $name => $safe) {
+            $this->assertStringStartsWith("sudo -n hostnamectl set-hostname {$safe} && ", RemoteInstall::withName($name, 'install'));
+        }
+        $this->assertSame('install', RemoteInstall::withName('-', 'install'));
+        $this->assertStringContainsString(' '.str_repeat('a', 63).' &&', RemoteInstall::withName(str_repeat('a', 80), 'install'));
+    }
+
+    public function test_what_nobody_knows_here_is_not_shown(): void
+    {
+        $server = $this->serverOf($this->ann, ['database_type' => 'mysql']);
+        $answers = $this->as($this->ann)->getJson("/api/servers/{$server->id}")->assertOk()->getContent();
+        $this->as(User::factory()->create(['role' => 'administrator']));
+        $answers .= $this->getJson("/api/admin/servers/{$server->id}")->assertOk()->getContent().$this->getJson('/api/admin/servers')->assertOk()->getContent();
+        foreach (['php_cli_version', 'database_type', 'ssh_port'] as $field) {
+            $this->assertStringNotContainsString($field, $answers);
+        }
+    }
+
+    public function test_too_few_credits_name_the_exact_amount_in_the_panels_currency(): void
+    {
+        config(['currency.default' => 'EUR', 'currency.locale' => 'en-US']);
+        BillingDetail::create(['billing_mode' => 'prepaid', 'currency' => 'EUR', 'currency_symbol' => '€']);
+        $provider = CloudProvider::create(['provider' => 'vultr', 'access_key' => 'x', 'access_secret' => 'x', 'key' => 'x', 'visible' => true]);
+        $plan = new Plan;
+        $plan->forceFill(['provider_id' => $provider->id, 'region' => 'blr', 'ram' => '1', 'disk' => '1', 'size_slug' => 's', 'price_per_month' => 12, 'visible' => true])->save();
+        $this->central = ['GET servers/check' => [200, ['data' => ['available' => true]]]];
+        foreach (['11.689' => '€0.32', '2' => '€10.00'] as $credits => $missing) {
+            $this->ann->forceFill(['credits' => $credits, 'email_verified_at' => now()])->save();
+            $answer = $this->as($this->ann->fresh())->postJson('/api/servers', ['provider' => 'vultr', 'version' => '24', 'name' => 'blog', 'web_server' => 'nginx', 'region' => 'blr', 'sizeSlug' => 's', 'price' => 12]);
+            $this->assertSame("You need {$missing} more credits for this plan.", $answer->json('message'));
+        }
     }
 }

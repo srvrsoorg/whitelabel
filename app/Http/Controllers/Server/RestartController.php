@@ -24,6 +24,6 @@ class RestartController extends Controller
         }
         ActivityLog::customer(auth()->user(), 'Server', 'Restart', 'Server '.ActivityLog::server($server).' restarted.');
 
-        return response()->json(['message' => 'Your server is restarting. It is back in one or two minutes.']);
+        return response()->json(['message' => 'Your server is restarting. It will be back in one or two minutes.']);
     }
 }

@@ -91,13 +91,13 @@ class PublicController extends Controller
                 'user' => $user,
                 'token' => $token,
                 'tokenType' => 'Bearer',
-                'message' => 'You have successfully registered.'
+                'message' => 'Your account is ready.'
             ], 200);
         } catch (\Exception $e) {
             // ❌ Error response: Handle and respond to any exceptions
             report($e);
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ], 500);
         }
     }
@@ -122,13 +122,13 @@ class PublicController extends Controller
 
         try {
             if (! Auth::attempt(['email' => $request->email, 'password' => $request->password])) {
-                return response()->json(['message' => 'Invalid username or password!'], 500);
+                return response()->json(['message' => 'The email or password is wrong.'], 500);
             }
 
             $attempts->passwordWasRight($request->email, $request->ip());
             $user = auth()->user();
             if ($user->isBlocked()) {
-                return response()->json(['message' => "Sorry! you are temporary $user->status!"], 500);
+                return response()->json(['message' => "Your account is suspended."], 500);
             }
 
             $user['is_admin'] = $user->isSuperAdmin();
@@ -151,12 +151,12 @@ class PublicController extends Controller
                 'user' => $user,
                 'token' => $user->createToken('auth_token')->plainTextToken,
                 'tokenType' => 'Bearer',
-                'message' => 'You have successfully logged in.',
+                'message' => 'You are logged in.',
             ], 200);
         } catch (\Exception $e) {
             report($e);
 
-            return response()->json(['message' => 'Something went really wrong!'], 500);
+            return response()->json(['message' => 'Something went wrong. Please try again.'], 500);
         }
     }
 
@@ -213,7 +213,7 @@ class PublicController extends Controller
             report($e);
             // Error response
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ],500);
         }
     }
@@ -236,7 +236,7 @@ class PublicController extends Controller
         try {
             if (!Smtp::exists()) {
                 return response()->json([
-                    "message" => "Smtp configuration not found!"
+                    "message" => "Emails can't be sent at the moment. Please try again later."
                 ], 500);
             }
 
@@ -249,7 +249,7 @@ class PublicController extends Controller
             if ($passwordReset) {
                 if (Carbon::parse($passwordReset->created_at)->addMinutes(2) > now()) {
                     return response()->json([
-                        "message" => "Please wait 2 minutes before requesting a new password reset!",
+                        "message" => "Please wait 2 minutes before you ask for a new link.",
                     ], 500);
                 }
             }
@@ -268,14 +268,14 @@ class PublicController extends Controller
 
             // Success response
             return response()->json([
-                'message' => "You will shortly receive a password reset link."
+                'message' => "You will get an email with a link in a moment."
             ], 200);
 
         } catch (\Exception $e) {
             // ❌ Error response: Handle and respond to any exceptions
             report($e);
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ], 500);
         }
     }
@@ -297,7 +297,7 @@ class PublicController extends Controller
         if (! $user) {
             // Not found response
             return response()->json([
-                'message' => "This password reset link is invalid or older than 60 minutes. Please request a new one!"
+                'message' => "This link is no longer valid. Please request a new one."
             ], 404);
         }
 
@@ -334,14 +334,14 @@ class PublicController extends Controller
 
             // Success response
             return response()->json([
-                'message' => "Your password has been updated successfully."
+                'message' => "Your password is changed."
             ], 200);
 
         } catch (\Exception $e) {
             // ❌ Error response: Handle and respond to any exceptions
             report($e);
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ], 500);
         }
     }
@@ -375,19 +375,19 @@ class PublicController extends Controller
 
                 // Success response
                 return response()->json([
-                    'message' => "E-mail address has been verified successfully."
+                    'message' => "Your email address is confirmed."
                 ],200);
             } else {
                 // Not found response
                 return response()->json([
-                    'message' => "This E-mail verification link is invalid! Please contact support for help!"
+                    'message' => "This link is no longer valid. Please log in and request a new one."
                 ],404);
             }
         } catch (\Exception $e){
             // Error response
             report($e);
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ],500);
         }
     }
@@ -405,7 +405,7 @@ class PublicController extends Controller
             // Check that email has been already verified 
             if($user->email_verified_at){
                 return response()->json([
-                    "message" => "Your email is already verified!",
+                    "message" => "Your email address is already confirmed.",
                 ],500);
             }
 
@@ -421,13 +421,13 @@ class PublicController extends Controller
 
             // Success response
             return response()->json([
-                "message" => "Verififcation link has been resend to your registered email."
+                "message" => "We have sent you a new link. Please check your email."
             ],200);
         } catch (\Exception $e) {
             // Error response
             report($e);
             return response()->json([
-                "message" => "Something went really wrong!"
+                "message" => "Something went wrong. Please try again."
             ],500);
         }
     }
@@ -502,7 +502,7 @@ class PublicController extends Controller
         }catch(\Exception $e) {
             report($e);
             return response()->json([
-                'message' => 'Something went wrong!'
+                'message' => 'Something went wrong. Please try again.'
             ], 500);
         }
     }
@@ -541,7 +541,7 @@ class PublicController extends Controller
 
             // Return a JSON response with an error message
             return response()->json([
-                'message' => $e->getMessage() ? $e->getMessage() : 'Something went wrong!'
+                'message' => $e->getMessage() ? $e->getMessage() : 'Something went wrong. Please try again.'
             ], 500);
         }
     }
@@ -572,7 +572,7 @@ class PublicController extends Controller
             report($e);
 
             return response()->json([
-                'message' => $e->getMessage() ? $e->getMessage() : 'Something went wrong!'
+                'message' => $e->getMessage() ? $e->getMessage() : 'Something went wrong. Please try again.'
             ], 500);
         }
     }

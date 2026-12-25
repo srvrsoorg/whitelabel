@@ -245,6 +245,30 @@ class ActivityLogTest extends TestCase
         $this->assertStringNotContainsString('Secret', Activity::pluck('content')->merge(AdminActivity::pluck('content'))->implode(' '));
     }
 
+    public function test_credits_that_changed_while_the_form_was_open_stay(): void
+    {
+        $url = "/api/admin/users/{$this->ann->id}";
+        $credits = fn () => (float) $this->ann->fresh()->credits;
+        // The form was opened with 10 credits. Then the customer pays 50, and an hour is charged.
+        $this->ann->increment('credits', 49.984);
+
+        $this->as($this->admin)->patchJson($url, $this->account(['credits' => 10, 'credits_shown' => 10, 'region_name' => 'Bremen']))->assertOk();
+        $this->assertSame(59.984, $credits());
+        $this->assertSame('Account changed: region from Berlin to Bremen (by an administrator).', $this->customerLine());
+
+        // 5 more, and 5 less, than the form showed.
+        $this->patchJson($url, $this->account(['credits' => 15, 'credits_shown' => 10, 'region_name' => 'Bremen']))->assertOk();
+        $this->assertSame(64.984, $credits());
+        $this->assertSame('Account changed: credits from $59.98 to $64.98 (by an administrator).', $this->customerLine());
+        $this->patchJson($url, $this->account(['credits' => 5, 'credits_shown' => 10, 'region_name' => 'Bremen']))->assertOk();
+        $this->assertSame(59.984, $credits());
+
+        // The page before this change sends no "credits_shown".
+        $this->patchJson($url, $this->account(['credits' => 7, 'region_name' => 'Bremen']))->assertOk();
+        $this->assertSame(7.0, $credits());
+        $this->patchJson($url, $this->account(['credits_shown' => 'x']))->assertStatus(422);
+    }
+
     public function test_the_own_account_of_an_administrator(): void
     {
         $this->as($this->admin)->patchJson("/api/admin/users/{$this->admin->id}", $this->account(['name' => 'Raja', 'email' => $this->admin->email, 'is_admin' => true, 'credits' => 0]))->assertOk();

@@ -55,7 +55,7 @@ class TwoFaController extends Controller
             // Error response in case of an exception
             report($e);
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ], 500);
         }
     }
@@ -76,7 +76,7 @@ class TwoFaController extends Controller
             // Error response in case of an exception
             report($e);
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ], 500);
         }
     }
@@ -101,7 +101,7 @@ class TwoFaController extends Controller
             // Error response in case of an exception
             report($e);
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ], 500);
         }
     }
@@ -127,7 +127,7 @@ class TwoFaController extends Controller
             report($e);
             // Error response in case of an exception
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ], 500);
         }
     }
@@ -158,7 +158,7 @@ class TwoFaController extends Controller
         } catch (\Exception $e) {
             // Error response
             report($e);
-            return response()->json(['message' => "Something went really wrong!"], 500);
+            return response()->json(['message' => "Something went wrong. Please try again."], 500);
         }
     }
 
@@ -179,14 +179,14 @@ class TwoFaController extends Controller
 
             if (!$user->google2fa_enable) {
                 if (!$request->verify_code) {
-                    return response()->json(["message" => "Verification code is required to enable Google two-factor authentication!"], 400);
+                    return response()->json(["message" => "Please enter the code of your authenticator app."], 400);
                 }
 
                 $google2fa = new Google2FA();
                 $valid = $google2fa->verifyKey($user->google2fa_secret, $request->verify_code, 0);
                 
                 if (!$valid) {
-                    return response()->json(["message" => "Invalid verification code!"], 400);
+                    return response()->json(["message" => "This code is wrong. Please try again."], 400);
                 }
 
                 $user->google2fa_enable = true;
@@ -200,7 +200,7 @@ class TwoFaController extends Controller
 
             // Create activity log for toggling Google two-factor authentication
             $action = $status === 'enabled' ? 'Enable' : 'Disable';
-            $message = "Google two-factor authentication $status successfully.";
+            $message = "The authenticator app is $status.";
             ActivityLog::customer($user, 'Account', $action, 'Two-factor login with an authenticator app switched '.($status === 'enabled' ? 'on.' : 'off.'));
 
             // Success response
@@ -208,7 +208,7 @@ class TwoFaController extends Controller
         } catch (\Exception $e) {
             // Error response
             report($e);
-            return response()->json(['message' => "Something went really wrong!"], 500);
+            return response()->json(['message' => "Something went wrong. Please try again."], 500);
         }
     }
 
@@ -229,7 +229,7 @@ class TwoFaController extends Controller
 
         try {
             if (! $login->codeIsRight($user, $request->code)) {
-                return response()->json(['message' => 'Invalid Code!'], 500);
+                return response()->json(['message' => 'This code is wrong. Please try again.'], 500);
             }
 
             $login->forget($request->login_token);
@@ -241,18 +241,18 @@ class TwoFaController extends Controller
                 'user' => $user,
                 'token' => $user->createToken('auth_token')->plainTextToken,
                 'tokenType' => 'Bearer',
-                'message' => 'You have successfully logged in.',
+                'message' => 'You are logged in.',
             ], 200);
         } catch (\Exception $e) {
             report($e);
 
-            return response()->json(['message' => 'Something went really wrong!'], 500);
+            return response()->json(['message' => 'Something went wrong. Please try again.'], 500);
         }
     }
 
     private function loginAgain()
     {
-        return response()->json(['message' => 'Your login has expired. Please log in with your password again!'], 401);
+        return response()->json(['message' => 'Your login has expired. Please log in with your password again.'], 401);
     }
 
     // Resend token verify
@@ -268,7 +268,7 @@ class TwoFaController extends Controller
         try {
             // The app makes its own codes.
             if ($user->google2fa_enable) {
-                return response()->json(['message' => 'You cannot perform this action!'], 500);
+                return response()->json(['message' => 'This is not possible at the moment.'], 500);
             }
 
             $twoFaToken = TwoFa::where('user_id', $user->id)->first();
@@ -288,19 +288,19 @@ class TwoFaController extends Controller
 
                 // Success response
                 return response()->json([
-                    'message' => "Verification code successfully re-sent to your registered email id."
+                    'message' => "We have sent you a new code. Please check your email."
                 ], 200);
             }
 
             // Error response
             return response()->json([
-                'message' => "Code already sent via E-Mail, Please wait up to 60 seconds!"
+                'message' => "We have already sent you a code. Please wait 60 seconds before you ask for a new one."
             ], 500);
         } catch(\Exception $e) {
             // Error response
             report($e);
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ], 500);
         }
     }

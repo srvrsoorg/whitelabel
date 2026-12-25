@@ -34,7 +34,7 @@ class PaymentCheck
             PaymentGateway::RAZORPAY() => $this->razorpay($transaction, $config, $this->id($input['razorpay_payment_id'] ?? null)),
             PaymentGateway::CASHFREE() => $this->cashfree($transaction, $config),
             PaymentGateway::LEMONSQUEEZY() => $this->lemonSqueezy($transaction, $config),
-            default => throw new PaymentNotAccepted('Payment gateway not found!'),
+            default => throw new PaymentNotAccepted('This payment method was not found.'),
         };
     }
 
@@ -145,7 +145,7 @@ class PaymentCheck
     {
         $answer = Client::cashfree("links/{$transaction->key}", 'GET', $config->client_id, $config->client_secret, $config->mode);
         if (is_array($answer)) {
-            throw new PaymentNotAccepted((string) ($answer['message'] ?? 'Something went really wrong!'), false, 500);
+            throw new PaymentNotAccepted((string) ($answer['message'] ?? 'Something went wrong. Please try again.'), false, 500);
         }
 
         $link = json_decode($answer, true) ?: [];

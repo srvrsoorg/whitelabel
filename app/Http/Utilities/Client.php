@@ -38,7 +38,7 @@ class Client {
             }
         } catch (\GuzzleHttp\Exception\ConnectException $ex) {
             // Error response
-            return ["error" => true, "message" => "Something went really wrong while creating instance in linode!"];
+            return ["error" => true, "message" => "Something went wrong. Please try again."];
         } catch (\GuzzleHttp\Exception\ClientException $e) {
             $exception = (string)$e->getResponse()->getBody();
             $exception = json_decode($exception);
@@ -47,7 +47,7 @@ class Client {
             if(isset($exception->errors) && isset($exception->errors[0]->reason)) {
                 return ["error" => true, "message" => $exception->errors[0]->reason];
             } else {
-                return ["error" => true, "message" => "Something went really wrong!"];
+                return ["error" => true, "message" => "Something went wrong. Please try again."];
             }
         } catch(\Exception $e){
             $exception = (string)$e->getResponse()->getBody();
@@ -57,7 +57,7 @@ class Client {
             if(isset($exception->errors) && isset($exception->errors[0]->reason)) {
                 return ["error" => true, "message" => $exception->errors[0]->reason];
             } else {
-                return ["error" => true, "message" => "Something went really wrong!"];
+                return ["error" => true, "message" => "Something went wrong. Please try again."];
             }
         }
     }
@@ -80,7 +80,7 @@ class Client {
             }
         } catch (\GuzzleHttp\Exception\ConnectException $ex) {
             // Error response
-            return ["error" => true, "message" => "Something went really wrong while creating instance in hetzner!"];
+            return ["error" => true, "message" => "Something went wrong. Please try again."];
         } catch (\GuzzleHttp\Exception\ClientException $e) {
             $exception = (string)$e->getResponse()->getBody();
             $exception = json_decode($exception);
@@ -89,7 +89,7 @@ class Client {
             return ["error" => true, "message" => $exception->error->message];
         } catch(\Exception $e){
             report($e);
-            return ["error" => true, "message" => "Something went really wrong!"];
+            return ["error" => true, "message" => "Something went wrong. Please try again."];
         }
     }
 
@@ -111,7 +111,7 @@ class Client {
             }
         } catch (\GuzzleHttp\Exception\ConnectException $ex) {
             // Error response
-            return ["error" => true, "message" => "Something went really wrong while creating instance in Vultr!"];
+            return ["error" => true, "message" => "Something went wrong. Please try again."];
         } catch (\GuzzleHttp\Exception\ClientException $e) {
             $exception = (string)$e->getResponse()->getBody();
             $exception = json_decode($exception);
@@ -120,7 +120,7 @@ class Client {
             return ["error" => true, "message" => $exception->error];
         } catch(\Exception $e){
             report($e);
-            return ["error" => true, "message" => "Something went really wrong!"]; 
+            return ["error" => true, "message" => "Something went wrong. Please try again."]; 
         }
     }
 
@@ -142,7 +142,7 @@ class Client {
             }
         } catch (\GuzzleHttp\Exception\ConnectException $ex) {
             // Error response
-            return ["error" => true, "message" => "Something went really wrong while creating droplet in DigitalOcean!"];
+            return ["error" => true, "message" => "Something went wrong. Please try again."];
         } catch (\GuzzleHttp\Exception\ClientException $e) {
             $exception = (string)$e->getResponse()->getBody();
             $exception = json_decode($exception);
@@ -236,7 +236,7 @@ class Client {
             }
         } catch (\GuzzleHttp\Exception\ConnectException $ex) {
             // Error response
-            return ["error" => true, "message" => "Something went really wrong!"];
+            return ["error" => true, "message" => "Something went wrong. Please try again."];
         } catch (\GuzzleHttp\Exception\ClientException $e) {
             $exception = (string)$e->getResponse()->getBody();
             $exception = json_decode($exception);
@@ -245,7 +245,7 @@ class Client {
             return ["error" => true, "message" => $exception->message];
         } catch(\Exception $e){
             report($e);
-            return ["error" => true, "message" => "Something went really wrong!"];
+            return ["error" => true, "message" => "Something went wrong. Please try again."];
         }
     }
 }

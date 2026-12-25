@@ -53,7 +53,7 @@ class UserController extends Controller
             // ❌ Error response: Handle and respond to any exceptions
             report($e);
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ], 500);
         }
     }
@@ -104,13 +104,13 @@ class UserController extends Controller
     
             // ✅ Success response: User created successfully
             return response()->json([
-                'message' => 'User created successfully.'
+                'message' => 'The user is created.'
             ], 200);
         } catch (\Exception $e) {
             // ❌ Error response: Handle and respond to any exceptions
             report($e);
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ], 500);
         }
     }
@@ -136,7 +136,7 @@ class UserController extends Controller
             // ❌ Error response: Handle and respond to any exceptions
             report($e);
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ], 500);
         }
     }
@@ -156,6 +156,7 @@ class UserController extends Controller
             'email' => 'required|email|max:255|unique:users,email,' . $user->id . 'NULL,id,deleted_at,NULL',
             'email_verified_at' => 'nullable|boolean',
             'credits' => 'required|numeric|regex:/^-?\d{1,7}(\.\d{0,3})?$/',
+            'credits_shown' => 'nullable|numeric',
             'is_admin' => 'required|boolean',
             'country_name' => 'required|string',
             'country_code' => 'required|string',
@@ -177,7 +178,7 @@ class UserController extends Controller
             $user->email = $request->email;
             $user->avatar = Helper::gravatar($request->email);
             $user->role = $request->is_admin ? "administrator" : "customer";
-            $user->credits = $request->credits;
+            $this->changeCredits($user, $request);
             $user->country_name = $request->country_name;
             $user->country_code = $request->country_code;
             $user->region_name = $request->region_name;
@@ -239,14 +240,31 @@ class UserController extends Controller
 
             // ✅ Success response: User detail updated successfully
             return response()->json([
-                "message" => "User detail updated successfully."
+                "message" => "The user is saved."
             ]);
         } catch (\Exception $e) {
             // ❌ Error response: Handle and respond to any exceptions
             report($e);
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ], 500);
+        }
+    }
+
+    /**
+     * The credits change every hour, and with each payment, while the form is open. So only what the
+     * administrator added or took away counts: from the credits the form showed to the ones it sends.
+     */
+    private function changeCredits(User $user, Request $request): void
+    {
+        if (! $request->filled('credits_shown')) {
+            $user->credits = $request->credits;
+
+            return;
+        }
+        $change = round((float) $request->credits - (float) $request->credits_shown, 3);
+        if ($change != 0.0) {
+            $user->increment('credits', $change);
         }
     }
 
@@ -307,13 +325,13 @@ class UserController extends Controller
 
             // ✅ Success response: User updated successfully
             return response()->json([
-                "message" => "User status updated successfully to $action.",
+                "message" => "The user is {$action} now.",
             ], 200);
         } catch (\Exception $e) {
             // ❌ Error response: Handle and respond to any exceptions
             report($e);
             return response()->json([
-                "message" => "Something went really wrong!",
+                "message" => "Something went wrong. Please try again.",
             ], 500);
         }
     }
@@ -332,14 +350,14 @@ class UserController extends Controller
             if($user->isSuperAdmin()) {
                 // ❌ Not perform
                 return response()->json([
-                    'message' => "You cannot delete the admin user!"
+                    'message' => "You can't delete an administrator."
                 ], 500);
             }
 
             // Prevent account deletion if the user has active servers.
             if ($user->servers()->exists()) {
                 return response()->json([
-                    "message" => "Delete user's servers before deleting the account!"
+                    "message" => "Please delete the servers of this user first."
                 ], 500);
             }
 
@@ -351,13 +369,13 @@ class UserController extends Controller
 
             // ✅ Success response: User deleted successfully
             return response()->json([
-                'message' => "User deleted successfully."
+                'message' => "The user is deleted."
             ], 200);
         } catch (\Exception $e) {
             // ❌ Error response: Handle and respond to any exceptions
             report($e);
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ], 500);
         }
     }
@@ -403,12 +421,12 @@ class UserController extends Controller
                 'user' => $user,
                 'token' => $token,
                 'tokenType' => 'Bearer',
-                'message' => "Switched to {$user->email} account successfully."
+                'message' => "You are in the account of {$user->email} now."
             ], 200);
         } catch (\Exception $e) {
             report($e);
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ], 500);
         }
     }

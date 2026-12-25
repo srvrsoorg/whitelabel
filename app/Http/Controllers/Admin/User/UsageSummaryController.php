@@ -37,7 +37,7 @@ class UsageSummaryController extends Controller
             // Log the exception and return an error message
             report($e);
             return response()->json([
-                "message" => "Something went really wrong!"
+                "message" => "Something went wrong. Please try again."
             ],500);
         }
     }   

@@ -30,7 +30,7 @@ class LoginHistoryController extends Controller
             // Return an error response in case of an exception
             report($e);
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ], 500);
         }
     }

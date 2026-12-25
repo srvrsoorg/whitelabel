@@ -49,7 +49,7 @@ class TransactionController extends Controller
             // ❌ Error response: Handle and respond to any exceptions
             report($e);
             return response()->json([
-                "message" => "Something went wrong!",
+                "message" => "Something went wrong. Please try again.",
             ],500);
         }
     }
@@ -84,7 +84,7 @@ class TransactionController extends Controller
             // ❌ Error response: Handle and respond to any exceptions
             report($e);
             return response()->json([
-                "message" => "Something went wrong!",
+                "message" => "Something went wrong. Please try again.",
             ],500);
         }
     }
@@ -168,13 +168,13 @@ class TransactionController extends Controller
 
             // Success response: Transaction created
             return response()->json([
-                "message" => 'Transaction created successfully',
+                "message" => 'The transaction is created.',
             ],200);
         } catch (\Exception $e) {
             // Error response: Handle and respond to any exceptions
             report($e);
             return response()->json([
-                "message" => "Something went really wrong!",
+                "message" => "Something went wrong. Please try again.",
             ],500);
         }
     }
@@ -191,7 +191,7 @@ class TransactionController extends Controller
             // Check if the transaction belongs to the specified user
             if (!$user->transactions()->find($transaction->id)) {
                  return response()->json([
-                    "message" => "Record not found!",
+                    "message" => "This was not found. It may have been deleted.",
                 ],404);
             }
 
@@ -208,7 +208,7 @@ class TransactionController extends Controller
            // ❌ Error response: Handle and respond to any exceptions
             report($e);
             return response()->json([
-                "message" => "Something went wrong!",
+                "message" => "Something went wrong. Please try again.",
             ],500);
         }
     }
@@ -291,13 +291,13 @@ class TransactionController extends Controller
 
             // ✅ Success response: Transaction updated successfully
             return response()->json([
-                "message" => "Transaction updated successfully.",
+                "message" => "The transaction is saved.",
             ],200);
         } catch (\Exception $e) {
             // ❌ Error response: Handle and respond to any exceptions
             report($e);
             return response()->json([
-                "message" => "Something went wrong!",
+                "message" => "Something went wrong. Please try again.",
             ],500);
         }
     }
@@ -322,13 +322,13 @@ class TransactionController extends Controller
 
               // ✅ Success response: Transaction deleted successfully
             return response()->json([
-                "message" => "Transaction deleted successfully.",
+                "message" => "The transaction is deleted.",
             ],200);
         } catch (\Exception $e) {
             // ❌ Error response: Handle and respond to any exceptions
             report($e);
             return response()->json([
-                "message" => "Something went really wrong!",
+                "message" => "Something went wrong. Please try again.",
             ],500);
         }
     }
@@ -380,9 +380,9 @@ class TransactionController extends Controller
                 $promoCode = PromoCode::where('code', $request->promo_code)->first();
                 if(!$promoCode) {
                     return response()->json([
-                        'message' => "Invalid promo code!",
+                        'message' => "This promo code is not valid.",
                         'errors' => [
-                            'promo_code' => ['Invalid promo code!'],
+                            'promo_code' => ['This promo code is not valid.'],
                         ]
                     ],422);
                 }
@@ -422,7 +422,7 @@ class TransactionController extends Controller
         }catch (\Exception $e) {
             report($e);
             return response()->json([
-                "message" => $e->getMessage() ? $e->getMessage() : "Something went really wrong!",
+                "message" => $e->getMessage() ? $e->getMessage() : "Something went wrong. Please try again.",
             ], 500);
         }
     }

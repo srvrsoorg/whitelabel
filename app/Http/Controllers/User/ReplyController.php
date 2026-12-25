@@ -32,7 +32,7 @@ class ReplyController extends Controller
             // Ensure the authenticated user owns the ticket
             if (!auth()->user()->tickets()->where("id", $ticket->id)->exists()) {
                 return response()->json([
-                    "message" => "You cannot access this ticket!",
+                    "message" => "This is not your ticket.",
                 ],403);
             }
 
@@ -47,7 +47,7 @@ class ReplyController extends Controller
             // Log and handle exceptions
             report($e);
             return response()->json([
-                "message" => "Something went really wrong!"
+                "message" => "Something went wrong. Please try again."
             ],500);
         }
     }
@@ -63,7 +63,7 @@ class ReplyController extends Controller
         // Ensure the authenticated user owns the ticket
         if (!auth()->user()->tickets()->where("id", $ticket->id)->exists()) {
             return response()->json([
-                "message" => "You cannot access this ticket!",
+                "message" => "This is not your ticket.",
             ],403);
         }
 
@@ -78,14 +78,14 @@ class ReplyController extends Controller
         try {
             if($ticket->status == 'closed'){
                 return response()->json([
-                    'message' => 'Ticket is closed! Please reopen it to reply!'
+                    'message' => 'This ticket is closed. Please open it again to reply.'
                 ],500);
             }
             
             // Check if the user associated with the ticket is deleted
             if (!$ticket->user) {
                 return response()->json([
-                    'message' => 'The user associated with this ticket has been deleted! No more replies can be added!'
+                    'message' => 'The user of this ticket was deleted, so nobody can reply any more.'
                 ], 404);
             }
 
@@ -102,13 +102,13 @@ class ReplyController extends Controller
 
             // Success response
             return response()->json([
-                "message" => "Reply has been created successfully.",
+                "message" => "Your reply is sent.",
             ],200);
         } catch (\Exception $e) {
             // Log and handle exceptions
             report($e);
             return response()->json([
-                "message" => "Something went really wrong!",
+                "message" => "Something went wrong. Please try again.",
             ],500);
         }
     }

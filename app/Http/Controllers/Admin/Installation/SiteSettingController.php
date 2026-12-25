@@ -95,7 +95,7 @@ class SiteSettingController extends Controller
                 } else {
                     // ❌ Error response: Invalid logo
                     return response()->json([
-                        'message' => "Logo is invalid!"
+                        'message' => "This logo can't be used. Please choose another picture."
                     ],500);
                 }
             }
@@ -111,7 +111,7 @@ class SiteSettingController extends Controller
                 } else {
                     // ❌ Error response: Invalid icon
                     return response()->json([
-                        'message' => "Icon is invalid!"
+                        'message' => "This icon can't be used. Please choose another picture."
                     ],500);
                 }
             }
@@ -127,7 +127,7 @@ class SiteSettingController extends Controller
                 } else {
                     // ❌ Error response: Invalid favicon icon
                     return response()->json([
-                        'message' => "Favicon icon is invalid!"
+                        'message' => "This favicon can't be used. Please choose another picture."
                     ],500);
                 }
             }
@@ -144,14 +144,14 @@ class SiteSettingController extends Controller
 
             // ✅ Success response
             return response()->json([
-                "message" => "Site setting has been updated successfully."
+                "message" => "The site settings are saved."
             ],200);
 
         } catch (\Exception $e) {
             // ❌ Error response
             report($e);
             return response()->json([
-                'message' => "Something want really wrong while getting details!",
+                'message' => "Something went wrong. Please try again.",
             ],500);
         }
     }
@@ -277,14 +277,14 @@ class SiteSettingController extends Controller
 
             // ✅ Success response: Return Billing Detail and a success message
             return response()->json([
-                "message" => "Billing Detail has been stored successfully.",
+                "message" => "The billing settings are saved.",
                 "billingDetail" => $billingDetail,
             ],200);
         } catch (\Exception $e) {
             // ❌ Error response: Handle and respond to any exceptions
             report($e);
             return response()->json([
-                "message" => "Something went wrong!",
+                "message" => "Something went wrong. Please try again.",
             ],500);
         }
     }
@@ -308,7 +308,7 @@ class SiteSettingController extends Controller
             // ❌ Error response: Handle and respond to any exceptions
             report($e);
             return response()->json([
-                "message" => "Something went wrong!",
+                "message" => "Something went wrong. Please try again.",
             ],500);
         }
     }
@@ -351,7 +351,7 @@ class SiteSettingController extends Controller
             // ❌ Error response: Handle and respond to any exceptions
             report($e);
             return response()->json([
-                "message" => "Something went really wrong!"
+                "message" => "Something went wrong. Please try again."
             ],500);
         }
     }

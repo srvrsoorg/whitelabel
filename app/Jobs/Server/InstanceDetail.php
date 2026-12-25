@@ -131,7 +131,7 @@ class InstanceDetail implements ShouldQueue
                 $ramMemory = $instanceDetail->server->server_type->memory*1024;
                 $ipv4Address = $instanceDetail->server->public_net->ipv4->ip;
             } else {
-                throw new \RuntimeException("Something went really wrong while creating server instance.");
+                throw new \RuntimeException("Something went wrong. Please try again.");
             }
 
             $serverInstance->ip = $ipv4Address;

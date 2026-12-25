@@ -34,13 +34,13 @@ class CentralException extends Exception
     {
         return new self(self::forAdministrator()
             ? 'This server was not found in your ServerAvatar account by its IP address.'
-            : 'This server is not connected yet. Please contact your administrator.', 'not_linked');
+            : 'This server is not connected yet. Please open a support ticket.', 'not_linked');
     }
 
     public static function refused(int $status, ?string $code, ?string $message): self
     {
         if (! self::forAdministrator() && in_array($code, self::RESELLERS_OWN, true)) {
-            $message = 'This is not possible at the moment. Please contact your administrator.';
+            $message = 'This is not possible at the moment. Please open a support ticket.';
         }
 
         return new self($message ?? 'This request was refused.', $code, $status);

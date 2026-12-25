@@ -69,7 +69,7 @@ class ServerPage
                 default => match ($upgrade->step) {
                     'waiting' => 'The upgrade starts in a moment.',
                     'stopping' => 'Your server is shutting down.',
-                    'resizing' => 'Your server gets its new size. This can take some minutes, with a full disk longer.',
+                    'resizing' => 'Your server gets its new size. This can take some minutes, or longer if the disk is full.',
                     default => 'Your server is starting.',
                 },
             },

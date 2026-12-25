@@ -33,7 +33,7 @@ class AuthController extends Controller
         } catch (\Exception $e) {
             // ❌ Error response for exceptions
             report($e);
-            return response()->json(['message' => 'Failed to fetch user details!'], 500);
+            return response()->json(['message' => 'Your account could not be loaded. Please try again.'], 500);
         }
     }
 
@@ -82,12 +82,12 @@ class AuthController extends Controller
 
             // ✅ Success response
             return response()->json([
-                'message' => 'Profile has been updated successfully.',
+                'message' => 'Your profile is saved.',
             ], 200);
         } catch (\Exception $e) {
             report($e->getMessage());
             // ❌ Error response for exceptions
-            return response()->json(['message' => 'Failed to update profile!'], 500);
+            return response()->json(['message' => 'Your profile could not be saved. Please try again.'], 500);
         }
     }
 
@@ -134,13 +134,13 @@ class AuthController extends Controller
 
             // ✅ Success response: Password changed successfully
             return response()->json([
-                "message"=>"Password changed successfully.",
+                "message"=>"Your password is changed.",
             ],200);
         } catch (\Exception $e) {
             // ❌ Error response: Handle and respond to any exceptions
             report($e);
             return response()->json([
-                "message"=>"Something went really wrong!",
+                "message"=>"Something went wrong. Please try again.",
             ],500);            
         }
     }
@@ -180,14 +180,14 @@ class AuthController extends Controller
             // Prevent account deletion if there are negative credits.
             if ($user->credits < 0) {
                 return response()->json([
-                    "message" => "Cannot delete account due to negative credit! Please resolve outstanding charges!"
+                    "message" => "Please pay your open balance before you delete your account."
                 ], 500);
             }
 
             // Prevent account deletion if the user has active servers.
             if ($user->servers()->exists()) {
                 return response()->json([
-                    "message" => "Please delete your servers before deleting your account!"
+                    "message" => "Please delete your servers before you delete your account."
                 ], 500);
             }
 
@@ -199,14 +199,14 @@ class AuthController extends Controller
 
             // Success response if account deletion is successful
             return response()->json([
-                'message' => 'Your account has been deleted.'
+                'message' => 'Your account is deleted.'
             ], 200);
 
         } catch (\Exception $e) {
             // Error response if an exception occurs during the deletion process
             report($e);
             return response()->json([
-                'message' => 'Something went wrong while deleting your account!'
+                'message' => 'Something went wrong. Please try again.'
             ], 500);
         }
     }
@@ -227,12 +227,12 @@ class AuthController extends Controller
 
             // ✅ Success response
             return response()->json([
-                'message' => 'Logged out successfully.'
+                'message' => 'You are logged out.'
             ], 200);
         } catch (\Exception $e) {
             // ❌ Error response for exceptions
             report($e);
-            return response()->json(['message' => 'Failed to log out!'], 500);
+            return response()->json(['message' => 'You could not be logged out. Please try again.'], 500);
         }
     }
 
@@ -259,13 +259,13 @@ class AuthController extends Controller
             ActivityLog::customer($user, 'Account', 'Update', 'Confirmation timer set to '.(int) $request->confirmation_timer.((int) $request->confirmation_timer === 1 ? ' second.' : ' seconds.'));
 
             return response()->json([
-                "message" => "Confirmation timer updated successfully."
+                "message" => "The confirmation timer is saved."
             ], 200);
         } catch (\Exception $e) {
             report($e->getMessage());
             // ❌ Error response for exceptions
             return response()->json([
-                'message' => 'Something went wrong while updating confirmation timer!'
+                'message' => 'Something went wrong. Please try again.'
             ], 500);
         }
     }
@@ -318,12 +318,12 @@ class AuthController extends Controller
                 'user' => $admin,
                 'token' => $token,
                 'tokenType' => 'Bearer',
-                'message' => 'Switched back to admin account successfully.'
+                'message' => 'You are back in your own account.'
             ], 200);
         } catch (\Exception $e) {
             report($e);
             return response()->json([
-                'message' => 'Something went really wrong!'
+                'message' => 'Something went wrong. Please try again.'
             ], 500);
         }
     }

@@ -35,7 +35,7 @@ class CloudProviderController extends Controller
         } catch (Exception $e) {            
             report($e);
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ],500);
         }
     }
@@ -85,7 +85,7 @@ class CloudProviderController extends Controller
             // Add unique validation for update action
             $cloudProvider = CloudProvider::where('provider', $provider)->first();
             if (!$cloudProvider) {
-                return response()->json(["message" => "Cloud platform not found!"], 404);
+                return response()->json(["message" => "This cloud provider was not found."], 404);
             }
             $rules = array_merge($baseRules, [
                 "provider" => array_merge($baseRules['provider'], ['unique:cloud_providers,provider,' . $cloudProvider->id . ',id,deleted_at,NULL']),
@@ -118,7 +118,7 @@ class CloudProviderController extends Controller
             } else {
                 // ❌ Not Found
                 return response()->json([
-                    'message' => "Server provider not found!"
+                    'message' => "This cloud provider was not found."
                 ], 404);
             }
 
@@ -321,7 +321,7 @@ class CloudProviderController extends Controller
             }
             // Handle other exceptions
             return response()->json([
-                'message' => "Something went wrong! Please check all the details again."
+                'message' => "Something went wrong. Please try again."
             ], 500);
         }
     }
@@ -648,10 +648,10 @@ class CloudProviderController extends Controller
      */
     public function getResponse($user, $provider)
     {
-        ActivityLog::administrator('Cloud Platform', 'Update', ActivityLog::cloud(new CloudProvider(['provider' => $provider])).' account connected.');
+        ActivityLog::administrator('Cloud Provider', 'Update', ActivityLog::cloud(new CloudProvider(['provider' => $provider])).' account connected.');
 
         return response()->json([
-            'message' => "{$provider} account successfully linked.",
+            'message' => ActivityLog::cloud(new CloudProvider(['provider' => $provider])).' is connected.',
         ], 200);
     }
 
@@ -684,16 +684,16 @@ class CloudProviderController extends Controller
             $cloudProvider->visible = $cloudProvider->visible?false:true;
             $cloudProvider->save();
 
-            ActivityLog::administrator('Cloud Platform', 'Update', ActivityLog::cloud($cloudProvider).' account switched '.($cloudProvider->visible ? 'on.' : 'off. Customers cannot create servers there.'));
+            ActivityLog::administrator('Cloud Provider', 'Update', ActivityLog::cloud($cloudProvider).' account switched '.($cloudProvider->visible ? 'on.' : 'off. Customers cannot create servers there.'));
 
             return response()->json([
-                'message' => ucfirst($cloudProvider->provider)." account is {$visible} successfully."
+                'message' => ActivityLog::cloud($cloudProvider).($cloudProvider->visible ? ' is switched on.' : ' is switched off.')
             ],200);
         } catch(Exception $e) {
             // Log and handle exceptions
             report($e);
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ],500);
         }
     }
@@ -711,7 +711,7 @@ class CloudProviderController extends Controller
             // Check if there are any existing servers associated with the cloud provider
             if ($cloudProvider->servers()->exists()) {
                 return response()->json([
-                    "message" => "Please delete the server before deleting the cloud platform!"
+                    "message" => "Customers still have servers there. Please delete those servers first."
                 ], 500);
             }
 
@@ -719,17 +719,17 @@ class CloudProviderController extends Controller
 
             $cloudProvider->delete();
 
-            ActivityLog::administrator('Cloud Platform', 'Delete', ActivityLog::cloud($cloudProvider).' account removed.');
+            ActivityLog::administrator('Cloud Provider', 'Delete', ActivityLog::cloud($cloudProvider).' account removed.');
 
             return response()->json([
-                'message' => ucfirst($provider)." account successfully unlinked."
+                'message' => ActivityLog::cloud($cloudProvider).' is removed.'
             ],200);
 
         } catch (Exception $e){
             // Log and handle exceptions
             report($e);
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ],500);
         }
     }
@@ -758,13 +758,13 @@ class CloudProviderController extends Controller
                 case CloudProviderEnums::VULTR():
                     return $this->handleVultrRegions($cloudProvider);
                 default:
-                    return $this->errorResponse('Invalid cloud platform!', 400);
+                    return $this->errorResponse('This cloud provider was not found.', 400);
             }
         } catch (Exception $e) {
             report($e);
             // ❌ Error response
             return response()->json([
-                'message' => "Something went really wrong while fetching regions!"
+                'message' => "Something went wrong. Please try again."
             ], 500);
         }
     }
@@ -830,7 +830,7 @@ class CloudProviderController extends Controller
             // ❌ Error response for other exceptions
             report($e);
             return response()->json([
-                'message' => "Something went really wrong while fetching Lightsail regions!"
+                'message' => "Something went wrong. Please try again."
             ], 500);
         }
     }
@@ -870,7 +870,7 @@ class CloudProviderController extends Controller
             // ❌ Error response
             report($e);
             return response()->json([
-                'message' => "Something went really wrong while fetching DigitalOcean regions!"
+                'message' => "Something went wrong. Please try again."
             ], 500);
         }
     }
@@ -1008,14 +1008,14 @@ class CloudProviderController extends Controller
             } else {
                 // ❌ Not Found
                 return response()->json([
-                    'message' => "Server Provider not found!"
+                    'message' => "This cloud provider was not found."
                 ],404);
             }
         } catch (Exception $e) {
             report($e);
             // ❌ Error response
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ],500);
         }
     }

@@ -70,7 +70,7 @@ class ServerController extends Controller
             // Log the exception and return JSON response with error message
             report($e);
             return response()->json([
-                "message" => "Something went really wrong!",
+                "message" => "Something went wrong. Please try again.",
             ],500);
         }
     }
@@ -89,7 +89,7 @@ class ServerController extends Controller
             // Log the exception and return JSON response with error message
             report($e);
             return response()->json([
-                "message" =>"Something went really wrong while fetching server!"
+                "message" =>"Something went wrong. Please try again."
             ],500);
         }
     }
@@ -119,7 +119,7 @@ class ServerController extends Controller
 
             // Return a JSON response: Server deleted successfully.
             return response()->json([
-                "message" => "Server deleted successfully."
+                "message" => "The server is deleted."
             ],200);
         } catch (CentralException $e) {
             return response()->json(['message' => $e->getMessage()], 500);
@@ -127,7 +127,7 @@ class ServerController extends Controller
             // Log the exception and return JSON response with error message
             report($e);
             return response()->json([
-                "message" => "Something went really wrong!"
+                "message" => "Something went wrong. Please try again."
             ],500);
         }
     }

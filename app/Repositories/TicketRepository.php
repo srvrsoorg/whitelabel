@@ -186,7 +186,7 @@ class TicketRepository implements TicketRepositoryInterface
         $ticket->update(['status' => $action]);
 
         return [
-        	"message" => "Ticket $ticket->status successfully.",
+        	"message" => $ticket->status === 'closed' ? 'The ticket is closed.' : 'The ticket is open again.',
         ];
 	}
 }

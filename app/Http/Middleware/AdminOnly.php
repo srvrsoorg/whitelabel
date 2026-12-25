@@ -19,7 +19,7 @@ class AdminOnly
         if(!$request->user()->isSuperAdmin()) {
             // Unauthorized response
             return response()->json([
-                'message' => "You don't authorize for this action."
+                'message' => "You are not allowed to do this."
             ],403);
         }
         

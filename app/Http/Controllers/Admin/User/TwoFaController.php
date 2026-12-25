@@ -58,7 +58,7 @@ class TwoFaController extends Controller
             // Error response in case of an exception
             report($e);
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ], 500);
         }
     }
@@ -79,7 +79,7 @@ class TwoFaController extends Controller
             // Error response in case of an exception
             report($e);
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ], 500);
         }
     }
@@ -102,7 +102,7 @@ class TwoFaController extends Controller
             // Error response in case of an exception
             report($e);
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ], 500);
         }
     }
@@ -126,7 +126,7 @@ class TwoFaController extends Controller
             report($e);
             // Error response in case of an exception
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ], 500);
         }
     }

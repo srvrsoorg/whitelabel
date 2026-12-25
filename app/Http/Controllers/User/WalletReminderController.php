@@ -37,13 +37,13 @@ class WalletReminderController extends Controller
 
             // Success response
             return response()->json([
-                'message' => 'Credit Reminder updated successfully.',
+                'message' => 'The credit reminder is saved.',
             ], 200);
         } catch (\Exception $e) {
             // Error response: Handle and respond to any exceptions
             report($e);
             return response()->json([
-                "message" => "Something went really wrong!",
+                "message" => "Something went wrong. Please try again.",
             ], 500);
         }
     }
@@ -100,7 +100,7 @@ class WalletReminderController extends Controller
 
                 if (!empty($missingErrors)) {
                     return response()->json([
-                        'message' => 'Please fill all required auto recharge fields.',
+                        'message' => 'Please fill in all fields.',
                         'errors' => $missingErrors,
                     ], 422);
                 }
@@ -143,12 +143,12 @@ class WalletReminderController extends Controller
                 : 'Auto-recharge switched off.');
 
             return response()->json([
-                'message' => 'Auto recharge settings updated successfully.',
+                'message' => 'The auto-recharge settings are saved.',
             ], 200);
         } catch (\Exception $e) {
             report($e);
             return response()->json([
-                "message" => "Something went really wrong!",
+                "message" => "Something went wrong. Please try again.",
             ], 500);
         }
     }
@@ -194,7 +194,7 @@ class WalletReminderController extends Controller
         } catch (\Exception $e) {
             report($e);
             return response()->json([
-                "message" => $e->getMessage() ? $e->getMessage() : "Something went really wrong!",
+                "message" => $e->getMessage() ? $e->getMessage() : "Something went wrong. Please try again.",
             ], 500);
         }
     }
@@ -244,7 +244,7 @@ class WalletReminderController extends Controller
             ActivityLog::customer($user, 'Billing', 'Update', 'New card for auto-recharge saved.');
 
             return response()->json([
-                'message' => 'Default payment method saved successfully.',
+                'message' => 'Your card is saved.',
             ], 200);
         } catch (\Exception $e) {
             report($e);
@@ -254,7 +254,7 @@ class WalletReminderController extends Controller
                 'message' => $e->getMessage(),
             ]);
             return response()->json([
-                "message" => $e->getMessage() ? $e->getMessage() : "Something went really wrong!",
+                "message" => $e->getMessage() ? $e->getMessage() : "Something went wrong. Please try again.",
             ], 500);
         }
     }
@@ -293,7 +293,7 @@ class WalletReminderController extends Controller
         } catch (\Exception $e) {
             report($e);
             return response()->json([
-                "message" => "Something went really wrong!",
+                "message" => "Something went wrong. Please try again.",
             ], 500);
         }
     }
@@ -332,7 +332,7 @@ class WalletReminderController extends Controller
             $defaultPaymentMethod = $user->defaultPaymentMethod();
             if ($defaultPaymentMethod && $defaultPaymentMethod->id === $paymentMethodId) {
                 return response()->json([
-                    'message' => 'Default payment method cannot be deleted.',
+                    'message' => 'This card is used for auto-recharge. Please choose another card first.',
                 ], 422);
             }
 
@@ -341,12 +341,12 @@ class WalletReminderController extends Controller
             ActivityLog::customer($user, 'Billing', 'Update', 'Card'.$this->ending($paymentMethod).' removed.');
 
             return response()->json([
-                'message' => 'Payment method removed successfully.',
+                'message' => 'The card is removed.',
             ], 200);
         } catch (\Exception $e) {
             report($e);
             return response()->json([
-                "message" => "Something went really wrong!",
+                "message" => "Something went wrong. Please try again.",
             ], 500);
         }
     }
@@ -382,12 +382,12 @@ class WalletReminderController extends Controller
             ActivityLog::customer($user, 'Billing', 'Update', 'Card'.$this->ending($paymentMethod).' is now used for auto-recharge.');
 
             return response()->json([
-                'message' => 'Default payment method updated successfully.',
+                'message' => 'This card is now used for auto-recharge.',
             ], 200);
         } catch (\Exception $e) {
             report($e);
             return response()->json([
-                "message" => "Something went really wrong!",
+                "message" => "Something went wrong. Please try again.",
             ], 500);
         }
     }

@@ -32,7 +32,7 @@ class WebhookController extends Controller
         } catch(\Exception $e) {
             report($e);
             return response()->json([
-                "message" => "Something went wrong!"
+                "message" => "Something went wrong. Please try again."
             ], 500);
         }
     }
@@ -61,12 +61,12 @@ class WebhookController extends Controller
             ActivityLog::administrator('Webhook', 'Create', "Webhook {$webhook->name} created.");
 
             return response()->json([
-                "message" => "Webhook ({$webhook->name}) has been created successfully."
+                "message" => "The webhook {$webhook->name} is created."
             ], 200);
         } catch(\Exception $e) {
             report($e);
             return response()->json([
-                "message" => "Something went wrong!"
+                "message" => "Something went wrong. Please try again."
             ], 500);
         }
     }
@@ -100,7 +100,7 @@ class WebhookController extends Controller
         } catch(\Exception $e) {
             report($e);
             return response()->json([
-                "message" => "Something went wrong!"
+                "message" => "Something went wrong. Please try again."
             ], 500);
         }
     }
@@ -135,12 +135,12 @@ class WebhookController extends Controller
             }
 
             return response()->json([
-                "message" => "Webhook ({$webhook->name}) has been updated successfully."
+                "message" => "The webhook {$webhook->name} is saved."
             ], 200);
         } catch(\Exception $e) {
             report($e);
             return response()->json([
-                "message" => "Something went wrong!"
+                "message" => "Something went wrong. Please try again."
             ], 500);
         }
     }
@@ -160,12 +160,12 @@ class WebhookController extends Controller
             ActivityLog::administrator('Webhook', 'Delete', "Webhook {$webhookName} deleted.");
 
             return response()->json([
-                "message" => "Webhook ({$webhookName}) has been deleted successfully."
+                "message" => "The webhook {$webhookName} is deleted."
             ], 200);
         } catch(\Exception $e) {
             report($e);
             return response()->json([
-                "message" => "Something went wrong!"
+                "message" => "Something went wrong. Please try again."
             ], 500);
         }
     }
@@ -188,12 +188,12 @@ class WebhookController extends Controller
             ActivityLog::administrator('Webhook', 'Update', "Webhook {$webhook->name} switched ".($webhook->status ? 'on.' : 'off.'));
 
             return response()->json([
-                'message' => "Webhook ({$webhook->name}) has been {$status} successfully."
+                'message' => "The webhook {$webhook->name} is {$status}."
             ], 200);
         } catch(\Exception $e) {
             report($e);
             return response()->json([
-                "message" => "Something went wrong!"
+                "message" => "Something went wrong. Please try again."
             ], 500);
         }
     }
@@ -222,7 +222,7 @@ class WebhookController extends Controller
         } catch(\Exception $e) {
             report($e);
             return response()->json([
-                "message" => "Something went wrong!"
+                "message" => "Something went wrong. Please try again."
             ], 500);
         }
     }
@@ -248,7 +248,7 @@ class WebhookController extends Controller
         } catch(\Exception $e) {
             report($e);
             return response()->json([
-                "message" => "Something went wrong!"
+                "message" => "Something went wrong. Please try again."
             ], 500);
         }
     }
@@ -264,16 +264,16 @@ class WebhookController extends Controller
             $payload = $webhookService->test($webhook);
             if($payload == null) {
                 return response()->json([
-                    "message" => "Webhook ({$webhook->name}) is disabled, test not triggered!"
+                    "message" => "The webhook {$webhook->name} is disabled. Please enable it to test it."
                 ], 500);
             }
             return response()->json([
-                "message" => "Test webhook for ({$webhook->name}) triggered successfully."
+                "message" => "The test for the webhook {$webhook->name} is sent."
             ], 200);
         } catch(\Exception $e) {
             report($e);
             return response()->json([
-                "message" => "Something went wrong!"
+                "message" => "Something went wrong. Please try again."
             ], 500);
         }
     }

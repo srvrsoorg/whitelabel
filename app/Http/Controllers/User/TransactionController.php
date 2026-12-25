@@ -42,7 +42,7 @@ class TransactionController extends Controller
             // Return error response if an exception occurs
             report($e);
             return response()->json([
-                'message' => "Something went wrong while fetching transactions!"
+                'message' => "Something went wrong. Please try again."
             ], 500);
         }
     }
@@ -63,7 +63,7 @@ class TransactionController extends Controller
 
             if(!$transaction){
                 return response()->json([
-                    "message" => "Transaction not found!",
+                    "message" => "This transaction was not found.",
                 ],404);
             }
 
@@ -75,7 +75,7 @@ class TransactionController extends Controller
             // Return error response if an exception occurs
             report($e);
             return response()->json([
-                "message" => "Something went really wrong!",
+                "message" => "Something went wrong. Please try again.",
             ],500);
         }
     }
@@ -121,7 +121,7 @@ class TransactionController extends Controller
             } else {
                 // Error response
                 return response()->json([
-                    'message' => "Invalid promo code!"
+                    'message' => "This promo code is not valid."
                 ],500);
             }
         }
@@ -186,7 +186,7 @@ class TransactionController extends Controller
             // ❌ Error response: Handle and respond to any exceptions
             report($e);
             return response()->json([
-                "message" => "Something went really wrong!",
+                "message" => "Something went wrong. Please try again.",
             ],500);
         }
     }
@@ -220,9 +220,9 @@ class TransactionController extends Controller
                 $promoCode = PromoCode::where('code', $request->promo_code)->first();
                 if(!$promoCode) {
                     return response()->json([
-                        'message' => "Invalid promo code!",
+                        'message' => "This promo code is not valid.",
                         'errors' => [
-                            'promo_code' => ['Invalid promo code!'],
+                            'promo_code' => ['This promo code is not valid.'],
                         ]
                     ],422);
                 }
@@ -230,9 +230,9 @@ class TransactionController extends Controller
                 // Check if promo code is valid
                 if($request->promo_code_type != null && $request->promo_code_type != $promoCode->type) {
                     return response()->json([
-                        'message' => "Invalid promo code!",
+                        'message' => "This promo code is not valid.",
                         'errors' => [
-                            'promo_code' => ['Invalid promo code!'],
+                            'promo_code' => ['This promo code is not valid.'],
                         ]
                     ],422);
                 }
@@ -280,7 +280,7 @@ class TransactionController extends Controller
         }catch (\Exception $e) {
             report($e);
             return response()->json([
-                "message" => "Something went really wrong!",
+                "message" => "Something went wrong. Please try again.",
             ], 500);
         }
     }
@@ -308,7 +308,7 @@ class TransactionController extends Controller
     public function execute($key){
         $transaction = auth()->user()->transactions()->where('key', $key)->first();
         if (! $transaction) {
-            return response()->json(['message' => 'No transaction found!'], 404);
+            return response()->json(['message' => 'This transaction was not found.'], 404);
         }
         if ((int) $transaction->status !== 2) {
             return response()->json([
@@ -325,7 +325,7 @@ class TransactionController extends Controller
         // Check if the payment provider is enabled
         if(!$paymentConfig = PaymentConfig::where('provider',$provider)->where('enabled', true)->first()){
             return response()->json([
-                'message' => "$provider temporarily disabled!"
+                'message' => "Payments with $provider are not possible at the moment. Please choose another way."
             ],500);
         }
 
@@ -351,7 +351,7 @@ class TransactionController extends Controller
                 // ❌ Error response: Handle and respond to any exceptions
                 report($e);
                 return response()->json([
-                    "message" => $e->getMessage() ? $e->getMessage() : "Something went really wrong!",
+                    "message" => $e->getMessage() ? $e->getMessage() : "Something went wrong. Please try again.",
                 ],500);
             }
         } elseif ($provider == PaymentGatewayEnum::PAYPAL()){
@@ -389,18 +389,18 @@ class TransactionController extends Controller
                     // Check payment link is set
                     if(!$transaction->payment_link) {
                         return response()->json([
-                            "message" => "Something went really wrong! Please try again after some times!",
+                            "message" => "Something went wrong. Please try again.",
                         ],500);
                     }
                 } else {
                     return response()->json([
-                        "message" => "Something went wrong!!",
+                        "message" => "Something went wrong. Please try again.",
                     ],500);
                 }
             } catch (\Exception $e) {
                 report($e);
                 return response()->json([
-                    "message" => $e->getMessage() ? $e->getMessage() : "Something went really wrong! Please try again after some times!"
+                    "message" => $e->getMessage() ? $e->getMessage() : "Something went wrong. Please try again."
                 ],500);
             }
         } elseif($provider == PaymentGatewayEnum::STRIPE()){
@@ -443,14 +443,14 @@ class TransactionController extends Controller
                     $transaction->save();
                 }else{
                     return response()->json([
-                        "message" => "Something went really wrong!",
+                        "message" => "Something went wrong. Please try again.",
                     ],500);
                 }
             } catch (\Exception $e) {
                 // ❌ Error response: Handle and respond to any exceptions
                 report($e);
                 return response()->json([
-                    "message" => $e->getMessage() ? $e->getMessage() : "Something went really wrong! Please try again after some times!",
+                    "message" => $e->getMessage() ? $e->getMessage() : "Something went wrong. Please try again.",
                 ],500);
             }
         } elseif($provider == PaymentGatewayEnum::CASHFREE()){
@@ -486,13 +486,13 @@ class TransactionController extends Controller
                     $transaction->save();
                 } else {
                     return response()->json([
-                        "message" => "Something went really wrong."
+                        "message" => "Something went wrong. Please try again."
                     ], 500);
                 }
             } catch (\Exception $e) {
                 report($e);
                 return response()->json([
-                    "message" => $e->getMessage() ? $e->getMessage() : "Something went really wrong! Please try again after some times!"
+                    "message" => $e->getMessage() ? $e->getMessage() : "Something went wrong. Please try again."
                 ],500);
             }
         } elseif ($provider == PaymentGatewayEnum::LEMONSQUEEZY()) {
@@ -547,12 +547,12 @@ class TransactionController extends Controller
             } catch (\Exception $e) {
                 report($e);
                 return response()->json([
-                    "message" => $e->getMessage() ?: "Something went really wrong! Please try again.",
+                    "message" => $e->getMessage() ?: "Something went wrong. Please try again.",
                 ], 500);
             }
         } else {
             return response()->json([
-                "message" => "Payment gateway not found!"
+                "message" => "This payment method was not found."
             ],404);
         }
 
@@ -560,7 +560,7 @@ class TransactionController extends Controller
 
         // ✅ Success response
         return response()->json([
-            'message' => "Payment link has been created successfully.",
+            'message' => "You can pay now.",
             'transaction' => $transaction,
             // What Razorpay's own window wants to know.
             'order' => ['amount' => PaymentCheck::units($transaction), 'currency' => $currency],
@@ -578,23 +578,23 @@ class TransactionController extends Controller
         try {
             $transaction = auth()->user()->transactions()->where('key', $key)->first();
             if (! $transaction || (int) $transaction->status === 3) {
-                return response()->json(['message' => 'No transaction found!'], 404);
+                return response()->json(['message' => 'This transaction was not found.'], 404);
             }
 
             // Its webhook, or this same page a moment ago.
             if ((int) $transaction->status === 1) {
-                return response()->json(['message' => 'The payment has been verified successfully.'], 200);
+                return response()->json(['message' => 'Your payment was received.'], 200);
             }
 
             $provider = $transaction->payment_gateway;
             if (! $paymentConfig = PaymentConfig::where('provider', $provider)->where('enabled', true)->first()) {
-                return response()->json(['message' => "$provider configuration is disabled!"], 500);
+                return response()->json(['message' => "Payments with $provider are not possible at the moment."], 500);
             }
 
             $paymentId = app(PaymentCheck::class)->paid($transaction, $paymentConfig, request()->all());
             app(Settlement::class)->settle($transaction, $paymentId);
 
-            return response()->json(['message' => 'The payment has been verified successfully.'], 200);
+            return response()->json(['message' => 'Your payment was received.'], 200);
         } catch (PaymentNotAccepted $e) {
             if ($e->failed) {
                 app(Settlement::class)->fail($transaction);
@@ -624,7 +624,7 @@ class TransactionController extends Controller
             if(!$promoCode = PromoCode::where('code', $promo_code)->first()) {
                 // Error response
                 return response()->json([
-                    'message' => "Invalid promo code!"
+                    'message' => "This promo code is not valid."
                 ],500);
             }
 
@@ -652,7 +652,7 @@ class TransactionController extends Controller
             // Log and handle exceptions
             report($e);
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ],500);
         }
     }

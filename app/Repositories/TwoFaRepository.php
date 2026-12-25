@@ -94,7 +94,7 @@ class TwoFaRepository implements TwoFaRepositoryInterface
 
         return [
             "data" => $data,
-            "message" => "Backup Codes regenerated successfully."
+            "message" => "New backup codes are ready."
         ];
     }
 
@@ -113,7 +113,7 @@ class TwoFaRepository implements TwoFaRepositoryInterface
 
         // Success response
         return [
-            "message" => "Backup Codes successfully send via E-Mail."
+            "message" => "We have sent the backup codes to your email."
         ];
     }
 }

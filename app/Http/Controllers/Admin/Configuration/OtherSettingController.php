@@ -24,7 +24,7 @@ class OtherSettingController extends Controller
             return response()->json($policies);
         } catch (\Exception $e) {
             return response()->json([
-                'message' => 'Something went wrong!'
+                'message' => 'Something went wrong. Please try again.'
             ], 500);
         }
     }
@@ -64,11 +64,11 @@ class OtherSettingController extends Controller
             }
 
             return response()->json([
-                'message' => 'Links updated successfully.'
+                'message' => 'The links are saved.'
             ], 200);
         } catch (\Exception $e) {
             return response()->json([
-                'message' => 'Something went wrong!'
+                'message' => 'Something went wrong. Please try again.'
             ], 500);
         }
     }

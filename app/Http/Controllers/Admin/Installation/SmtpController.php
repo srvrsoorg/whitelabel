@@ -32,7 +32,7 @@ class SmtpController extends Controller
             // Check if site settings exist and if no user is authenticated
             if(SiteSetting::exists() && !auth()->user()) {
                 return response()->json([
-                    'message' => "You cannot set up the smtp after a full setup!",
+                    'message' => "The panel is already set up. Please log in to change the email settings.",
                 ], 500);
             }
 
@@ -54,14 +54,14 @@ class SmtpController extends Controller
 
             // ✅ Success response: SMTP configuration has been created/updated successfully
             return response()->json([
-                'message' => "SMTP configuration has been created successfully."
+                'message' => "The email settings are saved."
             ], 200);
 
         } catch (\Exception $e) {
             // ❌ Error response: Handle and respond to any exceptions
             report($e);
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ], 500);
         }
     }
@@ -83,7 +83,7 @@ class SmtpController extends Controller
             // ❌ Error response: Handle and respond to any exceptions
             report($e);
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ], 500);
         }
     }
@@ -102,7 +102,7 @@ class SmtpController extends Controller
             // Check if SMTP configuration exists
             if (!Smtp::exists()) {
                 return response()->json([
-                    'message' => "SMTP details not found!"
+                    'message' => "Please save the email settings first."
                 ], 500);
             }
 
@@ -111,14 +111,14 @@ class SmtpController extends Controller
 
             // ✅ Success response: Test mail sent successfully
             return response()->json([
-                'message' => "Test mail sent successfully."
+                'message' => "The test email is sent."
             ], 200);
 
         } catch (\Exception $e) {
             // ❌ Error response: Handle and respond to any exceptions
             report($e);
             return response()->json([
-                'message' => $e->getMessage() ? $e->getMessage() : "Something went really wrong!"
+                'message' => $e->getMessage() ? $e->getMessage() : "Something went wrong. Please try again."
             ], 500);
         }
     }

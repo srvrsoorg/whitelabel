@@ -60,14 +60,14 @@ class PaymentController extends Controller
 
             // :white_check_mark: Success response
             return response()->json([
-                'message' => $request->provider." configuration has been updated successfully."
+                'message' => "The settings of {$request->provider} are saved."
             ],200);
 
         } catch (\Exception $e) {
             // Log and handle exceptions
             report($e);
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ],500);
         }
     }
@@ -88,7 +88,7 @@ class PaymentController extends Controller
             // Log and handle exceptions
             report($e);
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ],500);
         }
     }
@@ -110,14 +110,14 @@ class PaymentController extends Controller
 
             // Success Response
             return response()->json([
-                'message' => $payment->provider." configuration disabled successfully."
+                'message' => "{$payment->provider} is switched off."
             ],200);
 
         } catch (\Exception $e) {
             // Log and handle exceptions
             report($e);
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ],500);
         }
     }

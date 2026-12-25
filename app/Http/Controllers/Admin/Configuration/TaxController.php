@@ -73,7 +73,7 @@ class TaxController extends Controller
             report($e);
 
             // Return an error response
-            return response()->json(['message' => "Something went really wrong!"], 500);
+            return response()->json(['message' => "Something went wrong. Please try again."], 500);
         }
     }
 
@@ -191,7 +191,7 @@ class TaxController extends Controller
 
             // Return success response
             return response()->json([
-                'message' => "Tax updated successfully."
+                'message' => "The taxes are saved."
             ], 200);
 
         } catch (\Exception $e) {
@@ -203,7 +203,7 @@ class TaxController extends Controller
 
             // Return an error response
             return response()->json([
-                'message' => "Something went wrong while synchronizing tax records!"
+                'message' => "Something went wrong. Please try again."
             ], 500);
         }
     }

@@ -64,7 +64,7 @@ class CloudProviderController extends Controller
                     // Handle Vultr regions
                     return $this->handleVultrRegions($request, $cloudProvider, $regions);
                 default:
-                    return $this->errorResponse('Invalid cloud platform.', 400);
+                    return $this->errorResponse('This cloud provider was not found.', 400);
             }
 
         } catch (AwsException $aws) {
@@ -282,13 +282,13 @@ class CloudProviderController extends Controller
 
             // ❌ Not Found
             return response()->json([
-                'message' => "Server Provider not found!"
+                'message' => "This cloud provider was not found."
             ], 404);
         } catch (\Exception $e) {
             report($e);
             // ❌ Error response
             return response()->json([
-                'message' => "Something went really wrong!"
+                'message' => "Something went wrong. Please try again."
             ], 500);
         }
     }

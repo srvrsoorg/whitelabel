@@ -30,7 +30,7 @@ class BillingDetailController extends Controller
             // ❌ Error response: Handle and respond to any exceptions
             report($e);
             return response()->json([
-                "message" => "Something went really wrong!",
+                "message" => "Something went wrong. Please try again.",
             ], 500);
         }
     }
@@ -98,13 +98,13 @@ class BillingDetailController extends Controller
 
             // Success response: Return Billing Detail and a success message
             return response()->json([
-                "message" => "Billing Detail has been updated successfully.",
+                "message" => "The billing details are saved.",
             ], 200);
         } catch (\Exception $e) {
             // Error response: Handle and respond to any exceptions
             report($e);
             return response()->json([
-                "message" => "Something went really wrong!",
+                "message" => "Something went wrong. Please try again.",
             ], 500);
         }
     }

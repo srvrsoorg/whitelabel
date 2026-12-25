@@ -41,7 +41,7 @@ class CloudProviderPlanController extends Controller
             // Log and handle exceptions
             report($e);
             return response()->json([
-                'message' => "Something went really wrong while fetching plans!"
+                'message' => "Something went wrong. Please try again."
             ],500);
         }
     }
@@ -94,17 +94,17 @@ class CloudProviderPlanController extends Controller
 
             // Store Admin Activity
             $onSale = $cloudProvider->plans()->whereRegion($request->region)->whereVisible(true)->count();
-            ActivityLog::administrator('Cloud Platform Plan', 'Update', 'Plans of '.ActivityLog::cloud($cloudProvider)." in the location {$request->region} saved. On sale there now: {$onSale}.");
+            ActivityLog::administrator('Cloud Provider Plan', 'Update', 'Plans of '.ActivityLog::cloud($cloudProvider)." in the location {$request->region} saved. On sale there now: {$onSale}.");
 
             // Success response
             return response()->json([
-                'message' => "Cloud platform plans updated successfully."
+                'message' => "The plans are saved."
             ], 200);
         } catch(\Exception $e) {
             // Log and handle exceptions
             report($e);
             return response()->json([
-                'message' => "Something went really wrong while creating plans!"
+                'message' => "Something went wrong. Please try again."
             ],500);
         }
     }
