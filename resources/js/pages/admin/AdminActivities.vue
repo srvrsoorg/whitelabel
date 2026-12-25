@@ -1,7 +1,7 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
   <div class="xl:flex justify-between items-center gap-5">
-    <div class="text-xl flex xl:w-2/5 whitespace-nowrap font-medium">
+    <div class="text-2xl flex xl:w-2/5 whitespace-nowrap font-semibold tracking-tight">
       Admin Activities
     </div>
     <div class="flex-1 mt-4 xl:mt-0">
@@ -10,7 +10,7 @@
           <div class="grid sm:grid-cols-3 grid-cols-1 gap-5">
             <div class="">
               <select
-                class="w-full text-sm border-gray-200 bg-white text-gray-700 rounded-md focus:outline-none"
+                class="field"
                 v-model="current.user"
               >
                 <option value="">All Users</option>
@@ -21,7 +21,7 @@
             </div>
             <div class="">
               <select
-                class="w-full block rounded-lg border border-gray-200 focus:border-gray-300 py-1.5 ring-gray-200 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+                class="field"
                 v-model="current.type"
               >
                 <option value="">All types</option>
@@ -36,7 +36,7 @@
             </div>
             <div class="">
               <select
-                class="w-full block rounded-lg border border-gray-200 focus:border-gray-200 py-1.5 ring-gray-200 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+                class="field"
                 v-model="current.action"
               >
                 <option value="">All actions</option>
@@ -59,41 +59,20 @@
               @click="
                 (pagination.current_page = 1),
                   fetchAdminActivity(pagination.current_page)
-              "
-              class="bg-[#F6F6F6] items-center flex gap-1.5 border-gray-200 border rounded-lg text-gray-500 text-sm p-1.5 text-center"
-            >
-              <span class="material-symbols-outlined text-[22px]">
-                filter_alt
-              </span>
+              " class="btn btn-neutral">
+              <span class="inline-flex"><Icon name="filter_alt" :size="18" /></span>
             </button>
           </div>
           <div v-if="current.type || current.action || current.user">
             <button
               v-tooltip="'Clear Filter'"
               @click="clearFilter"
-              type="button"
-              class="bg-[#F6F6F6] items-center flex border-gray-200 border rounded-lg text-gray-500 text-sm p-1.5 text-center"
-            >
-              <span class="material-symbols-outlined text-[22px]">
-                filter_alt_off
-              </span>
+              type="button" class="btn btn-neutral">
+              <span class="inline-flex"><Icon name="filter_alt_off" :size="18" /></span>
             </button>
           </div>
           <div>
-            <button
-              @click="fetchAdminActivity(pagination.current_page)"
-              type="button"
-              class="bg-[#F6F6F6] items-center flex border-gray-200 border rounded-lg text-gray-500 text-sm p-1.5 text-center"
-            >
-              <span
-                :class="[
-                  refreshing ? 'fa-spin' : '',
-                  'material-symbols-outlined text-[22px] ',
-                ]"
-              >
-                refresh
-              </span>
-            </button>
+            <RefreshButton :loading="refreshing" @click="fetchAdminActivity(pagination.current_page)" />
           </div>
         </div>
       </div>
@@ -103,38 +82,35 @@
   <div class="h-full mt-5">
     <Table :head="thead" v-if="activities.length > 0">
       <tr
-        class="border-b border-primary text-[#2c3138] text-sm"
+        class="hover:bg-muted/50"
         v-for="admin_activity in activities"
         :key="admin_activity"
       >
         <td
-          class="whitespace-nowrap text-tiny py-5 px-4 font-medium truncate pl-10 max-w-[300px]"
+          class="whitespace-nowrap text-sm py-3 px-4 font-medium truncate pl-5 max-w-[300px]"
         >
           <span
             v-tooltip="admin_activity.user && admin_activity.user.name"
-            :class="[
-              isLightColor ? 'text-custom-700' : 'text-custom-500',
-              'truncate',
-            ]"
+            class="text-brand-text truncate"
             >{{ admin_activity.user ? admin_activity.user.name : "-" }}</span
           >
         </td>
 
-        <td class="whitespace-nowrap text-[#2c3138] py-5 px-4">
+        <td class="whitespace-nowrap text-foreground py-3 px-4">
           {{ admin_activity.on }}
         </td>
-        <td class="whitespace-nowrap text-[#2c3138] py-5 px-4">
+        <td class="whitespace-nowrap text-foreground py-3 px-4">
           {{ admin_activity.action ? admin_activity.action : "-" }}
         </td>
-        <td class="text-[#2c3138] py-5 px-4 min-w-[280px] break-words">
+        <td class="text-foreground py-3 px-4 min-w-[280px] break-words">
           {{ admin_activity.content ? admin_activity.content : "-" }}
         </td>
         <td
-          class="whitespace-nowrap text-[#2c3138] py-5 px-4 truncate max-w-[300px]"
+          class="whitespace-nowrap text-foreground py-3 px-4 truncate max-w-[300px]"
         >
           {{ admin_activity.ip || "-" }}
         </td>
-        <td class="whitespace-nowrap text-[#2c3138] py-5 px-4">
+        <td class="whitespace-nowrap text-foreground py-3 px-4">
           {{ admin_activity.created_at ? admin_activity.created_at : "-" }}
         </td>
       </tr>
@@ -163,7 +139,7 @@
       <TableSkeleton :heads="6" v-if="refreshing" />
       <Table :head="thead" v-else>
         <tr>
-          <td colspan="6" class="text-center text-sm px-6 py-5">
+          <td colspan="6" class="px-6 py-8 text-center text-muted-fg">
             {{ refreshing ? "Please wait..." : "No Activities Found" }}
           </td>
         </tr>
@@ -194,27 +170,27 @@ export default {
       thead: [
         {
           title: "User",
-          classes: "font-medium text-tiny pl-10",
+          classes: "font-medium text-sm pl-5",
         },
         {
           title: "Type",
-          classes: "font-medium text-tiny",
+          classes: "font-medium text-sm",
         },
         {
           title: "Action",
-          classes: "font-medium text-tiny",
+          classes: "font-medium text-sm",
         },
         {
           title: "Activity",
-          classes: "font-medium text-tiny",
+          classes: "font-medium text-sm",
         },
         {
           title: "IP Address",
-          classes: "font-medium text-tiny",
+          classes: "font-medium text-sm",
         },
         {
           title: "Date & Time",
-          classes: "font-medium text-tiny",
+          classes: "font-medium text-sm",
         },
       ],
       activities: [],

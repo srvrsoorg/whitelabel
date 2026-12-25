@@ -1,93 +1,60 @@
 <template>
-  <TransitionRoot as="template" :show="open">
+  <TransitionRoot
+    as="template"
+    :show="open"
+    enter="ease-out duration-200"
+    enter-from="opacity-0"
+    enter-to="opacity-100"
+    leave="ease-in duration-150"
+    leave-from="opacity-100"
+    leave-to="opacity-0"
+  >
     <Dialog as="div" class="relative z-[9999999]" @close="closeModal">
-      <TransitionChild
-        as="template"
-        enter="ease-out duration-300"
-        enter-from="opacity-0"
-        enter-to="opacity-100"
-        leave="ease-in duration-200"
-        leave-from="opacity-100"
-        leave-to="opacity-0"
-      >
-        <div
-          class="fixed inset-0 backdrop-blur-sm bg-gray-500 bg-opacity-30 transition-opacity"
-        />
-      </TransitionChild>
-
+      <div class="fixed inset-0 bg-black/50 backdrop-blur-sm" />
       <div class="fixed inset-0 z-10 overflow-y-auto">
-        <div class="flex min-h-full justify-center text-center items-center">
-          <TransitionChild
-            as="template"
-            enter="ease-out duration-300"
-            enter-from="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-            enter-to="opacity-100 translate-y-0 sm:scale-100"
-            leave="ease-in duration-200"
-            leave-from="opacity-100 translate-y-0 sm:scale-100"
-            leave-to="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+        <div class="flex min-h-full items-center justify-center p-4">
+          <DialogPanel
+            :class="[
+              'relative w-full max-w-lg rounded-2xl border border-line bg-popover text-left shadow-float',
+              ...customClass,
+            ]"
           >
-            <DialogPanel
-              :class="[
-                'relative transform overflow-hidden rounded-lg bg-white text-left shadow-xl transition-all m-5 p-6  w-full max-w-lg',
-                ...customClass,
-              ]"
+            <DialogTitle
+              as="h2"
+              class="flex items-center gap-3 rounded-t-2xl border-b border-line bg-card-head py-3.5 pl-5 pr-14 text-base font-semibold tracking-tight"
             >
-              <div class="sm:mt-0 sm:text-left flex-1">
-                <DialogTitle
-                  as="h3"
-                  class="text-lg font-medium border-b pb-2.5 flex items-center gap-2 leading-6 text-gray-900"
-                >
-                  <div
-                    :class="
-                      btnBgColor ? `${btnBgColor} bg-opacity-20` : 'bg-red-100'
-                    "
-                    class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-md sm:mx-0 sm:h-9 sm:w-9"
-                  >
-                    <slot name="icon"></slot>
-                  </div>
-                  {{ confirmationTitle }}
-
-                  <div
-                    class="absolute right-0 top-1.5 hidden pr-6 pt-6 sm:block"
-                  >
-                    <span
-                      @click="closeModal"
-                      class="material-symbols-outlined cursor-pointer justify-items-end text-[22px]"
-                    >
-                      close
-                    </span>
-                  </div>
-                </DialogTitle>
-                <div class="my-3">
-                  <slot name="content"></slot>
-                </div>
-              </div>
-              <div class="gap-4 flex-row-reverse flex flex-wrap">
-                <button
-                  :disabled="isDisabled"
-                  :class="[
-                    'rounded-md border border-transparent px-4 py-1.5 text-white shadow-sm focus:outline-none focus:ring-0 sm:text-sm',
-                    btnBgColor ? btnBgColor : 'bg-red-600 hover:bg-red-700',
-                    isDisabled ? 'opacity-50 cursor-not-allowed pointer-events-none' : ''
-                  ]"
-                  @click="submit"
-                  type="button"
-                >
-                  <i
-                    v-if="showBtnLoader"
-                    class="fa-solid fa-circle-notch fa-spin mr-1 self-center"
-                  ></i>
-                  {{ showBtnLoader ? "Processing" : submitBtnTitle }}
-                  <span class="ml-1" v-if="timer > 0">
-                    ({{ timer }})
-                  </span>
-                </button>
-                <button type="button" class="inline-flex justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-base font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-0 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm" @click="closeModal" ref="cancelButtonRef">
-                  {{ cancelBtnTitle }}
-                </button>
-              </div>
-            </DialogPanel>
-          </TransitionChild>
+              <span :class="['flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl', tileClass]">
+                <slot name="icon"></slot>
+              </span>
+              {{ confirmationTitle }}
+            </DialogTitle>
+            <button
+              type="button"
+              aria-label="Close"
+              class="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-md text-muted-fg hover:bg-muted hover:text-foreground"
+              @click="closeModal"
+            >
+              <Icon name="close" :size="18" />
+            </button>
+            <div class="px-5 py-4">
+              <slot name="content"></slot>
+            </div>
+            <div class="flex flex-wrap justify-end gap-2 rounded-b-2xl border-t border-line bg-card-head px-5 py-3.5">
+              <button type="button" class="btn btn-neutral" @click="closeModal" ref="cancelButtonRef">
+                {{ cancelBtnTitle }}
+              </button>
+              <button
+                type="button"
+                :disabled="isDisabled"
+                :class="['btn', isDanger ? 'btn-danger' : 'btn-brand']"
+                @click="submit"
+              >
+                <Icon v-if="showBtnLoader" name="spinner" class="animate-spin" />
+                {{ showBtnLoader ? "Processing" : submitBtnTitle }}
+                <span v-if="timer > 0">({{ timer }})</span>
+              </button>
+            </div>
+          </DialogPanel>
         </div>
       </div>
     </Dialog>
@@ -100,7 +67,6 @@ import {
   Dialog,
   DialogPanel,
   DialogTitle,
-  TransitionChild,
   TransitionRoot,
 } from "@headlessui/vue";
 export default {
@@ -108,7 +74,6 @@ export default {
     Dialog,
     DialogPanel,
     DialogTitle,
-    TransitionChild,
     TransitionRoot,
   },
   props: {
@@ -151,6 +116,14 @@ export default {
       }
   },
   computed: {
+    // Pages name the colour of a harmless question; without one it's about losing something.
+    isDanger() {
+      return !this.btnBgColor || this.btnBgColor.includes("danger") || this.btnBgColor.includes("red");
+    },
+    tileClass() {
+      if (this.isDanger) return "bg-danger/10 text-danger";
+      return this.btnBgColor.includes("success") ? "bg-success/10 text-success" : "bg-warning/10 text-warning";
+    },
     isDisabled() {
         if (this.timer > 0) {
             return true; // ⏳ 5 second wait

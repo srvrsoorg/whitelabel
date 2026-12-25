@@ -1,28 +1,7 @@
 <template>
-  <div
-    class="w-full max-w-xl flex justify-center items-center min-h-screen p-4 mx-auto"
-  >
-    <div class="relative bg-white shadowcls my-10 p-4 rounded-lg">
-      <div
-        class="rounded-full p-3 mx-auto absolute -top-10 left-1/2 transform -translate-x-1/2 bg-white border border-primary"
-      >
-        <div class="h-12 w-12 mx-auto flex justify-center items-center">
-          <img
-            v-if="!icon"
-            class="h-9 w-auto flex justify-center items-centers"
-            src="/logo/logo-sm.png"
-            :alt="app_name"
-          />
-          <img
-            v-else
-            class="h-9 w-auto flex items-center justify-center"
-            :src="icon"
-            :alt="app_name"
-          />
-        </div>
-      </div>
-      <h2 class="text-xl font-medium mt-7 px-2.5">Register</h2>
-      <p class="text-gray-500 text-sm mt-1 font-normal px-2.5">
+  <GuestCard wide>
+      <h2 class="text-2xl font-semibold tracking-tight mt-7 px-2.5">Register</h2>
+      <p class="text-muted-fg text-sm mt-1 font-normal px-2.5">
         Create your {{ app_name }} account
       </p>
       <form
@@ -33,7 +12,7 @@
         <div>
           <label
             for="name"
-            class="block text-tiny text-neutral-800 after:content-['*'] after:ml-0.5 after:text-red-500 font-medium"
+            class="block text-sm text-foreground required font-medium"
           >
             Name
           </label>
@@ -44,15 +23,15 @@
               type="text"
               placeholder="Enter Name"
               v-model="admin.name"
-              class="block w-full rounded-md border border-primary focus:border-primary py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 placeholder:tracking-normal text-sm leading-6 focus:ring-0"
+              class="field placeholder:tracking-normal"
             />
-            <small id="name_message" class="error_message text-red-500"></small>
+            <small id="name_message" class="error_message text-danger"></small>
           </div>
         </div>
         <div class="mt-4">
           <label
             for="email"
-            class="block text-tiny text-neutral-800 after:content-['*'] after:ml-0.5 after:text-red-500 font-medium"
+            class="block text-sm text-foreground required font-medium"
           >
             Email
           </label>
@@ -63,18 +42,18 @@
               type="email"
               placeholder="Enter Email"
               v-model="admin.email"
-              class="block w-full rounded-md border border-primary focus:border-primary py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 placeholder:tracking-normal text-sm leading-6 focus:ring-0"
+              class="field placeholder:tracking-normal"
             />
             <small
               id="email_message"
-              class="error_message text-red-500"
+              class="error_message text-danger"
             ></small>
           </div>
         </div>
         <div class="mt-4">
           <label
             for="password"
-            class="block text-tiny text-neutral-800 after:content-['*'] after:ml-0.5 after:text-red-500 font-medium"
+            class="block text-sm text-foreground required font-medium"
           >
             Password
           </label>
@@ -87,7 +66,7 @@
                 placeholder="Enter Password"
                 v-model="admin.password"
                 :class="{ 'tracking-widest': !showPassword }"
-                class="block w-full rounded-md border border-primary focus:border-primary py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 placeholder:tracking-normal text-sm leading-6 focus:ring-0"
+                class="field placeholder:tracking-normal"
               />
               <PasswordVisibility
                 :showPassword="showPassword"
@@ -96,7 +75,7 @@
             </div>
             <small
               id="password_message"
-              class="error_message text-red-500"
+              class="error_message text-danger"
             ></small>
           </div>
         </div>
@@ -105,7 +84,7 @@
           <div class="mt-4">
             <label
               for="country_name"
-              class="block text-tiny text-neutral-800 after:content-['*'] after:ml-0.5 after:text-red-500 font-medium"
+              class="block text-sm text-foreground required font-medium"
             >
               Country
             </label>
@@ -115,7 +94,7 @@
                 v-model="admin.country_code"
                 @change="updateCountryName()"
                 placeholder="Select a Country"
-                class="block w-full rounded-md border border-primary focus:border-primary py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 placeholder:tracking-normal text-sm leading-6 focus:ring-0"
+                class="field"
               >
                 <option value="" disabled>Select a Country</option>
                 <template v-for="country in countries" :key="country.iso2">
@@ -128,14 +107,14 @@
               </select>
               <small
                 id="country_name_message"
-                class="error_message text-red-500"
+                class="error_message text-danger"
               ></small>
             </div>
           </div>
           <div class="mt-4">
             <label
               for="region_name"
-              class="block text-tiny text-neutral-800 after:content-['*'] after:ml-0.5 after:text-red-500 font-medium"
+              class="block text-sm text-foreground required font-medium"
             >
               Region
             </label>
@@ -146,7 +125,7 @@
                 @change="updateRegionName()"
                 v-model="admin.region_code"
                 placeholder="Select a Region"
-                class="block w-full rounded-md border border-primary focus:border-primary py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 placeholder:tracking-normal text-sm leading-6 focus:ring-0"
+                class="field"
               >
                 <option value="" disabled>Select a Region</option>
                 <template
@@ -160,18 +139,18 @@
               </select>
               <small
                 id="region_name_message"
-                class="error_message text-red-500"
+                class="error_message text-danger"
               ></small>
             </div>
           </div>
         </div>
-        <div class="my-5 text-sm text-gray-600" v-if="siteSettings && (siteSettings.privacy_policy || siteSettings.terms_condition)">
+        <div class="my-5 text-sm text-muted-fg" v-if="siteSettings && (siteSettings.privacy_policy || siteSettings.terms_condition)">
           By registering, you agree to
           <template v-if="siteSettings.terms_condition">
             <a
               :href="siteSettings.terms_condition"
               target="_blank"
-              class="text-custom-500 hover:underline"
+              class="text-brand-text hover:underline"
             >Terms & Conditions</a>
           </template>
           <template v-if="siteSettings.privacy_policy && siteSettings.terms_condition"> and </template>
@@ -179,37 +158,28 @@
             <a
               :href="siteSettings.privacy_policy"
               target="_blank"
-              class="text-custom-500 hover:underline"
+              class="text-brand-text hover:underline"
             >Privacy Policy</a>
           </template>.
         </div>
         <div class="mt-5">
-          <Button class="text-tiny w-full" :disabled="processing">
-            <i
-              v-if="processing"
-              class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
-            ></i>
+          <Button :disabled="processing" class="w-full">
+            <Icon v-if="processing" name="spinner" class="animate-spin" />
             {{ processing ? "Please wait..." : "Register" }}
           </Button>
         </div>
       </form>
       <div class="flex items-center justify-center mt-3">
-        <div class="text-sm leading-6 text-gray-600">
+        <div class="text-sm leading-6 text-muted-fg">
           <span class="font-normal">Already have an account? </span>
           <router-link
             :to="{ name: 'login' }"
-            :class="[
-              isLightColor
-                ? 'text-custom-700 '
-                : 'text-custom-500 hover:text-custom-600',
-              'font-medium',
-            ]"
+            class="text-brand-text hover:text-brand-text font-medium"
           > Log In
           </router-link>
         </div>
       </div>
-    </div>
-  </div>
+  </GuestCard>
 </template>
 
 <script>
@@ -315,9 +285,3 @@ export default {
   },
 };
 </script>
-
-<style>
-.shadowcls {
-  box-shadow: 6px 2px 15px 1px lightgray;
-}
-</style>

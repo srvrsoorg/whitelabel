@@ -1,20 +1,11 @@
 <template>
-    <div class="bg-[#FCFEFF] flex flex-col h-full min-h-screen">
-        <div class="flex flex-1 items-center justify-center h-full">
-            <div
-                class="p-5 w-full max-w-xl bg-white rounded-lg border shadow-md sm:p-6 md:p-8">
-                    <div>
-                        <img
-                            class="w-60 mx-auto"
-                            src="/images/transaction-verify.png"
-                        />
-                        <p class="mt-12 text-2xl font-medium text-center">Checking your payment</p>
-                    </div>
-                <p class="mt-6 text-center font-normal">Please wait while we verify the transaction and update your account.</p>
-                <p class="mt-2 text-center font-normal">This may take a few seconds.</p>
-            </div>
-        </div>
+  <GuestCard>
+    <div role="status" class="py-6 text-center">
+      <span class="icon-tile mx-auto h-12 w-12"><Icon name="spinner" :size="24" class="animate-spin" /></span>
+      <h1 class="mt-5 text-xl font-semibold tracking-tight">Checking your payment</h1>
+      <p class="mt-2 text-sm text-muted-fg">Please wait while we verify the transaction and update your account. This may take a few seconds.</p>
     </div>
+  </GuestCard>
 </template>
 
 <script>

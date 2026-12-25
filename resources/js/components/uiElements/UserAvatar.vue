@@ -2,7 +2,7 @@
   <span
     role="img"
     :aria-label="name"
-    class="relative inline-flex flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-custom-100 text-custom-700 font-semibold uppercase select-none"
+    class="relative inline-flex flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-[color:var(--brand-600)] text-white font-semibold uppercase select-none"
   >
     <span aria-hidden="true">{{ initial }}</span>
     <img

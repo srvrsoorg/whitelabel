@@ -1,107 +1,61 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
   <div class="sm:flex justify-between items-center gap-5">
-    <h1 class="text-xl text-[#31363f] whitespace-nowrap font-medium">
+    <h1 class="text-2xl text-foreground whitespace-nowrap font-semibold tracking-tight">
       Promo Codes
     </h1>
     <div class="xs:flex justify-end sm:mt-0 mt-3 items-center gap-5">
-      <div class="relative w-full sm:min-w-[350px]">
-        <input
-          v-model="search"
-          @input="handleSearch(current_page)"
-          type="text"
-          name="text"
-          id="text"
-          class="w-full block rounded-md border border-primary focus:border-primary py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
-          placeholder="Search"
-        />
-        <button
-          v-if="search"
-          type="button"
-          @click="clearSearch"
-          class="border border-primary bg-[#F6F6F6] absolute inset-y-0 text-gray-500 right-10 flex items-center px-2.5"
-        >
-          <span v-tooltip="'Clear'" class="material-symbols-outlined text-[20px]">close</span>
-        </button>
-        <div
-          class="text-white pointer-events-none absolute rounded-r-md inset-y-0 bg-[#F6F6F6] border border-primary right-0 items-center justify-center flex px-2"
-        >
-          <span class="material-symbols-outlined text-[22px] text-gray-400">
-            search
-          </span>
-        </div>
-      </div>
+      <SearchInput v-model="search" placeholder="Search" class="w-full sm:w-72" @search="handleSearch(current_page)" @clear="clearSearch" />
       <div class="flex justify-end gap-5 mt-5 xs:mt-0">
-        <Button @click="openModal('create')" :class="['px-3.5']" type="button">
+        <Button @click="openModal('create')" type="button">
           Create
         </Button>
-        <button
-          @click="fetchPromoCodes(pagination.current_page)"
-          type="button"
-          class="bg-[#F6F6F6] items-center flex border-gray-200 border rounded-md text-gray-500 text-sm p-1.5 text-center"
-        >
-          <span
-            :class="[
-              refreshing ? 'fa-spin' : '',
-              'material-symbols-outlined text-[22px] ',
-            ]"
-          >
-            refresh
-          </span>
-        </button>
+        <RefreshButton :loading="refreshing" @click="fetchPromoCodes(pagination.current_page)" />
       </div>
     </div>
   </div>
   <div class="h-full mt-5">
     <Table :head="thead" v-if="promoCodeData && promoCodeData.length > 0">
       <tr
-        class="border-b border-primary text-[#2c3138] text-[13px]"
+        class="hover:bg-muted/50"
         v-for="promoCode in promoCodeData"
         :key="promoCode.id"
       >
-        <td class="py-4 px-4 pl-10">#{{ promoCode.id }}</td>
-        <td class="whitespace-nowrap py-4 px-4">
+        <td class="py-3 px-4 pl-5">#{{ promoCode.id }}</td>
+        <td class="whitespace-nowrap py-3 px-4">
           <span v-tooltip="promoCode.code">{{ promoCode.code }}</span>
         </td>
-        <td class="py-4 px-4 whitespace-nowrap">
+        <td class="py-3 px-4 whitespace-nowrap">
           {{ promoCode.usage_status ? promoCode.usage_status : "-" }}
         </td>
-        <td class="py-4 px-4">{{ promoCode.discount }}%</td>
-        <td class="py-4 px-4">
+        <td class="py-3 px-4">{{ promoCode.discount }}%</td>
+        <td class="py-3 px-4">
           {{ promoCode.expires_date ? promoCode.expires_date : "-" }}
         </td>
 
-        <td class="whitespace-nowrap py-4 px-4">
+        <td class="whitespace-nowrap py-3 px-4">
           <span
-            class="font-medium text-yellow-500 min-w-[150px]"
+            class="font-medium text-warning min-w-[150px]"
             v-if="promoCode.customer_type === 'all_customer'"
             >For All Customers</span
           >
           <span
-            class="font-medium text-green-600 min-w-[150px]"
+            class="font-medium text-success min-w-[150px]"
             v-else-if="promoCode.customer_type === 'new_customer'"
             >For New Customers</span
           >
         </td>
-        <td class="whitespace-nowrap justify-center flex py-4 px-4">
+        <td class="whitespace-nowrap justify-center flex py-3 px-4">
           <div class="flex items-center gap-3">
             <button
               v-tooltip="'Update'"
-              class="p-1.5 bg-green-100 text-green-600 rounded-md flex items-center justify-center rounded-md,"
-              @click="openModal('update', promoCode)"
-            >
-              <span class="material-symbols-outlined text-[20px]">
-                edit_square
-              </span>
+              @click="openModal('update', promoCode)" class="btn-row w-8">
+              <span class="inline-flex"><Icon name="edit_square" :size="20" /></span>
             </button>
             <button
               v-tooltip="'Delete'"
-              class="text-red-500 bg-red-100 p-1.5 items-center flex justify-center rounded-md"
-              @click="openConfirmation(promoCode.id)"
-            >
-              <span class="material-symbols-outlined text-[20px]">
-                delete
-              </span>
+              @click="openConfirmation(promoCode.id)" class="btn-row btn-row-danger w-8">
+              <span class="inline-flex"><Icon name="delete" :size="20" /></span>
             </button>
           </div>
         </td>
@@ -130,7 +84,7 @@
       <TableSkeleton :heads="7" v-if="refreshing" />
       <Table :head="thead" v-else>
         <tr>
-          <td colspan="7" class="text-center text-sm px-6 py-5">
+          <td colspan="7" class="px-6 py-8 text-center text-muted-fg">
             {{ refreshing ? "Please wait..." : "No promo codes yet" }}
           </td>
         </tr>
@@ -148,7 +102,7 @@
       <div class="py-1 md:col-span-2 col-span-3">
         <label
           for="promo_code"
-          class="text-tiny font-medium after:content-['*'] after:ml-0.5 after:text-red-500"
+          class="text-sm font-medium required"
           >Promo Code
         </label>
         <input
@@ -156,11 +110,11 @@
           type="code"
           name="code"
           id="code"
-          class="w-full mt-2 block rounded-md border pl-3 border-primary focus:border-primary py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0 focus:outline-none focus:box-shadow-none"
+          class="field mt-2"
           placeholder="Promo Code"
         />
         <small
-          class="text-red-500 text-xs error_message"
+          class="text-danger text-xs error_message"
           id="code_message"
         ></small>
       </div>
@@ -169,33 +123,31 @@
         <div class="flex items-center gap-1">
           <label
             for="rate"
-            class="text-tiny font-medium after:content-['*'] after:ml-0.5 after:text-red-500"
+            class="text-sm font-medium required"
             >Customer Type
           </label>
           <span
             v-tooltip="`All Customers: everyone can use this code.
 New Customers Only: users who signed up within the last 30 days and have not used any promo code yet.`"
-            class="material-symbols-outlined text-[16px] text-gray-500 cursor-pointer"
-          >
-            info
-          </span>
+            class="inline-flex text-muted-fg cursor-pointer"
+          ><Icon name="info" :size="16" /></span>
         </div>
         <select
           v-model="promoCode.customer_type"
           id="type"
           name="type"
-          class="w-full mt-2 block rounded-md border border-primary focus:border-primary py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+          class="field mt-2"
         >
           <option value="all_customer">All Customers</option>
           <option value="new_customer">New Customers Only</option>
         </select>
         <small
-          class="text-red-500 text-xs error_message"
+          class="text-danger text-xs error_message"
           id="customer_type_message"
         ></small>
       </div>
     </div>
-    <div class="rounded-md px-4 py-2 mt-3 mb-2 text-[#308DEA] bg-[#EFF6FF]">
+    <div class="rounded-md px-4 py-2 mt-3 mb-2 text-brand-text bg-brand/10">
       <p class="text-sm">
         <b class="font-medium">Note:</b> You can set both "Usage
         Limit" and "Expires On". The promo code ends as soon as one of them is
@@ -206,7 +158,7 @@ New Customers Only: users who signed up within the last 30 days and have not use
       <div class="py-1">
         <label
           for="discount"
-          class="text-tiny font-medium after:content-['*'] after:ml-0.5 after:text-red-500"
+          class="text-sm font-medium required"
           >Discount (%)
         </label>
 
@@ -216,32 +168,32 @@ New Customers Only: users who signed up within the last 30 days and have not use
           type="number"
           name="discount"
           id="discount"
-          class="w-full mt-2 block rounded-md border border-primary focus:border-primary py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+          class="field mt-2"
           placeholder="0"
         />
         <small
-          class="text-red-500 text-xs error_message"
+          class="text-danger text-xs error_message"
           id="discount_message"
         ></small>
       </div>
       <div class="py-1">
-        <label for="usable" class="text-tiny font-medium">Usage Limit </label>
+        <label for="usable" class="text-sm font-medium">Usage Limit </label>
         <input
           v-model="promoCode.usable"
           onwheel="this.blur()"
           type="number"
           name="usable"
           id="usable"
-          class="w-full mt-2 block rounded-md border border-primary focus:border-primary py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+          class="field mt-2"
           placeholder="0"
         />
         <small
-          class="text-red-500 text-xs error_message"
+          class="text-danger text-xs error_message"
           id="usable_message"
         ></small>
       </div>
       <div class="py-1">
-        <label for="expires at days" class="text-tiny font-medium"
+        <label for="expires at days" class="text-sm font-medium"
           >Expires On
         </label>
         <input
@@ -249,11 +201,11 @@ New Customers Only: users who signed up within the last 30 days and have not use
           type="date"
           name="expires in dayes"
           id="expires_date"
-          class="w-full mt-2 block rounded-md border border-primary focus:border-primary py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+          class="field mt-2"
           placeholder="0"
         />
         <small
-          class="text-red-500 text-xs error_message"
+          class="text-danger text-xs error_message"
           id="expires_date_message"
         ></small>
       </div>
@@ -262,7 +214,7 @@ New Customers Only: users who signed up within the last 30 days and have not use
     <div class="py-1 col-span-2">
       <label
         for="promo_code"
-        class="text-tiny font-medium after:content-['*'] after:ml-0.5 after:text-red-500"
+        class="text-sm font-medium required"
         >Description
       </label>
       <textarea
@@ -272,20 +224,17 @@ New Customers Only: users who signed up within the last 30 days and have not use
         name="Description"
         placeholder="Type here.."
         id="description"
-        class="w-full mt-2 block rounded-md border pl-3 border-primary focus:border-primary py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0 focus:outline-none focus:box-shadow-none"
+        class="field !h-auto py-2 mt-2"
       />
       <small
-        class="text-red-500 text-xs error_message"
+        class="text-danger text-xs error_message"
         id="description_message"
       ></small>
     </div>
 
-    <div class="flex flex-row-reverse bg-white rounded-md mt-3 gap-4">
+    <div class="flex flex-row-reverse bg-card rounded-md mt-3 gap-4">
         <Button :disabled="processing" @click="SaveData">
-          <i
-            v-if="processing"
-            class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
-          ></i>
+          <Icon v-if="processing" name="spinner" class="animate-spin" />
           {{
             processing
               ? "Please wait..."
@@ -294,7 +243,7 @@ New Customers Only: users who signed up within the last 30 days and have not use
               : "Update"
           }}
         </Button>
-        <button @click="closeModal" type="button" class="rounded-md border font-medium px-4 py-2 text-center text-sm">
+        <button @click="closeModal" type="button" class="btn btn-neutral">
           Cancel
         </button>
     </div>
@@ -309,12 +258,11 @@ New Customers Only: users who signed up within the last 30 days and have not use
     @closeModal="closeModal"
   >
     <template #icon>
-      <span class="material-symbols-outlined text-[22px] text-red-500"
-        >shoppingmode</span
-      >
+      <span class="inline-flex text-danger"
+        ><Icon name="shoppingmode" :size="18" /></span>
     </template>
     <template v-slot:content>
-      <span class="text-gray-600 text-tiny"
+      <span class="text-muted-fg text-sm"
         >Are you sure you want to delete this promo code?
       </span>
     </template>
@@ -355,7 +303,7 @@ export default {
       thead: [
         {
           title: "ID",
-          classes: "pl-10 ",
+          classes: "pl-5 ",
         },
         {
           title: "Code",

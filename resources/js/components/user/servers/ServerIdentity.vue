@@ -1,48 +1,29 @@
 <template>
-  <div class="flex items-center gap-3 min-w-0">
-    <span class="relative flex h-2.5 w-2.5 flex-shrink-0" v-tooltip="status.label">
-      <span
-        :class="[
-          'absolute inline-flex animate-ping h-full w-full rounded-full opacity-75',
-          status.color,
-        ]"
-      ></span>
-      <span
-        :class="['relative inline-flex h-2.5 w-2.5 rounded-full', status.color]"
-      ></span>
+  <div class="flex min-w-0 items-center gap-3">
+    <span class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-sm border border-line bg-white" v-tooltip="provider?.title">
+      <img v-if="provider" :src="provider.logo" :alt="provider.title" class="h-auto w-5" />
+      <Icon v-else name="server" :size="18" class="text-neutral-500" />
     </span>
-    <img
-      v-if="provider"
-      :src="provider.logo"
-      :alt="provider.title"
-      class="w-7 h-auto flex-shrink-0"
-      v-tooltip="provider.title"
-    />
-    <span v-else class="min-w-7">{{ server.provider_name }}</span>
-    <div class="min-w-0">
+    <div class="min-w-0 space-y-0.5">
       <router-link
         :to="{ name: 'customerServer', params: { server: server.id } }"
-        :class="[
-          'block max-w-full truncate text-[14px] font-medium hover:underline',
-          isLightColor ? 'text-custom-700' : 'text-custom-500',
-        ]"
+        class="block max-w-full truncate rounded-sm font-medium text-foreground outline-none hover:text-brand-text hover:underline focus-visible:ring-2 focus-visible:ring-brand"
         v-tooltip="server.name"
       >
         {{ server.name }}
       </router-link>
-      <span class="flex text-gray-500 py-0.5 items-center">
+      <div class="flex items-center gap-1 font-mono text-xs text-muted-fg">
         {{ server.ip || "-" }}
         <button
           v-if="server.ip"
           type="button"
           aria-label="Copy IP address"
+          class="flex h-5 w-5 items-center justify-center rounded-sm hover:bg-muted hover:text-foreground"
           @click="copyToClipboard(server.ip)"
-          class="material-symbols-outlined text-blue-500 text-sm pl-1"
         >
-          content_copy
+          <Icon name="copy" :size="12" />
         </button>
-      </span>
-      <p class="text-[#777A7E] truncate">{{ server.created_at || "-" }}</p>
+      </div>
     </div>
   </div>
 </template>
@@ -61,18 +42,6 @@ export default {
   computed: {
     provider() {
       return CloudLogos[this.server.provider_name];
-    },
-    status() {
-      switch (this.server.agent_status) {
-        case "1":
-          return { label: "Connected", color: "bg-green-500" };
-        case "0":
-          return { label: "Disconnected", color: "bg-red-500" };
-        case "failed":
-          return { label: "Failed", color: "bg-red-500" };
-        default:
-          return { label: this.server.agent_status, color: "bg-gray-500" };
-      }
     },
   },
 };

@@ -1,159 +1,109 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
-  <p class="text-xl font-medium text-[#31363f]">SMTP</p>
+  <p class="text-2xl font-semibold tracking-tight text-foreground">SMTP</p>
 
-  <div class="my-5 mt-8 sm:py-4 ml-3 rounded-md bg-white border relative">
-    <div
-      class="-left-5 p-2 bg-white -top-5 absolute flex justify-center items-center gap-2"
-    >
-      <span
-        :class="[
-          isLightColor ? 'text-custom-700' : 'text-custom-500',
-          'material-symbols-outlined',
-        ]"
-      >
-        mail
-      </span>
-      <p class="font-medium">SMTP</p>
+  <div class="panel mt-5 sm:py-4">
+    <div class="panel-head">
+      <span class="icon-tile"><Icon name="mail" :size="18" /></span>
+      <h2 class="text-[15px] font-semibold tracking-tight">SMTP</h2>
     </div>
 
-    <div
-      class="grid sm:grid-cols-2 grid-cols-1 xl:my-6 my-3 mt-5 xl:px-14 px-5 xl:gap-x-30 2xl:gap-x-40 sm:gap-x-14 gap-x-5 gap-2 "
-    >
+    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
       <div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div class="xl:col-span-3 2xl:grid-cols-4 sm:col-span-3 col-span-12">
+        <div class="space-y-1.5">
+          <div>
             <label
-              class="font-medium text-nowrap text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
+              class="font-medium text-nowrap text-sm required"
               >Username</label
             >
           </div>
-          <div
-            class="xl:col-span-8 2xl:col-span-9 md:grid-cols-4 sm:col-span-9 col-span-12"
-          >
+          <div>
             <input
               v-model="smtp.username"
               type="text"
               name="Username"
               id="username"
               placeholder="cyseFKDCsueSKJFHRfjrfk"
-              class="w-full block rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+              class="field"
             />
           </div>
         </div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 "
-        >
-          <div
-            class="xl:col-span-3 2xl:grid-cols-4 sm:col-span-3 col-span-12 xl:block hidden"
-          ></div>
-          <div
-            class="xl:col-span-8 2xl:col-span-9 md:grid-cols-4 sm:col-span-9 col-span-12"
-          >
+        <div class="space-y-1.5">
+          <div>
             <small
               id="username_message"
-              class="text-red-500 error_message text-xs"
+              class="text-danger error_message text-xs"
             ></small>
           </div>
         </div>
       </div>
       <div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div class="xl:col-span-4 2xl:col-span-3 sm:col-span-3 col-span-12">
+        <div class="space-y-1.5">
+          <div>
             <label
-              class="font-medium text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
+              class="font-medium text-sm required"
               >Password</label
             >
           </div>
-          <div
-            class="xl:col-span-8 2xl:col-span-9 md:grid-cols-4 sm:col-span-9 col-span-12"
-          >
+          <div>
             <input
               v-model="smtp.password"
               type="password"
               name="password"
               id="password"
               placeholder="********"
-              class="block w-full rounded-md border border-neutral-300 disabled:opacity-50 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+              class="field"
             />
           </div>
         </div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 "
-        >
-          <div
-            class="xl:col-span-4 2xl:col-span-3 sm:col-span-3 col-span-12 hidden xl:block"
-          ></div>
-          <div
-            class="xl:col-span-8 2xl:col-span-9 md:grid-cols-4 sm:col-span-9 col-span-12"
-          >
+        <div class="space-y-1.5">
+          <div>
             <small
               id="password_message"
-              class="text-red-500 error_message text-xs"
+              class="text-danger error_message text-xs"
             ></small>
           </div>
         </div>
       </div>
     </div>
-    <div
-      class="grid sm:grid-cols-2 grid-cols-1 xl:my-6 xl:px-14 px-5 xl:gap-x-30 2xl:gap-x-40 sm:gap-x-14 gap-x-5 gap-3 "
-    >
+    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
       <div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div class="xl:col-span-3 2xl:grid-cols-4 sm:col-span-3 col-span-12">
+        <div class="space-y-1.5">
+          <div>
             <label
-              class="font-medium text-nowrap text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
+              class="font-medium text-nowrap text-sm required"
               >Host</label
             >
           </div>
-          <div
-            class="xl:col-span-8 2xl:col-span-9 md:grid-cols-4 sm:col-span-9 col-span-12"
-          >
+          <div>
             <input
               v-model="smtp.host"
               type="text"
               name="host"
               id="host"
               placeholder="sandbox.smtp.mailtrap.io"
-              class="w-full block rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+              class="field"
             />
           </div>
         </div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-3 gap-1 "
-        >
-          <div
-            class="xl:col-span-3 2xl:grid-cols-4 sm:col-span-3 col-span-12 xl:block hidden"
-          ></div>
-          <div
-            class="xl:col-span-8 2xl:col-span-9 md:grid-cols-4 sm:col-span-9 col-span-12"
-          >
+        <div class="space-y-1.5">
+          <div>
             <small
               id="host_message"
-              class="text-red-500 error_message text-xs"
+              class="text-danger error_message text-xs"
             ></small>
           </div>
         </div>
       </div>
       <div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div class="xl:col-span-4 2xl:col-span-3 sm:col-span-3 col-span-12">
+        <div class="space-y-1.5">
+          <div>
             <label
-              class="font-medium text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
+              class="font-medium text-sm required"
               >Port</label
             >
           </div>
-          <div
-            class="xl:col-span-8 2xl:col-span-9 md:grid-cols-4 sm:col-span-9 col-span-12"
-          >
+          <div>
             <input
               v-model="smtp.port"
               onwheel="this.blur()"
@@ -161,163 +111,115 @@
               name="Port"
               id="port"
               placeholder="2525"
-              class="block w-full rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+              class="field"
             />
           </div>
         </div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 "
-        >
-          <div
-            class="xl:col-span-4 2xl:col-span-3 sm:col-span-3 col-span-12 xl:block hidden"
-          ></div>
-          <div
-            class="xl:col-span-8 2xl:col-span-9 md:grid-cols-4 sm:col-span-9 col-span-12"
-          >
+        <div class="space-y-1.5">
+          <div>
             <small
               id="port_message"
-              class="text-red-500 error_message text-xs"
+              class="text-danger error_message text-xs"
             ></small>
           </div>
         </div>
       </div>
     </div>
-    <div
-      class="grid sm:grid-cols-2 grid-cols-1 xl:px-14 xl:my-6 my-3 px-5 xl:gap-x-30 2xl:gap-x-40 sm:gap-x-14 gap-x-5 gap-3 "
-    >
+    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
       <div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div class="xl:col-span-3 2xl:grid-cols-4 sm:col-span-3 col-span-12">
+        <div class="space-y-1.5">
+          <div>
             <label
-              class="font-medium text-nowrap text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
+              class="font-medium text-nowrap text-sm required"
               >From Name</label
             >
           </div>
-          <div
-            class="xl:col-span-8 2xl:col-span-9 md:grid-cols-4 sm:col-span-9 col-span-12"
-          >
+          <div>
             <input
               v-model="smtp.from_name"
               type="text"
               name="fromname"
               id="from_name"
-              class="block w-full rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+              class="field"
               placeholder="Your company name"
             />
           </div>
         </div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div
-            class="xl:col-span-3 2xl:grid-cols-4 pb-2 sm:col-span-3 col-span-12 xl:block hidden"
-          ></div>
-          <div
-            class="xl:col-span-8 2xl:col-span-9 md:grid-cols-4 sm:col-span-9 col-span-12"
-          >
+        <div class="space-y-1.5">
+          <div class="pb-2"></div>
+          <div>
             <small
               id="from_name_message"
-              class="text-red-500 error_message text-xs"
+              class="text-danger error_message text-xs"
             ></small>
           </div>
         </div>
       </div>
       <div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div class="xl:col-span-4 2xl:col-span-3 sm:col-span-3 col-span-12">
+        <div class="space-y-1.5">
+          <div>
             <label
-              class="font-medium whitespace-nowrap text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
+              class="font-medium whitespace-nowrap text-sm required"
               >From Email</label
             >
           </div>
-          <div
-            class="xl:col-span-8 2xl:col-span-9 md:grid-cols-4 sm:col-span-9 col-span-12"
-          >
+          <div>
             <input
               v-model="smtp.from_email"
               type="text"
               name="email"
               id="from_email"
-              class="block w-full rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+              class="field"
               placeholder="noreply@example.com"
             />
           </div>
         </div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div
-            class="xl:col-span-4 2xl:col-span-3 sm:col-span-3 col-span-12 xl:block hidden"
-          ></div>
-          <div
-            class="xl:col-span-8 2xl:col-span-9 md:grid-cols-4 sm:col-span-9 col-span-12"
-          >
+        <div class="space-y-1.5">
+          <div>
             <small
               id="from_email_message"
-              class="text-red-500 error_message text-xs"
+              class="text-danger error_message text-xs"
             ></small>
           </div>
         </div>
       </div>
     </div>
 
-    <div
-      class="grid sm:grid-cols-2 grid-cols-1 xl:my-6 my-3 xl:px-14 px-5 xl:gap-x-30 2xl:gap-x-40 sm:gap-x-14 gap-x-5 gap-3 mb-6 "
-    >
+    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
       <div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div class="xl:col-span-3 2xl:grid-cols-4 sm:col-span-3 col-span-12">
+        <div class="space-y-1.5">
+          <div>
             <label
-              class="font-medium text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
+              class="font-medium text-sm required"
               >Encryption
             </label>
           </div>
-          <div
-            class="xl:col-span-8 2xl:col-span-9 md:grid-cols-4 sm:col-span-9 col-span-12"
-          >
+          <div>
             <input
               v-model="smtp.encryption"
               type="text"
               name="encryption"
               id="encryption"
-              class="block w-full rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+              class="field"
               placeholder="tls"
             />
           </div>
         </div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div
-            class="xl:col-span-3 2xl:grid-cols-4 sm:col-span-3 col-span-12 xl:block hidden"
-          ></div>
-          <div
-            class="xl:col-span-8 2xl:col-span-9 md:grid-cols-4 sm:col-span-9 col-span-12"
-          >
+        <div class="space-y-1.5">
+          <div>
             <small
               id="encryption_message"
-              class="text-red-500 error_message text-xs"
+              class="text-danger error_message text-xs"
             ></small>
           </div>
         </div>
       </div>
     </div>
 
-    <div
-      class="flex justify-between items-center gap-4 my-5 sm:my-10 float-end"
-    >
-      <Button class="block" @click="openUpdateSMTP"> Save Settings </Button>
-      <Button :disabled="process" class="block" @click="sendMail">
-        <i
-          v-if="process"
-          class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
-        ></i>
+    <div class="flex justify-between items-center gap-4 my-5 sm:my-10 float-end">
+      <Button @click="openUpdateSMTP"> Save Settings </Button>
+      <Button :disabled="process" @click="sendMail">
+        <Icon v-if="process" name="spinner" class="animate-spin" />
         {{ process ? "Please wait..." : "Send Test Mail" }}
       </Button>
     </div>
@@ -327,39 +229,33 @@
     :show="openConfirmation"
     :showLoader="showLoader"
     :confirmationTitle="'Update SMTP'"
-    :btnBgColor="'bg-[#FFB74D]'"
+    :btnBgColor="'bg-warning'"
     :submitBtnTitle="`Yes, I'm Sure`"
     @confirm="saveData"
     @closeModal="closeModal"
   >
     <template #icon>
-      <span class="material-symbols-outlined text-[#FFB74D] text-[22px]">
-        mail
-      </span>
+      <span class="inline-flex text-warning"><Icon name="mail" :size="18" /></span>
     </template>
     <template #content>
-      <span class="text-gray-600 text-tiny"
+      <span class="text-muted-fg text-sm"
         >Are you sure you want to update the SMTP settings?
       </span>
-      <div class="my-5 text-tiny font-medium flex gap-3">
+      <div class="my-5 text-sm font-medium flex gap-3">
         <div>
           <span
-            class="material-symbols-outlined bg-[#FFB74D] text-white rounded-full font-semibold text-[20px] p-0.5 flex items-center"
-          >
-            check
-          </span>
+            class="inline-flex bg-warning/10 text-warning rounded-full p-0.5 flex items-center"
+          ><Icon name="check" :size="20" /></span>
         </div>
         <span>
           The changes apply immediately. Please check them carefully.
         </span>
       </div>
-      <div class="my-5 text-tiny font-medium flex gap-3">
+      <div class="my-5 text-sm font-medium flex gap-3">
         <div>
           <span
-            class="material-symbols-outlined bg-[#FFB74D] text-white rounded-full font-semibold text-[20px] p-0.5 flex items-center"
-          >
-            check
-          </span>
+            class="inline-flex bg-warning/10 text-warning rounded-full p-0.5 flex items-center"
+          ><Icon name="check" :size="20" /></span>
         </div>
         <span>
           We recommend sending a test email before you update the settings.

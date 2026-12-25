@@ -1,9 +1,9 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
   <div class="">
-    <span class="text-[#31363f] text-xl font-medium">Payment Integration</span>
+    <span class="text-foreground text-2xl font-semibold tracking-tight">Payment Integration</span>
   </div>
-  <div class="my-5 rounded-md border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+  <div class="my-5 rounded-md border border-brand/30 bg-brand/10 px-4 py-3 text-sm text-brand-text">
     <b class="font-medium">Auto Recharge Note:</b> Auto recharge only works with Stripe. Customers with a billing address in India can't use it, because of the RBI rules for recurring payments.
   </div>
   <div class="my-5">

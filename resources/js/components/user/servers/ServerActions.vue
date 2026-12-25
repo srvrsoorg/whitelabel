@@ -3,16 +3,16 @@
     :class="
       showLabels
         ? 'grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2.5rem] gap-2'
-        : 'flex items-center gap-2'
+        : 'flex items-center gap-1.5'
     "
   >
     <router-link
       :to="{ name: 'customerServer', params: { server: server.id } }"
       :aria-label="showLabels ? null : 'Server Details'"
       v-tooltip="showLabels ? '' : 'Server Details'"
-      :class="[buttonClass, brandClass]"
+      :class="buttonClass"
     >
-      <span :class="iconClass">visibility</span>
+      <Icon name="view" :class="iconClass" />
       <span v-if="showLabels">Details</span>
     </router-link>
     <button
@@ -21,10 +21,10 @@
       :disabled="reconnecting"
       :aria-label="showLabels ? null : 'Reconnect'"
       v-tooltip="showLabels ? '' : 'Reconnect'"
-      :class="[buttonClass, 'bg-blue-50 disabled:opacity-60', isLightColor ? 'text-blue-700' : 'text-blue-500']"
+      :class="buttonClass"
       @click="$emit('reconnect')"
     >
-      <span :class="[iconClass, '-rotate-45']">link</span>
+      <Icon name="reconnect" :class="iconClass" />
       <span v-if="showLabels">Reconnect</span>
     </button>
     <button
@@ -32,10 +32,10 @@
       type="button"
       :aria-label="showLabels ? null : 'Server Panel'"
       v-tooltip="showLabels ? '' : 'Server Panel'"
-      :class="[buttonClass, brandClass]"
+      :class="[buttonClass, '!bg-brand/10 !text-brand-text hover:!bg-brand/20']"
       @click="$emit('open')"
     >
-      <span :class="iconClass">readiness_score</span>
+      <Icon name="panel" :class="iconClass" />
       <span v-if="showLabels">Server Panel</span>
     </button>
     <router-link
@@ -43,19 +43,19 @@
       :to="{ name: 'InstallationStatus', params: { server: server.id } }"
       aria-label="Installation Status"
       v-tooltip="'Installation Status'"
-      :class="[buttonClass, brandClass]"
+      :class="buttonClass"
     >
-      <span :class="iconClass">downloading</span>
+      <Icon name="installing" :class="iconClass" />
       <span v-if="showLabels">Status</span>
     </router-link>
     <button
       type="button"
       aria-label="Delete"
       v-tooltip="'Delete'"
-      :class="[buttonClass, 'bg-red-50', isLightColor ? 'text-red-700' : 'text-red-500']"
+      :class="[buttonClass, 'btn-row-danger']"
       @click="$emit('remove')"
     >
-      <span class="material-symbols-outlined text-[20px]">delete</span>
+      <Icon name="delete" />
     </button>
   </div>
 </template>
@@ -80,23 +80,11 @@ export default {
   emits: ["open", "reconnect", "remove"],
   computed: {
     buttonClass() {
-      return [
-        "inline-flex items-center justify-center gap-1.5 rounded-md text-sm font-medium whitespace-nowrap",
-        this.showLabels ? "h-10" : "h-8 w-8 flex-shrink-0",
-      ];
+      return ["btn-row", this.showLabels ? "!h-10" : "w-8"];
     },
     // On very small phones there is only room for the text.
     iconClass() {
-      return [
-        "material-symbols-outlined text-[20px]",
-        { "max-[359px]:hidden": this.showLabels },
-      ];
-    },
-    brandClass() {
-      return [
-        "bg-custom-50",
-        this.isLightColor ? "text-custom-700" : "text-custom-500",
-      ];
+      return { "max-[359px]:hidden": this.showLabels };
     },
   },
 };

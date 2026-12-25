@@ -1,13 +1,13 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
-  <p class="text-xl font-medium pt-3 pb-5 text-[#31363f]">Set Plans</p>
+  <p class="text-2xl font-semibold tracking-tight pt-3 pb-5 text-foreground">Set Plans</p>
   <div class="w-fit">
     <div
-      class="bg-white rounded-md border border-gray-200 h-full flex items-center gap-7 px-5 py-3"
+      class="panel h-full flex items-center gap-7 px-5 py-3"
       v-if="cloudProvider"
     >
       <div>
-        <h2 class="text-tiny text-gray-500">Cloud Provider</h2>
+        <h2 class="text-sm text-muted-fg">Cloud Provider</h2>
         <h5 class="text-lg font-medium">
           {{ CloudLogos[cloudProvider.provider].title }}
         </h5>
@@ -25,10 +25,10 @@
       <input
           type="checkbox"
           id="toggleAllSizes"
-          class="h-4 w-4 cursor-pointer rounded border-gray-300 focus:ring-0"
+          class="h-4 w-4 cursor-pointer rounded border-line focus:ring-0"
           v-model="isAllSizesVisibleChecked"
         />
-        <span class="ml-2 text-sm font-medium text-gray-900">
+        <span class="ml-2 text-sm font-medium text-foreground">
             Activate all sizes for {{ regions.find(r => r.value === plans.region)?.name }}
         </span>
     </label>
@@ -37,26 +37,22 @@
     class="grid md:grid-cols-2 grid-cols-1 my-5 mb-2 xl:gap-x-32 md:gap-x-20 gap-4"
     v-if="regions.length > 0"
   >
-    <div
-      class="grid grid-cols-12 sm:grid-cols-9 md:grid-cols-8 xl:grid-cols-10 sm:gap-3 gap-2"
-    >
-      <div
-        class="xl:col-span-3 sm:pt-2 sm:col-span-4 md:col-span-4 col-span-12"
-      >
+    <div class="space-y-1.5">
+      <div>
         <label
           for="Server Location"
-          class="block text-tiny whitespace-nowrap after:content-['*'] after:ml-0.5 after:text-red-500 text-neutral-800 font-medium"
+          class="block text-sm whitespace-nowrap required text-foreground font-medium"
         >
           Server Location
         </label>
       </div>
-      <div class="xl:col-span-7 col-span-12">
+      <div>
         <select
           name=""
           v-model="this.plans.region"
           @change="fetchSizes"
           id=""
-          class="block w-full rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+          class="field"
         >
           <option value="" disabled selected>Select Server Location</option>
           <option
@@ -66,35 +62,35 @@
             :disabled="!region.available"
           > 
             {{ region.name }}
-            <span v-if="isInPlan(region.value)" class="text-blue-500"
+            <span v-if="isInPlan(region.value)" class="text-brand-text"
               >(in Plan)</span
             >
           </option>
         </select>
         <small
           id="region_name_message"
-          class="text-red-500 error_message text-xs"
+          class="text-danger error_message text-xs"
         ></small>
       </div>
     </div>
     <div
       v-if="sizes.length > 0"
-      class="grid xl:grid-cols-10 sm:grid-cols-6 md:grid-cols-9 grid-cols-12 sm:gap-3 gap-2"
+      class="space-y-1.5"
     >
-      <div class="sm:pt-2 sm:col-span-3 md:col-span-4 col-span-12">
+      <div>
         <label
           for="Server Instance Size"
-          class="block text-tiny whitespace-nowrap after:content-['*'] after:ml-0.5 after:text-red-500 text-neutral-800 font-medium"
+          class="block text-sm whitespace-nowrap required text-foreground font-medium"
         >
           Server Instance Type
         </label>
       </div>
-      <div class="xl:col-span-6 col-span-12">
+      <div>
         <select
           name=""
           v-model="this.currentTab"
           id=""
-          class="block w-full rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0 custom-select"
+          class="field custom-select"
         >
           <option :value="size.name" v-for="size in sizes" :key="size">
             {{ size.name }}
@@ -102,91 +98,87 @@
         </select>
         <small
           id="password_message"
-          class="text-red-500 error_message text-xs"
+          class="text-danger error_message text-xs"
         ></small>
       </div>
     </div>
   </div>
   <div class="h-full overflow-x-auto rounded-md shadow mt-5" v-if="sizes.length > 0">
   <table class="w-full">
-    <thead class="bg-[#F6F6F6] sticky top-0 min-w-full whitespace-nowrap">
+    <thead class="bg-card-head sticky top-0 min-w-full whitespace-nowrap">
       <tr>
-        <th v-if="this.cloudProvider.provider === 'hetzner' || cloudProvider.provider === 'linode'" class="px-4 mx-10 py-4 text-left text-[15px] font-medium text-[#31363f]">Name</th>
-        <th class="px-4 mx-10 py-4 text-left text-[15px] font-medium text-[#31363f]">Core(s)</th>
-        <th class="px-4 mx-10 py-4 text-left text-[15px] font-medium text-[#31363f]">Memory</th>
-        <th class="px-4 mx-10 py-4 text-left text-[15px] font-medium text-[#31363f]">Storage</th>
-        <th class="px-4 mx-10 py-4 text-left text-[15px] font-medium text-[#31363f]">Bandwidth</th>
-        <th class="px-4 mx-10 py-4 text-left text-[15px] font-medium text-[#31363f]">Price</th>
+        <th v-if="this.cloudProvider.provider === 'hetzner' || cloudProvider.provider === 'linode'" class="px-4 mx-10 py-4 text-left text-sm font-medium text-foreground">Name</th>
+        <th class="px-4 mx-10 py-4 text-left text-sm font-medium text-foreground">Core(s)</th>
+        <th class="px-4 mx-10 py-4 text-left text-sm font-medium text-foreground">Memory</th>
+        <th class="px-4 mx-10 py-4 text-left text-sm font-medium text-foreground">Storage</th>
+        <th class="px-4 mx-10 py-4 text-left text-sm font-medium text-foreground">Bandwidth</th>
+        <th class="px-4 mx-10 py-4 text-left text-sm font-medium text-foreground">Price</th>
          <th
-          class="px-4 mx-10 py-4 text-left text-[15px] font-medium text-[#31363F] flex items-center gap-1"
+          class="px-4 mx-10 py-4 text-left text-sm font-medium text-foreground flex items-center gap-1"
         >
           {{ `Amount (${currencySymbol})` }}
-          <span class="text-custom-500 cursor-pointer material-symbols-outlined text-[16px]" v-tooltip="`This input field allows setting a custom price that users will be charged when they create a server. The value entered here will be shown to users instead of the actual provider price and will be used for billing purposes.`">
-            info
-          </span>
+          <span class="text-brand-text cursor-pointer inline-flex" v-tooltip="`This input field allows setting a custom price that users will be charged when they create a server. The value entered here will be shown to users instead of the actual provider price and will be used for billing purposes.`"><Icon name="info" :size="16" /></span>
         </th>
-        <th class="px-4 mx-10 py-4 text-left text-[15px] font-medium text-[#31363f] tracking-wider">
+        <th class="px-4 mx-10 py-4 text-left text-sm font-medium text-foreground tracking-wider">
             <label for="toggleAllPlan" class="cursor-pointer">Active</label>
             <input
                 type="checkbox"
                 id="toggleAllPlan"
-                class="h-4 w-4 ml-2 cursor-pointer rounded border-slate-300 focus:ring-0"
+                class="h-4 w-4 ml-2 cursor-pointer rounded border-line focus:ring-0"
                 v-model="isAllVisibleChecked"
             />
         </th>
       </tr>
     </thead>
 
-    <tbody class="bg-white divide-y divide-gray-200">
+    <tbody class="bg-card divide-y divide-line">
       <tr
-        class="border-b border-gray-200 text-[#2c3138] text-[14px]"
+        class="hover:bg-muted/50"
         v-for="(size, index) in sizeList"
         :key="size.slug"
       >
       <td
-          class="whitespace-nowrap px-4 py-5"
+          class="whitespace-nowrap px-4 py-3"
           v-if="cloudProvider.provider == 'hetzner' || cloudProvider.provider == 'linode'"
         >
           {{ size.label ? size.label : "-" }}
         </td>
 
-        <td class="whitespace-nowrap py-5 px-4">
+        <td class="whitespace-nowrap py-3 px-4">
           {{ size.cpu_core }}
         </td>
 
-        <td class="whitespace-nowrap py-5 px-4">
+        <td class="whitespace-nowrap py-3 px-4">
           {{ (size.ram_size_in_mb / 1024).toFixed(1) }} GB
         </td>
 
-        <td class="whitespace-nowrap py-5 px-4">
+        <td class="whitespace-nowrap py-3 px-4">
           {{ size.disk_size_in_gb }} GB
         </td>
 
-        <td class="whitespace-nowrap py-5 px-4">
+        <td class="whitespace-nowrap py-3 px-4">
           {{(size.bandwidth*0.001).toFixed(1) }} TB 
         </td>
-        <td class="whitespace-nowrap px-4 py-4">
+        <td class="whitespace-nowrap px-4 py-3">
             {{ currency === 'EUR' ? "€" : "$" }}{{ size.price }} / Month
         </td>
 
-        <td class="whitespace-nowrap px-4 py-4">
+        <td class="whitespace-nowrap px-4 py-3">
           <input
             type="text"
             :id="`amount_${index}`"
             v-model="size.amount"
-            class="border text-sm rounded-lg border-primary focus:border-primary-500 focus:ring-0 block p-2.5"
+            class="field"
           />
         </td>
 
-        <td class="px-4 py-4">
+        <td class="px-4 py-3">
           <Switch
             v-model="size.is_visible"
             :class="[
               size.is_visible
-                ? isLightColor
-                  ? 'bg-custom-700'
-                  : 'bg-custom-500'
-                : 'bg-gray-300',
+                ? 'bg-brand'
+                : 'bg-field',
               'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-0',
             ]"
           >
@@ -209,10 +201,7 @@
   </div>
   <div class="mt-5 text-end" v-if="plans.region && sizes.length > 0">
     <Button @click="save" :disabled="processing">
-      <i
-        v-if="processing"
-        class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
-      ></i>
+      <Icon v-if="processing" name="spinner" class="animate-spin" />
       {{ processing ? "Please wait..." : "Save" }}
     </Button>
   </div>

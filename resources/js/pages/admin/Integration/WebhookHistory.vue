@@ -2,46 +2,31 @@
     <Breadcrumb :breadcrumb="breadcrumb" />
     <div class="sm:flex justify-between items-center gap-5">
         <div class="flex flex-col gap-1">
-            <h1 class="text-xl font-medium text-[#31363f]">
+            <h1 class="text-2xl font-semibold tracking-tight text-foreground">
                 Webhook Detail
             </h1>
         </div>
         <div class="flex gap-5 items-center mt-4 sm:mt-0">
             <div class="flex items-center gap-5 sm:mt-0">
-                <button
-                    @click="fetchLogs(pagination.current_page)"
-                    :class="[
-                        textColorClass,
-                        'bg-[#F6F6F6]  p-2 border border-primary rounded-md flex items-center ',
-                    ]"
-                >
-                    <span
-                        :class="[
-                            refreshing ? 'fa-spin' : '',
-                            'material-symbols-outlined text-[22px] text-gray-400',
-                        ]"
-                    >
-                        refresh
-                    </span>
-                </button>
+                <RefreshButton :loading="refreshing" @click="fetchLogs(pagination.current_page)" />
             </div>
         </div>
     </div>
-    <div class="h-full border rounded-md border-gray-200 w-full p-4 px-5 space-y-4 my-4">
+    <div class="h-full border rounded-md border-line w-full p-4 px-5 space-y-4 my-4">
         <div class="grid grid-cols-1 sm:grid-cols-12 xl:gap-5 gap-x-14">
-            <label class="text-gray-500 text-sm font-medium">Name</label>
+            <label class="text-muted-fg text-sm font-medium">Name</label>
               <div class="sm:col-span-11 text-sm font-medium break-words">
                 <span v-tooltip="webhook.name">{{ webhook.name }}</span>
               </div>
           </div>
         <div class="grid grid-cols-1 sm:grid-cols-12 xl:gap-5 gap-x-14">
-          <label class="text-gray-500 text-sm font-medium">URL</label>
+          <label class="text-muted-fg text-sm font-medium">URL</label>
         <div class="sm:col-span-10 text-sm font-medium break-all">
           <span v-tooltip="webhook.url">{{ webhook.url }}</span>
         </div>
     </div>
         <div class="grid grid-cols-1 sm:grid-cols-12 xl:gap-5 gap-x-14">
-          <label class="text-gray-500 text-sm font-medium sm:mb-0 mb-2">Events</label>
+          <label class="text-muted-fg text-sm font-medium sm:mb-0 mb-2">Events</label>
             <div class="sm:col-span-11 text-sm font-medium flex flex-wrap gap-2">
               <template v-if="displayedEvents.length > 0">
                   <template v-for="event in displayedEvents" :key="event.id">
@@ -54,7 +39,7 @@
               <button
                 v-if="webhook.events.length > (windowWidth < 640 ? 5 : 8)"
                 @click="handleMoreClick"
-                class="px-2.5 py-1 rounded-md bg-gray-100 text-gray-600 text-sm font-medium hover:bg-gray-200 cursor-pointer transition-colors"
+                class="px-2.5 py-1 rounded-md bg-muted text-muted-fg text-sm font-medium hover:bg-muted cursor-pointer transition-colors"
               >
                 {{ showAllEvents && windowWidth >= 640 
                     ? 'Show less' 
@@ -64,31 +49,31 @@
         </div>
     </div>
     <div class="flex flex-col gap-1">
-        <h1 class="text-xl font-medium text-[#31363f]">
+        <h1 class="text-lg font-semibold tracking-tight text-foreground">
             Webhook History
         </h1>
     </div>
     <div class="h-full mt-5">
         <Table :head="thead" v-if="logs.length > 0">
             <tr
-                class="border-b border-primary text-[#2c3138] text-[13px]"
+                class="hover:bg-muted/50"
                 v-for="log in logs"
                 :key="log.id"
             >
-                <td class="whitespace-nowrap py-4 px-4 ">
+                <td class="whitespace-nowrap py-3 px-4">
                     <Badge :badgeTitle="log?.payload?.event?.name || '-'" variant="dark" :rounded="true"/>
                 </td>
-                <td class="whitespace-nowrap py-4 px-4 ">
+                <td class="whitespace-nowrap py-3 px-4">
                     {{ log.delivered_at }}
                 </td>
-                <td class="whitespace-nowrap py-4 px-4 flex gap-2">
+                <td class="whitespace-nowrap py-3 px-4 flex gap-2">
                     {{ log.response_code }}
                 </td>
-                <td class="whitespace-nowrap py-4 px-4 capitalize">
-                    <span :class="log.status == 'success' ? 'text-green-500' : 'text-red-500'">{{ log.status }}</span>
+                <td class="whitespace-nowrap py-3 px-4 capitalize">
+                    <span :class="log.status == 'success' ? 'text-success' : 'text-danger'">{{ log.status }}</span>
                 </td>
-                <td class="whitespace-nowrap py-4 px-4 text-center">
-                    <button class="underline text-blue-600" @click="openLogDetailsModal(log)">View Details</button>
+                <td class="whitespace-nowrap py-3 px-4 text-center">
+                    <button class="underline text-brand-text" @click="openLogDetailsModal(log)">View Details</button>
                 </td>
             </tr>
             <template #pagination>
@@ -115,7 +100,7 @@
             <TableSkeleton :heads="5" v-if="refreshing" />
             <Table :head="thead" v-else>
                 <tr>
-                    <td colspan="5" class="text-center text-sm px-6 py-5">
+                    <td colspan="5" class="px-6 py-8 text-center text-muted-fg">
                         {{ refreshing ? "Please wait..." : "No History Found" }}
                     </td>
                 </tr>
@@ -152,8 +137,8 @@
                 v-if="currentLog"
                 :class="[
                   currentLog?.status === 'success' 
-                    ? 'bg-green-100 text-green-500 border-green-200'
-                    : 'bg-red-100 text-red-500 border-red-200',
+                    ? 'bg-success/10 text-success border-success/30'
+                    : 'bg-danger/10 text-danger border-danger/30',
                   'px-2.5 py-0.5 rounded-full font-medium sm:flex items-start gap-1 border relative top-px text-[12px] hidden'
                 ]"
               >
@@ -168,19 +153,19 @@
                 <span
                   v-if="currentLog?.status === 'success' || currentLog?.status === 'failed'"
                   class="sm:hidden absolute inline-flex h-[9px] w-[9px] animate-ping rounded-full"
-                  :class="currentLog?.status === 'success' ? 'bg-green-400 opacity-75' : 'bg-red-400 opacity-75'"
+                  :class="currentLog?.status === 'success' ? 'bg-success opacity-75' : 'bg-danger opacity-75'"
                 ></span>                                         
                 <span
                   class="sm:hidden relative inline-flex h-[9px] w-[9px] rounded-full"
-                  :class="currentLog?.status === 'success' ? 'bg-green-600' : currentLog?.status === 'failed' ? 'bg-red-500' : 'bg-gray-500'"
+                  :class="currentLog?.status === 'success' ? 'bg-success' : currentLog?.status === 'failed' ? 'bg-danger' : 'bg-muted-fg'"
                 ></span>
                 </span>
             </div>
         </template>
         <div>
-            <div class="bg-gray-50 rounded-lg px-4 py-3 my-1.5 space-y-3">
+            <div class="bg-muted rounded-lg px-4 py-3 my-1.5 space-y-3">
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-x-14">
-                  <label class="text-gray-500 text-sm font-medium md:col-span-2">
+                  <label class="text-muted-fg text-sm font-medium md:col-span-2">
                     Name
                   </label>
                   <div class="sm:col-span-9 text-sm font-medium break-words">
@@ -191,7 +176,7 @@
                 </div>
               
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-x-14">
-                  <label class="text-gray-500 text-sm font-medium md:col-span-2">
+                  <label class="text-muted-fg text-sm font-medium md:col-span-2">
                     URL
                   </label>
                   <div class="md:col-span-9 text-sm font-medium break-all">
@@ -202,7 +187,7 @@
                 </div>
               
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-x-14">
-                  <label class="text-gray-500 text-sm font-medium md:col-span-2">
+                  <label class="text-muted-fg text-sm font-medium md:col-span-2">
                     Event
                   </label>
                   <div class="md:col-span-9 text-sm font-medium break-all">
@@ -211,18 +196,16 @@
                 </div>
             </div>
             <nav class="flex gap-8 w-full" aria-label="Tabs">
-                <div class="border-b border-gray-200 text-sm flex xs:space-x-5 space-x-2 w-full">
+                <div class="border-b border-line text-sm flex xs:space-x-5 space-x-2 w-full">
                     <button
                         @click="changeCurrentTab(tab)"
                         v-for="tab in tabs"
                         :key="tab"
                         :class="[
                             tab.status === currentTab
-                            ? isLightColor
-                                ? 'border-b-2 text-custom-700 border-custom-700'
-                                : 'border-b-2 text-custom-500 border-custom-500'
+                            ? 'border-b-2 text-brand-text border-brand'
                             : '',
-                            'whitespace-nowrap text-tiny flex gap-2 px-1.5 py-2 font-medium',
+                            'whitespace-nowrap text-sm flex gap-2 px-1.5 py-2 font-medium',
                         ]"
                     >
                         <span>{{ tab.name }}</span>
@@ -231,18 +214,18 @@
             </nav>
             <div class="mt-5" v-if="currentLog">
                 <div v-if="currentTab==='response'">
-                    <div class="bg-slate-900 text-slate-100 rounded-lg p-4 overflow-auto 2xl:max-h-[450px] max-h-[300px] text-sm">
+                    <div class="bg-slate-900 text-muted-fg rounded-lg p-4 overflow-auto 2xl:max-h-[450px] max-h-[300px] text-sm">
                         <pre class="whitespace-pre-wrap break-words">{{ asText(currentLog.response_body) }}</pre>
                     </div>
                 </div>
                 <div v-else-if="currentTab==='request_headers'">
-                    <div class="bg-slate-900 text-slate-100 rounded-lg p-4 overflow-auto 2xl:max-h-[450px] max-h-[300px] text-sm">
+                    <div class="bg-slate-900 text-muted-fg rounded-lg p-4 overflow-auto 2xl:max-h-[450px] max-h-[300px] text-sm">
                         <pre>{{ asText(currentLog.request_headers) }}</pre>
                     </div>
                 </div>
 
                 <div v-else>
-                    <div class="bg-slate-900 text-slate-100 rounded-lg p-4 overflow-auto 2xl:max-h-[450px] max-h-[300px] text-sm">
+                    <div class="bg-slate-900 text-muted-fg rounded-lg p-4 overflow-auto 2xl:max-h-[450px] max-h-[300px] text-sm">
                         <pre>{{ asText(currentLog.payload) }}</pre>
                     </div>
                 </div>

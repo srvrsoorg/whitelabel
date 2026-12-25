@@ -1,114 +1,45 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
   <template v-if="user">
-    <div class="bg-white shadow flex-1 rounded-md w-full p-5 xl:py-5">
-      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-center">
-        <div class="xl:col-span-9 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-8 xl:pr-6">
-          <div class="flex items-center gap-2">
-            <div class="relative">
-              <div
-                :class="[
-                  isLightColor
-                    ? 'bg-custom-200 text-custom-700'
-                    : 'bg-custom-50 text-custom-500',
-                  'rounded-md flex items-center justify-center',
-                ]"
-              >
-                <span class="material-symbols-outlined p-1 font-medium text-[26px]">
-                  person
-                </span>
-              </div>
-              <span
-                :class="{
-                  'absolute -right-1 -top-1 block h-2.5 w-2.5 rounded-full ring-2 ring-white': true,
-                  'bg-green-600': user.status === 'active',
-                  'bg-gray-600': user.status === 'pending',
-                  'bg-red-500': user.status === 'banned',
-                }"
-              ></span>
-            </div>
-            <span
-              :class="{
-                'font-medium': true,
-                'text-green-600': user.status === 'active',
-                'text-gray-600': user.status === 'pending',
-                'text-red-500': user.status === 'banned',
-              }"
-            >
-              {{
-                user.status === "active"
-                  ? "Active"
-                  : user.status === "pending"
-                  ? "Pending"
-                  : "Banned"
-              }}
-            </span>
-          </div>
-
-          <div class="min-w-0 sm:max-w-[220px]">
-            <label class="font-medium">Name</label>
-            <div class="flex min-w-0">
-              <span
-                class="font-medium text-gray-500 truncate text-tiny"
-                v-tooltip="user.name"
-                >{{ user.name }}</span
-              >
-            </div>
-          </div>
-
-          <div class="min-w-0 sm:max-w-[280px]">
-            <label class="font-medium">Email</label>
-            <div class="flex items-center min-w-0">
-              <span
-                class="font-medium text-gray-500 truncate text-tiny"
-                v-tooltip="user.email"
-                >{{ user.email }}</span
-              >
-              <span
-                @click="copyToClipboard(user.email)"
-                class="material-symbols-outlined text-[16px] text-blue-500 cursor-pointer ml-2 shrink-0"
-              >
-                content_copy
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div class="xl:col-span-3 flex flex-wrap items-center gap-2 justify-start xl:justify-end xl:pl-4 min-w-0">
-          <div
-            v-if="!isOwnAccount"
-            class="inline-block"
-            :class="{ 'cursor-not-allowed': isLoginDisabled }"
-            v-tooltip="loginTooltip"
-          >
+    <section class="panel flex flex-wrap items-center justify-between gap-x-6 gap-y-4 p-5">
+      <div class="flex min-w-0 items-center gap-4">
+        <UserAvatar :src="user.avatar" :name="user.name" class="h-11 w-11 text-base" />
+        <div class="min-w-0">
+          <h1 class="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
+            <span class="truncate" v-tooltip="user.name">{{ user.name }}</span>
+            <UserStatus :status="user.status" />
+          </h1>
+          <p class="flex items-center gap-1 text-sm text-muted-fg">
+            <span class="truncate" v-tooltip="user.email">{{ user.email }}</span>
             <button
-              @click="switchAccount()"
-              :disabled="isLoginDisabled || switchingAccount"
               type="button"
-              class="disabled:pointer-events-none disabled:opacity-50 bg-custom-600 gap-1.5 flex items-center text-white text-tiny rounded-md focus:outline-none focus:ring-0 px-2.5 py-2 text-center dark:focus:ring-0"
+              aria-label="Copy email"
+              class="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-sm hover:bg-muted hover:text-foreground"
+              @click="copyToClipboard(user.email)"
             >
-              <span class="material-symbols-outlined text-[20px]"> switch_account </span>
-              <p class="text-tiny whitespace-nowrap">{{ switchingAccount ? "Logging in..." : "Log In" }}</p>
+              <Icon name="copy" :size="14" />
             </button>
-          </div>
-          <div
-            class="inline-block"
-            :class="{ 'cursor-not-allowed': isDeleteDisabled }"
-            v-tooltip="deleteDisabledTooltip"
-          >
-            <button
-              @click="deleteAccounts()"
-              :disabled="isDeleteDisabled"
-              type="submit"
-              class="disabled:pointer-events-none disabled:opacity-50 bg-red-600 gap-0.5 flex items-center text-white text-tiny rounded-md focus:outline-none focus:ring-0 px-2.5 py-2 text-center dark:focus:ring-0"
-            >
-              <span class="material-symbols-outlined text-[22px]"> delete </span>
-              <p class="text-tiny whitespace-nowrap">Delete Account</p>
-            </button>
-          </div>
+          </p>
         </div>
       </div>
-    </div>
+      <div class="flex flex-wrap gap-2">
+        <div v-if="!isOwnAccount" :class="{ 'cursor-not-allowed': isLoginDisabled }" v-tooltip="loginTooltip">
+          <button
+            type="button"
+            class="btn btn-brand"
+            :disabled="isLoginDisabled || switchingAccount"
+            @click="switchAccount()"
+          >
+            <Icon name="switch_account" /> {{ switchingAccount ? "Logging in..." : "Log In" }}
+          </button>
+        </div>
+        <div :class="{ 'cursor-not-allowed': isDeleteDisabled }" v-tooltip="deleteDisabledTooltip">
+          <button type="button" class="btn btn-danger" :disabled="isDeleteDisabled" @click="deleteAccounts()">
+            <Icon name="delete" /> Delete Account
+          </button>
+        </div>
+      </div>
+    </section>
   </template>
   <router-view
     :userData="user"
@@ -126,16 +57,14 @@
   >
     <template #icon>
       <span
-        class="material-symbols-outlined text-red-500 font-medium text-[22px]"
-      >
-        person
-      </span>
+        class="inline-flex text-danger"
+      ><Icon name="person" :size="18" /></span>
     </template>
     <template v-slot:content
-      ><span class="text-tiny text-gray-600">{{
+      ><span class="text-sm text-muted-fg">{{
         `Are you sure you want to delete the account ${user && user.email}?`
       }}</span>
-      <p class="my-5 font-medium text-tiny">
+      <p class="my-5 font-medium text-sm">
         {{
           `This action is permanent and it will remove all data associated with the
         account ${user && user.email} and you will not be able to recover it
@@ -147,9 +76,11 @@
 </template>
 
 <script>
+import UserStatus from "@/components/admin/UserStatus.vue";
 import { useAuthStore } from "@/store/auth";
 
 export default {
+  components: { UserStatus },
   setup() {
     const authStore = useAuthStore();
     return { authStore };

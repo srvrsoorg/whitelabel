@@ -11,10 +11,10 @@
 
   <div
     v-else-if="!server"
-    class="rounded-md bg-white shadow border border-primary px-6 py-10 text-center"
+    class="panel px-6 py-10 text-center"
   >
-    <p class="text-tiny text-gray-600">The server could not be loaded.</p>
-    <Button type="button" class="mt-4" @click="fetchServer">Try Again</Button>
+    <p class="text-sm text-muted-fg">The server could not be loaded.</p>
+    <Button type="button" @click="fetchServer" class="mt-4">Try Again</Button>
   </div>
 
   <div v-else class="space-y-5">
@@ -23,15 +23,15 @@
     >
       <div class="flex items-center gap-4 min-w-0">
         <span
-          class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg border border-primary bg-gray-50"
+          class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg border border-line bg-muted"
           v-tooltip="provider?.title"
         >
           <img v-if="provider" :src="provider.logo" :alt="provider.title" class="h-auto w-7" />
-          <span v-else class="material-symbols-outlined text-gray-500">dns</span>
+          <span v-else class="inline-flex text-muted-fg"><Icon name="dns" :size="20" /></span>
         </span>
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h1 class="max-w-full truncate text-lg font-medium text-[#31363f]" v-tooltip="server.name">
+            <h1 class="max-w-full truncate text-xl font-semibold tracking-tight" v-tooltip="server.name">
               {{ server.name }}
             </h1>
             <Badge
@@ -40,16 +40,16 @@
               class="flex-shrink-0 whitespace-nowrap"
             />
           </div>
-          <p class="mt-0.5 flex items-center gap-1.5 text-tiny text-gray-500">
+          <p class="mt-0.5 flex items-center gap-1.5 text-sm text-muted-fg">
             {{ server.ip || "No IP address yet" }}
             <button
               v-if="server.ip"
               type="button"
               aria-label="Copy IP address"
-              class="material-symbols-outlined text-[16px] text-blue-500"
+              class="flex h-6 w-6 items-center justify-center rounded-sm hover:bg-muted hover:text-foreground"
               @click="copyToClipboard(server.ip)"
             >
-              content_copy
+              <Icon name="copy" :size="14" />
             </button>
           </p>
         </div>
@@ -59,7 +59,7 @@
         <router-link
           v-if="isCreating"
           :to="{ name: 'InstallationStatus', params: { server: server.id } }"
-          :class="[buttonClass, 'col-span-2 border-transparent bg-custom-500', textColorClass]"
+          class="btn btn-brand col-span-2"
         >
           Installation Status
         </router-link>
@@ -67,34 +67,29 @@
           <button
             v-if="page.status === 'offline'"
             type="button"
-            :class="[buttonClass, outlineClass]"
+            class="btn btn-neutral"
             :disabled="reconnecting"
             @click="reconnect"
           >
-            <span class="material-symbols-outlined text-[20px] -rotate-45">link</span>
+            <Icon name="reconnect" />
             Reconnect
           </button>
           <button
             type="button"
-            :class="[buttonClass, outlineClass]"
+            class="btn btn-neutral"
             :disabled="!page.can.restart"
             @click="dialog = 'restart'"
           >
-            <span class="material-symbols-outlined text-[20px]">restart_alt</span>
+            <Icon name="restart_alt" />
             Restart
           </button>
           <button
             type="button"
-            :class="[
-              buttonClass,
-              'border-transparent bg-custom-500',
-              textColorClass,
-              { 'max-sm:col-span-2': page.status === 'offline' },
-            ]"
+            :class="['btn btn-brand', { 'max-sm:col-span-2': page.status === 'offline' }]"
             :disabled="!page.can.open || opening"
             @click="openPanel"
           >
-            <span class="material-symbols-outlined text-[20px]">readiness_score</span>
+            <Icon name="readiness_score" />
             Server Panel
           </button>
         </template>
@@ -105,14 +100,12 @@
       <div
         v-for="notice in notices"
         :key="notice.text"
-        :class="['flex items-start gap-3 rounded-lg px-5 py-3 text-tiny', notice.color]"
+        :class="['flex items-start gap-3 rounded-lg px-5 py-3 text-sm', notice.color]"
       >
         <span
-          :class="['material-symbols-outlined text-[20px]', { 'animate-spin': notice.busy }]"
+          :class="['inline-flex ', { 'animate-spin': notice.busy }]"
           aria-hidden="true"
-        >
-          {{ notice.busy ? "progress_activity" : notice.icon }}
-        </span>
+        ><Icon :name="notice.busy ? 'progress_activity' : notice.icon" :size="20" /></span>
         <p>
           {{ notice.text }}
           <router-link v-if="notice.link" :to="notice.link.to" class="font-medium underline">
@@ -125,25 +118,22 @@
     <div class="grid md:grid-cols-2 gap-5">
       <section v-for="card in cards" :key="card.title" :class="cardClass">
         <div class="flex h-9 items-center justify-between gap-3">
-          <h2 class="font-medium text-[#31363f]">{{ card.title }}</h2>
+          <h2 class="text-[15px] font-semibold tracking-tight">{{ card.title }}</h2>
           <button
             v-if="card.canUpgrade"
             type="button"
-            :class="[
-              'inline-flex h-9 items-center gap-1.5 rounded-md bg-custom-50 px-3 text-sm font-medium',
-              isLightColor ? 'text-custom-700' : 'text-custom-500',
-            ]"
+            class="btn btn-neutral"
             @click="dialog = 'upgrade'"
           >
-            <span class="material-symbols-outlined text-[18px]">rocket_launch</span>
+            <Icon name="rocket_launch" />
             Upgrade
           </button>
-          <span v-else-if="card.note" class="text-sm text-gray-500">{{ card.note }}</span>
+          <span v-else-if="card.note" class="text-sm text-muted-fg">{{ card.note }}</span>
         </div>
         <dl class="mt-4 grid grid-cols-3 gap-4">
           <div v-for="item in card.items" :key="item.label" class="min-w-0">
-            <dt class="text-sm text-gray-500">{{ item.label }}</dt>
-            <dd class="mt-1 truncate text-base sm:text-lg font-medium text-[#31363f]">
+            <dt class="text-sm text-muted-fg">{{ item.label }}</dt>
+            <dd class="mt-1 truncate text-base sm:text-lg font-medium text-foreground">
               {{ item.value }}
             </dd>
           </div>
@@ -152,13 +142,13 @@
     </div>
 
     <section :class="cardClass">
-      <h2 class="font-medium text-[#31363f]">Details</h2>
+      <h2 class="text-[15px] font-semibold tracking-tight">Details</h2>
       <dl class="mt-4 grid min-[360px]:grid-cols-2 xl:grid-cols-4 gap-x-4 gap-y-5">
         <div v-for="item in details" :key="item.label" class="min-w-0">
-          <dt class="text-sm text-gray-500">{{ item.label }}</dt>
-          <dd class="mt-1 flex h-6 items-center gap-2 text-tiny font-medium text-[#31363f]">
+          <dt class="text-sm text-muted-fg">{{ item.label }}</dt>
+          <dd class="mt-1 flex h-6 items-center gap-2 text-sm font-medium text-foreground">
             <img v-if="item.logo" :src="item.logo" alt="" class="h-5 w-auto flex-shrink-0" />
-            <span v-if="item.loading" class="h-4 w-20 animate-pulse rounded bg-gray-200"></span>
+            <span v-if="item.loading" class="h-4 w-20 animate-pulse rounded bg-muted"></span>
             <span v-else class="truncate" v-tooltip="item.value">{{ item.value }}</span>
           </dd>
         </div>
@@ -169,18 +159,18 @@
       :class="[cardClass, 'flex flex-col sm:flex-row sm:items-center justify-between gap-4']"
     >
       <div>
-        <h2 class="font-medium text-[#31363f]">Delete server</h2>
-        <p class="mt-0.5 text-sm text-gray-500">
+        <h2 class="text-[15px] font-semibold tracking-tight">Delete server</h2>
+        <p class="mt-0.5 text-sm text-muted-fg">
           The server and all its data are deleted. This can't be undone.
         </p>
       </div>
       <button
         type="button"
-        :class="[buttonClass, 'border-red-200 bg-white text-red-600 hover:bg-red-50']"
+        class="btn btn-danger"
         :disabled="!page.can.delete"
         @click="dialog = 'delete'"
       >
-        <span class="material-symbols-outlined text-[20px]">delete</span>
+        <Icon name="delete" />
         Delete
       </button>
     </section>
@@ -189,16 +179,16 @@
       :show="dialog === 'restart'"
       :showLoader="restarting"
       confirmationTitle="Restart this server?"
-      btnBgColor="bg-[#FFB74D]"
+      btnBgColor="bg-warning"
       submitBtnTitle="Restart"
       @confirm="restart"
       @closeModal="dialog = null"
     >
       <template #icon>
-        <span class="material-symbols-outlined text-orange-600 text-[22px]">restart_alt</span>
+        <span class="inline-flex text-warning"><Icon name="restart_alt" :size="18" /></span>
       </template>
       <template #content>
-        <p class="text-tiny text-gray-600">
+        <p class="text-sm text-muted-fg">
           Your websites will be offline for one or two minutes. Anything still
           running on the server will be stopped.
         </p>
@@ -233,10 +223,10 @@ const STATUSES = {
   unpaid: { label: "Unpaid", variant: "warning" },
   upgrading: { label: "Upgrading", variant: "primary" },
 };
-const BLUE = "bg-blue-50 text-blue-700";
-const RED = "bg-red-50 text-red-700";
-const YELLOW = "bg-yellow-50 text-yellow-800";
-const GREEN = "bg-green-50 text-green-700";
+const BLUE = "bg-brand/10 text-brand-text";
+const RED = "bg-danger/10 text-danger";
+const YELLOW = "bg-warning/10 text-warning";
+const GREEN = "bg-success/10 text-success";
 const DAY = 24 * 60 * 60 * 1000;
 
 export default {
@@ -264,10 +254,7 @@ export default {
       reconnecting: false,
       restarting: false,
       timer: null,
-      cardClass: "rounded-lg border border-primary bg-white p-5 shadow-sm min-w-0",
-      buttonClass:
-        "inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-4 text-sm font-medium disabled:opacity-50 disabled:pointer-events-none",
-      outlineClass: "border-gray-300 bg-white text-gray-700 hover:bg-gray-50",
+      cardClass: "panel p-5",
     };
   },
   computed: {

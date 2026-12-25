@@ -1,235 +1,49 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
-  <div v-if="serverDetails">
-    <div class="flex items-center justify-between mb-5">
-      <p class="text-xl font-medium">Server Details</p>
+  <div v-if="serverDetails" class="space-y-5">
+    <div class="flex flex-wrap items-center gap-3">
+      <h1 class="min-w-0 truncate text-2xl font-semibold tracking-tight" v-tooltip="serverDetails.name">
+        {{ serverDetails.name || "Server Details" }}
+      </h1>
+      <ServerStatus :value="String(serverDetails.agent_status)" />
     </div>
-    <div class="container-fluid mx-auto">
-      <div class="grid xl:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-5">
-        <div
-          :class="[
-            isLightColor ? 'border-custom-700' : 'border-custom-500',
-            'bg-white border-t-4 rounded-lg py-3 shadow',
-          ]"
-        >
-          <div class="flex justify-between items-center gap-2 px-5 py-2.5">
-            <span class="text-tiny font-medium">Server Name</span>
-            <span
-              class="text-tiny max-w-36 truncate"
-              v-tooltip="serverDetails.name"
-              >{{ serverDetails.name ? serverDetails.name : "-" }}</span
-            >
-          </div>
-          <div class="flex justify-between items-center px-5 py-2.5">
-            <span class="text-tiny font-medium">IP Address</span>
-            <div class="flex">
-              <span
-                v-if="serverDetails.ip"
-                @click="copyToClipboard(serverDetails.ip)"
-                class="material-symbols-outlined cursor-pointer text-blue-500 text-[16px] px-1 py-1"
-              >
-                content_copy
-              </span>
-              <span
-                class="text-tiny max-w-40 truncate"
-                v-tooltip="serverDetails.ip"
-                >{{ serverDetails.ip ? serverDetails.ip : "-" }}</span
-              >
-            </div>
-          </div>
-          <div class="flex justify-between items-center px-5 py-2.5">
-            <div class="flex flex-col gap-1.5">
-              <span class="text-tiny font-medium">User</span>
-            </div>
-            <span
-              class="text-tiny truncate max-w-40"
-              v-tooltip="serverDetails.user && serverDetails.user.name"
-              >{{ serverDetails.user ? serverDetails.user.name : "-" }}</span
-            >
-          </div>
-          <div class="flex justify-between items-center px-5 py-2.5">
-            <span class="text-tiny font-medium">Email</span>
-            <div class="flex">
-              <span
-                  v-if="serverDetails.user"
-                  @click="copyToClipboard(serverDetails.user.email)"
-                  class="material-symbols-outlined cursor-pointer text-blue-500 text-[16px] px-1 py-1"
-                >
-                content_copy
-              </span>
-              <span
-                class="text-tiny max-w-40 truncate"
-                v-tooltip="serverDetails.user && serverDetails.user.email"
-                >{{ serverDetails.user ? serverDetails.user.email : "-" }}</span
-              >
-            </div>
-          </div>
-        </div>
-        <div
-          :class="[
-            isLightColor ? 'border-custom-700' : 'border-custom-500',
-            'bg-white border-t-4 rounded-lg py-3 shadow',
-          ]"
-        >
-          <div class="flex justify-between items-center px-5 py-2.5">
-            <span class="text-tiny font-medium">Cloud Provider</span>
-            <img
-              v-tooltip="cloudProviders[serverDetails.provider_name].title"
-              :src="cloudProviders[serverDetails.provider_name].logo"
-              alt=""
-              class="h-7"
-              v-if="serverDetails.provider_name"
-            />
-            <span v-else>-</span>
-          </div>
-          <div class="flex justify-between items-center px-5 py-2.5">
-            <span class="text-tiny font-medium">Web Server</span>
-            <img
-              v-tooltip="services[serverDetails.web_server].title"
-              :src="services[serverDetails.web_server].logo"
-              alt=""
-              class="h-7"
-              v-if="serverDetails.web_server"
-            />
-            <span v-else>-</span>
-          </div>
-          <div class="flex justify-between items-center gap-3 px-5 py-2.5">
-            <span class="text-tiny font-medium">Operating System</span>
-            <div class="flex items-center gap-1" v-if="serverDetails.version">
-              <img src="/service/ubuntu.png" alt="" class="h-3.5" />
-              <span class="text-sm capitalize whitespace-nowrap">{{ operatingSystem }}</span>
-            </div>
-            <span v-else>-</span>
-          </div>
-        </div>
-        <div
-          :class="[
-            isLightColor ? 'border-custom-700' : 'border-custom-500',
-            'bg-white border-t-4 rounded-lg py-3 shadow',
-          ]"
-        >
-          <div class="flex justify-between items-center px-5 py-2.5">
-            <span class="text-tiny font-medium">Status</span>
-            <!-- Status badge -->
-            <div
-              :class="[
-                'flex items-center py-1.5 px-2.5 rounded-full text-xs relative max-w-44 truncate',
-                serverDetails.agent_status == 0
-                  ? 'bg-red-100 text-red-500'
-                  : serverDetails.agent_status == 1
-                  ? 'bg-green-100 text-green-500'
-                  : 'bg-gray-100 text-gray-500',
-              ]"
-            >
-              <!-- Ping animation -->
-              <span
-                class="absolute left-2.5 inline-flex h-2.5 w-2.5 rounded-full animate-ping opacity-75"
-                :class="[
-                  serverDetails.agent_status == 0
-                    ? 'bg-red-500'
-                    : serverDetails.agent_status == 1
-                    ? 'bg-green-500'
-                    : 'bg-gray-500',
-                ]"
-              ></span>
-              <!-- Actual circle icon -->
-              <i
-                class="fa-solid fa-circle relative pr-2 text-xs"
-                :class="[
-                  serverDetails.agent_status == 0
-                    ? 'text-red-500'
-                    : serverDetails.agent_status == 1
-                    ? 'text-green-500'
-                    : 'text-gray-500',
-                ]"
-              ></i>
 
-              <!-- Status text -->
-              <span
-                class="truncate"
-                v-tooltip="serverDetails.agent_status != 0 && serverDetails.agent_status != 1 ? serverDetails.agent_status : null"
-              >
-                {{
-                  serverDetails.agent_status == 0
-                    ? "Disconnected"
-                    : serverDetails.agent_status == 1
-                    ? "Connected"
-                    : serverDetails.agent_status
-                }}
-              </span>
-            </div>
-          </div>
-          <div class="flex justify-between items-center px-5 py-2.5">
-            <span class="text-tiny font-medium">Hostname</span>
-            <span
-              class="text-tiny max-w-40 truncate"
-              v-tooltip="serverDetails.hostname"
-              >{{ serverDetails.hostname || "-" }}</span
+    <section class="panel p-5">
+      <h2 class="text-[15px] font-semibold tracking-tight">Details</h2>
+      <dl class="mt-4 grid gap-x-6 gap-y-5 min-[400px]:grid-cols-2 xl:grid-cols-4">
+        <div v-for="item in details" :key="item.label" class="min-w-0 text-sm">
+          <dt class="text-muted-fg">{{ item.label }}</dt>
+          <dd class="mt-1 flex h-6 items-center gap-2 font-medium">
+            <img v-if="item.logo" :src="item.logo" alt="" class="h-5 w-auto flex-shrink-0" />
+            <span class="truncate" v-tooltip="item.value">{{ item.value || "-" }}</span>
+            <button
+              v-if="item.copy && item.value"
+              type="button"
+              :aria-label="`Copy ${item.label}`"
+              class="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-sm text-muted-fg hover:bg-muted hover:text-foreground"
+              @click="copyToClipboard(item.value)"
             >
-          </div>
+              <Icon name="copy" :size="13" />
+            </button>
+          </dd>
         </div>
+      </dl>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head justify-between">
+        <h2 class="text-[15px] font-semibold tracking-tight">Price & Usage</h2>
+        <Button v-if="serverDetails.subscription" type="button" variant="neutral" @click="openUpdatePlanModal">
+          Change Price
+        </Button>
       </div>
-    </div>
-    <div class="grid xl:grid-cols-3 grid-cols-1 xl:gap-5 my-5">
-      <div class="border border-primary p-5 py-4 rounded-md col-span-3">
-        <div class="sm:flex justify-between gap-5">
-          <p class="text-lg font-medium">Price & Usage</p>
-          <Button @click="openUpdatePlanModal" v-if="serverDetails.subscription"
-            >Change Price</Button
-          >
+      <dl class="divide-y divide-line px-5 text-sm">
+        <div v-for="item in usage" :key="item.label" class="flex justify-between gap-4 py-3.5">
+          <dt class="text-muted-fg">{{ item.label }}</dt>
+          <dd class="font-medium tabular-nums">{{ item.value }}</dd>
         </div>
-        <div class="justify-between xs:flex mt-2">
-          <p class="text-lg font-medium">Price</p>
-          <div>
-            <span class="text-lg font-medium" v-if="serverDetails">
-              {{ formatMonthlyPrice(serverDetails?.subscription?.monthly_price) }}
-            </span>
-            <span class="text-lg font-medium" v-else>-</span>
-            <span
-              class="items-end inline-flex text-sm"
-              v-if="
-                serverDetails.subscription &&
-                serverDetails.subscription.monthly_price
-              "
-              >/Month</span
-            >
-          </div>
-        </div>
-        <hr class="my-3" />
-        <div class="text-tiny space-y-3">
-          <div class="flex justify-between">
-            <p class="">Started At</p>
-            <p class="text-tiny">
-              {{
-                serverDetails.subscription
-                  ? serverDetails.subscription.formatted_created_at
-                  : "-"
-              }}
-            </p>
-          </div>
-          <div class="flex justify-between">
-            <p class="">Total Hours</p>
-            <p>
-              {{
-                serverDetails.subscription
-                  ? serverDetails.subscription.total_hours
-                  : "-"
-              }}
-            </p>
-          </div>
-          <div class="flex justify-between">
-            <p class="">Total Charges</p>
-            <p v-if="serverDetails">
-              {{
-                serverDetails?.subscription
-                  ? formatCurrency(serverDetails?.subscription?.total_charges)
-                  : "-"
-              }}
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
+      </dl>
+    </section>
   </div>
   <Modal
     :show="openModal"
@@ -237,46 +51,42 @@
     :modalTitle="'Change Price'"
     :modelIcon="'draft_orders'"
   >
-    <div class="flex justify-between gap-5 flex-wrap text-tiny">
+    <div class="flex justify-between gap-5 flex-wrap text-sm">
       <span class="font-semibold">Current Price</span>
-      <span
-        >{{
+      <span>{{
           serverDetails && serverDetails?.subscription
             ? formatMonthlyPrice(serverDetails?.subscription?.monthly_price)
             : 0
         }}/Month</span
       >
     </div>
-    <div class="flex justify-between gap-5 flex-wrap text-tiny mt-2">
+    <div class="flex justify-between gap-5 flex-wrap text-sm mt-2">
       <span class="font-semibold">Server IP</span>
       <span>{{
         serverDetails && serverDetails.ip ? serverDetails.ip : "-"
       }}</span>
     </div>
     <div class="mt-3">
-      <label for="amount" class="text-tiny font-semibold">Price per Month ({{ siteSettings.currency_symbol }})</label>
+      <label for="amount" class="text-sm font-semibold">Price per Month ({{ siteSettings.currency_symbol }})</label>
       <input
         type="text"
         name="amount"
         v-model="payload.amount"
         id="amount"
         placeholder="Enter Price"
-        class="border text-gray-800 text-sm mt-2 rounded-lg border-gray-300 focus:border-sa-500 focus:ring-0 block w-full p-2"
+        class="field mt-2"
       />
       <small
-        class="text-red-500 error_message text-xs"
+        class="text-danger error_message text-xs"
         id="amount_message"
       ></small>
     </div>
-    <div class="mt-4 flex justify-end gap-4">
-      <button @click="closeModal" type="button" class="rounded-md border font-medium px-4 py-2 text-center text-sm">
+    <div class="mt-5 flex justify-end gap-2">
+      <button @click="closeModal" type="button" class="btn btn-neutral">
         Cancel
       </button>
       <Button @click="updateServerPlan" :disabled="processing">
-        <i
-          v-if="processing"
-          class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
-        ></i>
+        <Icon v-if="processing" name="spinner" class="animate-spin" />
         {{ processing ? "Please wait..." : "Update" }}
       </Button>
     </div>
@@ -284,10 +94,12 @@
 </template>
 
 <script>
+import ServerStatus from "@/components/user/servers/ServerStatus.vue";
 import CloudProviders from "@/CloudProviders.js";
 import CloudServices from "@/Services.js";
 export default {
   name: "AdminServerDetails",
+  components: { ServerStatus },
   data() {
     return {
       breadcrumb: {
@@ -313,6 +125,33 @@ export default {
     };
   },
   computed: {
+    details() {
+      const server = this.serverDetails;
+      const provider = this.cloudProviders[server.provider_name];
+      const service = this.services[server.web_server];
+      return [
+        { label: "IP Address", value: server.ip, copy: true },
+        { label: "Hostname", value: server.hostname },
+        { label: "User", value: server.user?.name },
+        { label: "Email", value: server.user?.email, copy: true },
+        { label: "Cloud Provider", value: provider?.title, logo: provider?.logo },
+        { label: "Web Server", value: service?.title, logo: service?.logo },
+        {
+          label: "Operating System",
+          value: server.version ? this.operatingSystem : null,
+          logo: server.version ? "/service/ubuntu.png" : null,
+        },
+      ];
+    },
+    usage() {
+      const plan = this.serverDetails.subscription;
+      return [
+        { label: "Price", value: plan ? `${this.formatMonthlyPrice(plan.monthly_price)} / month` : "-" },
+        { label: "Started At", value: plan?.formatted_created_at ?? "-" },
+        { label: "Total Hours", value: plan?.total_hours ?? "-" },
+        { label: "Total Charges", value: plan ? this.formatCurrency(plan.total_charges) : "-" },
+      ];
+    },
     operatingSystem() {
       const { operating_system: name, version } = this.serverDetails;
       if (!name) return `Ubuntu ${version}`;

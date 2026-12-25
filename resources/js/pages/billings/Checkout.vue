@@ -1,30 +1,18 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
   <div class="container-fluid mx-auto">
-    <div class="max-w-xl w-full mx-auto shadow rounded-md mt-10">
-      <div class="grid grid-cols-1 rounded-md">
-        <div class="bg-[#F6F6F6] shadow-md px-6 py-6 rounded-r-md">
-          <span class="text-2xl font-medium text-[#2c3138]">Checkout</span>
-          <span class="mt-2 text-tiny font-medium text-gray-400 block"
+    <div class="mx-auto w-full max-w-xl">
+      <div>
+        <div class="panel p-6">
+          <h1 class="text-2xl font-semibold tracking-tight">Checkout</h1>
+          <span class="mt-1 block text-sm text-muted-fg"
             >Check your order and pay.</span
           >
 
-          <div
-            class="my-5 border border-[#A1ACBD] border-dashed"
-            style="
-              border-image: repeating-linear-gradient(
-                  to right,
-                  #e5e7eb 0px,
-                  #e5e7eb 8px,
-                  transparent 2px,
-                  transparent 12px
-                )
-                1;
-            "
-          ></div>
+          <hr class="my-4 border-dashed" />
           <div class="flex justify-between pb-1">
-            <p class="text-gray-400 font-medium text-tiny">Sub Total</p>
-            <p class="text-[#2c3138] font-medium">
+            <p class="text-muted-fg font-medium text-sm">Sub Total</p>
+            <p class="text-foreground font-medium">
               {{ formatCurrency(checkout.sub_total) }}
             </p>
           </div>
@@ -32,10 +20,10 @@
             v-if="minimumAmount > payload.credits"
             class="flex justify-between py-1.5"
           >
-            <p class="text-gray-400 font-medium text-tiny">
+            <p class="text-muted-fg font-medium text-sm">
               Minimum Payment
             </p>
-            <p class="text-[#2c3138] font-medium">
+            <p class="text-foreground font-medium">
               {{ formatCurrency(minimumAmount) }}
             </p>
           </div>
@@ -43,10 +31,10 @@
             class="flex justify-between py-1.5"
             v-if="parseFloat(checkout.discount_amount) > 0"
           >
-            <p class="text-gray-400 font-medium text-tiny">
+            <p class="text-muted-fg font-medium text-sm">
               Discount ({{ checkout.discount_percentage }}%)
             </p>
-            <p class="text-[#2c3138] font-medium">
+            <p class="text-foreground font-medium">
               {{ formatCurrency(-checkout.discount_amount) }}
             </p>
           </div>
@@ -58,32 +46,20 @@
               v-for="(tax, index) in checkout.tax_detail"
               :key="index"
             >
-              <p class="text-gray-400 font-medium text-tiny">
+              <p class="text-muted-fg font-medium text-sm">
                 {{ tax.label }} ({{ tax.tax }}%)
               </p>
-              <p class="text-[#2c3138] font-medium">
+              <p class="text-foreground font-medium">
                 {{ formatCurrency(tax.tax_amount) }}
               </p>
             </div>
           </template>
-          <div
-            class="my-2.5 border border-[#A1ACBD] border-dashed"
-            style="
-              border-image: repeating-linear-gradient(
-                  to right,
-                  #e5e7eb 0px,
-                  #e5e7eb 8px,
-                  transparent 2px,
-                  transparent 12px
-                )
-                1;
-            "
-          ></div>
+          <hr class="my-4 border-dashed" />
           <div class="flex justify-between items-center">
-            <p class="text-[#2c3138] text-[18px] font-medium">Total</p>
+            <p class="text-foreground text-[18px] font-medium">Total</p>
             <p
               :class="[
-                isLightColor ? 'text-custom-700' : 'text-custom-500',
+                'text-brand-text',
                 'text-[18px] font-semibold',
               ]"
             >
@@ -91,24 +67,12 @@
             </p>
           </div>
 
-          <div
-            class="mt-3 mb-5 border border-[#A1ACBD] border-dashed"
-            style="
-              border-image: repeating-linear-gradient(
-                  to right,
-                  #e5e7eb 0px,
-                  #e5e7eb 8px,
-                  transparent 2px,
-                  transparent 12px
-                )
-                1;
-            "
-          ></div>
+          <hr class="my-4 border-dashed" />
           <div class="grid sm:grid-cols-4 gap-5 mt-2">
             <div class="sm:col-span-3">
               <input
                 v-model="promoCode"
-                class="w-full placeholder:font-italitc text-sm border-0 text-zinc-500 focus:ring-0 focus:border-sa-500 rounded-md py-2.5 focus:outline-none"
+                class="field "
                 placeholder="Enter Promo Code"
                 type="text"
                 :disabled="
@@ -116,34 +80,29 @@
                 "
               />
               <small
-                class="text-red-500 error_message"
+                class="text-danger error_message"
                 id="promo_code_message"
                 style="display: none"
               ></small>
             </div>
             <button
               type="button"
-              class="bg-red-500 text-white text-tiny rounded w-100"
+              class="btn btn-danger"
               @click="removePromoCode"
               v-if="checkout.promo_code !== null && checkout.promo_code.active"
             >
               Remove
             </button>
             <Button
-              class="h-9"
               @click="applyCode"
               :disabled="processing || promoCode == ''"
-              v-else
-            >
-              <i
-                v-if="processing"
-                class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
-              ></i>
+              v-else>
+              <Icon v-if="processing" name="spinner" class="animate-spin" />
               Apply
             </Button>
           </div>
 
-          <span class="text-neutral-900 block mt-5">
+          <span class="mt-5 block text-sm font-medium">
             Select Payment Method
           </span>
           <div class="w-full cursor-pointer rounded-md">
@@ -156,11 +115,9 @@
                   as="div"
                   :class="[
                     payload.gateway == gateway
-                      ? isLightColor
-                        ? 'border-custom-700 '
-                        : 'border-custom-500 '
-                      : 'border-primary bg-white',
-                    'my-3 cursor-pointer border w-full rounded-md',
+                      ? 'border-brand bg-brand/5'
+                      : 'border-line bg-card',
+                    'my-2 w-full cursor-pointer rounded-lg border',
                   ]"
                 >
                   <div
@@ -178,7 +135,7 @@
                       />
                       <label
                         :for="gateway"
-                        class="ml-2 text-tiny font-medium"
+                        class="ml-2 text-sm font-medium"
                         >{{ gateway }}</label
                       >
                     </div>
@@ -190,7 +147,7 @@
                         :style="{
                           padding: getGatewayLogo(gateway).padding,
                         }"
-                        class="justify-self-end mx-auto"
+                        class="mx-auto justify-self-end dark:rounded dark:bg-white dark:px-1.5"
                       />
                     </div>
                   </div>
@@ -200,26 +157,21 @@
           </div>
 
           <small
-            class="text-red-500 error_message"
+            class="text-danger error_message"
             id="payment_gateway_message"
             style="display: none"
           ></small>
-          <div v-if="siteSettings && siteSettings.refund_policy" class="mt-3 text-sm text-gray-600">
+          <div v-if="siteSettings && siteSettings.refund_policy" class="mt-3 text-sm text-muted-fg">
             By proceeding with payment, you agree to our
-            <a :href="siteSettings.refund_policy" target="_blank" class="text-custom-500 hover:underline">
+            <a :href="siteSettings.refund_policy" target="_blank" class="text-brand-text hover:underline">
               Refund Policy
             </a>.
           </div>
           <Button
             @click="pay()"
-            :disabled="paying || !enabledPaymentProviders.length"
-            class="mt-5 w-full flex gap-1 justify-center items-center"
-          >
-            <i
-              v-if="paying"
-              class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
-            ></i>
-            <span v-else class="material-symbols-outlined text-lg"> lock </span>
+            :disabled="paying || !enabledPaymentProviders.length" class="mt-5 w-full">
+            <Icon v-if="paying" name="spinner" class="animate-spin" />
+            <span v-else class="inline-flex"><Icon name="lock" :size="18" /></span>
             Pay Now
           </Button>
         </div>

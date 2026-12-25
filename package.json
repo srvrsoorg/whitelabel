@@ -23,8 +23,11 @@
     },
     "dependencies": {
         "@aacassandra/vue3-progressbar": "^1.0.3",
+        "@fontsource-variable/geist": "^5.3.1",
+        "@fontsource-variable/geist-mono": "^5.3.1",
         "@headlessui/vue": "^1.7.19",
         "@heroicons/vue": "^2.1.1",
+        "@lucide/vue": "^1.96.0",
         "@vitejs/plugin-vue": "^5.0.4",
         "@vuepic/vue-datepicker": "^8.3.1",
         "apexcharts": "^5.3.4",

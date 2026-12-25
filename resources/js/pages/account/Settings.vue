@@ -1,39 +1,31 @@
 <template>
     <Breadcrumb :breadcrumb="breadcrumb" />
-    <div class="my-6 ml-3 rounded-md bg-white border relative md:w-4/5 xl:w-3/5 ">
-        <div class="-left-5 p-2 pr-3.5 bg-white -top-5 absolute flex justify-center items-center gap-2">
-            <span :class="[ isLightColor ? 'text-custom-700' : 'text-custom-500', 'material-symbols-outlined']" >
-                settings
-            </span>
-            <p class="font-medium text-lg">Confirmation Popup Timer</p>
-        </div>
+    <div class="panel mt-5 md:w-4/5 xl:w-3/5">
+        <div class="panel-head">
+      <span class="icon-tile"><Icon name="settings" :size="18" /></span>
+      <h2 class="text-[15px] font-semibold tracking-tight">Confirmation Popup Timer</h2>
+    </div>
         <div class="p-5">
             <div class="">
-                    <p class="text-gray-500 text-sm mt-1 mb-4">
+                    <p class="text-muted-fg text-sm mt-1 mb-4">
                        Customize the countdown timer for confirmation popups by setting a delay between 0-5 seconds. This setting applies only to popups that include a timer, allowing you to control how long you must wait before confirming an action.
                     </p>
                         <div class="w-full">
                             <div>
-                                <div
-                                    class="grid xl:grid-cols-10 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-                                >
-                                    <div
-                                        class="xl:col-span-4 sm:col-span-3 col-span-12"
-                                    >
+                                <div class="space-y-1.5">
+                                    <div>
                                         <label
                                             for="secs"
-                                            class="font-medium text-nowrap text-tiny"
+                                            class="font-medium text-nowrap text-sm"
                                             >Confirmation Timer (Seconds)</label
                                         >
                                     </div>
 
-                                    <div
-                                        class="xl:col-span-6 sm:col-span-8 col-span-12"
-                                    >
+                                    <div>
                                         <select
                                             id="secs"
                                             v-model="secs"
-                                            class="mt-1 w-full cursor-pointer text-sm text-gray-900 border border-slate-300 focus:ring-0 focus:border-sa-500 rounded-md py-2.5 focus:outline-none"
+                                            class="field mt-1"
                                         >
                                             <option value="0">0 seconds</option>
                                             <option value="1">1 second</option>
@@ -43,7 +35,7 @@
                                             <option value="5">5 seconds</option>
                                         </select>
                                         <small
-                                            class="text-red-500 error_message"
+                                            class="text-danger error_message"
                                             id="secs_message"
                                         ></small>
                                     </div>
@@ -51,11 +43,11 @@
                             </div>
                         </div>
                         <div class="flex justify-end gap-3 mt-5">
-                            <button @click="openConfirmationModal()" type="button" class="border rounded-md px-5 py-2 text-center text-sm">
+                            <button @click="openConfirmationModal()" type="button" class="btn btn-neutral">
                                 Show Demo
                             </button>
                             <Button @click="updateTimer()" :disabled="updating">
-                                <i  v-if="updating" class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"></i>
+                                <Icon v-if="updating" name="spinner" class="animate-spin" />
                                 {{ updating ? "Please wait..." : "Update" }}
                             </Button>
                         </div>
@@ -72,16 +64,13 @@
         @closeModal="closeConfirmationModal"
     >
         <template #icon>
-            <i
-                class="fas fa-warning h-6 w-6 text-xl text-red-600 text-center flex items-center justify-center"
-                aria-hidden="true"
-            ></i>
+            <Icon name="warning" class="text-danger" />
         </template>
         <template #content>
-            <p class="text-sm text-gray-600">
+            <p class="text-sm text-muted-fg">
                 <span>This is a demo popup to preview the confirmation process.</span>
             </p>
-            <p class="text-sm text-gray-600 mt-1">
+            <p class="text-sm text-muted-fg mt-1">
                 <span>Are you sure you want to move forward?</span>
             </p>
         </template>

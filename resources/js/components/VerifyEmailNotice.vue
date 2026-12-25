@@ -1,6 +1,6 @@
 <template>
   <div
-    class="verify-notice fixed top-0 inset-x-0 bg-orange-600 sm:h-10 h-16 z-[999] flex items-center justify-center"
+    class="verify-notice fixed top-0 inset-x-0 bg-warning sm:h-10 h-16 z-[999] flex items-center justify-center"
   >
     <div class="w-full text-center">
       <p class="font-medium md:text-tiny sm:text-sm text-xs text-white">
@@ -15,10 +15,7 @@
             @click="sendLink"
             class="font-bold tracking-wide text-white underline"
           >
-            <i
-              v-if="processing"
-              class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
-            ></i>
+            <Icon v-if="processing" name="spinner" class="animate-spin" />
             {{ processing ? "Please wait..." : "Resend Verification Link" }}
           </button>
         </span>

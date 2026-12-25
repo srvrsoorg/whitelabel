@@ -1,41 +1,26 @@
  <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
   <div class="flex gap-3 justify-between items-center">
-    <h1 class="text-xl text-[#31363f] font-medium">Login History</h1>
-    <button
-      @click="loginHistory(pagination.current_page)"
-      :class="[
-        textColorClass,
-        'bg-gray-50 p-1.5 border rounded-md flex items-center ',
-      ]"
-    >
-      <span
-        :class="[
-          refreshing ? 'fa-spin' : '',
-          'material-symbols-outlined text-[22px] text-gray-400',
-        ]"
-      >
-        refresh
-      </span>
-    </button>
+    <h1 class="text-2xl text-foreground font-semibold tracking-tight">Login History</h1>
+    <RefreshButton :loading="refreshing" @click="loginHistory(pagination.current_page)" />
   </div>
   <div class="h-full mt-5">
     <Table :head="thead" v-if="login.length > 0" :bodyPadding="'px-5'">
       <tr
-        class="border-b border-gray-200 text-[#2c3138] text-sm"
+        class="hover:bg-muted/50"
         v-for="item in login"
         :key="item"
       >
-        <td class="whitespace-nowrap text-left py-5 px-4 pl-10">
+        <td class="whitespace-nowrap text-left py-3 px-4 pl-5">
           {{ item.ip }}
         </td>
-        <td class="whitespace-nowrap py-5 px-4 truncate max-w-[300px]">
+        <td class="whitespace-nowrap py-3 px-4 truncate max-w-[300px]">
           <span v-tooltip="item.browser_agent" class="">
             {{ item.browser_agent ? item.browser_agent : "-" }}
           </span>
         </td>
         <td
-          class="whitespace-nowrap py-5 px-4 truncate sm:max-w-40 sm:min-w-20 sm:pl-14 sm:text-center text-nowrap"
+          class="whitespace-nowrap py-3 px-4 truncate sm:max-w-40 sm:min-w-20 sm:pl-14 sm:text-center text-nowrap"
         >
           {{ item.created_at ? item.created_at : "-" }}
         </td>
@@ -64,7 +49,7 @@
       <TableSkeleton :heads="5" v-if="refreshing" />
       <Table :head="thead" v-else>
         <tr>
-          <td colspan="6" class="text-center text-sm px-6 py-5">
+          <td colspan="6" class="px-6 py-8 text-center text-muted-fg">
             {{ refreshing ? "Please wait..." : "No logins found" }}
           </td>
         </tr>
@@ -97,7 +82,7 @@ export default {
       thead: [
         {
           title: "IP Address",
-          classes: "text-nowrap  pl-10",
+          classes: "text-nowrap  pl-5",
         },
         {
           title: "Browser Agent",

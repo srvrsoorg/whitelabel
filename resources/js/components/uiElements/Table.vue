@@ -1,52 +1,28 @@
 <template>
-  <div :class="['h-full', ...customClass, margin ? margin:'mt-5']">
-    <div class="overflow-x-auto overflow-y-visible h-full rounded-md custom-scrollbar shadow">
-      <div class="inline-block min-w-full align-middle overscroll-none" :class="bodyHeight ? bodyHeight : ''">
-        <div class="shadow overscroll-none">
-          <table class="min-w-full overscroll-none">
-              <thead
-                  :class="bgHead"
-                  class="bg-[#F6F6F6] sticky z-10 top-0 min-w-full whitespace-nowrap"
-                  v-if="head.length"
-                >
-              <tr>
-                <th
-                  v-for="(header, index) in head"
-                  :key="index"
-                  scope="col"
-                  :class="[
-                    'px-4 mx-10 py-4 text-left text-[15px] font-medium text-[#31363f]',
-                    header && header.classes ? header.classes : ''
-                  ]"
-                >   
-                  <template v-if="header !== null">
-                    <div
-                      :class="`flex items-center gap-2 h-full ${
-                        header.classes &&
-                        (Array.isArray(header.classes) 
-                          ? header.classes.some(cls => cls.includes('text-center')) 
-                          : header.classes.includes('text-center')) 
-                          ? 'justify-center' 
-                          : 'justify-start'
-                      }`"
-                    >
-                      <div>{{ header.title ? header.title : header }}</div>
-                    </div>
-                  </template>
-                  <Skeleton v-else :count="1" />
-                </th>
-              </tr>
-            </thead>
-            <tbody :class="bodyHeight ? bodyHeight : ''" class="divide-y divide-gray-200 bg-white">
-              <slot />
-            </tbody>
-          </table>
-        </div>
+  <div :class="[...customClass, margin || 'mt-5']">
+    <div class="panel overflow-hidden">
+      <div :class="['custom-scrollbar overflow-x-auto', bodyHeight]">
+        <table class="min-w-full text-sm">
+          <thead v-if="head.length" class="sticky top-0 z-10 whitespace-nowrap bg-card-head">
+            <tr class="border-b border-line">
+              <th
+                v-for="(header, index) in head"
+                :key="index"
+                scope="col"
+                :class="['h-11 px-4 text-left align-middle font-medium text-muted-fg', header?.classes]"
+              >
+                <Skeleton v-if="header === null" :count="1" />
+                <template v-else>{{ header.title ?? header }}</template>
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line">
+            <slot />
+          </tbody>
+        </table>
       </div>
-      </div>
-      <div class="-mx-4">
-        <slot name="pagination"></slot>
-      </div>
+    </div>
+    <slot name="pagination"></slot>
   </div>
 </template>
 
@@ -70,4 +46,3 @@ export default {
   }
 }
 </script>
-

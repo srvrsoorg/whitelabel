@@ -1,26 +1,13 @@
 <template>
   <div class="flex gap-3 justify-between items-center pt-5">
     <h1
-      class="flex gap-3 justify-between text-[#31363f] items-center text-xl font-medium"
+      class="flex gap-3 justify-between text-foreground items-center text-2xl font-semibold tracking-tight"
     >
       Transactions
     </h1>
 
     <div class="flex gap-5">
-      <button
-        @click="fetchTransaction(pagination.current_page)"
-        type="button"
-        class="bg-[#F6F6F6] items-center flex border-primary border rounded-lg text-gray-500 text-sm p-1.5 text-center"
-      >
-        <span
-          :class="[
-            refreshing ? 'fa-spin' : '',
-            'material-symbols-outlined text-[22px] ',
-          ]"
-        >
-          refresh
-        </span>
-      </button>
+      <RefreshButton :loading="refreshing" @click="fetchTransaction(pagination.current_page)" />
       <Button @click="openModal('create')">
         Create
       </Button>
@@ -30,14 +17,14 @@
   <div class="h-full mt-5">
     <Table :head="thead" v-if="userTransaction.length > 0">
       <tr
-        class="border-b border-primary text-[#2c3138] text-sm"
+        class="hover:bg-muted/50"
         v-for="user_transaction in userTransaction"
         :key="user_transaction.id"
       >
-        <td class="whitespace-nowrap py-4 px-4 pl-10">
+        <td class="whitespace-nowrap py-3 px-4 pl-5">
           <p>#{{ user_transaction.id }}</p>
         </td>
-        <td class="whitespace-nowrap py-4 truncate px-4 max-w-[200px]">
+        <td class="whitespace-nowrap py-3 truncate px-4 max-w-[200px]">
           <span v-tooltip="user_transaction.transaction_id" class="truncate block">
             {{
               user_transaction.transaction_id
@@ -46,7 +33,7 @@
             }}
           </span>
         </td>
-        <td class="whitespace-nowrap py-4 px-4 truncate max-w-[220px] ">
+        <td class="whitespace-nowrap py-3 px-4 truncate max-w-[220px]">
           <span v-tooltip="user_transaction.service" class="truncate block">
             {{ user_transaction.service ? user_transaction.service : "-" }}
           </span>
@@ -69,75 +56,30 @@
             }}
           </p>
         </td>
-        <td class="whitespace-nowrap py-4 px-4">
+        <td class="whitespace-nowrap py-3 px-4">
           <p>
             {{
               user_transaction.created_at ? user_transaction.created_at : "-"
             }}
           </p>
         </td>
-        <td class="whitespace-nowrap py-4 px-4">
-          <span
-            class="text-xs text-green-600 rounded-2xl flex items-center"
-            v-if="user_transaction.status === 1"
-          >
-            <span class="material-symbols-outlined mr-1 text-[18px]">
-              check_circle
-            </span>
-            Success
-          </span>
-
-          <span
-            class="text-xs text-gray-600 flex items-center"
-            v-if="user_transaction.status === 2"
-          >
-            <span class="material-symbols-outlined mr-1 text-[18px]">
-              schedule
-            </span>
-            Pending
-          </span>
-          <span
-            class="text-xs text-red-600 flex items-center"
-            v-if="user_transaction.status === 0"
-          >
-            <span class="material-symbols-outlined mr-1 text-[18px]">
-              cancel
-            </span>
-            Failed
-          </span>
-
-          <span
-            class="text-xs text-blue-600 flex items-center"
-            v-if="user_transaction.status === 3"
-          >
-            <span class="material-symbols-outlined mr-1 text-[15px]">
-              currency_exchange
-            </span>
-            Refunded
-          </span>
+        <td class="whitespace-nowrap py-3 px-4">
+          <TransactionStatus :status="user_transaction.status" />
         </td>
 
-        <td class="whitespace-nowrap cursor-pointer py-4 px-4">
+        <td class="whitespace-nowrap cursor-pointer py-3 px-4">
           <div class="flex gap-3 justify-center items-center">
             <span
               v-tooltip="'Update'"
               @click="openModal('edit', user_transaction)"
-              :class="[
-                'material-symbols-outlined p-1.5 rounded-md text-[20px] text-green-600 bg-green-100',
-              ]"
-            >
-              edit_square
-            </span>
+              class="inline-flex p-1.5 rounded-md text-success bg-success/10"
+            ><Icon name="edit_square" :size="20" /></span>
 
             <span
               v-tooltip="'Delete'"
               @click="deleteModel(user_transaction.id)"
-              :class="[
-                'material-symbols-outlined p-1.5 rounded-md text-red-500 bg-red-50 text-[20px]',
-              ]"
-            >
-              delete
-            </span>
+              class="inline-flex p-1.5 rounded-md text-danger bg-danger/10"
+            ><Icon name="delete" :size="20" /></span>
           </div>
         </td>
       </tr>
@@ -165,7 +107,7 @@
       <TableSkeleton :heads="8" v-if="refreshing" />
       <Table :head="thead" v-else>
         <tr>
-          <td colspan="8" class="text-center text-sm px-6 py-4">
+          <td colspan="8" class="px-6 py-8 text-center text-muted-fg">
             {{ refreshing ? "Please wait..." : "No Transactions Found" }}
           </td>
         </tr>
@@ -181,17 +123,15 @@
     @closeModal="closeModal"
   >
     <form>
-      <div
-        class="grid xl:grid-cols-2 md:grid-cols-2 grid-cols-1 gap-2.5 md:gap-4"
-      >
+      <div class="grid xl:grid-cols-2 md:grid-cols-2 grid-cols-1 gap-2.5 md:gap-4">
         <div class="">
           <label
             v-if="isEditing"
             for="transaction_id"
-            class="text-tiny after:content-['*'] after:ml-0.5 after:text-red-500 font-medium"
+            class="text-sm required font-medium"
             >Transaction ID</label
           >
-          <label v-else for="transaction_id" class="text-tiny font-medium"
+          <label v-else for="transaction_id" class="text-sm font-medium"
             >Transaction ID</label
           >
           <input
@@ -199,18 +139,18 @@
             type="text"
             name="transaction_id"
             id="transaction_id"
-            class="border text-gray-900 text-sm mt-2 rounded-lg border-gray-300 focus:border-sa-500 focus:ring-0 block w-full p-2"
+            class="field mt-2"
             placeholder="02227184267462369"
           />
           <small
             id="transaction_id_message"
-            class="error_message text-red-500 text-xs"
+            class="error_message text-danger text-xs"
           ></small>
         </div>
         <div class="col-span-1">
           <label
             for="service"
-            class="text-tiny after:content-['*'] after:ml-0.5 after:text-red-500 font-medium"
+            class="text-sm required font-medium"
             >Description</label
           >
           <input
@@ -218,11 +158,11 @@
             type="text"
             name="service"
             id="service"
-            class="border flex-1 text-gray-900 text-sm mt-2 rounded-lg border-gray-300 focus:border-sa-500 focus:ring-0 block w-full p-2"
+            class="field flex-1 mt-2"
             placeholder="Add wallet credits"
           />
           <small
-            class="text-red-500 error_message text-xs"
+            class="text-danger error_message text-xs"
             id="service_message"
           ></small>
         </div>
@@ -233,17 +173,17 @@
             <label
               for="amount"
               v-if="!isEditing"
-              class="text-tiny after:content-['*'] after:ml-0.5 after:text-red-500 font-medium"
+              class="text-sm required font-medium"
               >Amount</label
             >
-            <label for="amount" v-if="isEditing" class="text-tiny font-medium"
+            <label for="amount" v-if="isEditing" class="text-sm font-medium"
               >Amount</label
             >
             <div class="flex">
               <div
-                class="pointer-events-none flex items-center mt-2 pl-3 pr-2 py-2 bg-gray-50 text-gray-500 border border-neutral-300 rounded-l-md"
+                class="pointer-events-none flex items-center mt-2 pl-3 pr-2 py-2 bg-muted text-muted-fg border border-line rounded-l-lg"
               >
-                <span class="text-tiny pr-0.5">{{ siteSettings.currency_symbol }}</span>
+                <span class="text-sm pr-0.5">{{ siteSettings.currency_symbol }}</span>
               </div>
               <input
                 v-model="payload.amount"
@@ -251,24 +191,24 @@
                 type="number"
                 id="amount"
                 name="amount"
-                class="border border-l-0 text-gray-900 text-sm mt-2 rounded-r-lg border-primary focus:border-primary focus:ring-transparent block w-full pr-2 py-2"
+                class="field border-l-0 mt-2 rounded-r-lg pr-2"
                 placeholder="199"
               />
             </div>
             <small
               id="amount_message"
-              class="error_message text-red-500 text-xs"
+              class="error_message text-danger text-xs"
             ></small>
           </div>
           <div class="sm:w-1/2 sm:mt-0 mt-3">
-            <label for="coupon_code" class="text-tiny font-medium"
+            <label for="coupon_code" class="text-sm font-medium"
               >Coupon Code</label
             >
             <select
               v-model="payload.coupon_code"
               id="promo_code"
               name="promo_code"
-              class="block w-full flex-1 rounded-md capitalize border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 mt-2 focus:ring-0"
+              class="field flex-1 capitalize mt-2"
             >
               <option value="">Select a Coupon</option>
               <option v-for="code in promocodes" :key="code.id">
@@ -276,26 +216,24 @@
               </option>
             </select>
             <small
-              class="text-red-500 error_message text-xs"
+              class="text-danger error_message text-xs"
               id="promo_code_message"
             ></small>
           </div>
         </div>
         <Button
-          class="sm:max-w-fit sm:min-w-fit sm:mt-8"
           @click="getTotal"
-          :disabled="gettingTotal"
-          >{{ gettingTotal ? "Please wait..." : "Calculate Total" }}</Button
+          :disabled="gettingTotal" class="sm:mt-8">{{ gettingTotal ? "Please wait..." : "Calculate Total" }}</Button
         >
       </div>
       <div class="border rounded-md px-3 py-2 mt-4" v-if="showCostOverview">
-        <span class="text-tiny font-medium">Final Cost Overview</span>
-        <span class="text-[11px] mt-0.5 text-gray-500 block">
+        <span class="text-sm font-medium">Final Cost Overview</span>
+        <span class="text-[11px] mt-0.5 text-muted-fg block">
           The total, including taxes.
         </span>
         <hr class="my-2" />
         <div class="flex justify-between gap-5">
-          <span class="text-sm text-gray-500 font-medium">Sub Total</span>
+          <span class="text-sm text-muted-fg font-medium">Sub Total</span>
           <span class="text-sm font-medium">{{
             formatSubTotal(payload)
           }}</span>
@@ -304,7 +242,7 @@
           v-if="Number(payload.discount_amount) > 0"
           class="flex justify-between gap-5 mt-1"
         >
-          <span class="text-sm text-gray-500 font-medium">Discount</span>
+          <span class="text-sm text-muted-fg font-medium">Discount</span>
           <span class="text-sm font-medium">{{
             formatCurrency(-payload.discount_amount)
           }}</span>
@@ -315,7 +253,7 @@
             v-for="tax in payload.tax_details"
             :key="tax"
           >
-            <span class="text-sm text-gray-500 font-medium"
+            <span class="text-sm text-muted-fg font-medium"
               >{{ tax.label }} ({{ tax.tax }}%)</span
             >
             <span class="text-sm font-medium">{{
@@ -325,12 +263,9 @@
         </template>
         <hr class="my-2" />
         <div class="flex justify-between gap-5">
-          <span class="text-sm text-gray-500 font-medium">Total</span>
+          <span class="text-sm text-muted-fg font-medium">Total</span>
           <span
-            :class="[
-              isLightColor ? 'text-custom-700' : 'text-custom-500',
-              'font-medium',
-            ]"
+            class="text-brand-text font-medium"
             >{{ formatCurrency(payload.final_amount) }}</span
           >
         </div>
@@ -342,14 +277,14 @@
         <div class="">
           <label
             for="payment_gateway"
-            class="text-tiny after:content-['*'] after:ml-0.5 after:text-red-500 font-medium"
+            class="text-sm required font-medium"
             >Gateway</label
           >
           <select
             v-model="payload.payment_gateway"
             id="payment_gateway"
             name="payment_gateway"
-            class="block w-full rounded-md capitalize border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 mt-2 focus:ring-0"
+            class="field capitalize mt-2"
           >
             <option value="">Select Payment</option>
             <option value="Paypal">PayPal</option>
@@ -359,22 +294,22 @@
             <option value="Lemonsqueezy">Lemon Squeezy</option>
           </select>
           <small
-            class="text-red-500 error_message text-xs"
+            class="text-danger error_message text-xs"
             id="payment_gateway_message"
           ></small>
         </div>
 
         <div class="">
-          <label for="paid_at" class="text-tiny font-medium">Pay At</label>
+          <label for="paid_at" class="text-sm font-medium">Pay At</label>
           <input
             type="date"
             name="paid_at"
             v-model="payload.paid_at_human"
             id="paid_at"
-            class="border text-gray-800 text-sm mt-2 rounded-lg border-gray-300 focus:border-sa-500 focus:ring-0 block w-full p-2"
+            class="field mt-2"
           />
           <small
-            class="text-red-500 error_message text-xs"
+            class="text-danger error_message text-xs"
             id="paid_at_human_message"
           ></small>
         </div>
@@ -382,7 +317,7 @@
         <div class="">
           <label
             for="status"
-            class="text-tiny after:content-['*'] after:ml-0.5 after:text-red-500 font-medium"
+            class="text-sm required font-medium"
             >Status</label
           >
           <select
@@ -390,7 +325,7 @@
             @change="setRefundData()"
             id="status"
             name="status"
-            class="block w-full rounded-md capitalize border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 mt-2 focus:ring-0"
+            class="field capitalize mt-2"
           >
             <option value="">Select Status</option>
             <option value="0">Failed</option>
@@ -399,14 +334,14 @@
             <option value="3" v-if="isEditing">Refunded</option>
           </select>
           <small
-            class="text-red-500 error_message text-xs"
+            class="text-danger error_message text-xs"
             id="status_message"
           ></small>
         </div>
 
       </div>
       <div class="md:mt-4 mt-2">
-        <label for="payment_link" class="text-tiny font-medium"
+        <label for="payment_link" class="text-sm font-medium"
           >Payment Link</label
         >
         <input
@@ -414,11 +349,11 @@
           type="text"
           name="payment_link"
           id="payment_link"
-          class="border text-gray-900 text-sm mt-2 rounded-lg border-gray-300 focus:border-sa-500 focus:ring-0 block w-full p-2"
+          class="field mt-2"
           placeholder="Enter Payment Link..."
         />
         <small
-          class="text-red-500 error_message text-xs"
+          class="text-danger error_message text-xs"
           id="payment_link_message"
         ></small>
       </div>
@@ -431,7 +366,7 @@
           <div class="">
             <label
               for="refund_id"
-              class="text-tiny after:content-['*'] after:ml-0.5 after:text-red-500 font-medium"
+              class="text-sm required font-medium"
               >Refund ID</label
             >
             <input
@@ -439,11 +374,11 @@
               type="text"
               name="refund_id"
               id="refund_id"
-              class="border text-gray-900 text-sm mt-2 rounded-lg border-gray-300 focus:border-sa-500 focus:ring-0 block w-full p-2"
+              class="field mt-2"
               placeholder="Enter refund ID"
             />
             <small
-              class="text-red-500 error_message text-xs"
+              class="text-danger error_message text-xs"
               id="refund_id_message"
             ></small>
           </div>
@@ -451,7 +386,7 @@
           <div class="">
             <label
               for="refunded_at"
-              class="text-tiny after:content-['*'] after:ml-0.5 after:text-red-500 font-medium"
+              class="text-sm required font-medium"
               >Refunded On</label
             >
             <input
@@ -459,19 +394,19 @@
               name="refunded_at_human"
               v-model="payload.refunded_at_human"
               id="refunded_at_human"
-              class="border text-gray-900 text-sm mt-2 rounded-lg border-gray-300 focus:border-sa-500 focus:ring-0 block w-full p-2"
+              class="field mt-2"
               placeholder="Enter Refunded At"
             />
             <small
               id="refunded_at_human_message"
-              class="text-red-500 error_message text-xs"
+              class="text-danger error_message text-xs"
             ></small>
           </div>
 
           <div class="">
             <label
               for="service"
-              class="text-tiny after:content-['*'] after:ml-0.5 after:text-red-500 font-medium"
+              class="text-sm required font-medium"
               >Refund Reason</label
             >
             <input
@@ -479,12 +414,12 @@
               type="text"
               name="refund_reason"
               id="refund_reason"
-              class="border text-gray-900 text-sm mt-2 rounded-lg border-gray-300 focus:border-sa-500 focus:ring-0 block w-full p-2"
+              class="field mt-2"
               placeholder="Enter Refund Reason"
             />
             <small
               id="refund_reason_message"
-              class="text-red-500 error_message text-xs"
+              class="text-danger error_message text-xs"
             ></small>
           </div>
         </div>
@@ -493,15 +428,11 @@
         <Button
           type="submit"
           :disabled="processing || !showCostOverview"
-          @click="updateTransaction"
-        >
-          <i
-            v-if="processing"
-            class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
-          ></i>
+          @click="updateTransaction">
+          <Icon v-if="processing" name="spinner" class="animate-spin" />
           {{ processing ? "Please wait..." : buttonType }}
         </Button>
-        <button @click="closeModal" type="button" class="rounded-md border font-medium px-4 py-2 text-center text-sm">
+        <button @click="closeModal" type="button" class="btn btn-neutral">
         Cancel
       </button>
       </div>
@@ -517,13 +448,10 @@
     @confirm="deleteHistory"
   >
     <template #icon>
-      <i
-        class="fas fa-warning h-6 w-6 text-xl text-red-600 text-center flex items-center justify-center"
-        aria-hidden="true"
-      ></i>
+      <Icon name="warning" class="text-danger" />
     </template>
     <template #content>
-      <p class="text-tiny text-gray-600">
+      <p class="text-sm text-muted-fg">
         Are you sure you want to delete this Transaction history?
       </p>
     </template>
@@ -548,7 +476,7 @@ export default {
       thead: [
         {
           title: "ID",
-          classes: "pl-10",
+          classes: "pl-5",
         },
         {
           title: "Transaction ID",

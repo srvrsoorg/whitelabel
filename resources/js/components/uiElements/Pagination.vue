@@ -3,11 +3,10 @@
   <TailwindPagination
     class="flex flex-wrap"
     :active-classes="[
-      'bg-gray-50  border-[#CBD5E0] !px-3 !py-2 !text-tiny',
-      textColorClass ? 'text-custom-700' : 'text-custom-500',
+      '!bg-brand/10 !border-line !px-3 !py-2 !text-sm !text-brand-text font-medium',
     ]"
     :item-classes="[
-      'bg-white text-[#818995] !text-tiny border-[#CBD5E0] first:rounded-l-lg last:rounded-r-lg !px-3 !py-2',
+      '!bg-card !text-muted-fg !text-sm !border-line hover:!bg-muted first:rounded-l-lg last:rounded-r-lg !px-3 !py-2',
     ]"
     :limit="1"
     :data="pagination"
@@ -15,14 +14,14 @@
   >
     <template #prev-nav>
       <div class="flex items-center gap-2">
-        <i class="fas fa-angle-left"></i>
+        <Icon name="chevron-left" />
         <span>Previous</span>
       </div>
     </template>
     <template #next-nav>
       <div class="flex items-center gap-2">
         <span>Next</span>
-        <i class="fas fa-angle-right"></i>
+        <Icon name="chevron-right" />
       </div>
     </template>
   </TailwindPagination>
@@ -34,11 +33,6 @@ import { TailwindPagination } from "laravel-vue-pagination";
 export default {
   props: ["pagination"],
   components: { TailwindPagination },
-  data() {
-    return {
-      textColorClass: "text-custom-500",
-    };
-  },
   methods: {
     changePage(value) {
       this.$emit("page-change", value);
@@ -46,5 +40,3 @@ export default {
   },
 };
 </script>
-
-

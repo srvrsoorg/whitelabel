@@ -3,7 +3,7 @@
   <template
     v-if="!cloudPlatForms.data.length && !refreshing"
   >
-    <div class="text-tiny p-3 rounded-md mb-5 bg-[#EFF6FF] text-[#308DEA]">
+    <div class="text-sm p-3 rounded-md mb-5 bg-brand/10 text-brand-text">
       <p>
         <b class="font-medium">Note:</b> You don’t have any cloud providers
         integrated yet. Please add one first, then you’ll be able to set up
@@ -13,35 +13,20 @@
   </template>
   <div class="xs:flex justify-between items-center gap-5">
     <div
-      class="text-xl flex items-center whitespace-nowrap text-[#31363f] font-medium"
+      class="text-2xl flex items-center whitespace-nowrap text-foreground font-semibold tracking-tight"
     >
       Cloud Providers
     </div>
 
     <div class="flex gap-5 justify-end mt-2 xs:mt-0">
       <Button
-        class="flex items-center"
         @click="openModal('create')"
-        v-if="!isAllProviderSet"
-      >
-        <span class="material-symbols-outlined text-[20px]"> add </span>
+        v-if="!isAllProviderSet">
+        <span class="inline-flex"><Icon name="add" :size="20" /></span>
         <span>Add</span>
       </Button>
       <div>
-        <button
-          @click="fetchCloudPlatforms()"
-          type="button"
-          class="bg-[#F6F6F6] flex border-gray-200 border rounded-lg text-gray-500 p-1.5 text-center"
-        >
-          <span
-            :class="[
-              refreshing ? 'fa-spin' : '',
-              'material-symbols-outlined text-[22px] ',
-            ]"
-          >
-            refresh
-          </span>
-        </button>
+        <RefreshButton :loading="refreshing" @click="fetchCloudPlatforms()" />
       </div>
     </div>
   </div>
@@ -51,11 +36,11 @@
       v-if="cloudPlatForms.data && cloudPlatForms.data.length > 0"
     >
       <tr
-        class="border-b border-primary text-[#2c3138] text-[13px]"
+        class="hover:bg-muted/50"
         v-for="providerData in cloudPlatForms.data"
         :key="providerData.id"
       >
-        <td class="py-5 px-4 pl-10">
+        <td class="py-3 px-4 pl-5">
           <img
             v-if="CloudLogos"
             :src="CloudLogos[providerData.provider].logo"
@@ -63,14 +48,14 @@
             class="w-7 h-auto"
           />
         </td>
-        <td class="whitespace-nowrap py-5 px-4 text-center" v-if="$route.name === 'integrateCloudPlatForms'">
+        <td class="whitespace-nowrap py-3 px-4 text-center" v-if="$route.name === 'integrateCloudPlatForms'">
           {{ providerData.active_plans }}
         </td>
-        <td class="whitespace-nowrap py-5 px-4 text-center" v-if="$route.name === 'integrateCloudPlatForms'">
+        <td class="whitespace-nowrap py-3 px-4 text-center" v-if="$route.name === 'integrateCloudPlatForms'">
           {{ providerData.plans_count }}
         </td>
         <td
-          class="whitespace-nowrap text-center py-5 px-4"
+          class="whitespace-nowrap text-center py-3 px-4"
           v-if="$route.name === 'integrateCloudPlatForms'"
         >
           <router-link
@@ -82,28 +67,21 @@
             }"
           >
             <span
-              :class="[
-                'inline-flex text-center rounded-md px-4 py-2 font-medium',
-                isLightColor
-                  ? 'bg-custom-700 text-white'
-                  : 'bg-custom-500 text-white',
-              ]"
+              class="inline-flex text-center rounded-md px-4 py-2 font-medium bg-brand text-brand-fg"
               >Set Plans</span
             >
           </router-link>
         </td>
         <td
-          class="whitespace-nowrap py-5 px-4"
+          class="whitespace-nowrap py-3 px-4"
         >
           <Switch
             @update:modelValue="toggle(providerData.id, $event)"
             v-model="providerData.visible"
             :class="[
               providerData.visible
-                ? isLightColor
-                  ? 'bg-custom-700'
-                  : 'bg-custom-500'
-                : 'bg-gray-200',
+                ? 'bg-brand'
+                : 'bg-field',
               'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-0',
             ]"
           >
@@ -117,27 +95,17 @@
             />
           </Switch>
         </td>
-        <td class="whitespace-nowrap py-5 px-4">
+        <td class="whitespace-nowrap py-3 px-4">
           <div class="flex items-center justify-center gap-3">
             <button
               v-tooltip="'Update'"
-              :class="[
-                'text-green-600 bg-green-100 rounded-md p-1.5 items-center flex',
-              ]"
-              @click="openModal('update', providerData)"
-            >
-              <span class="material-symbols-outlined text-[20px]">
-                edit_square
-              </span>
+              @click="openModal('update', providerData)" class="btn-row w-8">
+              <span class="inline-flex"><Icon name="edit_square" :size="20" /></span>
             </button>
             <button
               v-tooltip="'Delete'"
-              class="text-red-500 bg-red-50 rounded-md p-1.5 items-center justify-center flex"
-              @click="deleteCloud(providerData)"
-            >
-              <span class="material-symbols-outlined text-[20px]">
-                delete
-              </span>
+              @click="deleteCloud(providerData)" class="btn-row btn-row-danger w-8">
+              <span class="inline-flex"><Icon name="delete" :size="20" /></span>
             </button>
           </div>
         </td>
@@ -149,7 +117,7 @@
         <tr>
           <td
             :colspan="6"
-            class="text-center whitespace-nowrap py-4 px-4"
+            class="text-center whitespace-nowrap py-3 px-4"
           >
             {{ refreshing ? "Please wait..." : "No cloud providers yet" }}
           </td>
@@ -166,16 +134,16 @@
     @closeModal="closeModal"
   >
     <div v-if="modalType === 'update'">
-      <span class="my-3 text-tiny text-gray-600">
+      <span class="my-3 text-sm text-muted-fg">
         Are you sure you want to update the cloud platform integration?
       </span>
-      <p class="my-3 text-tiny font-medium">
+      <p class="my-3 text-sm font-medium">
         Kindly verify that the provided key is for the same account. This update
         will affect all related services.
       </p>
     </div>
     <div
-      class="bg-blue-50 mt-5 text-blue-500 text-tiny px-4 py-2 rounded-md"
+      class="bg-brand/10 mt-5 text-brand-text text-sm px-4 py-2 rounded-md"
       v-if="createCloud.provider === 'digitalocean'"
     >
       <p>
@@ -185,10 +153,10 @@
     <div class="my-4">
       <label
         for="provider"
-        class="block text-tiny text-neutral-800 font-medium"
+        class="block text-sm text-foreground font-medium"
       >
         <span
-          class="after:content-['*'] after:ml-0.5 after:text-red-500 block font-medium leading-6 text-gray-900"
+          class="required block font-medium leading-6 text-foreground"
         >
           Provider
         </span>
@@ -199,7 +167,7 @@
           v-model="createCloud.provider"
           name="provider"
           id="provider"
-          class="block w-full text-tiny rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 leading-6 focus:ring-0"
+          class="field"
         >
           <option value="" disabled>Select a Provider</option>
           <option
@@ -220,22 +188,22 @@
           id="provider"
           :readonly="modalType === 'update'"
           :class="{ readonly: modalType === 'update' }"
-          class="block w-full capitalize text-tiny rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 leading-6 focus:ring-0 bg-gray-100"
+          class="field capitalize bg-muted"
           placeholder="Enter Provider Name"
         />
       </div>
       <small
         id="provider_message"
-        class="error_message text-red-500 text-xs"
+        class="error_message text-danger text-xs"
       ></small>
     </div>
     <div class="my-4">
       <label
         for="access_key"
-        class="block text-tiny text-neutral-800 font-medium"
+        class="block text-sm text-foreground font-medium"
       >
         <span
-          class="after:content-['*'] after:ml-0.5 after:text-red-500 block font-medium leading-6 text-gray-900"
+          class="required block font-medium leading-6 text-foreground"
         >
           Access Key
         </span>
@@ -246,22 +214,22 @@
           type="text"
           name="access_key"
           id="access_key"
-          class="block w-full text-tiny rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 leading-6 focus:ring-0"
+          class="field"
           placeholder="Enter Access Key"
         />
       </div>
       <small
         id="access_key_message"
-        class="error_message text-red-500 text-xs"
+        class="error_message text-danger text-xs"
       ></small>
     </div>
     <div class="my-4" v-if="createCloud.provider === 'lightsail'">
       <label
         for="access_secret"
-        class="block text-tiny text-neutral-800 font-medium"
+        class="block text-sm text-foreground font-medium"
       >
         <span
-          class="after:content-['*'] after:ml-0.5 after:text-red-500 block font-medium leading-6 text-gray-900"
+          class="required block font-medium leading-6 text-foreground"
         >
           Access Secret
         </span>
@@ -272,27 +240,23 @@
           type="text"
           name="access_secret"
           id="access_secret"
-          class="block w-full text-tiny rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 leading-6 focus:ring-0"
+          class="field"
           placeholder="Enter Access Secret"
         />
       </div>
       <small
         id="access_secret_message"
-        class="error_message text-red-500 text-xs"
+        class="error_message text-danger text-xs"
       ></small>
     </div>
     <div class="flex justify-end items-center gap-4">
-      <button @click="closeModal" type="button" class="rounded-md border font-medium px-4 py-2 text-center text-sm">
+      <button @click="closeModal" type="button" class="btn btn-neutral">
         Cancel
       </button>
       <Button
         :disabled="processing || createCloud.provider===''"
-        @click="cloudPlateForm"
-      >
-        <i
-          v-if="processing"
-          class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
-        ></i>
+        @click="cloudPlateForm">
+        <Icon v-if="processing" name="spinner" class="animate-spin" />
         {{ processing ? "Please wait..." : modalType === 'update' ? "Update" : "Add"  }}
       </Button>
     </div>
@@ -303,17 +267,16 @@
     :showLoader="showLoader"
     :submitBtnTitle="`Yes, I'm sure`"
     :confirmationTitle="'Delete Cloud Provider'"
-    :btnBgColor="'bg-red-500'"
+    :btnBgColor="'bg-danger'"
     @confirm="deleteProvider"
     @closeModal="closeModal"
   >
     <template #icon>
-      <span class="text-red-500 material-symbols-outlined text-[22px]"
-        >cloud_download</span
-      >
+      <span class="text-danger inline-flex"
+        ><Icon name="cloud_download" :size="18" /></span>
     </template>
     <template v-slot:content>
-      <span class="text-gray-500 text-tiny"
+      <span class="text-muted-fg text-sm"
         >Are you sure you want to delete the {{ providerData }} from the cloud
         service providers?
       </span>
@@ -364,7 +327,7 @@ export default {
         thead: [
           {
             title: "Provider",
-            classes: "pl-10 items-center font-medium",
+            classes: "pl-5 items-center font-medium",
           },
           {
             title: "Active Plans",

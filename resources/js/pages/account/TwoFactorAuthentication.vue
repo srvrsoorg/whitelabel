@@ -1,217 +1,117 @@
 <template>
-  <div>
-    <Breadcrumb :breadcrumb="breadcrumb" />
-    <h1 class="text-xl text-[#31363f] font-medium">Security</h1>
-    <div class="rounded-md bg-white pt-5 px-2 sm:px-0 my-4 border">
-      <div class="grid grid-cols-12 gap-5">
-        <div
-          class="xl:col-span-1 hidden sm:col-span-2 col-span-12 justify-center sm:inline-flex items-start sm:pl-[25%] pt-1"
+  <Breadcrumb :breadcrumb="breadcrumb" />
+  <h1 class="text-2xl font-semibold tracking-tight">Security</h1>
+  <section class="panel mt-5">
+    <div :class="['flex items-start gap-4 p-5', { 'border-b border-line': tfa }]">
+      <span class="icon-tile"><Icon name="verified_user" :size="18" /></span>
+      <div class="min-w-0 flex-1 space-y-1">
+        <h2 class="text-[15px] font-semibold tracking-tight">Two Factor Authentication</h2>
+        <p class="max-w-3xl text-sm text-muted-fg">
+          When this is on, you get a code by email each time you log in. To use an
+          app instead, turn it on and open the "Authenticator App" tab.
+        </p>
+        <p class="text-sm text-muted-fg">
+          Two-Factor Authentication is
+          <span :class="['font-medium', tfa ? 'text-success' : 'text-danger']">{{ tfa ? "Enabled." : "Disabled." }}</span>
+        </p>
+      </div>
+      <Switch
+        v-model="tfa"
+        aria-label="Two Factor Authentication"
+        @click="toggleTwoFa"
+        :class="[
+          tfa ? 'bg-brand' : 'bg-field',
+          'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand',
+        ]"
+      >
+        <span
+          aria-hidden="true"
+          :class="[
+            tfa ? 'translate-x-5' : 'translate-x-0',
+            'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition',
+          ]"
+        />
+      </Switch>
+    </div>
+    <div v-if="tfa" class="p-5">
+      <div class="mb-5 flex w-fit flex-wrap gap-1 rounded-lg bg-muted p-1" role="tablist">
+        <button
+          v-for="tab in tabs"
+          :key="tab.name"
+          type="button"
+          role="tab"
+          :aria-selected="currentTab == tab.value"
+          :class="[
+            'rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
+            currentTab == tab.value ? 'bg-card text-foreground shadow-card' : 'text-muted-fg hover:text-foreground',
+          ]"
+          @click="currentTab = tab.value"
         >
-          <img src="/icon/Vector.png" alt="" class="w-[70px]" />
-        </div>
-        <div class="xl:col-span-11 sm:col-span-10 col-span-12">
-          <div class="">
-            <div class="flex justify-between items-center gap-2 sm:px-0 px-2">
-              <p class="text-lg font-medium">Two Factor Authentication</p>
-
-              <Switch
-                v-model="tfa"
-                @click="toggleTwoFa"
+          {{ tab.name }}
+        </button>
+      </div>
+      <template v-if="currentTab == 'recovery_code'">
+        <p class="mb-5 rounded-lg border border-warning/25 bg-warning/5 px-4 py-3 text-sm">
+          <span class="font-medium">Note:</span>
+          If you can't get a code, log in with one of these backup codes. Each
+          code works once. Keep them in a safe place.
+        </p>
+        <div class="grid gap-5 xl:grid-cols-3">
+          <div class="rounded-2xl border border-line p-5 xl:col-span-2">
+            <ul class="grid grid-cols-1 gap-3 xs:grid-cols-2 sm:grid-cols-3">
+              <li
+                v-for="(code, key) in backupCodes"
+                :key="key"
                 :class="[
-                  tfa
-                    ? isLightColor
-                      ? 'bg-custom-700'
-                      : 'bg-custom-500'
-                    : 'bg-gray-300',
-                  'relative inline-flex items-center mr-5 h-5 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-0',
+                  code.used ? 'bg-danger/10 text-danger' : 'bg-success/10 text-success',
+                  'rounded-sm px-3 py-1.5 text-center font-mono text-sm',
                 ]"
               >
-                <span
-                  aria-hidden="true"
-                  :class="[
-                    tfa ? 'translate-x-6' : 'translate-x-0',
-                    'pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out',
-                  ]"
-                />
-              </Switch>
+                {{ showCodes ? code.backup_code : "********" }}
+              </li>
+            </ul>
+            <div class="mt-5 flex flex-wrap gap-2 border-t border-line pt-5">
+              <button type="button" class="btn btn-neutral" @click="showCodes = !showCodes">
+                <Icon :name="showCodes ? 'visibility_off' : 'visibility'" /> {{ showCodes ? "Hide Codes" : "Show Codes" }}
+              </button>
+              <button type="button" class="btn btn-neutral" @click="saveCodeFile"><Icon name="download" /> Download</button>
+              <button type="button" class="btn btn-neutral" @click="copyCodes"><Icon name="copy" /> Copy</button>
+              <button type="button" class="btn btn-neutral" :disabled="isSendingBackupCodeMail" @click="sendBackupCodesMail">
+                <Icon name="mail" /> Send by Email
+              </button>
+              <button type="button" class="btn btn-neutral" :disabled="regenerateCode" @click="regenerateBackupCode">
+                <Icon name="refresh" /> Regenerate Codes
+              </button>
             </div>
           </div>
-          <div class="sm:w-[85%]">
-            <p class="text-gray-500 text-tiny my-2 px-3 sm:px-0">
-              When this is on, you get a code by email each time you log in. To use an
-              app instead, turn it on and open the "Authenticator App" tab.
-            </p>
-            <div class="my-3 flex justify-between items-center gap-5 w-full">
-              <h1 class="text-tiny text-gray-500 font-medium px-3 sm:px-0">
-                Two-Factor Authentication is
-                <span
-                  :class="[
-                    'font-medium text-[#22C55E]',
-                  ]"
-                  v-if="tfa"
-                  >Enabled.</span
-                >
-                <span class="text-red-500 font-medium" v-else>Disabled.</span>
-              </h1>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="px-5 pb-5" v-if="tfa">
-        <hr class="mb-5 border-dashed border-[#CBD5E0]" />
-        <div class="block">
-          <nav class="flex flex-wrap sm:space-x-4" aria-label="Tabs">
+          <dl class="divide-y divide-line rounded-2xl border border-line px-5 py-2 text-sm">
             <div
-              v-for="tab in tabs"
-              :key="tab.name"
-              :class="[
-                currentTab == tab.value
-                  ? isLightColor
-                    ? 'bg-custom-200 text-custom-700'
-                    : 'bg-custom-50 text-custom-500'
-                  : 'hover:bg-gray-50 text-gray-800',
-                'rounded-md px-3 py-2 text-sm font-medium cursor-pointer',
+              v-for="item in [
+                { label: 'Generated On', value: generated_at.date },
+                { label: 'Time', value: generated_at.time },
+                { label: 'Codes Used', value: backup_code.used },
+                { label: 'Codes Available', value: backup_code.available },
               ]"
-              @click="currentTab = tab.value"
+              :key="item.label"
+              class="flex justify-between gap-4 py-3"
             >
-              {{ tab.name }}
+              <dt class="text-muted-fg">{{ item.label }}</dt>
+              <dd class="font-medium">{{ item.value }}</dd>
             </div>
-          </nav>
+          </dl>
         </div>
-        <template v-if="currentTab == 'recovery_code'">
-          <div
-            class="rounded-lg px-5 py-3 mt-5 text-[#EB9A49] bg-[#FFFAE5] text-tiny"
-          >
-            <p>
-              <span class="font-medium">Note:</span>
-              If you can't get a code, log in with one of these backup codes. Each
-              code works once. Keep them in a safe place.
-            </p>
-          </div>
-          <div class="grid xl:grid-cols-6 grid-cols-1 gap-5 mt-5">
-            <div class="xl:col-span-4 border rounded-lg p-5">
-              <template v-if="backupCodes.length > 0">
-                <div class="grid sm:grid-cols-3 grid-cols-1 gap-7 w-full">
-                  <div
-                    class="mb-0 place-self-center"
-                    v-for="(code, key) in backupCodes"
-                    :key="key"
-                  >
-                    <div
-                      :class="{
-                        'bg-red-50 text-red-500': code.used,
-                        'bg-green-100 text-green-500': !code.used,
-                      }"
-                      class="w-fit sm:px-7 px-4 py-1 rounded flex items-center justify-center h-full"
-                    >
-                      <p v-if="showCodes" class="text-center text-tiny">
-                        {{ code.backup_code }}
-                      </p>
-                      <span v-else class="mt-1.5">********</span>
-                    </div>
-                  </div>
-                </div>
-              </template>
-              <div
-                class="grid sm:grid-cols-3 gap-5 my-5 px-5 py-2 bg-[#F6F6F6] rounded-md"
-              >
-                <button
-                  class="w-full flex sm:items-center justify-center gap-1 text-gray-500 text-tiny"
-                  @click="saveCodeFile"
-                >
-                  <span class="material-symbols-outlined text-xl"> note </span>
-                  <p>Download Backup Codes</p>
-                </button>
-                <button
-                  class="w-full flex sm:items-center justify-center gap-1 text-tiny text-gray-500"
-                  @click="copyCodes"
-                >
-                  <span class="material-symbols-outlined text-xl">
-                    content_copy
-                  </span>
-                  <p>Copy Backup Code</p>
-                </button>
-                <button
-                  class="w-full flex sm:items-center justify-center gap-1 text-tiny text-gray-500 disabled:opacity-50 disabled:pointer-events-none"
-                  :disabled="isSendingBackupCodeMail"
-                  @click="sendBackupCodesMail"
-                >
-                  <span class="material-symbols-outlined text-xl"> mail </span>
-                  <p>Send Backup Code</p>
-                </button>
-              </div>
-              <div class="grid md:grid-cols-2 gap-5 w-full">
-                <button
-                  @click="showCodes = !showCodes"
-                  :class="
-                    isLightColor
-                      ? 'text-custom-700 bg-custom-200'
-                      : 'text-custom-500 bg-custom-50'
-                  "
-                  class="w-full text-tiny py-2 gap-1.5 shadow rounded-md flex items-center justify-center"
-                >
-                  <span class="material-symbols-outlined text-lg"
-                    >visibility
-                  </span>
-                  Show Codes
-                </button>
-                <button
-                  @click="regenerateBackupCode"
-                  :disabled="regenerateCode"
-                  class="w-full text-tiny bg-blue-50 py-2 shadow text-blue-600 gap-1.5 rounded-md flex items-center justify-center disabled:opacity-50 disabled:pointer-events-none"
-                >
-                  <span class="material-symbols-outlined text-xl">
-                    restart_alt
-                  </span>
-                  Regenerate Codes
-                </button>
-              </div>
-            </div>
-            <div
-              class="xl:col-span-2 grid xl:grid-cols-1 md:grid-cols-2 grid-cols-1 xl:ml-2.5 gap-y-3 gap-x-5"
-            >
-              <div
-                class="border border-[#CBD5E0] bg-[#F8F6F6] p-2.5 rounded-lg"
-              >
-                <p class="text-tiny font-semibold">Generated On</p>
-                <p class="text-gray-500 text-tiny">{{ generated_at.date }}</p>
-              </div>
-              <div
-                class="border border-[#CBD5E0] bg-[#F6F6F6] p-2.5 rounded-lg"
-              >
-                <p class="text-tiny font-semibold">Time</p>
-                <p class="text-gray-500 text-tiny">{{ generated_at.time }}</p>
-              </div>
-              <div
-                class="border border-[#CBD5E0] bg-[#F6F6F6] p-2.5 rounded-lg"
-              >
-                <p class="text-tiny font-semibold">Codes Used</p>
-                <p class="text-gray-500 text-tiny">{{ backup_code.used }}</p>
-              </div>
-              <div
-                class="border border-[#CBD5E0] bg-[#F8F9FA] p-2.5 rounded-lg"
-              >
-                <p class="text-tiny font-semibold">Codes Available</p>
-                <p class="text-gray-500 text-tiny">
-                  {{ backup_code.available }}
-                </p>
-              </div>
-            </div>
-          </div>
-        </template>
-        <div v-if="currentTab == 'authenticator_app'">
-          <div
-            class="rounded-lg px-5 py-3 mt-5 text-[#EB9A49] inline-block bg-[#FFFAE5] text-tiny"
-          >
+      </template>
+      <div v-if="currentTab == 'authenticator_app'">
+          <div class="rounded-lg border border-warning/25 bg-warning/5 px-4 py-3 text-sm">
             <p class="">
               <b class="font-medium">Note:</b> If you set up Two-Factor
               Authentication through the app, you won't get OTPs sent to your
               email anymore.
             </p>
           </div>
-          <br />
+          
           <template v-if="!authenticatorApp.enable">
-            <p class="text-gray-500 text-tiny mt-3 font-medium">
+            <p class="text-muted-fg text-sm mt-3 font-medium">
               Two-Factor Authentication adds an additional layer of security to
               the authentication process, making it harder for attackers to gain
               access to a person's devices or online accounts. Even if the
@@ -220,26 +120,26 @@
             </p>
             <div class="grid md:grid-cols-2 grid-cols-1 gap-5">
               <div>
-                <h5 class="font-bold mt-5">Step: 1</h5>
-                <p class="mt-1 text-tiny text-gray-500 font-medium">
+                <h5 class="mt-5 font-semibold">Step: 1</h5>
+                <p class="mt-1 text-sm text-muted-fg font-medium">
                   Scan this QR code with your
-                  <span class="text-custom-500 font-medium"
+                  <span class="text-brand-text font-medium"
                     >authentication</span
                   >
                   app:
                 </p>
-                <div class="mt-3" v-html="authenticatorApp.qrCode"></div>
+                <div class="mt-3 w-fit rounded-lg bg-white p-3" v-html="authenticatorApp.qrCode"></div>
               </div>
               <div>
-                <h5 class="font-bold mt-5">Step: 2</h5>
-                <p class="text-tiny mt-1 text-gray-500">
+                <h5 class="mt-5 font-semibold">Step: 2</h5>
+                <p class="text-sm mt-1 text-muted-fg">
                   Enter the 6-digit code from the app to turn it on
                 </p>
                 <div class="mt-4">
                   <div class="form-group">
                     <v-otp-input
                       ref="otpInput"
-                      input-classes="otp-input focus:!ring-0 focus:border-custom-500 bg-[#F8F9FA]"
+                      input-classes="otp-input"
                       :conditionalClass="['one', 'two', 'three', 'four']"
                       separator=" "
                       inputType="letter-numeric"
@@ -258,12 +158,8 @@
                   <Button
                     @click="toggleGoogle2fa"
                     type="submit"
-                    :disabled="authenticatorApp.processing"
-                  >
-                    <i
-                      v-if="authenticatorApp.processing"
-                      class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
-                    ></i>
+                    :disabled="authenticatorApp.processing">
+                    <Icon v-if="authenticatorApp.processing" name="spinner" class="animate-spin" />
                     {{ authenticatorApp.processing ? "Please wait..." : "Enable" }}
                   </Button>
                 </div>
@@ -273,10 +169,10 @@
 
           <template v-if="authenticatorApp.enable">
             <div
-              class="p-4 mt-5 text-sm inline-block text-green-700 bg-green-100 rounded-lg"
+              class="mt-5 inline-block rounded-lg bg-success/10 px-4 py-3 text-sm text-success"
             >
-              <p class="mb-0">
-                <i class="fa-solid fa-circle-check mr-1.5"></i>
+              <p class="flex items-center gap-2">
+                <Icon name="check_circle" />
                 Two-Factor Authentication is currently activated on your
                 account.
               </p>
@@ -285,143 +181,82 @@
               <button
                 type="submit"
                 @click="toggleGoogle2fa"
-                class="disabled:opacity-50 disabled:cursor-not-allowed rounded-md p-2 bg-red-500 text-sm text-white"
-                :disabled="authenticatorApp.processing"
-              >
-                <i
-                  v-if="authenticatorApp.processing"
-                  class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
-                ></i>
+                :disabled="authenticatorApp.processing" class="btn btn-danger">
+                <Icon v-if="authenticatorApp.processing" name="spinner" class="animate-spin" />
                 {{ authenticatorApp.processing ? "Please wait..." : "Disable" }}
               </button>
             </div>
           </template>
         </div>
+    </div>
+  </section>
+
+  <form class="panel mt-5" @submit.prevent="updatePassword('changePassword')">
+    <div class="panel-head">
+      <span class="icon-tile"><Icon name="lock" :size="18" /></span>
+      <h2 class="text-[15px] font-semibold tracking-tight">Change Password</h2>
+    </div>
+    <div class="grid gap-x-6 gap-y-4 p-5 md:grid-cols-3">
+      <div class="space-y-1.5">
+        <label for="current_password" class="required text-sm font-medium">Current Password</label>
+        <div class="relative">
+          <input
+            id="current_password"
+            v-model="ChangePassword.current_password"
+            name="current_password"
+            :type="oldPassword ? 'text' : 'password'"
+            placeholder="Current Password"
+            :class="{ 'tracking-widest': !oldPassword }"
+            class="field pr-10 placeholder:tracking-normal"
+          />
+          <PasswordVisibility :showPassword="oldPassword" @toggle="oldPassword = !oldPassword" />
+        </div>
+        <small id="current_password_message" class="error_message text-xs text-danger"></small>
+      </div>
+      <div class="space-y-1.5">
+        <label for="new_password" class="required text-sm font-medium">New Password</label>
+        <div class="relative">
+          <input
+            id="new_password"
+            v-model="ChangePassword.new_password"
+            name="new_password"
+            :type="showNewPassword ? 'text' : 'password'"
+            placeholder="Enter New Password"
+            :class="{ 'tracking-widest': !showNewPassword }"
+            class="field pr-10 placeholder:tracking-normal"
+          />
+          <PasswordVisibility :showPassword="showNewPassword" @toggle="showNewPassword = !showNewPassword" />
+        </div>
+        <small id="new_password_message" class="error_message text-xs text-danger"></small>
+      </div>
+      <div class="space-y-1.5">
+        <label for="new_password_confirmation" class="required text-sm font-medium">Confirm Password</label>
+        <div class="relative">
+          <input
+            id="new_password_confirmation"
+            v-model="ChangePassword.new_password_confirmation"
+            name="new_password_confirmation"
+            :type="showNewConfirmPassword ? 'text' : 'password'"
+            placeholder="Repeat the new password"
+            :class="{ 'tracking-widest': !showNewConfirmPassword }"
+            class="field pr-10 placeholder:tracking-normal"
+          />
+          <PasswordVisibility :showPassword="showNewConfirmPassword" @toggle="showNewConfirmPassword = !showNewConfirmPassword" />
+        </div>
+        <small id="new_password_confirmation_message" class="error_message text-xs text-danger"></small>
       </div>
     </div>
-  </div>
-
-  <div class="my-5 mt-8 xl:pt-4 ml-3 rounded-md bg-white border relative">
-    <div
-      class="-left-5 p-2 pr-3.5 bg-white -top-5 absolute flex justify-center items-center gap-2"
-    >
-      <span
-        :class="[
-          isLightColor ? 'text-custom-700' : 'text-custom-500',
-          'material-symbols-outlined',
-        ]"
-      >
-        account_circle
-      </span>
-      <p class="font-medium text-lg">Change Password</p>
+    <div class="flex flex-wrap justify-end gap-2 rounded-b-2xl border-t border-line bg-card-head px-5 py-3.5">
+      <Button type="button" variant="neutral" :disabled="changeProcess" @click="updatePassword('logout')">
+        <Icon v-if="changeProcess" name="spinner" class="animate-spin" />
+        {{ changeProcess ? "Please wait..." : "Change Password & Log Out" }}
+      </Button>
+      <Button :disabled="process">
+        <Icon v-if="process" name="spinner" class="animate-spin" />
+        {{ process ? "Please wait..." : "Change Password" }}
+      </Button>
     </div>
-
-    <div
-      class="grid my-5 mt-10 2xl:grid-cols-3 md:grid-cols-2 xl:my-6 grid-cols-1 xl:gap-x-10 md:gap-x-6 gap-y-3 xl:gap-y-5 px-5"
-    >
-      <div class=" xl:flex gap-x-5 gap-1 items-start">
-        <label
-          class="block text-tiny whitespace-nowrap xl:pt-2 after:content-['*'] after:ml-0.5 after:text-red-500 text-neutral-800 font-medium"
-          >Current Password</label
-        >
-        <div class="w-full">
-          <div class="relative">
-            <input
-              id="current_password"
-              name="current_password"
-              :type="oldPassword ? 'text' : 'password'"
-              placeholder="Current Password"
-              v-model="ChangePassword.current_password"
-              :class="{ 'tracking-widest': !oldPassword }"
-              class="block w-full rounded-md border border-primary focus:border-primary py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 placeholder:tracking-normal text-sm leading-6 focus:ring-0"
-            />
-            <PasswordVisibility
-              :showPassword="oldPassword"
-              @toggle="oldPassword = !oldPassword"
-            />
-          </div>
-          <small
-            id="current_password_message"
-            class="error_message text-red-500"
-          ></small>
-        </div>
-      </div>
-      <div class="xl:flex gap-x-5 gap-1 items-start">
-        <div class="">
-          <label
-            class="block xl:pt-2 text-tiny whitespace-nowrap after:content-['*'] after:ml-0.5 after:text-red-500 text-neutral-800 font-medium"
-            >New Password</label
-          >
-        </div>
-        <div class="w-full">
-          <div class="relative">
-            <input
-              id="new_password"
-              name="new_password"
-              :type="showNewPassword ? 'text' : 'password'"
-              placeholder="Enter New Password"
-              v-model="ChangePassword.new_password"
-              :class="{ 'tracking-widest': !showNewPassword }"
-              class="block w-full rounded-md border border-primary focus:border-primary py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 placeholder:tracking-normal text-sm leading-6 focus:ring-0"
-            />
-            <PasswordVisibility
-              :showPassword="showNewPassword"
-              @toggle="showNewPassword = !showNewPassword"
-            />
-          </div>
-          <small
-            id="new_password_message"
-            class="error_message text-red-500"
-          ></small>
-        </div>
-      </div>
-
-      <div class=" xl:flex gap-x-5 gap-1">
-        <div class="">
-          <label
-            class="block xl:pt-2 text-tiny whitespace-nowrap after:content-['*'] after:ml-0.5 after:text-red-500 text-neutral-800 font-medium"
-            >Confirm Password</label
-          >
-        </div>
-        <div class="w-full">
-          <div class="relative">
-            <input
-              id="new_password_confirmation"
-              name="new_password_confirmation"
-              :type="showNewConfirmPassword ? 'text' : 'password'"
-              placeholder="Repeat the new password"
-              v-model="ChangePassword.new_password_confirmation"
-              :class="{ 'tracking-widest': !showNewConfirmPassword }"
-              class="block w-full rounded-md border border-primary focus:border-primary py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 placeholder:tracking-normal text-sm leading-6 focus:ring-0"
-            />
-            <PasswordVisibility
-              :showPassword="showNewConfirmPassword"
-              @toggle="showNewConfirmPassword = !showNewConfirmPassword"
-            />
-          </div>
-          <small
-            id="new_password_confirmation_message"
-            class="error_message text-red-500"
-          ></small>
-        </div>
-      </div>
-    </div>
-
-    <div class="sm:flex justify-end gap-4 px-5 pb-5">
-      <div class="text-end">
-        <Button :disabled="process" @click="updatePassword('changePassword')">
-          <i v-if="process" class="fa-solid fa-circle-notch fa-spin px-5"></i>
-          {{ process ? "Please wait..." : "Change Password" }}
-        </Button>
-      </div>
-      <div class="text-end mt-5 sm:mt-0">
-        <Button :disabled="changeProcess" @click="updatePassword('logout')">
-          <i v-if="changeProcess" class="fa-solid fa-circle-notch fa-spin"></i>
-          {{ changeProcess ? "Please wait..." : "Change Password & Log Out" }}
-        </Button>
-      </div>
-    </div>
-  </div>
+  </form>
 </template>
 
 <script>

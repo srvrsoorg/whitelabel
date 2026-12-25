@@ -1,78 +1,37 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
   <div class="sm:flex justify-between items-center gap-5">
-    <h1 class="text-xl font-medium text-[#31363f] flex items-center">
+    <h1 class="text-2xl font-semibold tracking-tight text-foreground flex items-center">
       Tickets
     </h1>
     <div class="sm:flex gap-5 items-center mt-4 sm:mt-0">
-      <div class="relative rounded-md shadow-sm w-full">
-        <input
-          type="text"
-          v-model="search"
-          @input="handleSearch()"
-          name="search"
-          id="search"
-          class="w-full sm:min-w-96 block rounded-md border border-primary focus:border-primary py-1.5 ring-gray-300 placeholder:text-gray-500 text-sm leading-6 focus:ring-0"
-          placeholder="Search"
-        />
-        <button
-              v-if="search"
-              type="button"
-              @click="clearSearch"
-              class="border border-primary bg-[#F6F6F6] absolute inset-y-0 text-gray-500 right-11 flex items-center px-2.5"
-            >
-              <span v-tooltip="'Clear'" class="material-symbols-outlined text-[20px]">close</span>
-            </button>
-        <div
-          class="pointer-events-none border rounded-r-md border-primary bg-[#F6F6F6] absolute inset-y-0 text-gray-500 right-0 flex items-center px-2.5"
-        >
-          <span class="material-symbols-outlined text-[22px]"> search </span>
-        </div>
-      </div>
+      <SearchInput v-model="search" placeholder="Search" class="w-full sm:w-72" @search="handleSearch()" @clear="clearSearch" />
       <div class="flex items-center justify-end gap-5 mt-5 sm:mt-0">
-        <button
-          @click="fetchTicket(pagination.current_page)"
-          :class="[
-            'bg-[#F6F6F6]  p-2 border border-primary rounded-md flex items-center ',
-          ]"
-        >
-          <span
-            :class="[
-              refreshing ? 'fa-spin' : '',
-              'material-symbols-outlined text-[22px] text-gray-400',
-            ]"
-          >
-            refresh
-          </span>
-        </button>
+        <RefreshButton :loading="refreshing" @click="fetchTicket(pagination.current_page)" />
         <Button @click="openModal"> Create </Button>
       </div>
     </div>
   </div>
-  <div class="border-b border-gray-200 my-4">
+  <div class="border-b border-line my-4">
     <nav class="flex gap-8" aria-label="Tabs">
-      <div class="border-gray-200 text-sm flex xs:space-x-4 space-x-2 xl:space-x-7">
+      <div class="border-line text-sm flex xs:space-x-4 space-x-2 xl:space-x-7">
         <button
           @click="changeStatus(tab)"
           v-for="tab in tabs"
           :key="tab"
           :class="[
             tab.status === status
-              ? isLightColor
-                ? 'border-b-2 text-custom-700 border-custom-700'
-                : 'border-b-2 text-custom-500 border-custom-500'
+              ? 'border-b-2 text-brand-text border-brand'
               : '',
-            'whitespace-nowrap text-tiny flex gap-2 px-1.5 py-2 font-medium',
+            'whitespace-nowrap text-sm flex gap-2 px-1.5 py-2 font-medium',
           ]"
         >
           <span>{{ tab.name }}</span>
           <span
             :class="[
               tab.status === status
-                ? isLightColor
-                  ? 'bg-custom-700 text-black'
-                  : 'bg-custom-500 text-white'
-                : 'bg-[#CBD5E0] text-white',
+                ? 'bg-brand text-brand-fg'
+                : 'bg-muted text-muted-fg',
               'rounded-full  px-2.5 py-[1px]  text-[12px] flex items-center',
             ]"
             >{{ tab.count }}</span
@@ -86,20 +45,20 @@
       <tr
         v-for="ticket in ticketData"
         :key="ticket"
-        class="border-b border-gray-200 text-[#2c3138]"
+        class="border-b border-line text-foreground"
       >
-        <td class="whitespace-nowrap text-left py-5 px-4 text-sm pl-10">
+        <td class="whitespace-nowrap text-left py-3 px-4 text-sm pl-5">
           #{{ ticket.id }}
         </td>
         <td
-          class="whitespace-nowrap py-5 px-4 text-sm max-w-[300px] flex truncate"
+          class="whitespace-nowrap py-3 px-4 text-sm max-w-[300px] flex truncate"
         >
           <span class="truncate pt-1" v-tooltip="ticket.title">
             {{ ticket.title }}
           </span>
         </td>
         <td
-          class="whitespace-nowrap text-left py-5 px-4 text-sm max-w-44 truncate capitalize"
+          class="whitespace-nowrap text-left py-3 px-4 text-sm max-w-44 truncate capitalize"
         >
           <span
             class="capitalize"
@@ -109,7 +68,7 @@
           </span>
         </td>
         <td
-          class="whitespace-nowrap text-left max-w-44 truncate py-5 px-4 text-sm"
+          class="whitespace-nowrap text-left max-w-44 truncate py-3 px-4 text-sm"
         >
          <span v-tooltip="ticket?.latest_reply ? `${ticket.latest_reply.created_at_human} by ${ticket.latest_reply.reply_by}` : '-'">
            {{
@@ -119,52 +78,23 @@
           }}
          </span>
         </td>
-        <td class="whitespace-nowrap text-left py-5 px-4 text-sm">
+        <td class="whitespace-nowrap text-left py-3 px-4 text-sm">
           {{ ticket.formatted_created_at }}
         </td>
-        <td class="whitespace-nowrap text-center py-5 px-4 text-sm">
+        <td class="whitespace-nowrap text-center py-3 px-4 text-sm">
           <div class="flex items-center gap-2">
             <router-link
-              :to="{ name: 'ticketshow', params: { id: ticket.id } }"
-              :class="[
-                isLightColor
-                  ? 'bg-custom-200 text-custom-700'
-                  : 'bg-custom-50 text-custom-500',
-                ' flex items-center p-1 rounded-md',
-              ]"
-            >
+              :to="{ name: 'ticketshow', params: { id: ticket.id } }" class="btn-row w-8">
               <span
-                class="material-symbols-outlined text-[20px]"
+                class="inline-flex"
                 v-tooltip="'View'"
-              >
-                visibility
-              </span>
+              ><Icon name="visibility" :size="20" /></span>
             </router-link>
             <button
-              @click="openConfirmationModal(ticket.id, 'closed')"
-              class="flex items-center font-bold"
-            >
-              <span
-                v-tooltip="'Close Ticket'"
-                class="material-symbols-outlined text-[20px] bg-red-50 p-1 rounded-md text-red-500"
-                v-if="ticket.status === 'open'"
-              >
-                cancel
-              </span>
-            </button>
+              @click="openConfirmationModal(ticket.id, 'closed')" v-tooltip="'Close Ticket'" v-if="ticket.status === 'open'" class="btn-row w-8 btn-row-danger"><Icon name="cancel" /></button>
 
             <button
-              @click="openConfirmationModal(ticket.id, 'open')"
-              class="flex items-center font-bold"
-            >
-              <span
-                v-tooltip="'Open Ticket'"
-                v-if="ticket.status === 'closed'"
-                class="material-symbols-outlined text-[20px] bg-blue-50 p-1 rounded-md text-blue-500"
-              >
-                cached
-              </span>
-            </button>
+              @click="openConfirmationModal(ticket.id, 'open')" v-tooltip="'Open Ticket'" v-if="ticket.status === 'closed'" class="btn-row w-8"><Icon name="cached" /></button>
           </div>
         </td>
       </tr>
@@ -192,7 +122,7 @@
       <TableSkeleton :heads="6" v-if="refreshing" />
       <Table :head="thead" v-else>
         <tr>
-          <td colspan="6" class="text-center text-sm px-6 py-5">
+          <td colspan="6" class="px-6 py-8 text-center text-muted-fg">
             {{ refreshing ? "Please wait..." : "No Tickets Found" }}
           </td>
         </tr>
@@ -209,7 +139,7 @@
     <div class="grid md:grid-cols-3 grid-cols-1 sm:gap-5 gap-3 mb-5">
       <div>
         <label
-          class="font-medium text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
+          class="font-medium text-sm required"
           >Title</label
         >
         <div class="mt-2">
@@ -218,23 +148,23 @@
             type="text"
             id="title"
             placeholder="Enter Title"
-            class="w-full block rounded-md border border-primary focus:border-primary py-1.5 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+            class="field"
           />
         </div>
         <small
           id="title_message"
-          class="text-red-500 error_message text-xs"
+          class="text-danger error_message text-xs"
         ></small>
       </div>
       <div>
         <label
-          class="font-medium text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
+          class="font-medium text-sm required"
           >Department</label
         >
         <select
           v-model="ticket.department"
           id="department"
-          class="w-full mt-2 block rounded-md border border-primary focus:border-primary py-1.5 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+          class="field mt-2"
         >
           <option value="" disabled>Select a Department</option>
           <option
@@ -247,15 +177,15 @@
         </select>
         <small
           id="department_message"
-          class="text-red-500 error_message text-xs"
+          class="text-danger error_message text-xs"
         ></small>
       </div>
       <div>
-        <label class="font-medium text-tiny">Server (optional)</label>
+        <label class="font-medium text-sm">Server (optional)</label>
         <select
           v-model="ticket.server_id"
           id="server_id"
-          class="w-full mt-2 block rounded-md border border-primary focus:border-primary py-1.5 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+          class="field mt-2"
         >
           <option value="">Select a server</option>
           <option
@@ -271,13 +201,13 @@
         </select>
         <small
           id="server_id_message"
-          class="text-red-500 error_message text-xs"
+          class="text-danger error_message text-xs"
         ></small>
       </div>
     </div>
     <div class="my-5">
       <label
-        class="font-medium text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
+        class="font-medium text-sm required"
         >Description</label
       >
       <textarea
@@ -286,11 +216,11 @@
         cols="30"
         rows="6"
         placeholder="Describe your question or problem"
-        class="w-full mt-2 block rounded-md border border-primary focus:border-primary py-1.5 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+        class="field !h-auto py-2 mt-2"
       ></textarea>
       <small
         id="description_message"
-        class="text-red-500 error_message text-xs"
+        class="text-danger error_message text-xs"
       ></small>
     </div>
     <div class="mt-5 flex justify-between items-start gap-5">
@@ -304,12 +234,9 @@
             class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
           />
           <button
-            :class="[
-              'flex justify-center text-sm items-center gap-1 cursor-pointer',
-              isLightColor ? 'text-custom-700' : 'text-custom-500',
-            ]"
+            class="flex justify-center text-sm items-center gap-1 cursor-pointer text-brand-text"
           >
-            <span class="material-symbols-outlined text-lg"> upload </span>
+            <span class="inline-flex"><Icon name="upload" :size="18" /></span>
             <span class="">Add Attachment</span>
           </button>
         </div>
@@ -318,27 +245,22 @@
             <p class="text-sm inline">Selected file: {{ fileName }}</p>
             <button @click="removeAttachment">
               <span
-                class="material-symbols-outlined text-tiny text-red-500 font-bold"
-              >
-                close
-              </span>
+                class="inline-flex text-danger"
+              ><Icon name="close" :size="14" /></span>
             </button>
           </div>
         </div>
         <small
           id="attachment_message"
-          class="text-red-500 error_message text-xs block"
+          class="text-danger error_message text-xs block"
         ></small>
       </div>
       <div class="flex items-center gap-4">
-      <button @click="closeModal" type="button" class="rounded-md border font-medium px-4 py-2 text-center text-sm">
+      <button @click="closeModal" type="button" class="btn btn-neutral">
         Cancel
       </button>
       <Button :disabled="processing" @click="createTicket">
-        <i
-          v-if="processing"
-          class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
-        ></i>
+        <Icon v-if="processing" name="spinner" class="animate-spin" />
         {{ processing ? "Please wait..." : "Create" }}
       </Button>
       </div>
@@ -355,17 +277,16 @@
     @confirm="updateTicketStatus"
   >
     <template #icon>
-      <span class="material-symbols-outlined text-[22px] text-red-500"
-        >confirmation_number</span
-      >
+      <span class="inline-flex text-danger"
+        ><Icon name="confirmation_number" :size="18" /></span>
     </template>
     <template #content>
-      <p class="text-tiny text-gray-600">
+      <p class="text-sm text-muted-fg">
         Would you like to
         {{ ticketStatus == "closed" ? "close" : "open" }} your ticket?
       </p>
       <div class="my-5" v-if="ticketStatus == 'closed'">
-        <p class="text-tiny font-medium">
+        <p class="text-sm font-medium">
           If your question is answered, you can close the ticket. You can open it
           again later.
         </p>
@@ -388,7 +309,7 @@ export default {
       { name: "Closed Tickets", current: false, status: "closed", count: 0 },
     ],
     thead: [
-      { title: "ID", classes: "pl-10" },
+      { title: "ID", classes: "pl-5" },
       { title: "Title" },
       { title: "Department" },
       { title: "Last Response", classes: "whitespace-nowrap" },

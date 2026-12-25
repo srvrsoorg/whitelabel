@@ -1,34 +1,21 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
-  <h1 class="text-xl font-medium">Taxes</h1>
-  <div class="my-5 sm:py-4 mt-8 ml-3 rounded-md bg-white border relative">
-    <div
-      class="-left-5 p-2 bg-white -top-5 absolute flex justify-center items-center gap-2"
-    >
-      <span
-        :class="[
-          isLightColor ? 'text-custom-700' : 'text-custom-500',
-          'material-symbols-outlined ',
-        ]"
-      >
-        contract
-      </span>
-      <p class="font-medium">Default Tax Settings</p>
+  <h1 class="text-2xl font-semibold tracking-tight">Taxes</h1>
+  <div class="panel mt-5 sm:py-4">
+    <div class="panel-head">
+      <span class="icon-tile"><Icon name="contract" :size="18" /></span>
+      <h2 class="text-[15px] font-semibold tracking-tight">Default Tax Settings</h2>
     </div>
-    <div
-      class="grid sm:grid-cols-2 grid-cols-1 xl:gap-x-20 sm:gap-x-5 gap-3 px-7 my-5"
-    >
+    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
       <div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 gap-1 2xl:gap-0 items-center"
-        >
-          <div class="xl:col-span-2 sm:col-span-3 col-span-12">
+        <div class="space-y-1.5">
+          <div>
             <label
-              class="font-medium text-nowrap text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
+              class="font-medium text-nowrap text-sm required"
               >Tax (%)</label
             >
           </div>
-          <div class="xl:col-span-7 sm:col-span-8 col-span-12">
+          <div>
             <input
               onwheel="this.blur()"
               type="number"
@@ -36,55 +23,43 @@
               name="tax_default_0_tax"
               id="tax_default_0_tax"
               placeholder="18"
-              class="w-full block rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+              class="field"
             />
           </div>
         </div>
-        <div
-          class="grid 2xl:grid-cols-12 xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-3 gap-1 items-center"
-        >
-          <div
-            class="xl:col-span-2 2xl:grid-cols-4 sm:col-span-3 col-span-12 hidden xl:block"
-          ></div>
-          <div class="xl:col-span-10 2xl:grid-cols-10 sm:col-span-8 col-span-12">
+        <div class="space-y-1.5">
+          <div>
             <small
               id="tax_default_0_tax_message"
-              class="text-red-500 error_message text-xs"
+              class="text-danger error_message text-xs"
             ></small>
           </div>
         </div>
       </div>
       <div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div class="xl:col-span-3 2xl:col-span-2 sm:col-span-3 col-span-12">
+        <div class="space-y-1.5">
+          <div>
             <label
-              class="font-medium text-nowrap text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
+              class="font-medium text-nowrap text-sm required"
               >Tax Label</label
             >
           </div>
-          <div class="sm:col-span-7 col-span-12">
+          <div>
             <input
               type="text"
               v-model="tax.default[0].label"
               name="tax_default_0_label"
               id="tax_default_0_label"
               placeholder="Enter Label"
-              class="w-full block rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+              class="field"
             />
           </div>
         </div>
-        <div
-          class="grid 2xl:grid-cols-12 xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-3 gap-1 items-center"
-        >
-          <div
-            class="xl:col-span-2 2xl:grid-cols-4 sm:col-span-3 col-span-12 hidden xl:block"
-          ></div>
-          <div class="xl:col-span-10 2xl:grid-cols-10 sm:col-span-8 col-span-12">
+        <div class="space-y-1.5">
+          <div>
             <small
               id="tax_default_0_label_message"
-              class="text-red-500 error_message text-xs"
+              class="text-danger error_message text-xs"
             ></small>
           </div>
         </div>
@@ -95,23 +70,12 @@
     v-for="(country, country_index) in tax.country"
     :key="country_index"
   >
-    <div class="my-5 sm:pt-5 mt-8 ml-3 rounded-md bg-white border relative">
-      <div
-        class="-left-5 p-2 bg-white -top-5 absolute flex justify-center items-center gap-2"
-      >
-        <span
-          :class="[
-            isLightColor ? 'text-custom-700' : 'text-custom-500',
-            'material-symbols-outlined ',
-          ]"
-        >
-          contract
-        </span>
-        <p class="font-medium">
-          Country Specific Settings - {{ country.country }}
-        </p>
-      </div>
-      <h1 class="px-7 mt-5 xl:py-2 sm:mt-0 text-sm text-gray-500">
+    <div class="panel mt-5 sm:pt-5">
+      <div class="panel-head">
+      <span class="icon-tile"><Icon name="contract" :size="18" /></span>
+      <h2 class="text-[15px] font-semibold tracking-tight">Country Specific Settings - {{ country.country }}</h2>
+    </div>
+      <h1 class="px-7 mt-5 xl:py-2 sm:mt-0 text-sm text-muted-fg">
         Set tax rates for specific countries and regions. Expand a country to
         customize or add new regional tax details.
       </h1>
@@ -123,20 +87,14 @@
           class="grid sm:grid-cols-3 grid-cols-1 xl:gap-x-12 2xl:gap-20 sm:gap-x-5 gap-3 px-7 xl:my-5 my-4"
         >
           <div>
-            <div
-              class="grid 2xl:grid-cols-12 xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-            >
-              <div
-                class="xl:col-span-3 2xl:grid-cols-4 sm:col-span-3 col-span-12"
-              >
+            <div class="space-y-1.5">
+              <div>
                 <label
-                  class="font-medium text-nowrap text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
+                  class="font-medium text-nowrap text-sm required"
                   >Tax (%)</label
                 >
               </div>
-              <div
-                class="xl:col-span-9 2xl:grid-cols-10 sm:col-span-8 col-span-12"
-              >
+              <div>
                 <input
                   onwheel="this.blur()"
                   type="number"
@@ -144,39 +102,28 @@
                   :name="`tax_country_${country_index}_regions_${region_index}_tax`"
                   :id="`tax_country_${country_index}_regions_${region_index}_tax`"
                   placeholder="18"
-                  class="w-full block rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+                  class="field"
                 />
               </div>
             </div>
-            <div
-              class="grid 2xl:grid-cols-12 xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-3 gap-1"
-            >
-              <div
-                class="xl:col-span-3 2xl:grid-cols-4 sm:col-span-3 col-span-12 hidden xl:block"
-              ></div>
-              <div
-                class="xl:col-span-9 2xl:grid-cols-10 sm:col-span-8 col-span-12"
-              >
+            <div class="space-y-1.5">
+              <div>
                 <small
                   :id="`tax_country_${country_index}_regions_${region_index}_tax_message`"
-                  class="text-red-500 error_message text-xs"
+                  class="text-danger error_message text-xs"
                 ></small>
               </div>
             </div>
           </div>
           <div>
-            <div
-              class="grid 2xl:grid-cols-12 xl:grid-cols-9 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-            >
-              <div class="xl:col-span-3 sm:col-span-3 col-span-12">
+            <div class="space-y-1.5">
+              <div>
                 <label
-                  class="font-medium text-nowrap text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
+                  class="font-medium text-nowrap text-sm required"
                   >Tax Label</label
                 >
               </div>
-              <div
-                class="xl:col-span-6 2xl:col-span-9 sm:col-span-8 col-span-12"
-              >
+              <div>
                 <input
                   type="text"
                   v-model="
@@ -185,41 +132,28 @@
                   :name="`tax_country_${country_index}_regions_${region_index}_label`"
                   :id="`tax_country_${country_index}_regions_${region_index}_label`"
                   placeholder="Enter Tax Label"
-                  class="w-full block rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+                  class="field"
                 />
               </div>
             </div>
-            <div
-              class="grid 2xl:grid-cols-12 xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-3 gap-1"
-            >
-              <div
-                class="xl:col-span-3 2xl:grid-cols-4 sm:col-span-3 col-span-12 hidden xl:block"
-              ></div>
-              <div
-                class="xl:col-span-9 2xl:grid-cols-10 sm:col-span-8 col-span-12"
-              >
+            <div class="space-y-1.5">
+              <div>
                 <small
                   :id="`tax_country_${country_index}_regions_${region_index}_label_message`"
-                  class="text-red-500 error_message text-xs"
+                  class="text-danger error_message text-xs"
                 ></small>
               </div>
             </div>
           </div>
           <div>
-            <div
-              class="grid 2xl:grid-cols-12 xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-            >
-              <div
-                class="xl:col-span-3 2xl:grid-cols-4 sm:col-span-3 col-span-12"
-              >
+            <div class="space-y-1.5">
+              <div>
                 <label
-                  class="font-medium text-nowrap text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
+                  class="font-medium text-nowrap text-sm required"
                   >Region</label
                 >
               </div>
-              <div
-                class="xl:col-span-9 2xl:grid-cols-10 sm:col-span-8 col-span-12 flex items-center gap-x-3"
-              >
+              <div class="flex items-center gap-x-3">
                 <div class="w-full">
                   <select
                     :id="`tax_country_${country_index}_regions_${region_index}_region`"
@@ -230,7 +164,7 @@
                         .region_code
                     "
                     placeholder="Select a Country"
-                    class="block w-full rounded-md border border-primary focus:border-primary py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 placeholder:tracking-normal text-sm leading-6 focus:ring-0"
+                    class="field"
                   >
                     <option value="all">All Regions</option>
                     <template
@@ -249,23 +183,16 @@
                     type="button"
                     v-if="region.region_code !== 'all'"
                   >
-                    <i class="las la-trash text-red-500 text-[22px]"></i>
+                    <Icon name="delete" class="text-danger" />
                   </button>
                 </div>
               </div>
             </div>
-            <div
-              class="grid 2xl:grid-cols-12 xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-3 gap-1"
-            >
-              <div
-                class="xl:col-span-3 2xl:grid-cols-4 sm:col-span-3 col-span-12 hidden xl:block"
-              ></div>
-              <div
-                class="xl:col-span-9 2xl:grid-cols-10 sm:col-span-8 col-span-12"
-              >
+            <div class="space-y-1.5">
+              <div>
                 <small
                   :id="`tax_country_${country_index}_regions_${region_index}_region_message`"
-                  class="text-red-500 error_message text-xs"
+                  class="text-danger error_message text-xs"
                 ></small>
               </div>
             </div>
@@ -274,17 +201,13 @@
       </template>
       <div class="my-5 xl:my-7 px-7 xs:flex justify-between items-center gap-5">
         <button
-          @click="removeCountry(country_index)"
-          class="bg-red-600 flex items-center gap-0.5 text-white w-full xs:w-fit border font-medium text-sm border-red-500 px-3 justify-center py-1.5 rounded-md"
-        >
-        <span class="material-symbols-outlined text-[22px]"> delete </span>
+          @click="removeCountry(country_index)" class="btn btn-danger w-full xs:w-fit">
+        <span class="inline-flex"><Icon name="delete" :size="18" /></span>
           Delete Country
         </button>
         <Button
-          @click="addRegion(country.country_code)"
-          class="flex items-center gap-1 mt-5 xs:mt-0 w-full xs:w-fit justify-center"
-        >
-          <span class="material-symbols-outlined text-[18px]"> add </span>
+          @click="addRegion(country.country_code)" class="mt-5 xs:mt-0 w-full xs:w-fit">
+          <span class="inline-flex"><Icon name="add" :size="18" /></span>
           <span> Add Region </span>
         </Button>
       </div>
@@ -293,14 +216,11 @@
 
   <div class="my-5 flex justify-end items-center gap-5">
     <Button :disabled="processing" @click="saveTaxes">
-      <i
-        v-if="processing"
-        class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
-      ></i>
+      <Icon v-if="processing" name="spinner" class="animate-spin" />
       {{ processing ? "Please wait..." : "Save" }}
     </Button>
-    <Button class="flex items-center gap-1" @click="openModal">
-      <span class="material-symbols-outlined text-[18px]"> add </span>
+    <Button @click="openModal">
+      <span class="inline-flex"><Icon name="add" :size="18" /></span>
       <span> Add Country </span>
     </Button>
   </div>
@@ -314,7 +234,7 @@
     <div class="">
       <label
         for="country"
-        class="text-tiny font-medium after:content-['*'] after:ml-0.5 after:text-red-500"
+        class="text-sm font-medium required"
         >Country
       </label>
       <select
@@ -322,7 +242,7 @@
         v-model="payload.country_code"
         @change="updateCountryName()"
         placeholder="Select a Country"
-        class="block mt-2 w-full rounded-md border border-primary focus:border-primary py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 placeholder:tracking-normal text-sm leading-6 focus:ring-0"
+        class="field mt-2"
       >
         <option value="">Select a Country</option>
         <template v-for="country in countries" :key="country.iso2">
@@ -335,7 +255,7 @@
         </template>
       </select>
       <small
-        class="text-red-500 text-xs error_message"
+        class="text-danger text-xs error_message"
         id="country_message"
       ></small>
     </div>
@@ -343,7 +263,7 @@
     <div class="my-5">
       <label
         for="rate"
-        class="text-tiny font-medium after:content-['*'] after:ml-0.5 after:text-red-500"
+        class="text-sm font-medium required"
       >
         Default Tax (%)
       </label>
@@ -353,18 +273,18 @@
         name="tax"
         id="tax"
         v-model="payload.tax"
-        class="w-full mt-2 block rounded-md border border-primary focus:border-primary py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+        class="field mt-2"
         placeholder="10"
       />
       <small
-        class="text-red-500 text-xs error_message"
+        class="text-danger text-xs error_message"
         id="tax_message"
       ></small>
     </div>
     <div class="my-5">
       <label
         for="label"
-        class="text-tiny font-medium after:content-['*'] after:ml-0.5 after:text-red-500"
+        class="text-sm font-medium required"
       >
         Default Tax Label
       </label>
@@ -373,25 +293,22 @@
         name="label"
         id="label"
         v-model="payload.label"
-        class="w-full mt-2 block rounded-md border border-primary focus:border-primary py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+        class="field mt-2"
         placeholder="Enter Tax Label"
       />
       <small
-        class="text-red-500 text-xs error_message"
+        class="text-danger text-xs error_message"
         id="label_message"
       ></small>
     </div>
-    <div class="flex flex-row-reverse bg-white rounded-md mt-3 gap-4">
+    <div class="flex flex-row-reverse bg-card rounded-md mt-3 gap-4">
       <div class="text-end rounded-md">
         <Button :disabled="processing" @click="saveCountry">
-          <i
-            v-if="processing"
-            class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
-          ></i>
+          <Icon v-if="processing" name="spinner" class="animate-spin" />
           {{ processing ? "Please wait..." : "Add" }}
         </Button>
       </div>
-      <button @click="closeModal" type="button" class="rounded-md border font-medium px-4 py-2 text-center text-sm">
+      <button @click="closeModal" type="button" class="btn btn-neutral">
         Cancel
       </button>
     </div>

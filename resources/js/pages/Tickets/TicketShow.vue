@@ -7,67 +7,36 @@
     <div class="">
       <router-link
         :to="{ name: 'tickets' }"
-        :class="[
-          isLightColor ? 'text-custom-700' : 'text-custom-500',
-          'flex items-center gap-1.5 text-tiny font-medium',
-        ]"
+        class="text-brand-text flex items-center gap-1.5 text-sm font-medium"
       >
-        <span class="material-symbols-outlined"> keyboard_backspace </span>
+        <Icon name="back" />
         <span>Back to Tickets</span>
       </router-link>
     </div>
     <div class="flex items-center justify-end mt-2 xs:mt-0 gap-5">
       <Button v-if="tickets"
         @click="openConfirmation(tickets)"
-        class="bg-red-500 text-white text-[15px] rounded-md"
-      >
+       :variant="tickets.status === 'open' ? 'danger' : 'neutral'">
         {{
           tickets && tickets.status === "open" ? " Close Ticket" : "Open Ticket"
         }}
       </Button>
-      <button
-        @click="fetchMessage()"
-        type="button"
-        class="bg-[#F6F6F6] items-center flex border-gray-200 border rounded-md text-gray-500 text-sm p-1.5 text-center"
-      >
-        <span
-          :class="[
-            refreshing ? 'fa-spin' : '',
-            'material-symbols-outlined text-[22px] ',
-          ]"
-        >
-          refresh
-        </span>
-      </button>
-      <button class="xl:hidden" @click="toggle">
-        <span
-          :class="[
-            isLightColor
-              ? 'text-custom-700 bg-custom-300'
-              : 'bg-custom-50 text-custom-500',
-            'material-symbols-outlined p-2 text-[22px] rounded-md',
-          ]"
-        >
-          account_circle
-        </span>
+      <RefreshButton :loading="refreshing" @click="fetchMessage()" />
+      <button type="button" class="btn btn-neutral btn-icon xl:hidden" aria-label="Ticket Details" @click="toggle">
+        <Icon name="info" />
       </button>
     </div>
   </div>
   <div class="flex xl:gap-5">
-    <div class="flex-1 col-span-5 flex flex-col h-screen element">
-      <div
-        class="flex-1 p-4 py-6 shadow-sm border border-primary rounded-md flex flex-col !min-h-80 h-screen element1"
-      >
-        <div v-if="tickets !== null" class="space-y-1.5">
-          <h1 class="font-semibold text-lg">#{{ tickets.id }}</h1>
-          <p class="text-md [overflow-wrap:anywhere] line-clamp-1 max-w-fit" v-tooltip="tickets.title">
-            {{ tickets.title }}
-          </p>
+    <div class="element flex min-w-0 flex-1 flex-col">
+      <div class="panel flex min-h-80 flex-1 flex-col overflow-hidden">
+        <div v-if="tickets" class="panel-head">
+          <span class="font-mono text-sm text-muted-fg">#{{ tickets.id }}</span>
+          <h1 class="min-w-0 flex-1 truncate font-semibold" v-tooltip="tickets.title">{{ tickets.title }}</h1>
         </div>
-        <hr class="my-6" />
-        <perfectScrollbar class="flex-1" ref="scrollBottom">
+        <perfectScrollbar class="flex-1 p-5" ref="scrollBottom">
           <template v-if="replyData.length > 0">
-            <div v-for="reply in replyData" :key="reply" class="text-tiny pr-4">
+            <div v-for="reply in replyData" :key="reply" class="text-sm">
               <div
                 v-if="reply.support_agent_id !== null"
                 class="flex items-start gap-3 mb-5"
@@ -85,21 +54,18 @@
                 <div class="flex sm:max-w-[80%] flex-col space-y-2">
                   <div class="flex gap-3 items-center">
                     <h1 class="font-medium">Admin</h1>
-                    <span class="text-sm text-gray-500">{{
+                    <span class="text-sm text-muted-fg">{{
                       reply.created_at_human
                     }}</span>
                   </div>
                   <div
-                    class="bg-[#F6F6F6] text-sm text-wrap [overflow-wrap:anywhere] rounded-lg p-3"
+                    class="border border-line bg-muted/50 text-sm text-wrap [overflow-wrap:anywhere] rounded-lg p-3"
                   >
                     <p v-html="formatReplyText(reply.reply)" class=""></p>
                     <button
                       v-if="reply.attachment !== null"
                       @click="openImage(reply)"
-                      class="flex items-center whitespace-nowrap gap-1.5 my-1"
-                      :class="[
-                        isLightColor ? 'text-custom-700' : 'text-custom-500',
-                      ]"
+                      class="flex items-center whitespace-nowrap gap-1.5 my-1 text-brand-text"
                     >
                       <div class="max-w-28 max-h-28 overflow-hidden">
                         <img
@@ -120,22 +86,19 @@
                 <div class="flex justify-end items-start gap-3">
                   <div class="flex sm:max-w-[80%] flex-col space-y-2">
                     <div class="flex justify-end items-center gap-3">
-                      <span class="text-sm text-gray-500">{{
+                      <span class="text-sm text-muted-fg">{{
                         reply.created_at_human
                       }}</span>
                       <h1 class="font-medium text-end">You</h1>
                     </div>
                     <div
-                      class="bg-[#E8F6F4] text-sm text-wrap [overflow-wrap:anywhere] rounded-lg p-3 px-4"
+                      class="bg-brand/10 text-sm text-wrap [overflow-wrap:anywhere] rounded-lg p-3 px-4"
                     >
                       <p v-html="formatReplyText(reply.reply)" class=""></p>
                       <button
                         v-if="reply.attachment !== null"
                         @click="openImage(reply)"
-                        class="flex items-center gap-1.5 my-1"
-                        :class="[
-                          isLightColor ? 'text-custom-700' : 'text-custom-500',
-                        ]"
+                        class="flex items-center gap-1.5 my-1 text-brand-text"
                       >
                         <div class="max-w-28 max-h-28 overflow-hidden">
                           <img
@@ -159,13 +122,13 @@
             </div>
           </template>
           <div v-else class="flex justify-center">
-            <p class="text-gray-500 text-tiny">No replies yet</p>
+            <p class="text-muted-fg text-sm">No replies yet</p>
           </div>
         </perfectScrollbar>
       </div>
       <div
         v-if="tickets && tickets.status !== 'closed'"
-        class="flex shadow-sm border border-gray-90 rounded-md mt-5 py-4 px-4"
+        class="panel mt-4 flex items-end gap-2 p-3"
       >
         <div class="flex items-start gap-2">
           <div class="relative cursor-pointer">
@@ -179,12 +142,9 @@
             />
             <button
               @click.prevent="triggerFileInput"
-              :class="isLightColor ? 'text-custom-700' : 'text-custom-500'"
-              class="flex p-1.5 rounded-full justify-center -rotate-45 text-sm items-center cursor-pointer"
+              class="flex h-9 w-9 items-center justify-center rounded-md text-muted-fg hover:bg-muted hover:text-foreground" aria-label="Attachment"
             >
-              <span class="material-symbols-outlined text-[22px]">
-                attachment
-              </span>
+              <span class="inline-flex"><Icon name="attachment" :size="18" /></span>
             </button>
           </div>
           <div v-if="fileURL" class="flex flex-col ml-2">
@@ -194,10 +154,8 @@
                 class="absolute -top-3 -right-3"
               >
                 <span
-                  class="material-symbols-outlined text-sm text-red-500 font-bold"
-                >
-                  close
-                </span>
+                  class="inline-flex text-danger"
+                ><Icon name="close" :size="14" /></span>
               </button>
               <img
                 :src="fileURL"
@@ -218,43 +176,22 @@
             rows="1"
             @keydown="checkCtrlEnter"
             placeholder="Type your message..."
-            class="w-full block py-1.5 placeholder:text-gray-500 placeholder:text-tiny text-sm leading-6 focus:ring-0 auto-resize"
+            class="auto-resize !h-auto w-full rounded-md bg-transparent py-2 text-sm placeholder:text-muted-fg focus:ring-0"
             style="border: none; outline: none"
           ></textarea>
         </div>
         <div class="flex justify-center items-end">
           <Button
-            :class="[
-              textColorClass,
-              'rounded-md !py-1.5 !px-3',
-              'flex  gap-1 items-center !text-tiny',
-            ]"
             :disabled="!isFormValid || processing"
-            @click="sendMessage"
-          >
-            <div
-              :class="[
-                isLightColor ? 'text-custom-700' : 'text-white',
-                'flex justify-between items-center gap-1',
-              ]"
-            >
-              <template v-if="!processing">
-                Send
-                <span class="material-symbols-outlined text-[20px]">send</span>
-              </template>
-              <template v-else>
-                Please wait
-                <i
-                  class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
-                ></i>
-              </template>
-            </div>
+            @click="sendMessage">
+            <Icon :name="processing ? 'spinner' : 'send'" :class="{ 'animate-spin': processing }" />
+            {{ processing ? "Please wait" : "Send" }}
           </Button>
         </div>
       </div>
       <div v-if="tickets && tickets.status == 'closed'" class="mt-5">
         <span
-          class="text-red-500 bg-red-50 p-2.5 flex gap-1.5 rounded-md text-xs font-medium"
+          class="text-danger bg-danger/10 p-2.5 flex gap-1.5 rounded-md text-xs font-medium"
           ><p class="font-medium">Note:</p>
           If you want to send a message, you should first open a ticket to get
           started.
@@ -264,16 +201,11 @@
       <div class="flex items-center">
         <small
           id="attachment_message"
-          class="text-red-500 error_message text-xs block"
+          class="text-danger error_message text-xs block"
         ></small>
       </div>
     </div>
-    <div class="">
-      <SmallSizeContactInfo
-        :showData="open"
-        @toggleMenu="open = false"
-      ></SmallSizeContactInfo>
-    </div>
+    <TicketInfo :ticket="tickets" :showData="open" @toggleMenu="open = false" />
   </div>
   <Confirmation
     :show="openConfirmModal"
@@ -284,18 +216,17 @@
     @confirm="updateTicketSatus"
   >
     <template #icon>
-      <span class="material-symbols-outlined text-[22px] text-red-500"
-        >confirmation_number</span
-      >
+      <span class="inline-flex text-danger"
+        ><Icon name="confirmation_number" :size="18" /></span>
     </template>
     <template #content>
-      <p class="text-tiny text-gray-600">
+      <p class="text-sm text-muted-fg">
         Would you like to
         {{ tickets && tickets.status !== "closed" ? "close" : "open" }} your
         ticket?
       </p>
       <p
-        class="my-5 text-tiny font-medium"
+        class="my-5 text-sm font-medium"
         v-if="tickets && tickets.status !== 'closed'"
       >
         If your question is answered, you can close the ticket. You can open it
@@ -306,8 +237,7 @@
   <Modal
     :show="openModal"
     @closeModal="closeModal"
-    :removeBorder="['border-b-0 ']"
-    :customClass="['md:max-w-3xl md:max-h-[550px] overflow-scroll']"
+    :customClass="['md:max-w-3xl']"
   >
     <div class="">
       <img :src="imageUrl" alt="" class="mx-auto w-full" />
@@ -316,13 +246,13 @@
 </template>
 
 <script>
-import SmallSizeContactInfo from "@/components/user/SmallSizeContactInfo.vue";
+import TicketInfo from "@/components/TicketInfo.vue";
 import { useAuthStore } from "@/store/auth";
 import { mapState } from "pinia";
 export default {
   name: "TicketShow",
   components: {
-    SmallSizeContactInfo,
+    TicketInfo,
   },
   data() {
     return {
@@ -541,7 +471,7 @@ export default {
 
 <style>
 .element {
-  height: calc(90vh - 140px);
+  height: calc(100vh - 11rem);
 }
 textarea.auto-resize {
   height: auto;

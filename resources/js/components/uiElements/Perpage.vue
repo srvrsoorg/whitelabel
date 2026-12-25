@@ -1,11 +1,11 @@
 <template>
   <div>
-    <label class="text-tiny mr-1.5 "
+    <label class="mr-2 text-sm text-muted-fg"
       >Results per page:
     </label>
     <select
       v-model="per_page"
-      class="text-tiny border-1 border-gray-300 focus:ring-0 focus:border-gray-500 rounded-md py-2 focus:outline-none"
+      class="field field !w-auto"
     >
       <option value="10">10</option>
       <option value="20">20</option>

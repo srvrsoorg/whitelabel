@@ -3,6 +3,12 @@ export default {
         return {
             showLoader: false,
             openConfirmation: false,
+            askCopyBrand: false,
+            copyingBrand: false,
+            // What the page shows, and the new files. A file of null removes the saved picture.
+            pictures: {},
+            files: {},
+            saved: {},
         };
     },
     methods: {
@@ -13,32 +19,39 @@ export default {
             this.openConfirmation = false;
             this.showLoader = false;
         },
-        handleSiteLogoUpload() {
-            this.payload.logo = this.$refs.logo.files[0];
-            let reader = new FileReader();
-            reader.onload = (e) => {
-                this.logo = e.target.result;
-            };
-            reader.readAsDataURL(this.$refs.logo.files[0]);
-            document.getElementById("logo").value = "";
+        choosePicture(key, event) {
+            const file = event.target.files[0];
+            event.target.value = "";
+            if (!file) return;
+            this.saved[key] ??= { url: this.pictures[key] };
+            this.files[key] = file;
+            this.pictures[key] = URL.createObjectURL(file);
         },
-        handleSmallLogoUpload() {
-            this.payload.icon = this.$refs.icon.files[0];
-            let reader = new FileReader();
-            reader.onload = (e) => {
-                this.icon = e.target.result;
-            };
-            reader.readAsDataURL(this.$refs.icon.files[0]);
-            document.getElementById("icon").value = "";
+        removePicture(key) {
+            // A new choice goes back to the saved picture first; only then is that one removed.
+            if (this.files[key] instanceof File) {
+                this.pictures[key] = this.saved[key].url;
+                delete this.files[key];
+                return;
+            }
+            this.pictures[key] = null;
+            this.files[key] = null;
         },
-        handleFaviconUpload(e) {
-            this.payload.favicon = this.$refs.favicon.files[0];
-            let reader = new FileReader();
-            reader.onload = (e) => {
-                this.favicon = e.target.result;
-            };
-            reader.readAsDataURL(this.$refs.favicon.files[0]);
-            document.getElementById("favicon").value = "";
+        async copyBrand() {
+            this.copyingBrand = true;
+            await this.$axios
+                .post("/admin/site-setting/copy-brand")
+                .then(({ data }) => {
+                    this.$toast[data.missing?.length ? "warning" : "success"](data.message);
+                    setTimeout(() => location.reload(), data.missing?.length ? 4000 : 1000);
+                })
+                .catch(({ response }) => {
+                    this.$toast.error(response?.data?.message ?? "Something went wrong. Please try again.");
+                })
+                .finally(() => {
+                    this.copyingBrand = false;
+                    this.askCopyBrand = false;
+                });
         },
 
         // Save Site Settings
@@ -62,32 +75,10 @@ export default {
                 formData.append("_method", "PATCH");
             }
 
-            if (
-                this.payload.logo != null &&
-                typeof this.payload.logo !== "string"
-            ) {
-                formData.append("logo", this.payload.logo);
-            } else {
-                formData.append("logo", "");
-            }
-
-            if (
-                this.payload.icon != null &&
-                typeof this.payload.icon !== "string"
-            ) {
-                formData.append("icon", this.payload.icon);
-            } else {
-                formData.append("icon", "");
-            }
-
-            if (
-                this.payload.favicon != null &&
-                typeof this.payload.favicon !== "string"
-            ) {
-                formData.append("favicon", this.payload.favicon);
-            } else {
-                formData.append("favicon", "");
-            }
+            Object.entries(this.files).forEach(([key, file]) => {
+                if (file) formData.append(key, file);
+                else formData.append(`remove_${key}`, "1");
+            });
 
             this.$axios
                 .post("/admin/site-setting", formData, {

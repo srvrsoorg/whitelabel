@@ -2,7 +2,7 @@ export default[
     {
         id:'1',
         name:"Server Details",
-        url:"details",
+        url:"/admin/server/{id}/details",
         icon:'settop_component'
     },
 ]

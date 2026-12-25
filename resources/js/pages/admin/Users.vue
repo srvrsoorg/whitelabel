@@ -1,63 +1,15 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
   <div class="sm:flex justify-between items-center gap-4">
-    <p class="text-xl font-medium">Users</p>
+    <p class="text-2xl font-semibold tracking-tight">Users</p>
     <div class="flex-1 xs:flex justify-end sm:mt-0 mt-3 items-center gap-5">
-      <div class="relative xl:min-w-96 max-w-40 w-full">
-        <input
-          v-model="search"
-          @input="handleSearch()"
-          type="text"
-          name="text"
-          id="text"
-          class="w-full block rounded-md border border-primary focus:border-primary py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
-          placeholder="Search User"
-        />
-        <button
-          v-if="search"
-          type="button"
-          @click="clearSearch"
-          class="border border-primary bg-[#F6F6F6] absolute inset-y-0 text-gray-500 right-10 flex items-center px-2.5"
-        >
-          <span v-tooltip="'Clear'" class="material-symbols-outlined text-[22px]">close</span>
-        </button>
-        <div
-          :class="[
-            textColorClass,
-            'pointer-events-none absolute rounded-r-md inset-y-0 bg-[#F6F6F6] border border-primary right-0 items-center justify-center flex px-2',
-          ]"
-        >
-          <span class="material-symbols-outlined text-[22px] text-gray-400">
-            search
-          </span>
-        </div>
-      </div>
+      <SearchInput v-model="search" placeholder="Search User" class="w-full sm:w-72" @search="handleSearch()" @clear="clearSearch" />
       <div class="flex justify-end gap-5 items-center mt-5 xs:mt-0">
-        <button
-          @click="getUsers(pagination.current_page)"
-          :class="[
-            textColorClass,
-            'bg-gray-50 p-1.5 border rounded-md justify-self-end flex items-center ',
-          ]"
-        >
-          <span
-            :class="[
-              refreshing ? 'fa-spin' : '',
-              'material-symbols-outlined text-[22px] text-gray-400',
-            ]"
-          >
-            refresh
-          </span>
-        </button>
+        <RefreshButton :loading="refreshing" @click="getUsers(pagination.current_page)" />
         <Button @click="openModal"> Create </Button>
-        <Button class="flex items-center gap-1" @click="exportUsers()" :disabled="exporting"> 
-          <span class="material-symbols-outlined text-[20px]" v-if="!exporting">
-            download
-          </span>
-          <i
-            v-if="exporting"
-            class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
-          ></i>
+        <Button @click="exportUsers()" :disabled="exporting"> 
+          <span class="inline-flex" v-if="!exporting"><Icon name="download" :size="20" /></span>
+          <Icon v-if="exporting" name="spinner" class="animate-spin" />
           Export Users
         </Button>
       </div>
@@ -66,12 +18,12 @@
   <div class="h-full mt-5">
     <Table :head="thead" v-if="users.length > 0">
       <tr
-        class="border-b border-primary text-[#2c3138] text-[13px]"
+        class="hover:bg-muted/50"
         v-for="user in users"
         :key="user.id"
       >
-        <td class="py-4 pl-10 px-4 font-medium">#{{ user.id }}</td>
-        <td class="whitespace-nowrap py-4 px-4">
+        <td class="py-3 pl-5 px-4 font-medium">#{{ user.id }}</td>
+        <td class="whitespace-nowrap py-3 px-4">
           <div class="flex items-center">
             <div class="">
               <router-link
@@ -84,7 +36,7 @@
               >
                 <div class="flex max-w-52">
                   <span
-                    class="font-medium truncate text-tiny"
+                    class="font-medium truncate text-sm"
                     v-tooltip="user.name"
                     >{{ user.name }}</span
                   >
@@ -92,66 +44,39 @@
               </router-link>
               <div class="flex items-center mt-0.5 gap-0.5">
                 <span
-                  class="text-gray-500 max-w-44 truncate"
+                  class="text-muted-fg max-w-44 truncate"
                   v-tooltip="user.email"
                   >{{ user.email }}</span
                 >
 
                 <span
                   @click="copyToClipboard(user.email)"
-                  class="material-symbols-outlined text-[16px] text-blue-500 cursor-pointer"
-                >
-                  content_copy
-                </span>
+                  class="inline-flex text-muted-fg hover:text-foreground cursor-pointer"
+                ><Icon name="content_copy" :size="13" /></span>
               </div>
-              <span class="text-sm text-gray-500 block mt-1">
+              <span class="text-sm text-muted-fg block mt-1">
                 {{ user.created_at }}
               </span>
             </div>
           </div>
         </td>
-        <td class="whitespace-nowrap py-4 px-4">
+        <td class="whitespace-nowrap py-3 px-4">
           {{ formatCurrency(user.credits) }}
         </td>
-        <td class="whitespace-nowrap py-4 px-4">
+        <td class="whitespace-nowrap py-3 px-4">
           {{ user.servers_count }}
         </td>
-        <td class="whitespace-nowrap py-4 px-4 text-center">
-          <span v-if="user.email_verified_at" class="text-green-600">
+        <td class="whitespace-nowrap py-3 px-4 text-center">
+          <span v-if="user.email_verified_at" class="text-success">
             Yes
           </span>
-          <span v-else class="text-red-600"> No </span>
+          <span v-else class="text-danger"> No </span>
         </td>
 
-        <td class="whitespace-nowrap py-4 font-medium pl-10">
-          <div
-            v-if="user.status == 'active'"
-            class="flex items-center gap-1 text-green-600"
-          >
-            <span class="material-symbols-outlined text-[18px]">
-              check_circle
-            </span>
-            <p>Active</p>
-          </div>
-
-          <div
-            v-if="user.status == 'pending'"
-            class="flex items-center gap-1 text-gray-600"
-          >
-            <span class="material-symbols-outlined text-[18px]">
-              schedule
-            </span>
-            <p>Pending</p>
-          </div>
-          <div
-            v-if="user.status == 'banned'"
-            class="flex items-center gap-1 text-red-500"
-          >
-            <span class="material-symbols-outlined text-[18px]"> block </span>
-            <p>Banned</p>
-          </div>
+        <td class="whitespace-nowrap py-3 font-medium pl-5">
+          <UserStatus :status="user.status" />
         </td>
-        <td class="whitespace-nowrap py-4 px-4 h-full text-center">
+        <td class="whitespace-nowrap py-3 px-4 h-full text-center">
           <div class="flex items-center gap-4 justify-center">
             <router-link
               :to="{
@@ -159,51 +84,16 @@
                 params: {
                   user: user.id,
                 },
-              }"
-            >
-              <span
-                v-tooltip="'View'"
-                :class="[
-                  'material-symbols-outlined p-1.5  rounded-md text-[20px]',
-                  isLightColor
-                    ? 'text-custom-700 bg-custom-200'
-                    : 'bg-custom-50 text-custom-500',
-                ]"
-              >
-                visibility
-              </span>
-            </router-link>
+              }" v-tooltip="'View'" class="btn-row w-8"><Icon name="visibility" /></router-link>
             <button
-                @click="openUserStatus(user)"
-                :disabled="user.status === 'pending' || user.id === this.user.id"
-                :class="[
-                  (user.status === 'pending' || user.id === this.user.id)
-                    ? 'opacity-50 cursor-not-allowed'
-                    : 'hover:opacity-80'
-                ]"
-              >
-                <span
-                  class="material-symbols-outlined text-red-500 bg-red-50 p-1.5 text-[20px] rounded-md"
-                  v-if="user.status === 'active'"
-                  v-tooltip="user.id === this.user.id ? 'You cannot ban your own account.' : 'Ban'"
-                >
-                  person_off
-                </span>
-                <span
-                  class="material-symbols-outlined text-[20px] text-green-600 bg-green-400 bg-opacity-10 px-1.5 py-1.5 rounded-md"
-                  v-else-if="user.status === 'banned'"
-                  v-tooltip="user.id === this.user.id ? 'You cannot ban your own account.' : 'Active'"
-                >
-                  how_to_reg
-                </span>
-                <span
-                  class="material-symbols-outlined text-gray-500 bg-gray-100 p-1.5 text-[20px] rounded-md"
-                  v-else
-                  v-tooltip="user.id === this.user.id ? 'You cannot ban your own account.' : ''"
-                >
-                  person_off
-                </span>
-              </button>
+              type="button"
+              :disabled="user.status === 'pending' || user.id === this.user.id"
+              v-tooltip="user.id === this.user.id ? 'You cannot ban your own account.' : { active: 'Ban', banned: 'Active' }[user.status]"
+              :class="['btn-row w-8', { 'btn-row-danger': user.status === 'active' }]"
+              @click="openUserStatus(user)"
+            >
+              <Icon :name="user.status === 'banned' ? 'how_to_reg' : 'person_off'" />
+            </button>
           </div>
         </td>
       </tr>
@@ -231,7 +121,7 @@
       <TableSkeleton :heads="7" v-if="refreshing" />
       <Table :head="thead" v-else>
         <tr>
-          <td colspan="7" class="text-center text-sm px-6 py-5">
+          <td colspan="7" class="px-6 py-8 text-center text-muted-fg">
             {{ refreshing ? "Please wait..." : "No Users Found" }}
           </td>
         </tr>
@@ -250,7 +140,7 @@
       <div class="">
         <label
           for="name"
-          class="text-tiny after:content-['*'] after:ml-0.5 after:text-red-500 font-medium"
+          class="text-sm required font-medium"
           >Name</label
         >
         <input
@@ -258,18 +148,18 @@
           type="text"
           name="name"
           id="name"
-          class="border text-gray-900 text-sm mt-2 rounded-lg border-primary focus:border-primary focus:ring-0 block w-full p-2"
+          class="field mt-2"
           placeholder="Enter Name"
         />
         <small
           id="name_message"
-          class="error_message text-red-500 text-xs"
+          class="error_message text-danger text-xs"
         ></small>
       </div>
       <div class="col-span-1">
         <label
           for="email"
-          class="text-tiny after:content-['*'] after:ml-0.5 after:text-red-500 font-medium"
+          class="text-sm required font-medium"
           >Email</label
         >
         <input
@@ -277,11 +167,11 @@
           type="text"
           name="email"
           id="email"
-          class="border text-gray-900 text-sm mt-2 rounded-lg border-primary focus:border-primary focus:ring-0 block w-full p-2"
+          class="field mt-2"
           placeholder="Enter Email"
         />
         <small
-          class="text-red-500 error_message text-xs"
+          class="text-danger error_message text-xs"
           id="email_message"
         ></small>
       </div>
@@ -290,7 +180,7 @@
       <div class="">
         <label
           for="password"
-          class="text-tiny after:content-['*'] after:ml-0.5 after:text-red-500 font-medium"
+          class="text-sm required font-medium"
           >Password</label
         >
         <div class="relative">
@@ -301,7 +191,7 @@
             placeholder="Enter Password"
             v-model="userInfo.password"
             :class="{ 'tracking-widest': !Password }"
-            class="block w-full rounded-md border mt-2 border-primary focus:border-primary py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 placeholder:tracking-normal text-sm leading-6 focus:ring-0"
+            class="field mt-2 placeholder:tracking-normal"
           />
           <PasswordVisibility
             :showPassword="Password"
@@ -310,13 +200,13 @@
         </div>
         <small
           id="password_message"
-          class="error_message text-red-500 text-xs"
+          class="error_message text-danger text-xs"
         ></small>
       </div>
       <div class="">
         <label
           for="password"
-          class="text-tiny after:content-['*'] after:ml-0.5 after:text-red-500 font-medium"
+          class="text-sm required font-medium"
           >Confirm Password</label
         >
         <div class="relative">
@@ -327,7 +217,7 @@
             placeholder="Enter Confirm Password"
             v-model="userInfo.password_confirmation"
             :class="{ 'tracking-widest': !showPassword }"
-            class="block w-full rounded-md border mt-2 border-primary focus:border-primary py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 placeholder:tracking-normal text-sm leading-6 focus:ring-0"
+            class="field mt-2 placeholder:tracking-normal"
           />
           <PasswordVisibility
             :showPassword="showPassword"
@@ -336,7 +226,7 @@
         </div>
         <small
           id="password_confirmation_message"
-          class="error_message text-red-500 text-xs"
+          class="error_message text-danger text-xs"
         ></small>
       </div>
     </div>
@@ -344,33 +234,33 @@
       <div class="">
         <label
           for="credits"
-          class="text-tiny after:content-['*'] after:ml-0.5 after:text-red-500 font-medium"
+          class="text-sm required font-medium"
           >Credits</label
         >
         <div class="flex">
           <div
-            class="pointer-events-none flex items-center mt-2 pl-3 pr-2 py-2 bg-gray-50 text-gray-500 border border-neutral-300 rounded-l-md"
+            class="pointer-events-none flex items-center mt-2 pl-3 pr-2 py-2 bg-muted text-muted-fg border border-line rounded-l-lg"
           >
-            <span class="text-tiny">{{ siteSettings.currency_symbol }}</span>
+            <span class="text-sm">{{ siteSettings.currency_symbol }}</span>
           </div>
           <input
             v-model="userInfo.credits"
             type="number"
             name="credits"
             id="credits"
-            class="border border-l-0 text-gray-900 text-sm mt-2 rounded-r-lg border-primary focus:border-primary focus:ring-transparent block w-full pr-2 py-2"
+            class="field border-l-0 mt-2 rounded-r-lg pr-2"
             placeholder="0"
           />
         </div>
         <small
-          class="text-red-500 error_message text-xs"
+          class="text-danger error_message text-xs"
           id="credits_message"
         ></small>
       </div>
       <div class="">
         <label
           for="country_name"
-          class="text-tiny after:content-['*'] after:ml-0.5 after:text-red-500 font-medium"
+          class="text-sm required font-medium"
           >Country</label
         >
         <select
@@ -378,7 +268,7 @@
           v-model="userInfo.country_code"
           @change="updateCountryName()"
           placeholder="Select a Country"
-          class="w-full rounded-md shadow-sm border-sm border-primary focus:border-primary py-1.5 mt-2 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+          class="field border-sm mt-2"
         >
           <option value="" disabled>Select a Country</option>
           <template v-for="country in countries" :key="country">
@@ -389,7 +279,7 @@
         </select>
         <small
           id="country_name_message"
-          class="error_message text-red-500 text-xs"
+          class="error_message text-danger text-xs"
         ></small>
       </div>
     </div>
@@ -397,7 +287,7 @@
       <div class="">
         <label
           for="region_name"
-          class="text-tiny font-medium after:content-['*'] after:ml-0.5 after:text-red-500"
+          class="text-sm font-medium required"
           >Region</label
         >
         <select
@@ -406,7 +296,7 @@
           @change="updateRegionName()"
           v-model="userInfo.region_code"
           placeholder="Select a Region"
-          class="w-full rounded-md shadow-sm border-sm border-primary focus:border-primary py-1.5  text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+          class="field border-sm"
         >
           <option value="" disabled>Select a Region</option>
           <template v-for="(region, key) in getRegions" :key="key">
@@ -416,7 +306,7 @@
           </template>
         </select>
         <small
-          class="text-red-500 error_message text-xs"
+          class="text-danger error_message text-xs"
           id="region_name_message"
         ></small>
       </div>
@@ -424,7 +314,7 @@
       <div class="">
         <label
           for="timezone"
-          class="text-tiny  after:content-['*'] after:ml-0.5 after:text-red-500 font-medium"
+          class="text-sm required font-medium"
           >Timezone</label
         >
         <multiselect
@@ -440,27 +330,22 @@
         >
           <template #caret="{ toggle }">
             <div class="multiselect__select" @mousedown.prevent.stop="toggle">
-              <span class="material-symbols-outlined mt-0.5 text-xl">
-                keyboard_arrow_down
-              </span>
+              <span class="inline-flex mt-0.5"><Icon name="keyboard_arrow_down" :size="18" /></span>
             </div>
           </template>
         </multiselect>
         <small
-          class="text-red-500 error_message text-xs"
+          class="text-danger error_message text-xs"
           id="timezone_message"
         ></small>
       </div>
     </div>
-    <div class="flex justify-end items-center pt-5 gap-4">
-      <button @click="closeModal" type="button" class="rounded-md border font-medium px-4 py-2 text-center text-sm">
+    <div class="flex justify-end gap-2 pt-5">
+      <button @click="closeModal" type="button" class="btn btn-neutral">
         Cancel
       </button>
       <Button :disabled="processing" @click="createUser">
-        <i
-          v-if="processing"
-          class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
-        ></i>
+        <Icon v-if="processing" name="spinner" class="animate-spin" />
         {{ processing ? "Please wait..." : "Create" }}
       </Button>
     </div>
@@ -469,7 +354,7 @@
     :show="userConfirmation"
     :showLoader="showLoader"
     :confirmationTitle="title"
-    :btnBgColor="action == 'active' ? 'bg-green-500' : 'bg-red-500'"
+    :btnBgColor="action == 'active' ? 'bg-success' : 'bg-danger'"
     :submitBtnTitle="`Yes, I'm Sure`"
     :disableButton="action !== 'active' && !reason" 
     @confirm="submit"
@@ -478,19 +363,15 @@
     <template #icon>
       <span
         v-if="action === 'banned'"
-        class="material-symbols-outlined text-red-500 p-1.5 text-[20px]"
-      >
-        person_off
-      </span>
-      <span class="material-symbols-outlined text-green-500 text-2xl" v-else>
-        how_to_reg
-      </span>
+        class="inline-flex text-danger p-1.5"
+      ><Icon name="person_off" :size="20" /></span>
+      <span class="inline-flex text-success" v-else><Icon name="how_to_reg" :size="20" /></span>
     </template>
     <template #content>
-      <span class="text-tiny text-gray-600">{{ message }}</span>
+      <span class="text-sm text-muted-fg">{{ message }}</span>
       <div class="my-3" v-if="action !== 'active'">
         <label
-          class="font-medium text-tiny text-gray-800 after:content-['*'] after:ml-0.5 after:text-red-500"
+          class="font-medium text-sm text-foreground required"
           >Reason</label
         >
         <input
@@ -498,14 +379,14 @@
           type="text"
           id="reason"
           placeholder="Enter Reason"
-          class="block w-full rounded-md border border-primary focus:border-primary py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 mt-2 focus:ring-0"
+          class="field mt-2"
         />
         <small
           id="reason_message"
-          class="error_message text-red-500 text-xs"
+          class="error_message text-danger text-xs"
         ></small>
       </div>
-      <p class="my-5 text-tiny font-medium" v-if="action !== 'active'">
+      <p class="my-5 text-sm font-medium" v-if="action !== 'active'">
         This action will prevent the user from accessing the platform.
       </p>
     </template>
@@ -513,6 +394,7 @@
 </template>
 
 <script>
+import UserStatus from "@/components/admin/UserStatus.vue";
 import Multiselect from "vue-multiselect";
 import { useAuthStore } from "@/store/auth";
 import { mapState } from "pinia";
@@ -567,7 +449,7 @@ export default {
       thead: [
         {
           title: "ID",
-          classes: " pl-10 font-medium",
+          classes: " pl-5 font-medium",
         },
         {
           title: "Name",
@@ -587,7 +469,7 @@ export default {
         },
         {
           title: "Status",
-          classes: "font-medium pl-10",
+          classes: "font-medium pl-5",
         },
         {
           title: "Actions",
@@ -609,6 +491,7 @@ export default {
     };
   },
   components: {
+    UserStatus,
     Multiselect,
   },
   computed: {
@@ -836,5 +719,3 @@ export default {
   },
 };
 </script>
-
-

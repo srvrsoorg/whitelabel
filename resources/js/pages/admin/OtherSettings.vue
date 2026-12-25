@@ -1,121 +1,105 @@
 <template>
     <Breadcrumb :breadcrumb="breadcrumb" />
-    <div class="text-xl whitespace-nowrap text-[#31363f] font-medium my-2.5">
+    <div class="text-2xl whitespace-nowrap text-foreground font-semibold tracking-tight my-2.5">
         Other Settings
     </div>
-    <div class="my-5 mt-8 rounded-md bg-white border relative">
-        <div class="-left-5 p-2 bg-white -top-5 absolute flex justify-center items-center gap-2">
-            <span
-                :class="[
-                    isLightColor ? 'text-custom-700' : 'text-custom-500',
-                    'material-symbols-outlined',
-                ]"
-            >
-                link
-            </span>
-            <p class="font-medium">Links</p>
-        </div>
-        <div class="grid sm:grid-cols-2 grid-cols-1 md:mt-6 xl:gap-x-32 2xl:gap-x-52 sm:gap-x-14 gap-2.5 px-7 xl:mb-6 mb-3 mt-6 sm:pt-2">
+    <div class="panel mt-5">
+        <div class="panel-head">
+      <span class="icon-tile"><Icon name="link" :size="18" /></span>
+      <h2 class="text-[15px] font-semibold tracking-tight">Links</h2>
+    </div>
+        <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
             <div>
-                <div class="grid xl:grid-cols-12 2xl:grid-cols-11 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 gap-1">
-                    <div class="xl:col-span-5 2xl:col-span-4 xl:pt-2 sm:col-span-3 col-span-12">
-                        <label class="font-medium text-nowrap text-tiny flex items-center gap-1">
+                <div class="space-y-1.5">
+                    <div>
+                        <label class="font-medium text-nowrap text-sm flex items-center gap-1">
                             Terms Link
                             <span
                                 v-tooltip="`Add a link to your site’s Terms & Conditions. If set, it will appear on the Register page.`"
-                                :class="[isLightColor ? 'text-custom-700' : 'text-custom-500','material-symbols-outlined text-[16px] cursor-pointer' ]"
-                            >
-                                info
-                            </span>
+                                class="text-brand-text inline-flex cursor-pointer"
+                            ><Icon name="info" :size="16" /></span>
                         </label>
                     </div>
-                    <div class="xl:col-span-7 2xl:col-span-7 sm:col-span-12 col-span-12">
+                    <div>
                         <input
                             v-model="payload.terms_condition"
                             type="text"
                             name="terms_condition"
                             id="terms_condition"
-                            class="w-full block rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+                            class="field"
                             placeholder="Enter Terms Link"
                         />
                     </div>
                 </div>
-                <div class="grid xl:grid-cols-12 2xl:grid-cols-11 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 gap-1">
-                    <div class="xl:col-span-5 2xl:col-span-4 xl:pt-2 sm:col-span-3 col-span-12"></div>
-                    <div class="xl:col-span-7 2xl:col-span-7 sm:col-span-12 col-span-12">
+                <div class="space-y-1.5">
+                    <div>
                         <small
                             id="terms_condition_message"
-                            class="text-red-500 error_message text-xs"
+                            class="text-danger error_message text-xs"
                         ></small>
                     </div>
                 </div>
             </div>
             <div>
-                <div class="grid xl:grid-cols-12 2xl:grid-cols-11 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 gap-1">
-                    <div class="xl:col-span-5 2xl:col-span-4 xl:pt-2 sm:col-span-3 col-span-12">
-                        <label class="font-medium text-nowrap text-tiny flex items-center gap-1">
+                <div class="space-y-1.5">
+                    <div>
+                        <label class="font-medium text-nowrap text-sm flex items-center gap-1">
                             Privacy Policy Link
                             <span
                                 v-tooltip="`Add a link to your site’s Privacy Policy. If set, it will appear on the Register page.`"
-                                :class="[isLightColor ? 'text-custom-700' : 'text-custom-500','material-symbols-outlined text-[16px] cursor-pointer' ]"
-                            >
-                                info
-                            </span>
+                                class="text-brand-text inline-flex cursor-pointer"
+                            ><Icon name="info" :size="16" /></span>
                         </label>
                     </div>
-                    <div class="xl:col-span-7 2xl:col-span-7 sm:col-span-12 col-span-12">
+                    <div>
                         <input
                             v-model="payload.privacy_policy"
                             type="text"
                             name="privacy_policy"
                             id="privacy_policy"
-                            class="w-full block rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+                            class="field"
                             placeholder="Enter Privacy Policy Link"
                         />
                     </div>
                 </div>
-                <div class="grid xl:grid-cols-12 2xl:grid-cols-11 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 gap-1">
-                    <div class="xl:col-span-5 2xl:col-span-4 xl:pt-2 sm:col-span-3 col-span-12"></div>
-                    <div class="xl:col-span-7 2xl:col-span-7 sm:col-span-12 col-span-12">
+                <div class="space-y-1.5">
+                    <div>
                         <small
                             id="privacy_policy_message"
-                            class="text-red-500 error_message text-xs"
+                            class="text-danger error_message text-xs"
                         ></small>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="grid sm:grid-cols-2 grid-cols-1 xl:gap-x-32 2xl:gap-x-52 sm:gap-x-14 gap-2.5 px-7 xl:mb-6 mb-4">
+        <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
             <div>
-                <div class="grid xl:grid-cols-12 2xl:grid-cols-11 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 gap-1">
-                    <div class="xl:col-span-5 2xl:col-span-4 xl:pt-2 sm:col-span-3 col-span-12">
-                        <label class="font-medium text-nowrap text-tiny flex items-center gap-1">
+                <div class="space-y-1.5">
+                    <div>
+                        <label class="font-medium text-nowrap text-sm flex items-center gap-1">
                             Refund Policy Link
                             <span
                                 v-tooltip="`Add a link to your site’s Refund Policy. If set, it will appear on the Checkout page.`"
-                                :class="[isLightColor ? 'text-custom-700' : 'text-custom-500','material-symbols-outlined text-[16px] cursor-pointer' ]"
-                            >
-                                info
-                            </span>
+                                class="text-brand-text inline-flex cursor-pointer"
+                            ><Icon name="info" :size="16" /></span>
                         </label>
                     </div>
-                    <div class="xl:col-span-7 2xl:col-span-7 sm:col-span-12 col-span-12">
+                    <div>
                         <input
                             v-model="payload.refund_policy"
                             type="text"
                             name="refund_policy"
                             id="refund_policy"
-                            class="w-full block rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+                            class="field"
                             placeholder="Enter Refund Policy Link"
                         />
                     </div>
                 </div>
-                <div class="grid xl:grid-cols-12 2xl:grid-cols-11 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 gap-1">
-                    <div class="xl:col-span-5 2xl:col-span-4 xl:pt-2 sm:col-span-3 col-span-12"></div>
-                    <div class="xl:col-span-7 2xl:col-span-7 sm:col-span-12 col-span-12">
+                <div class="space-y-1.5">
+                    <div>
                         <small
                             id="refund_policy_message"
-                            class="text-red-500 error_message text-xs"
+                            class="text-danger error_message text-xs"
                         ></small>
                     </div>
                 </div>
@@ -123,12 +107,9 @@
         </div>
     </div>
     <div class="flex flex-row-reverse">
-        <div class="text-end rounded-md">
+        <div class="mt-5 flex justify-end gap-2">
             <Button :disabled="processing" @click="saveSettings">
-            <i
-                v-if="processing"
-                class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
-            ></i>
+            <Icon v-if="processing" name="spinner" class="animate-spin" />
                 {{ processing ? "Please wait..." : "Save Settings" }}
             </Button>
         </div>

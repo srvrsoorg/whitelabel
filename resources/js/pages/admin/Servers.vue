@@ -1,52 +1,11 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
   <div class="sm:flex items-center gap-3 justify-between">
-    <p class="text-xl font-medium text-[#31363f]">Servers</p>
+    <p class="text-2xl font-semibold tracking-tight text-foreground">Servers</p>
     <div class="mt-3 sm:mt-0 flex items-center gap-5">
-      <div class="relative w-full">
-        <input
-          v-model="search"
-          @input="handleSearch()"
-          type="text"
-          name="text"
-          id="text"
-          class="block w-full sm:min-w-[350px] rounded-md border border-primary focus:border-neutral-300 py-2 text-gray-800 leading-6 ring-gray-300 placeholder:text-gray-400 text-sm focus:ring-0"
-          placeholder="Search"
-        />
-        <button
-          v-if="search"
-          type="button"
-          @click="clearSearch"
-          class="border border-primary bg-[#F6F6F6] absolute inset-y-0 text-gray-500 right-8 flex items-center px-2.5"
-        >
-          <span v-tooltip="'Clear'" class="material-symbols-outlined text-[20px]">close</span>
-        </button>
-        <div
-          :class="[
-            textColorClass,
-            'pointer-events-none absolute rounded-r-md inset-y-0 bg-[#F6F6F6] border border-primary -right-1 items-center justify-center flex p-1.5',
-          ]"
-        >
-          <span class="material-symbols-outlined text-[22px] text-gray-400">
-            search
-          </span>
-        </div>
-      </div>
+      <SearchInput v-model="search" placeholder="Search" class="w-full sm:w-72" @search="handleSearch()" @clear="clearSearch" />
       <div class="flex items-center gap-5">
-        <button
-          @click="fetchServers(pagination.current_page)"
-          type="button"
-          class="bg-[#F6F6F6] items-center flex border-gray-200 border rounded-md text-gray-500 text-sm p-2 text-center"
-        >
-          <span
-            :class="[
-              refreshing ? 'fa-spin' : '',
-              'material-symbols-outlined text-[22px] ',
-            ]"
-          >
-            refresh
-          </span>
-        </button>
+        <RefreshButton :loading="refreshing" @click="fetchServers(pagination.current_page)" />
       </div>
     </div>
   </div>
@@ -54,13 +13,13 @@
   <div class="h-full mt-5">
     <Table :head="thead" v-if="servers.length > 0">
       <tr
-        class="border-b border-primary text-[#2c3138] text-sm"
+        class="hover:bg-muted/50"
         v-for="server in servers"
         :key="server.id"
       >
-        <td class="whitespace-nowrap py-2 px-4 pl-10">#{{ server.id }}</td>
+        <td class="whitespace-nowrap py-2 px-4 pl-5">#{{ server.id }}</td>
         <td
-          class="whitespace-nowrap py-4 px-4 max-w-[300px] text-sm"
+          class="whitespace-nowrap py-3 px-4 max-w-[300px] text-sm"
         >
           <div class="flex gap-3 items-center">
             <template v-if="CloudLogos && server.cloud_provider">
@@ -73,11 +32,10 @@
               />
             </template>
             <template v-else-if="hasOneCloudProvider">
-              <div :class="'w-7 min-w-7 max-w-7'"></div>
+              <div class="w-7 min-w-7 max-w-7"></div>
             </template>
             <div class="">
-              <div class="flex items-center gap-1">
-               
+              <div class="flex items-center gap-2.5">
               <router-link
                 :to="{
                   name: 'serverDetails',
@@ -88,38 +46,24 @@
                 class="flex items-center"
               >
                 <p
-                  class="truncate font-medium text-tiny max-w-[200px]"
+                  class="truncate font-medium text-sm max-w-[200px]"
                   v-tooltip="`${server.name}`"
                 >
                   {{ server.name }}
                 </p>
               </router-link>
-              <span
-                class="relative flex items-center justify-center"
-                v-tooltip.top="`${server.agent_status == '1' ? 'Connected' : server.agent_status == '0' ? 'Not Connected' : server.agent_status}`"
-                >                                                   
-                <span
-                  class="absolute inline-flex h-[9px] w-[9px] animate-ping opacity-75 rounded-full"
-                   :class="server.agent_status == '1' ? 'bg-green-600' : server.agent_status == '0' ? 'bg-red-500' : 'bg-gray-500'"
-                ></span>                                         
-                <span
-                  class="relative inline-flex h-[9px] w-[9px] rounded-full"
-                  :class="server.agent_status == '1' ? 'bg-green-600' : server.agent_status == '0' ? 'bg-red-500' : 'bg-gray-500'"
-                ></span>
-            </span>
+              <ServerStatus :value="server.agent_status" />
             </div>
-              <div class="flex">
-                <span class="text-gray-500 py-0.5 truncate">
+              <div class="flex items-center font-mono text-xs">
+                <span class="text-muted-fg py-0.5 truncate">
                   {{ server.ip }}
                 </span>
                 <span
                   @click="copyToClipboard(server.ip)"
-                  class="material-symbols-outlined cursor-pointer text-blue-500 text-[16px] px-1 py-1"
-                >
-                  content_copy
-                </span>
+                  class="inline-flex cursor-pointer text-muted-fg hover:text-foreground px-1 py-1"
+                ><Icon name="content_copy" :size="13" /></span>
               </div>
-              <span class="text-gray-500">
+              <span class="text-muted-fg">
                 {{ server.created_at ? server.created_at : "-" }}
               </span>
             </div>
@@ -138,7 +82,7 @@
               class="flex items-center"
             >
               <p
-                class="truncate font-medium text-tiny max-w-[250px]"
+                class="truncate font-medium text-sm max-w-[250px]"
                 v-tooltip="`${server.user.name}`"
               >
                 {{ server.user.name ? server.user.name : "-" }}
@@ -152,38 +96,14 @@
                 {{ server.user.email ? server.user.email : "-" }}
               </span>
               <span
-                class="material-symbols-outlined cursor-pointer text-blue-500 text-[16px] pl-1"
-              >
-                content_copy
-              </span>
+                class="inline-flex cursor-pointer text-muted-fg hover:text-foreground pl-1"
+              ><Icon name="content_copy" :size="13" /></span>
             </div>
           </div>
           <span v-else>-</span>
         </td>
         <td class="whitespace-nowrap py-2 px-4">
-          <div class="text-gray-500" v-if="server.plan">
-            <div class="flex items-center gap-2.5">
-              <div class="flex items-center gap-0.5">
-                <span class="material-symbols-outlined text-[18px]" v-tooltip="'Core'">
-                  database
-                </span>
-                <p>{{ server.plan.cores}}</p>
-              </div>
-              <div class="flex items-center gap-0.5">
-                <span class="material-symbols-outlined text-[20px]" v-tooltip="'RAM'">
-                  memory
-                </span>
-                <p class="">{{ (server.plan.ram/1024).toFixed(1) }} GB</p>
-              </div>
-              <div class="flex items-center gap-0.5">
-              <span class="material-symbols-outlined text-[18px]" v-tooltip="'Disk'">
-                sd_card
-              </span>
-              <p>{{ server.plan.disk }} GB</p>
-            </div>
-            </div>
-          </div>
-          <div v-else>-</div>
+          <ServerResources :plan="server.plan" />
         </td>
         <td class="py-2 px-4 text-center">
           <div class="max-w-fit mx-auto" v-if="service">
@@ -202,30 +122,8 @@
                 params: {
                   server: server.id,
                 },
-              }"
-            >
-              <span
-                v-tooltip="'View'"
-                :class="[
-                  'material-symbols-outlined p-1.5  rounded-md text-[20px]',
-                  isLightColor
-                    ? 'text-custom-700 bg-custom-300'
-                    : ' bg-custom-50 text-custom-500',
-                ]"
-              >
-                visibility
-              </span>
-            </router-link>
-            <span
-              v-tooltip="'Delete'"
-              @click="deleteServers(server)"
-              :class="[
-                'material-symbols-outlined p-1.5 rounded-md text-[20px] bg-red-50',
-                isLightColor ? 'text-red-700' : 'text-red-500',
-              ]"
-            >
-              delete
-            </span>
+              }" v-tooltip="'View'" class="btn-row w-8"><Icon name="visibility" /></router-link>
+            <button type="button" v-tooltip="'Delete'" class="btn-row btn-row-danger w-8" @click="deleteServers(server)"><Icon name="delete" /></button>
           </div>
         </td>
       </tr>
@@ -253,7 +151,7 @@
       <TableSkeleton :heads="6" v-if="refreshing" />
       <Table :head="thead" v-else>
         <tr>
-          <td colspan="6" class="text-center text-sm px-6 py-5">
+          <td colspan="6" class="px-6 py-8 text-center text-muted-fg">
             {{ refreshing ? "Please wait..." : "No Servers Found" }}
           </td>
         </tr>
@@ -264,35 +162,34 @@
     @closeModal="openConfirmation = false"
     :show="openConfirmation"
     :showLoader="showLoader"
-    :btnBgColor="'bg-red-500'"
+    :btnBgColor="'bg-danger'"
     :confirmationTitle="'Delete Server'"
     :submitBtnTitle="`Yes I'm sure`"
     @confirm="deleteServer"
   >
     <template #icon>
-      <span class="material-symbols-outlined text-[22px] text-red-500"
-        >dns</span
-      >
+      <span class="inline-flex text-danger"
+        ><Icon name="dns" :size="18" /></span>
     </template>
 
     <template v-slot:content
-      ><span class="text-tiny text-gray-600"
+      ><span class="text-sm text-muted-fg"
         >Do you want to delete this server?</span
       >
       <div class="pt-1 xs:flex items-center gap-2 my-5">
-        <p class="text-tiny font-medium text-gray-800 min-w-52">Server Name</p>
-        <p class="text-gray-500 text-tiny truncate">
+        <p class="text-sm font-medium text-foreground min-w-52">Server Name</p>
+        <p class="text-muted-fg text-sm truncate">
           {{ serverData ? serverData.name : "-" }}
         </p>
       </div>
       <div class="xs:flex items-center gap-2 my-5">
-        <P class="text-tiny font-medium text-gray-800 min-w-52">Server IP</P>
-        <p class="text-gray-500 text-tiny">
+        <P class="text-sm font-medium text-foreground min-w-52">Server IP</P>
+        <p class="text-muted-fg text-sm">
           {{ serverData ? serverData.ip : "-" }}
         </p>
       </div>
       <hr />
-      <p class="my-5 text-tiny font-medium">
+      <p class="my-5 text-sm font-medium">
         The server and all its data will be deleted. This can't be undone.
       </p>
     </template>
@@ -300,11 +197,15 @@
 </template>
 
 <script>
+import ServerStatus from "@/components/user/servers/ServerStatus.vue";
+import ServerResources from "@/components/user/servers/ServerResources.vue";
 import CloudLogo from "@/CloudProviders";
 import service from "@/Services";
 
 export default {
   name: "Servers",
+  components: { ServerResources,
+    ServerStatus },
   data() {
     return {
       breadcrumb: {
@@ -338,7 +239,7 @@ export default {
       thead: [
         {
           title: "ID",
-          classes: "pl-10",
+          classes: "pl-5",
         },
         "Server",
         "User",

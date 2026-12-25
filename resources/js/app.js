@@ -1,6 +1,10 @@
 import "./bootstrap";
 import { createApp, defineAsyncComponent } from "vue";
 import App from "@/App.vue";
+import Icon from "@/components/uiElements/Icon.vue";
+import BrandLogo from "@/components/uiElements/BrandLogo.vue";
+import GuestCard from "@/components/layout/GuestCard.vue";
+import { initTheme } from "@/theme";
 import VTooltip from "v-tooltip";
 import Router from "@/router";
 import Toast, { POSITION } from "vue-toastification";
@@ -31,9 +35,17 @@ import VueApexCharts from "vue3-apexcharts";
 
 // Import mixins globally
 import GlobalMixin from "@/mixins/global";
-import color from "@/mixins/color";
 import ErrorMixin from "@/mixins/validationError";
 
+const SearchInput = defineAsyncComponent(() =>
+    import("@/components/uiElements/SearchInput.vue")
+);
+const RefreshButton = defineAsyncComponent(() =>
+    import("@/components/uiElements/RefreshButton.vue")
+);
+const TransactionStatus = defineAsyncComponent(() =>
+    import("@/components/uiElements/TransactionStatus.vue")
+);
 const Button = defineAsyncComponent(() =>
     import("@/components/uiElements/Button.vue")
 );
@@ -95,20 +107,27 @@ const i18n = createI18n({
   },
 })
 
+initTheme();
+
 const app = createApp(App);
 
 app.use(i18n)
 
 app.mixin(GlobalMixin);
 app.mixin(ErrorMixin);
-app.mixin(color);
 
 import debounce from "lodash/debounce";
 app.config.globalProperties.$debounce = debounce;
 
 import VueProgressBar from "@aacassandra/vue3-progressbar";
 
+app.component("Icon", Icon);
+app.component("BrandLogo", BrandLogo);
+app.component("GuestCard", GuestCard);
 app.component("Button", Button);
+app.component("SearchInput", SearchInput);
+app.component("RefreshButton", RefreshButton);
+app.component("TransactionStatus", TransactionStatus);
 app.component("PasswordVisibility", PasswordVisibility);
 app.component("Badge", Badge);
 app.component("UserAvatar", UserAvatar);

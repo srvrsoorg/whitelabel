@@ -2,50 +2,33 @@
     <Breadcrumb :breadcrumb="breadcrumb" />
     <div class="sm:flex justify-between items-center gap-5">
         <div class="flex items-center gap-1">
-            <h1 class="text-xl font-medium text-[#31363f] flex items-center">
+            <h1 class="text-2xl font-semibold tracking-tight text-foreground flex items-center">
                 Webhooks
             </h1>
-            <span v-tooltip="'Set up a webhook URL to receive instant notifications for key events like user actions, transactions, and ticket updates — delivered as structured JSON payloads to your system.'" class="material-symbols-outlined text-[18px] text-custom-500 cursor-pointer">
-                info
-            </span>
+            <span v-tooltip="'Set up a webhook URL to receive instant notifications for key events like user actions, transactions, and ticket updates — delivered as structured JSON payloads to your system.'" class="inline-flex text-brand-text cursor-pointer"><Icon name="info" :size="18" /></span>
         </div>
         <div class="flex gap-5 items-center mt-4 sm:mt-0">
             <Button @click="openCreateWebhookModal"> Create </Button>
             <div class="flex items-center gap-5 sm:mt-0">
-                <button
-                    @click="fetchWebhooks(pagination.current_page)"
-                    :class="[
-                        textColorClass,
-                        'bg-[#F6F6F6]  p-2 border border-primary rounded-md flex items-center ',
-                    ]"
-                >
-                    <span
-                        :class="[
-                            refreshing ? 'fa-spin' : '',
-                            'material-symbols-outlined text-[22px] text-gray-400',
-                        ]"
-                    >
-                        refresh
-                    </span>
-                </button>
+                <RefreshButton :loading="refreshing" @click="fetchWebhooks(pagination.current_page)" />
             </div>
         </div>
     </div>
     <div class="h-full mt-5">
         <Table :head="thead" v-if="webhooks.length > 0">
             <tr
-                class="border-b border-primary text-[#2c3138] text-[13px]"
+                class="hover:bg-muted/50"
                 v-for="webhook in webhooks"
                 :key="webhook.id"
             >
-                <td class="py-4 px-4 font-medium">#{{ webhook.id }}</td>
-                <td class="whitespace-nowrap py-4 px-4 max-w-44 truncate" >
+                <td class="py-3 px-4 font-medium">#{{ webhook.id }}</td>
+                <td class="whitespace-nowrap py-3 px-4 max-w-44 truncate" >
                     <span v-tooltip="webhook.name">{{ webhook.name }}</span>
                 </td>
-                <td class="whitespace-nowrap py-4 px-4 max-w-60 truncate" >
+                <td class="whitespace-nowrap py-3 px-4 max-w-60 truncate" >
                     <span v-tooltip="webhook.url">{{ webhook.url }}</span>
                 </td>
-                <td class="whitespace-nowrap py-4 px-4">
+                <td class="whitespace-nowrap py-3 px-4">
                     <div class="flex gap-2 items-center">
                         <template v-if="webhook.events.length > 0">
                             <template v-for="(event,key) in webhook.events.slice(0, 2)" :key="key">
@@ -54,7 +37,7 @@
                             <button
                                 v-if="webhook.events.length > 2"
                                 @click="openShowEventsModal(webhook)"
-                                class="bg-gray-50 text-gray-500 rounded-full px-2.5 py-1 ring-1 ring-gray-200 text-xs"
+                                class="bg-muted text-muted-fg rounded-full px-2.5 py-1 ring-1 ring-line text-xs"
                             >
                                 +{{ webhook.events.length - 2 }} more
                             </button>
@@ -64,22 +47,20 @@
                         </template>
                     </div>
                 </td>
-                <td class="whitespace-nowrap py-5 px-3 max-w-60">
+                <td class="whitespace-nowrap py-3 px-3 max-w-60">
                     <div class="grid gap-1.5">
                         <Badge v-if="webhook.last_event" :badgeTitle="webhook.last_event" variant="dark" :rounded="true" class="w-fit"/>
                         <span class="pl-1.5">{{ webhook?.last_hit || '-' }}</span>
                     </div>
                 </td>
-                <td class="whitespace-nowrap py-4 px-4 text-center">
+                <td class="whitespace-nowrap py-3 px-4 text-center">
                     <Switch
                         @update:modelValue="toggleWebhook(webhook.id, $event)"
                         v-model="webhook.status"
                         :class="[
                             webhook.status
-                                ? isLightColor
-                                ? 'bg-custom-700'
-                                : 'bg-custom-500'
-                                : 'bg-gray-200',
+                                ? 'bg-brand'
+                                : 'bg-field',
                             'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-0',
                         ]"
                     >
@@ -93,41 +74,27 @@
                         />
                     </Switch>
                 </td>
-                <td class="whitespace-nowrap py-4 px-4 text-center">
+                <td class="whitespace-nowrap py-3 px-4 text-center">
                     <div class="flex items-center gap-2 justify-center">
                         <router-link :to="{
                             name: 'WebhookHistory',
                             params: {
                                 id: webhook.id
                             }
-                         }" v-tooltip="'Webhook History'">
-                            <span class="material-symbols-outlined bg-orange-100 text-orange-500 rounded-md p-1.5 text-[20px]">
-                                history
-                            </span>
-                        </router-link>
+                         }" v-tooltip="'Webhook History'" class="btn-row w-8"><Icon name="history" /></router-link>
                         <button
                             v-tooltip="webhook.status === 1 ? 'Send Test' : 'Enable webhook to trigger.'"
                             @click="sendTest(webhook.id)"
                             :disabled="webhook.status !== 1"
                             :class="[
-                              'rounded-md p-1.5 text-[20px] material-symbols-outlined',
+                              'rounded-md p-1.5 text-[20px] ',
                                 webhook.status === 1
-                                ? 'bg-blue-100 text-blue-500 cursor-pointer'
-                                : 'bg-blue-100 text-blue-400 opacity-50 cursor-not-allowed'
+                                ? 'bg-brand/10 text-brand-text cursor-pointer'
+                                : 'bg-brand/10 text-brand-text opacity-50 cursor-not-allowed'
                             ]"
-                          >
-                          arrow_outward
-                        </button>
-                        <button v-tooltip="'Update'" @click="openUpdateWebhookModal(webhook)">
-                            <span class="material-symbols-outlined bg-custom-50 text-custom-500 rounded-md p-1.5 text-[20px]">
-                                edit_square
-                            </span>
-                        </button>
-                         <button v-tooltip="'Delete'" @click="openWebhookDeleteConfirmation(webhook)"> 
-                            <span class="material-symbols-outlined bg-red-100 text-red-500 rounded-md p-1.5 text-[20px]">
-                                delete
-                            </span>
-                        </button>
+                          ><Icon name="arrow_outward" /></button>
+                        <button v-tooltip="'Update'" @click="openUpdateWebhookModal(webhook)" class="btn-row w-8"><Icon name="edit_square" /></button>
+                         <button v-tooltip="'Delete'" @click="openWebhookDeleteConfirmation(webhook)" class="btn-row w-8 btn-row-danger"><Icon name="delete" /></button>
                     </div>
                 </td>
             </tr>
@@ -155,7 +122,7 @@
             <TableSkeleton :heads="7" v-if="refreshing" />
             <Table :head="thead" v-else>
                 <tr>
-                    <td colspan="7" class="text-center text-sm px-6 py-5">
+                    <td colspan="7" class="px-6 py-8 text-center text-muted-fg">
                         {{ refreshing ? "Please wait..." : "No Webhooks Found" }}
                     </td>
                 </tr>
@@ -172,10 +139,10 @@
         @confirm="deleteWebhook"
     >
         <template #icon>
-            <span class="material-symbols-outlined text-[22px] text-red-500">delete</span>
+            <span class="inline-flex text-danger"><Icon name="delete" :size="18" /></span>
         </template>
         <template #content>
-            <p class="my-5 text-tiny font-medium" v-if="this.currentWebhook"> 
+            <p class="my-5 text-sm font-medium" v-if="this.currentWebhook"> 
                 Are you sure you want to delete this webhook ({{ this.currentWebhook.name }})?
             </p>
         </template>
@@ -205,7 +172,7 @@
             <div class="">
                 <label
                     for="name"
-                    class="text-tiny after:content-['*'] after:ml-0.5 after:text-red-500 font-medium"
+                    class="text-sm required font-medium"
                 >
                     Name
                 </label>
@@ -214,18 +181,18 @@
                     type="text"
                     name="name"
                     id="name"
-                    class="border text-gray-900 text-sm mt-1 rounded-lg border-primary focus:border-primary focus:ring-0 block w-full p-2"
+                    class="field mt-1"
                     placeholder="e.g. Billing Update Hook"
                 />
                 <small
                     id="name_message"
-                    class="error_message text-red-500 text-xs"
+                    class="error_message text-danger text-xs"
                 ></small>
             </div>
             <div class="mt-2.5">
                 <label
                     for="name"
-                    class="text-tiny after:content-['*'] after:ml-0.5 after:text-red-500 font-medium"
+                    class="text-sm required font-medium"
                 >
                     URL
                 </label>
@@ -234,18 +201,18 @@
                     type="text"
                     name="url"
                     id="url"
-                    class="border text-gray-900 text-sm mt-1 rounded-lg border-primary focus:border-primary focus:ring-0 block w-full p-2"
+                    class="field mt-1"
                     placeholder="Enter URL"
                 />
                 <small
                     id="url_message"
-                    class="error_message text-red-500 text-xs"
+                    class="error_message text-danger text-xs"
                 ></small>
             </div>
             <div class="mt-2.5">
                 <label
                     for="name"
-                    class="text-tiny font-medium"
+                    class="text-sm font-medium"
                 >
                     Secret
                 </label>
@@ -254,20 +221,20 @@
                     type="text"
                     name="secret"
                     id="secret"
-                    class="border text-gray-900 text-sm mt-1 rounded-lg border-primary focus:border-primary focus:ring-0 block w-full p-2"
+                    class="field mt-1"
                     placeholder="Enter Secret"
                 />
                 <small
                     id="Secret_message"
-                    class="error_message text-red-500 text-xs"
+                    class="error_message text-danger text-xs"
                 ></small>
-                <div v-if="isUpdate && webhook.secret" class="mt-3 bg-blue-50 text-blue-500 text-sm px-4 py-2 rounded-md">
+                <div v-if="isUpdate && webhook.secret" class="mt-3 bg-brand/10 text-brand-text text-sm px-4 py-2 rounded-md">
                     <b class="font-medium"> Note:</b>There is currently a secret configured for this webhook. If you've lost or forgotten this secret, you can change it, but be aware that any integrations using this secret will need to be updated.</div>
                 </div>
             <div class="mt-2.5">
                 <label
                     for="events"
-                    class="text-tiny  after:content-['*'] after:ml-0.5 after:text-red-500 font-medium"
+                    class="text-sm required font-medium"
                 >
                     Events
                 </label>
@@ -288,21 +255,19 @@
                 >
                     <template #caret="{ toggle }">
                         <div class="multiselect__select"  @mousedown.prevent.stop="toggle">
-                            <span class="material-symbols-outlined mt-0.5 text-xl">
-                                keyboard_arrow_down
-                            </span>
+                            <span class="inline-flex mt-0.5"><Icon name="keyboard_arrow_down" :size="18" /></span>
                         </div>
                     </template>
                 </multiselect>
                 <small
-                    class="text-red-500 error_message text-xs"
+                    class="text-danger error_message text-xs"
                     id="event_ids_message"
                 ></small>
             </div>
             <div class="mt-2.5">
                 <label
                     for="status"
-                    class="text-tiny after:content-['*'] after:ml-0.5 after:text-red-500 font-medium"
+                    class="text-sm required font-medium"
                 >
                     Status
                 </label>
@@ -310,26 +275,23 @@
                     id="status"
                     v-model="webhook.status"
                     placeholder="Select a Status"
-                    class="w-full rounded-md shadow-sm border-sm border-primary focus:border-primary py-1.5 mt-1 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+                    class="field border-sm mt-1"
                 >
                     <option :value="true">Enable</option>
                     <option :value="false">Disable</option>
                 </select>
                 <small
                     id="status_message"
-                    class="error_message text-red-500 text-xs"
+                    class="error_message text-danger text-xs"
                 ></small>
             </div>
         </div>
-        <div class="flex justify-end items-center pt-5 gap-4">
-            <button @click="closeCreateOrUpdateWebhookModal" type="button" class="rounded-md border font-medium px-4 py-2 text-center text-sm">
+        <div class="flex justify-end gap-2 pt-5">
+            <button @click="closeCreateOrUpdateWebhookModal" type="button" class="btn btn-neutral">
                 Cancel
             </button>
             <Button :disabled="savingWebhook" @click="createOrUpdateWebhook">
-                <i
-                    v-if="savingWebhook"
-                    class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
-                ></i>
+                <Icon v-if="savingWebhook" name="spinner" class="animate-spin" />
                 {{ savingWebhook ? "Please wait..." : isUpdate ? "Update" : "Create" }}
             </Button>
         </div>

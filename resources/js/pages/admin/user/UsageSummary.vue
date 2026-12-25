@@ -1,43 +1,30 @@
 <template>
   <div class="flex gap-3 justify-between items-center pt-5">
     <h1
-      class="text-xl flex gap-3 text-[#31363f] justify-between items-center font-medium"
+      class="text-2xl flex gap-3 text-foreground justify-between items-center font-semibold tracking-tight"
     >
       Usage Summary
     </h1>
     <div class="flex gap-5">
-      <button
-        @click="fetchUsageSummary(pagination.current_page)"
-        type="button"
-        class="bg-[#F6F6F6] items-center flex border-primary border rounded-lg text-gray-500 text-sm p-1.5 text-center"
-      >
-        <span
-          :class="[
-            refreshing ? 'fa-spin' : '',
-            'material-symbols-outlined text-[22px] ',
-          ]"
-        >
-          refresh
-        </span>
-      </button>
+      <RefreshButton :loading="refreshing" @click="fetchUsageSummary(pagination.current_page)" />
     </div>
   </div>
   <div class="h-full mt-5">
     <Table :head="thead" v-if="usageSummary.length > 0">
       <tr
-        class="border-b border-primary text-[#2c3138] text-sm"
+        class="hover:bg-muted/50"
         v-for="usage in usageSummary"
         :key="usage.id"
       >
-        <td class="py-3 px-5 pl-10 font-medium">#{{ usage.id }}</td>
+        <td class="py-3 px-5 pl-5 font-medium">#{{ usage.id }}</td>
         <td class="px-4 py-3">
           <div class="flex flex-col max-w-[200px] truncate">
             <span
-              class="font-medium pb-1.5 text-tiny truncate"
+              class="font-medium pb-1.5 text-sm truncate"
               v-tooltip="usage.server_name"
               >{{ usage.server_name }}</span
             >
-            <p class="text-gray-500">{{ usage.server_ip }}</p>
+            <p class="text-muted-fg">{{ usage.server_ip }}</p>
           </div>
         </td>
         <td class="px-4 py-3">
@@ -54,7 +41,7 @@
             <span class="block">{{
               formatCurrency(usage.deduct_amount)
             }}</span>
-            <span class="text-gray-500">{{ usage.hours }} Hr</span>
+            <span class="text-muted-fg">{{ usage.hours }} Hr</span>
           </div>
         </td>
         <td class="px-4 py-3">
@@ -90,7 +77,7 @@
       <TableSkeleton :heads="6" v-if="refreshing" />
       <Table :head="thead" v-else>
         <tr>
-          <td colspan="6" class="text-center px-6 py-4 text-sm">
+          <td colspan="6" class="text-center px-6 py-3 text-sm">
             {{ refreshing ? "Please wait..." : "No Summary Found" }}
           </td>
         </tr>
@@ -110,7 +97,7 @@ export default {
       },
       usageSummary: [],
       thead: [
-        { title: "ID", classes: "text-nowrap pl-10" },
+        { title: "ID", classes: "text-nowrap pl-5" },
         { title: "Server Details", classes: "" },
         { title: "Price per Month", classes: "" },
         { title: "Usage", classes: "" },

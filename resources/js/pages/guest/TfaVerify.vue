@@ -1,30 +1,13 @@
 <template>
-  <div class="min-h-screen flex justify-center items-center">
-    <div
-      class="w-full max-w-lg mx-auto bg-white sm:px-8 px-6 py-6 shadowcls rounded-lg"
-    >
-      <div class="xs:flex items-center gap-5 mb-4">
-        <div>
-          <span
-            :class="[
-              isLightColor
-                ? 'text-custom-700 bg-custom-300'
-                : 'text-custom-500 bg-custom-50',
-              'material-symbols-outlined p-1.5 text-[24px] inline-flex items-center rounded-md',
-            ]"
-          >
-            verified_user
-          </span>
-        </div>
-        <h2 class="text-xl mt-2 xs:mt-0 font-medium">
-          Two Factor Authentication
-        </h2>
+  <GuestCard>
+      <div class="flex items-center gap-3">
+        <span class="icon-tile"><Icon name="verified_user" :size="18" /></span>
+        <h2 class="text-xl font-semibold tracking-tight">Two Factor Authentication</h2>
       </div>
-      <hr />
-      <p class="text-gray-500 text-sm mt-3 font-normal" v-if="user">
+      <p class="text-muted-fg text-sm mt-3 font-normal" v-if="user">
         You're logging in as
       </p>
-      <p class="text-gray-500 text-tiny font-bold mt-0.5">
+      <p class="text-muted-fg text-sm font-bold mt-0.5">
         {{ user ? user.email : "" }}
       </p>
       <form class="mt-5" action="javascript:void(0)" @submit="verifyCode()">
@@ -32,17 +15,14 @@
           <div class="flex justify-between">
             <label
               for="code"
-              class="block text-tiny text-neutral-800 font-medium"
+              class="block text-sm text-foreground font-medium"
             >
               Enter {{ useBackupcode ? "Backup" : "Verification" }} Code
             </label>
             <button
               v-if="!useBackupcode && user && !user.google2fa_enable"
               type="button"
-              :class="[
-                isLightColor ? 'text-custom-700' : 'text-custom-500',
-                'text-tiny disabled:cursor-not-allowed disabled:opacity-50',
-              ]"
+              class="text-brand-text text-sm disabled:cursor-not-allowed disabled:opacity-50"
               :disabled="resendProcessing || timer != 60"
               @click="resendCode()"
             >
@@ -70,35 +50,32 @@
             <input
               v-else
               type="text"
-              class="block w-full rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+              class="field"
               v-model="code"
             />
-            <small class="text-red-500 error-message" id="code_error"></small>
+            <small class="text-danger error-message" id="code_error"></small>
           </div>
         </div>
         <p
-          class="text-xs text-gray-500 mt-2 inline-block"
+          class="text-xs text-muted-fg mt-2 inline-block"
           v-if="!useBackupcode && user && !user.google2fa_enable"
         >
           Please enter the 6-digit code sent to {{ user.email }}
         </p>
         <p
-          class="text-xs text-gray-500 mt-2"
+          class="text-xs text-muted-fg mt-2"
           v-else-if="!useBackupcode && user && user.google2fa_enable"
         >
           Enter the 6-digit code from your authenticator app.
         </p>
-        <p class="text-xs text-gray-500 mt-2" v-else>
+        <p class="text-xs text-muted-fg mt-2" v-else>
           Enter one of the backup codes
         </p>
-        <Button class="w-full mt-3" :disabled="processing || code == ''">
-          <i
-            v-if="processing"
-            class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
-          ></i>
+        <Button :disabled="processing || code == ''" class="w-full mt-3">
+          <Icon v-if="processing" name="spinner" class="animate-spin" />
           {{ processing ? "Please wait..." : "Confirm" }}
         </Button>
-        <div class="mt-2 text-xs text-gray-500" v-if="!useBackupcode">
+        <div class="mt-2 text-xs text-muted-fg" v-if="!useBackupcode">
           <label class="inline-block"
             >If you're unable to receive a security code, use one of your</label
           >
@@ -109,21 +86,18 @@
                 useBackupcode = true;
                 code = '';
               "
-              :class="[
-                isLightColor ? 'text-custom-700' : 'text-custom-500',
-                ' inline pl-1',
-              ]"
+              class="text-brand-text inline pl-1"
             >
               backup codes.
             </button>
           </div>
         </div>
-        <p class="mt-2 text-xs text-gray-500" v-else>
+        <p class="mt-2 text-xs text-muted-fg" v-else>
           <label
             >Do you have a
             <button
               type="button"
-              :class="[isLightColor ? 'text-custom-700' : 'text-custom-500']"
+              class="text-brand-text"
               @click="useBackupcode = false"
             >
               verification code</button
@@ -131,8 +105,7 @@
           >
         </p>
       </form>
-    </div>
-  </div>
+  </GuestCard>
 </template>
 
 <script>
@@ -216,8 +189,3 @@ export default {
   },
 };
 </script>
-<style>
-.shadowcls {
-  box-shadow: 6px 2px 15px 1px lightgray;
-}
-</style>

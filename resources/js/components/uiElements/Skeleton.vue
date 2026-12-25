@@ -1,7 +1,7 @@
 <template>
-    <div role="status" class="w-full animate-pulse my-2" v-for="n in count" :key="n">
-        <div class="rounded-md w-full bg-gray-100" :class="[height]"></div>
-    </div>
+  <div v-for="n in count" :key="n" role="status" class="my-2 w-full animate-pulse">
+    <div :class="['w-full rounded-md bg-muted', height]"></div>
+  </div>
 </template>
 
 <script>

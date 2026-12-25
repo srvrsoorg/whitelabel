@@ -1,12 +1,12 @@
 <template>
-  <div v-if="plan" class="text-gray-500 flex flex-wrap xl:flex-nowrap items-center justify-end xl:justify-start gap-x-2.5 whitespace-nowrap">
+  <div v-if="plan" class="flex flex-wrap items-center justify-end gap-x-3 whitespace-nowrap xl:flex-nowrap xl:justify-start">
     <div
       v-for="item in items"
       :key="item.label"
-      class="flex items-center gap-0.5"
+      class="flex items-center gap-1.5"
       v-tooltip="item.label"
     >
-      <span class="material-symbols-outlined text-[18px]">{{ item.icon }}</span>
+      <Icon :name="item.icon" :size="14" class="text-muted-fg" />
       {{ item.value }}
     </div>
   </div>
@@ -26,9 +26,9 @@ export default {
     items() {
       const { cores, ram, disk } = this.plan;
       return [
-        { label: "Core", icon: "database", value: cores },
+        { label: "Core", icon: "cpu", value: cores },
         { label: "RAM", icon: "memory", value: `${(ram / 1024).toFixed(1)} GB` },
-        { label: "Disk", icon: "sd_card", value: `${disk || "-"} GB` },
+        { label: "Disk", icon: "disk", value: `${disk || "-"} GB` },
       ];
     },
   },

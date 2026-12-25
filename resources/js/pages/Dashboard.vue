@@ -14,123 +14,84 @@
     </div>
     <template v-else>
       <Breadcrumb :breadcrumb="breadcrumb" />
-      <div class="sm:flex justify-between items-center mb-3">
-        <p class="text-xl text-[#31363f] font-medium">Servers</p>
-        <div class="xs:flex items-center gap-5 sm:mt-0 mt-4">
-          <div class="relative w-full">
+      <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <h1 class="text-2xl font-semibold tracking-tight">Servers</h1>
+        <div class="flex w-full items-center gap-2 sm:w-auto">
+          <div class="relative min-w-0 flex-1 sm:w-72">
+            <Icon name="search" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-fg" />
             <input
               v-model="search"
               @input="handleSearch()"
               type="text"
-              name="account-number"
-              id="account-number"
-              class="block w-full sm:min-w-80 bg-[#FDFDFD] rounded-md text-sm border-0 py-2 text-gray-800 ring-1 ring-gray-300 placeholder:text-[#818995] sm:leading-5 focus:outline-none focus:ring-gray-300"
+              name="server-search"
+              aria-label="Search Server"
+              class="field pl-9 pr-9"
               placeholder="Search Server"
             />
             <button
               v-if="search"
               type="button"
+              aria-label="Clear"
               @click="clearSearch"
-              class="absolute inset-y-0 rounded-r-md bg-[#F8F9FA] right-9 border-l flex justify-center items-center px-2"
+              class="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded text-muted-fg hover:text-foreground"
             >
-              <span v-tooltip="'Clear'" class="material-symbols-outlined text-[22px]">close</span>
+              <Icon name="close" />
             </button>
-            <div
-              class="pointer-events-none absolute inset-y-0 rounded-r-md bg-[#F8F9FA] right-0 border-l flex justify-center items-center px-2"
-            >
-              <i class="las la-search text-xl text-[#818995] -rotate-90"></i>
-            </div>
           </div>
-
-          <div
-            class="flex justify-end items-center gap-5 xs:mt-0 mt-4"
+          <button
             v-if="user"
+            type="button"
+            aria-label="Refresh"
+            v-tooltip="'Refresh'"
+            class="btn btn-neutral btn-icon"
+            @click="getServers(pagination.current_page, true)"
           >
-          
-            <button
-              @click="getServers(pagination.current_page, true)"
-              type="button"
-              :class="[
-                'rounded-md px-2.5 py-1.5 bg-[#F8F9FA] border border-[#CBD5E0] text-[#818995] text-[15px]',
-              ]"
-            >
-              <i
-                class="fa-solid fa-rotate-right"
-                :class="{ 'fa-spin': refreshing }"
-              ></i>
-            </button>
+            <Icon name="refresh" :class="{ 'animate-spin': refreshing }" />
+          </button>
+          <template v-if="user">
             <div
               v-if="user.email_verified_at === null"
-              v-tooltip="
-                'Please verify your email address to create a server.'
-              "
+              v-tooltip="'Please verify your email address to create a server.'"
             >
-              <Button
-                :disabled="user.email_verified_at === null"
-                @click="$router.push({ name: 'serverConnect' })"
-              >
-                Create
-              </Button>
+              <Button disabled><Icon name="plus" /> Create</Button>
             </div>
-            <router-link
-              v-else-if="user.email_verified_at !== null"
-              :class="[
-                isLightColor
-                  ? 'bg-custom-700 text-black'
-                  : 'bg-custom-500 text-white',
-                'rounded-md  px-4 py-2 font-medium text-sm text-center',
-              ]"
-              :to="{
-                name: 'serverConnect',
-              }"
-            >
-              Create
+            <router-link v-else class="btn btn-brand" :to="{ name: 'serverConnect' }">
+              <Icon name="plus" /> Create
             </router-link>
-          </div>
+          </template>
         </div>
       </div>
-      <div class="h-full mt-5">
+      <div class="mt-5">
         <template v-if="servers.length > 0">
-          <Table :head="thead" class="hidden xl:block">
-            <tr
-              class="border-b border-primary text-[#2c3138] text-sm"
-              v-for="server in servers"
-              :key="server.id"
-            >
-              <td class="py-3 pl-5 pr-4 max-w-[245px] 2xl:max-w-[340px]">
+          <Table :head="thead" margin="mt-0" class="hidden xl:block">
+            <tr v-for="server in servers" :key="server.id" class="transition-colors hover:bg-muted/50">
+              <td class="max-w-[260px] py-3 pl-5 pr-4 2xl:max-w-[360px]">
                 <ServerIdentity :server="server" />
               </td>
-              <td class="py-2 px-4">
-                <ServerResources :plan="server.plan" />
-              </td>
-              <td class="py-2 px-4">
-                <img
-                  v-if="webServers[server.web_server]"
-                  :src="webServers[server.web_server].logo"
-                  :alt="webServers[server.web_server].title"
-                  :class="['w-auto mx-auto', webServers[server.web_server].size]"
-                  v-tooltip="webServers[server.web_server].title"
-                />
-                <p v-else class="text-center">-</p>
-              </td>
-              <td class="whitespace-nowrap py-2 px-4">
-                {{ monthlyPrice(server) }}
-              </td>
-              <td class="whitespace-nowrap py-2 px-4">
-                <div class="flex justify-center items-center gap-2 font-medium">
+              <td class="px-4 py-3"><ServerStatus :value="server.agent_status" /></td>
+              <td class="px-4 py-3"><ServerResources :plan="server.plan" /></td>
+              <td class="whitespace-nowrap px-4 py-3">
+                <span class="flex items-center gap-2">
                   <img
-                    v-if="server.version"
-                    src="/logo/ubuntu.svg"
-                    alt="Ubuntu"
-                    v-tooltip="'Ubuntu'"
-                    class="w-auto h-7"
+                    v-if="webServers[server.web_server]"
+                    :src="webServers[server.web_server].logo"
+                    alt=""
+                    class="h-4 w-auto"
                   />
-                  {{ server.version || "-" }}
-                </div>
+                  {{ webServers[server.web_server]?.title || "-" }}
+                </span>
+                <span v-if="server.version" class="text-xs text-muted-fg">Ubuntu {{ server.version }}</span>
               </td>
-              <td class="py-2 pl-4 pr-6">
+              <td class="whitespace-nowrap px-4 py-3 tabular-nums">{{ monthlyPrice(server) }}</td>
+              <td
+                class="hidden whitespace-nowrap px-4 py-3 text-muted-fg min-[1400px]:table-cell"
+                v-tooltip="server.created_at"
+              >
+                {{ server.created_at?.split(" ")[0] || "-" }}
+              </td>
+              <td class="py-3 pl-2 pr-5">
                 <ServerActions
-                  class="justify-center"
+                  class="justify-end"
                   :server="server"
                   :reconnecting="isProcessing"
                   @open="redirectToHostingPanel(server.id)"
@@ -141,29 +102,32 @@
             </tr>
           </Table>
 
-          <ul class="xl:hidden grid md:grid-cols-2 gap-4">
-            <li
-              v-for="server in servers"
-              :key="server.id"
-              class="flex flex-col min-w-0 rounded-md bg-white shadow border border-primary p-4 text-[#2c3138] text-sm"
-            >
-              <ServerIdentity :server="server" />
-              <dl class="my-4 pt-4 border-t border-primary space-y-2.5">
-                <div class="flex justify-between items-center gap-4">
-                  <dt class="text-gray-500">Price</dt>
+          <ul class="grid gap-4 md:grid-cols-2 xl:hidden">
+            <li v-for="server in servers" :key="server.id" class="panel flex flex-col p-4 text-sm">
+              <div class="flex items-start justify-between gap-3">
+                <ServerIdentity :server="server" />
+                <ServerStatus :value="server.agent_status" class="flex-shrink-0" />
+              </div>
+              <dl class="my-4 space-y-2.5 border-t border-line pt-4">
+                <div class="flex items-center justify-between gap-4">
+                  <dt class="text-muted-fg">Price</dt>
                   <dd class="font-medium">{{ monthlyPrice(server) }}</dd>
                 </div>
-                <div class="flex justify-between items-center gap-4">
-                  <dt class="text-gray-500">Resources</dt>
+                <div class="flex items-center justify-between gap-4">
+                  <dt class="text-muted-fg">Resources</dt>
                   <dd><ServerResources :plan="server.plan" /></dd>
                 </div>
-                <div class="flex justify-between items-center gap-4">
-                  <dt class="text-gray-500">Web Server</dt>
+                <div class="flex items-center justify-between gap-4">
+                  <dt class="text-muted-fg">Web Server</dt>
                   <dd>{{ webServers[server.web_server]?.title || "-" }}</dd>
                 </div>
-                <div class="flex justify-between items-center gap-4">
-                  <dt class="text-gray-500">OS</dt>
+                <div class="flex items-center justify-between gap-4">
+                  <dt class="text-muted-fg">OS</dt>
                   <dd>{{ server.version ? `Ubuntu ${server.version}` : "-" }}</dd>
+                </div>
+                <div class="flex items-center justify-between gap-4">
+                  <dt class="text-muted-fg">Created</dt>
+                  <dd>{{ server.created_at || "-" }}</dd>
                 </div>
               </dl>
               <ServerActions
@@ -178,26 +142,13 @@
             </li>
           </ul>
 
-          <div
-            v-if="pagination.total > 10"
-            class="sm:flex justify-between gap-3 py-5"
-          >
+          <div v-if="pagination.total > 10" class="flex flex-wrap items-center justify-between gap-3 py-5">
             <Perpage v-model="per_page" :initialPerPage="pagination.per_page" @change="handlePerPageChange" />
-            <div class="mt-5 sm:mt-0">
-              <Pagination
-                :pagination="pagination"
-                @page-change="handlePageChange"
-              />
-            </div>
+            <Pagination :pagination="pagination" @page-change="handlePageChange" />
           </div>
         </template>
         <TableSkeleton v-else-if="refreshing" :heads="3" />
-        <p
-          v-else
-          class="rounded-md bg-white shadow border border-primary text-center text-sm px-6 py-5"
-        >
-          No Servers Found
-        </p>
+        <p v-else class="panel px-6 py-8 text-center text-sm text-muted-fg">No Servers Found</p>
         <DeleteServer
           :server="serverData"
           :show="openConfirmation"
@@ -216,6 +167,7 @@ import DeleteServer from "@/components/user/servers/DeleteServer.vue";
 import ServerActions from "@/components/user/servers/ServerActions.vue";
 import ServerIdentity from "@/components/user/servers/ServerIdentity.vue";
 import ServerResources from "@/components/user/servers/ServerResources.vue";
+import ServerStatus from "@/components/user/servers/ServerStatus.vue";
 import { mapState } from "pinia";
 import { useAuthStore } from "@/store/auth";
 
@@ -228,6 +180,7 @@ export default {
     ServerActions,
     ServerIdentity,
     ServerResources,
+    ServerStatus,
   },
 
   computed: {
@@ -254,37 +207,20 @@ export default {
       isSearching:false,
       servers: [],
       webServers: {
-        nginx: { title: "Nginx", logo: "/logo/nginx.svg", size: "h-9" },
-        apache2: { title: "Apache", logo: "/service/apache.svg", size: "h-9" },
-        openlitespeed: { title: "OpenLiteSpeed", logo: "/logo/ols.svg", size: "h-9" },
-        mern: { title: "NodeJs", logo: "/logo/node.svg", size: "h-5" },
+        nginx: { title: "Nginx", logo: "/logo/nginx.svg" },
+        apache2: { title: "Apache", logo: "/service/apache.svg" },
+        openlitespeed: { title: "OpenLiteSpeed", logo: "/logo/ols.svg" },
+        mern: { title: "Node.js", logo: "/logo/node.svg" },
       },
       search: "",
       thead: [
-        {
-          title: "Name",
-          classes: ["w-10 pl-5"],
-        },
-        {
-          title: "Resources (Core/RAM/Disk)",
-          classes: ["w-10 whitespace-nowrap"],
-        },
-        {
-          title: "Web Server",
-          classes: ["w-10 text-center whitespace-nowrap"],
-        },
-        {
-          title: "Price",
-          classes: ["w-10"],
-        },
-        {
-          title: "OS",
-          classes: ["w-10 text-center"],
-        },
-        {
-          title: "Actions",
-          classes: ["w-10 text-center"],
-        },
+        { title: "Name", classes: "pl-5" },
+        { title: "Status" },
+        { title: "Resources" },
+        { title: "Web Server / OS" },
+        { title: "Price" },
+        { title: "Created", classes: "hidden min-[1400px]:table-cell" },
+        { title: "Actions", classes: "pl-2 pr-5 text-right" },
       ],
       pagination: {
         current_page: 1,
@@ -423,4 +359,3 @@ export default {
   },
 };
 </script>
-

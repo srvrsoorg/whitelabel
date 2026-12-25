@@ -1,116 +1,83 @@
 <template>
-  <div class="my-5 xl:pt-4 mt-8 ml-3 rounded-md bg-white border relative">
-    <div
-      class="-left-5 p-2 bg-white -top-5 absolute flex justify-center items-center gap-2"
-    >
-      <span
-        :class="[
-          isLightColor ? 'text-custom-700' : 'text-custom-500',
-          'material-symbols-outlined',
-        ]"
-      >
-        account_circle
-      </span>
-      <p class="font-medium">Update Profile</p>
+  <div class="panel mt-5 xl:pt-4">
+    <div class="panel-head">
+      <span class="icon-tile"><Icon name="account_circle" :size="18" /></span>
+      <h2 class="text-[15px] font-semibold tracking-tight">Update Profile</h2>
     </div>
 
-    <div
-      class="grid sm:grid-cols-2 grid-cols-1 mt-5 mb-0 xl:px-10 px-5 xl:gap-40 sm:gap-x-14 gap-1"
-    >
+    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
       <div>
-        <div
-          class="grid 2xl:grid-cols-8 xl:grid-cols-12 md:grid-cols-4 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div
-            class="xl:col-span-3 2xl:col-span-2 md:pt-0 pt-2 sm:col-span-3 col-span-12"
-          >
+        <div class="space-y-1.5">
+          <div>
             <label
-              class="font-medium text-nowrap text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
+              class="font-medium text-nowrap text-sm required"
               >Full Name</label
             >
           </div>
-          <div class="xl:col-span-9 2xl:col-span-6 col-span-12">
+          <div>
             <input
               v-model="userInfo.name"
               type="text"
               id="name"
               placeholder="Enter Name"
-              class="w-full block rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+              class="field"
             />
           </div>
         </div>
-        <div
-          class="grid 2xl:grid-cols-8 xl:grid-cols-12 md:grid-cols-4 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div
-            class="xl:col-span-3 2xl:col-span-2 md:pt-0 pt-2 sm:col-span-3 col-span-12 hidden xl:block"
-          ></div>
-          <div class="xl:col-span-9 2xl:col-span-6 col-span-12">
+        <div class="space-y-1.5">
+          <div>
             <small
               id="name_message"
-              class="text-red-500 error_message text-xs"
+              class="text-danger error_message text-xs"
             ></small>
           </div>
         </div>
       </div>
       <div>
-        <div
-          class="grid 2xl:grid-cols-9 xl:grid-cols-12 md:grid-cols-4 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div
-            class="xl:col-span-3 2xl:col-span-2 md:pt-0 pt-2 sm:col-span-3 col-span-12"
-          >
+        <div class="space-y-1.5">
+          <div>
             <label
-              class="font-medium text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
+              class="font-medium text-sm required"
               >Email</label
             >
           </div>
-          <div class="xl:col-span-9 2xl:col-span-7 col-span-12">
+          <div>
             <input
               v-model="userInfo.email"
               type="text"
               id="email"
               placeholder="Enter Email"
-              class="block w-full rounded-md border border-neutral-300 disabled:opacity-50 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+              class="field"
             />
           </div>
         </div>
-        <div
-          class="grid 2xl:grid-cols-9 xl:grid-cols-12 md:grid-cols-4 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div
-            class="xl:col-span-3 2xl:col-span-2 md:pt-0 pt-2 sm:col-span-3 col-span-12 xl:block hidden"
-          ></div>
-          <div class="xl:col-span-9 2xl:col-span-7 col-span-12">
+        <div class="space-y-1.5">
+          <div>
             <small
               id="email_message"
-              class="text-red-500 error_message text-xs"
+              class="text-danger error_message text-xs"
             ></small>
           </div>
         </div>
       </div>
     </div>
-    <div
-      class="grid sm:grid-cols-2 grid-cols-1 my-2.5 xl:my-5 mb-0 xl:px-10 px-5 xl:gap-40 sm:gap-x-14 gap-1"
-    >
+    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
       <div>
-        <div
-          class="grid 2xl:grid-cols-8 xl:grid-cols-12 md:grid-cols-4 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div class="xl:col-span-3 2xl:col-span-2 sm:col-span-3 col-span-12">
+        <div class="space-y-1.5">
+          <div>
             <label
               for="country_name"
-              class="block text-tiny text-nowrap after:content-['*'] after:ml-0.5 after:text-red-500 text-neutral-800 font-medium"
+              class="block text-sm text-nowrap required text-foreground font-medium"
             >
               Credits
             </label>
           </div>
-          <div class="xl:col-span-9 2xl:col-span-6 col-span-12">
+          <div>
             <div class="flex">
               <div
-                class="pointer-events-none flex items-center pl-3 pr-2 py-2 bg-gray-50 text-gray-500 border border-neutral-300 rounded-l-md"
+                class="pointer-events-none flex items-center pl-3 pr-2 py-2 bg-muted text-muted-fg border border-line rounded-l-lg"
               >
-                <span class="text-tiny pr-0.5">{{
+                <span class="text-sm pr-0.5">{{
                   siteSettings.currency_symbol
                 }}</span>
               </div>
@@ -120,40 +87,31 @@
                 type="number"
                 id="credits"
                 placeholder="0"
-                class="w-full block rounded-r-md border border-l-0 border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+                class="field rounded-r-lg border-l-0"
               />
             </div>
           </div>
         </div>
-        <div
-          class="grid 2xl:grid-cols-8 xl:grid-cols-12 md:grid-cols-4 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div
-            class="xl:col-span-3 2xl:col-span-2 sm:col-span-3 col-span-12 xl:block hidden"
-          ></div>
-          <div class="xl:col-span-9 2xl:col-span-6 col-span-12">
+        <div class="space-y-1.5">
+          <div>
             <small
               id="credits_message"
-              class="text-red-500 error_message text-xs"
+              class="text-danger error_message text-xs"
             ></small>
           </div>
         </div>
       </div>
       <div>
-        <div
-          class="grid xl:grid-cols-12 2xl:grid-cols-9 md:grid-cols-4 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div
-            class="xl:col-span-3 2xl:col-span-2 md:pt-0 pt-2 sm:col-span-3 col-span-12"
-          >
+        <div class="space-y-1.5">
+          <div>
             <label
               for="Password"
-              class="block text-tiny text-neutral-800 font-medium"
+              class="block text-sm text-foreground font-medium"
             >
               Password
             </label>
           </div>
-          <div class="xl:col-span-9 2xl:col-span-7 col-span-12">
+          <div>
               <div class="relative">
                 <input
                   id="password"
@@ -162,7 +120,7 @@
                   placeholder="Enter Password"
                   v-model="userInfo.password"
                   :class="{ 'tracking-widest': !ConfirmPassword }"
-                  class="block w-full rounded-md border border-primary focus:border-primary py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 placeholder:tracking-normal text-sm leading-6 focus:ring-0"
+                  class="field placeholder:tracking-normal"
                 />
                 <PasswordVisibility
                   :showPassword="ConfirmPassword"
@@ -171,48 +129,39 @@
               </div>
               <small
                 id="password_message"
-                class="error_message text-red-600 text-xs"
+                class="error_message text-danger text-xs"
               ></small>
             </div>
           </div>
-        <div
-          class="grid xl:grid-cols-12 2xl:grid-cols-9 md:grid-cols-4 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div
-            class="xl:col-span-3 2xl:col-span-2 md:pt-0 pt-2 sm:col-span-3 col-span-12 xl:block hidden"
-          ></div>
-          <div class="xl:col-span-9 2xl:col-span-7 col-span-12">
+        <div class="space-y-1.5">
+          <div>
             <small
               id="password_message"
-              class="text-red-500 error_message text-xs"
+              class="text-danger error_message text-xs"
             ></small>
           </div>
         </div>
       </div>
     </div>
 
-    <div
-      class="grid sm:grid-cols-2 grid-cols-1 my-2.5 xl:my-5 mb-0 xl:px-10 px-5 xl:gap-40 sm:gap-x-14 gap-1"
-    >
+    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
       <div>
-        <div
-          class="grid 2xl:grid-cols-8 xl:grid-cols-12 md:grid-cols-4 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
+        <div class="space-y-1.5">
           <div class="xl:col-span-3 2xl:col-span-2 col-span-3">
             <label
               for="Country"
-              class="block text-tiny text-nowrap after:content-['*'] after:ml-0.5 after:text-red-500 text-neutral-800 font-medium"
+              class="block text-sm text-nowrap required text-foreground font-medium"
             >
               Country
             </label>
           </div>
-          <div class="xl:col-span-9 2xl:col-span-6 col-span-12">
+          <div>
             <select
               id="country_name"
               v-model="userInfo.country_code"
               @change="updateCountryName()"
               placeholder="Select a Country"
-              class="block w-full rounded-md border border-neutral-300 focus:border-neutral-300 py-2 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-00"
+              class="field"
             >
               <option value="" disabled>Select a Country</option>
               <template v-for="country in countries" :key="country.iso2">
@@ -223,42 +172,34 @@
             </select>
           </div>
         </div>
-        <div
-          class="grid 2xl:grid-cols-8 xl:grid-cols-12 md:grid-cols-4 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div
-            class="xl:col-span-3 2xl:col-span-2 col-span-3 xl:block hidden"
-          ></div>
-          <div class="xl:col-span-9 2xl:col-span-6 col-span-12">
+        <div class="space-y-1.5">
+          <div class="xl:col-span-3 2xl:col-span-2 col-span-3 xl:block hidden"></div>
+          <div>
             <small
               id="country_name_message"
-              class="text-red-500 error_message text-xs"
+              class="text-danger error_message text-xs"
             ></small>
           </div>
         </div>
       </div>
       <div>
-        <div
-          class="grid xl:grid-cols-12 2xl:grid-cols-9 md:grid-cols-4 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div
-            class="xl:col-span-3 2xl:col-span-2 md:pt-0 pt-2 sm:col-span-3 col-span-12"
-          >
+        <div class="space-y-1.5">
+          <div>
             <label
               for="region"
-              class="block text-tiny text-nowrap after:content-['*'] after:ml-0.5 after:text-red-500 text-neutral-800 font-medium"
+              class="block text-sm text-nowrap required text-foreground font-medium"
             >
               Region
             </label>
           </div>
-          <div class="xl:col-span-9 2xl:col-span-7 col-span-12">
+          <div>
             <select
               id="region_name"
               name="region_name"
               @change="updateRegionName()"
               v-model="userInfo.region_code"
               placeholder="Select a Region"
-              class="block w-full rounded-md border border-neutral-300 focus:border-neutral-300 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+              class="field"
             >
               <option value="" disabled>Select a Region</option>
               <template v-for="(region, key) in getRegions" :key="key">
@@ -269,42 +210,33 @@
             </select>
           </div>
         </div>
-        <div
-          class="grid xl:grid-cols-12 2xl:grid-cols-9 md:grid-cols-4 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div
-            class="xl:col-span-3 2xl:col-span-2 md:pt-0 pt-2 sm:col-span-3 col-span-12 xl:block hidden"
-          ></div>
-          <div class="xl:col-span-9 2xl:col-span-7 col-span-12">
+        <div class="space-y-1.5">
+          <div>
             <small
               id="region_name_message"
-              class="text-red-500 error_message text-xs"
+              class="text-danger error_message text-xs"
             ></small>
           </div>
         </div>
       </div>
     </div>
-    <div
-      class="grid sm:grid-cols-2 grid-cols-1 my-2.5 xl:my-5 mb-0 xl:px-10 px-5 xl:gap-40 sm:gap-x-14 gap-1"
-    >
+    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
       <div>
-        <div
-          class="grid 2xl:grid-cols-8 xl:grid-cols-12 md:grid-cols-4 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div class="xl:col-span-3 2xl:col-span-2 sm:col-span-3 col-span-12">
+        <div class="space-y-1.5">
+          <div>
             <label
               for="status"
-              class="block text-tiny after:content-['*'] after:ml-0.5 after:text-red-500 text-neutral-800 font-medium"
+              class="block text-sm required text-foreground font-medium"
             >
               Status
             </label>
           </div>
-          <div class="xl:col-span-9 2xl:col-span-6 col-span-12">
+          <div>
             <select
               v-model="userInfo.status"
               id="status"
               name="status"
-              class="block w-full rounded-md capitalize border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+              class="field capitalize"
             >
               <option
                 :value="status.name"
@@ -317,33 +249,26 @@
             </select>
           </div>
         </div>
-        <div
-          class="grid 2xl:grid-cols-8 xl:grid-cols-12 md:grid-cols-4 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div
-            class="xl:col-span-3 2xl:col-span-2 sm:col-span-3 col-span-12 xl:block hidden"
-          ></div>
-          <div class="xl:col-span-9 2xl:col-span-6 col-span-12">
+        <div class="space-y-1.5">
+          <div>
             <small
               id="status_message"
-              class="text-red-500 error_message text-xs"
+              class="text-danger error_message text-xs"
             ></small>
           </div>
         </div>
       </div>
       <div>
-        <div
-          class="grid xl:grid-cols-12 2xl:grid-cols-9 md:grid-cols-12 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
+        <div class="space-y-1.5">
           <div class="xl:col-span-3 2xl:col-span-2 md:pt-0 pt-2 col-span-4">
             <label
               for="Timezone"
-              class="block whitespace-nowrap text-tiny after:content-['*'] after:ml-0.5 after:text-red-500 text-neutral-800 font-medium"
+              class="block whitespace-nowrap text-sm required text-foreground font-medium"
             >
               Timezone
             </label>
           </div>
-          <div class="xl:col-span-9 2xl:col-span-7 col-span-12">
+          <div>
             <multiselect
               v-model="timezone"
               :options="timezones"
@@ -358,62 +283,49 @@
             >
               <template #caret="{ toggle }">
                 <div class="multiselect__select" @mousedown.prevent.stop="toggle">
-                  <span class="material-symbols-outlined mt-0.5 text-xl">
-                    keyboard_arrow_down
-                  </span>
+                  <span class="inline-flex mt-0.5"><Icon name="keyboard_arrow_down" :size="18" /></span>
                 </div>
               </template>
             </multiselect>
           </div>
         </div>
-        <div
-          class="grid xl:grid-cols-12 2xl:grid-cols-9 md:grid-cols-12 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div
-            class="xl:col-span-3 2xl:col-span-2 md:pt-0 pt-2 col-span-4 xl:block hidden"
-          ></div>
-          <div class="xl:col-span-9 2xl:col-span-7 col-span-12">
+        <div class="space-y-1.5">
+          <div class="xl:col-span-3 2xl:col-span-2 md:pt-0 pt-2 col-span-4 xl:block hidden"></div>
+          <div>
             <small
               id="timezone_message"
-              class="text-red-500 error_message text-xs"
+              class="text-danger error_message text-xs"
             ></small>
           </div>
         </div>
       </div>
     </div>
-    <div
-      class="grid sm:grid-cols-2 grid-cols-1 my-5 mt-4 mb-0 xl:px-10 px-5 xl:gap-x-40 sm:gap-x-14 gap-1"
-    >
-      <div
-        class="grid xl:grid-cols-12 md:grid-cols-4 grid-cols-12 sm:gap-x-3 gap-1"
-      >
-        <div class="xl:col-span-12 col-span-12">
+    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
+      <div class="space-y-1.5">
+        <div>
           <div
-            class="grid grid-rows-2 grid-flow-col justify-between xl:col-span-9 2xl:col-span-10 sm:col-span-9 col-span-12 border-[#CBD5E0] border rounded-md p-3.5"
+            class="grid grid-rows-2 grid-flow-col justify-between border-line border rounded-md p-3.5"
           >
-            <div class="col-span-12">
-              <span class="block text-tiny font-medium">
+            <div>
+              <span class="block text-sm font-medium">
                 Email Verification
               </span>
             </div>
             <div class="row-span-2">
-              <span class="block text-tiny text-gray-500"> Verified </span>
+              <span class="block text-sm text-muted-fg"> Verified </span>
             </div>
             <div class="row-span-3 xs:items-center flex">
               <input
                 type="checkbox"
                 name="verified"
                 v-model="userInfo.isVerified"
-                :class="[isLightColor ? 'text-custom-700' : 'text-custom-500 ']"
-                class="h-5 w-5 items-end rounded border-gray-200 focus:ring-cutext-custom-500 cursor-pointer"
+                class="h-5 w-5 items-end rounded border-line cursor-pointer text-brand-text"
               />
             </div>
           </div>
         </div>
       </div>
-      <div
-        class="border-[#CBD5E0] border rounded-md bg-[#F6F6F6] p-3.5 sm:mt-0 mt-5"
-      >
+      <div class="border-line border rounded-md bg-card-head p-3.5 sm:mt-0 mt-5">
         <div class="flex justify-between items-center pb-2">
           <span class="block text-[16px] font-medium">
             Admin Access Control
@@ -423,12 +335,11 @@
             name="admin_access"
             v-model="userInfo.is_admin"
             :disabled="user.id == $route.params.user"
-            :class="[isLightColor ? 'text-custom-700' : 'text-custom-500 ']"
-            class="h-5 w-5 items-end rounded border-gray-300 focus:ring-custom-500 cursor-pointer"
+            class="h-5 w-5 items-end rounded border-line focus:ring-brand cursor-pointer text-brand-text"
           />
         </div>
         <div class="xs:max-w-[90%]">
-          <span class="text-tiny text-gray-500">
+          <span class="text-sm text-muted-fg">
             Check this box to grant full admin rights, allowing the user to
             manage all system settings, tools and features.
           </span>
@@ -439,10 +350,7 @@
     <div class="flex flex-row-reverse p-5 xl:px-10">
       <div class="text-end rounded-md">
         <Button :disabled="processing" @click="updateProfile">
-          <i
-            v-if="processing"
-            class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
-          ></i>
+          <Icon v-if="processing" name="spinner" class="animate-spin" />
           {{ processing ? "Please wait..." : "Update" }}
         </Button>
       </div>
@@ -638,4 +546,3 @@ export default {
   },
 };
 </script>
-

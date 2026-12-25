@@ -1,98 +1,52 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
   <div v-if="providerList.length > 0">
-    <h1 class="text-xl text-[#31363f] mb-5 font-medium">Create a Server</h1>
+    <h1 class="text-2xl text-foreground mb-5 font-semibold tracking-tight">Create a Server</h1>
     <div
       v-if="user"
       :class="[user.email_verified_at === null ? 'mb-8 ' : 'mb-0']"
     >
       <span
         v-if="user.email_verified_at === null"
-        class="font-medium text-tiny bg-yellow-100 text-yellow-600 p-2 px-3 rounded-md"
+        class="inline-block rounded-lg border border-warning/25 bg-warning/5 px-4 py-2.5 text-sm"
       >
         Please verify your email address to create a server.
       </span>
     </div>
-    <div class="relative" v-if="providerList.length > 1">
-      <div
-        v-if="server.provider"
-        class="absolute bg-gray-200 left-2 top-5 h-full w-[1px]"
-        aria-hidden="true"
-      ></div>
-      <span
-        :class="[
-          isLightColor ? 'text-custom-700' : 'text-custom-500',
-          ' z-10 justify-center  pl-[3px]   rounded-full tabular-nums',
-        ]"
-      >
-        <i class="fa-solid fa-circle text-[10px]"></i>
-      </span>
-      <div class="pl-8 -mt-5" v-if="user">
-        <h1 class="font-medium mb-4">Provider Selection</h1>
+    <div class="panel mt-5 p-5" v-if="providerList.length > 1">
+      <div v-if="user">
+        <h2 class="mb-4 text-[15px] font-semibold tracking-tight">Provider Selection</h2>
         <RadioGroup
           v-model="server.provider"
           :disabled="user.email_verified_at === null"
-           @update:modelValue="onProviderChange"
+          @update:modelValue="onProviderChange"
         >
-          <div
-            class="grid 2xl:grid-cols-6 xl:grid-cols-5 sm:grid-cols-3 grid-cols-1 gap-5"
-          >
+          <div class="grid gap-4 sm:grid-cols-3 xl:grid-cols-5">
             <RadioGroupOption
               as="template"
               v-for="provider in providerList"
               :key="provider.id"
               :value="provider.provider"
-              v-slot="{ active, checked }"
+              v-slot="{ checked }"
               :disabled="user.email_verified_at === null"
             >
               <div
                 :class="[
-                  active || checked
-                    ? isLightColor
-                      ? 'border-custom-700'
-                      : 'border-custom-500'
-                    : '',
-                  '  w-full overflow-hidden rounded-lg border relative ',
-                  user.email_verified_at === null
-                    ? 'opacity-50 cursor-not-allowed'
-                    : 'cursor-pointer ',
+                  'relative cursor-pointer rounded-2xl border p-4 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand',
+                  checked ? 'border-brand bg-brand/5' : 'border-line hover:border-muted-fg/50',
+                  { 'cursor-not-allowed opacity-50': user.email_verified_at === null },
                 ]"
               >
-                <RadioGroupLabel as="span" class="">
-                  <div class="p-4 py-3">
-                    <img
-                      v-if="cloudLogos"
-                      :src="cloudLogos[provider.provider].logo"
-                      class="w-11 mx-auto h-auto"
-                      :class="[
-                        provider.provider === 'vultr'
-                          ? '2xl:w-14 xl:w-12 xl:mb-1 2xl:mb-0'
-                          : '',
-                      ]"
-                      alt=""
-                    />
-                    <span
-                      class="capitalize justify-center font-medium text-[15px] items-center flex py-3 pb-6"
-                      >{{ cloudLogos[provider.provider].title }}</span
-                    >
-                  </div>
-                  <div
-                    :class="` absolute bottom-0 w-full flex items-center p-1 justify-center ${
-                      checked
-                        ? isLightColor
-                          ? 'bg-custom-700 text-black'
-                          : 'bg-custom-500 text-white'
-                        : 'bg-[#F5F7F8] text-gray-400'
-                    }`"
-                  >
-                    <span class="material-symbols-outlined text-[18px]">
-                      {{
-                        checked
-                          ? "radio_button_checked"
-                          : "radio_button_unchecked"
-                      }}
-                    </span>
-                  </div>
+                <Icon
+                  :name="checked ? 'radio_button_checked' : 'radio_button_unchecked'"
+                  :size="18"
+                  :class="['absolute right-3 top-3', checked ? 'text-brand-text' : 'text-muted-fg']"
+                />
+                <RadioGroupLabel as="div" class="flex items-center gap-3 pr-6">
+                  <span class="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-white">
+                    <img v-if="cloudLogos" :src="cloudLogos[provider.provider].logo" alt="" class="h-auto max-h-7 w-7 object-contain" />
+                  </span>
+                  <span class="text-sm font-medium capitalize">{{ cloudLogos[provider.provider].title }}</span>
                 </RadioGroupLabel>
               </div>
             </RadioGroupOption>
@@ -100,313 +54,85 @@
         </RadioGroup>
         <small
           id="provider_message"
-          class="error_message text-red-500 text-xs"
+          class="error_message text-danger text-xs"
         ></small>
       </div>
     </div>
     
-    <div
-      class="relative my-5"
-      v-if="server.provider && providerList.length > 0"
+    <div class="panel mt-5 p-5" v-if="server.provider && providerList.length > 0"
     >
-      <div
-        class="absolute bg-gray-200 left-2 top-5 h-full w-[1px]"
-        aria-hidden="true"
-      ></div>
-      <span
-        :class="[
-          isLightColor ? 'text-custom-700' : 'text-custom-500',
-          ' z-10 justify-center  pl-[3px]   rounded-full tabular-nums',
-        ]"
-      >
-        <i class="fa-solid fa-circle text-[10px]"></i>
-      </span>
-      <div class="pl-8 -mt-5" v-if="server.provider && providerList.length > 0">
-        <h1 class="font-medium">Tech Stack</h1>
+      <div v-if="server.provider && providerList.length > 0">
+        <h2 class="mb-4 text-[15px] font-semibold tracking-tight">Tech Stack</h2>
         <RadioGroup v-model="server.web_server">
-          <div
-            class="mt-5 grid sm:grid-cols-2 xl:grid-cols-4 grid-cols-1 gap-5"
-          >
+          <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <RadioGroupOption
               as="template"
               v-for="service in services"
               :key="service.id"
               :value="service.value"
-              v-slot="{ active, checked }"
+              v-slot="{ checked }"
             >
               <div
                 :class="[
-                  active || checked
-                    ? isLightColor
-                      ? 'border-custom-700'
-                      : 'border-custom-500'
-                    : '',
-                  'relative flex gap-2 cursor-pointer overflow-hidden rounded-lg border ',
+                  'relative cursor-pointer rounded-2xl border p-4 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand',
+                  checked ? 'border-brand bg-brand/5' : 'border-line hover:border-muted-fg/50',
                 ]"
               >
-                <div
-                  :class="` absolute top-1 right-1  flex items-center p-1 justify-center ${
-                    checked
-                      ? isLightColor
-                        ? 'text-custom-700'
-                        : 'text-custom-500'
-                      : ' text-gray-400'
-                  }`"
-                >
-                  <span class="material-symbols-outlined text-[18px]">
-                    {{
-                      checked
-                        ? "radio_button_checked"
-                        : "radio_button_unchecked"
-                    }}
+                <Icon
+                  :name="checked ? 'radio_button_checked' : 'radio_button_unchecked'"
+                  :size="18"
+                  :class="['absolute right-3 top-3', checked ? 'text-brand-text' : 'text-muted-fg']"
+                />
+                <RadioGroupLabel as="div" class="flex items-center gap-3">
+                  <span class="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-white">
+                    <img :src="service.img" alt="" class="h-auto max-h-6 w-6 object-contain" />
                   </span>
-                </div>
-                <RadioGroupLabel as="span" class="flex">
-                  <div class="">
-                    <div
-                      class="flex justify-center items-center text-center 2xl:w-28 xs:w-24 xl:w-[65px] w-[70px] h-full bg-[#F5F7F8] p-5 px-2"
-                    >
-                      <div class="relative flex flex-col">
-                        <img
-                          :src="service.img"
-                          alt="no img"
-                          class="w-10 h-10"
-                          v-if="service.title === 'Apache'"
-                        />
-                        <img
-                          :src="service.img"
-                          alt="no img"
-                          class="w-9 h-9"
-                          v-else-if="service.title === 'Nginx'"
-                        />
-                        <img
-                          :src="service.img"
-                          alt="no img"
-                          class="h-10 w-10"
-                          v-else-if="service.title === 'OLS'"
-                        />
-                        <img
-                          :src="service.img"
-                          alt="no img"
-                          class="h-4 2xl:h-5"
-                          v-else-if="service.title === 'NodeJs'"
-                        />
-                        <span
-                          class="text-[11px] xs:text-[12px] 2xl:text-sm font-medium mt-3"
-                        >
-                          {{ service.title == "NodeJs" ? 'Node Stack' : service.title }}
-                        </span>
-                        <p
-                          v-if="service.title === 'NodeJs'"
-                          class="text-blue-500 absolute 2xl:-top-4 -top-2.5 font-medium -right-0 2xl:text-[11px] xl:text-[8px] text-[10px]"
-                        >
-                          BETA
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="py-3 px-2 flex-1">
-                    <div
-                      class="text-gray-600 pt-1.5"
-                      v-if="
-                        service.title === 'Apache' ||
-                        service.title === 'NodeJs' ||
-                        service.title === 'OLS'
-                      "
-                    >
-                      <div
-                        v-if="service.title === 'Apache'"
-                        class="px-1 py-2.5 text-[11px] xs:text-[12px] xl:text-[11px] 2xl:text-[12px]"
-                      >
-                        <div class="py-1 flex 2xl:items-center gap-2">
-                          <i
-                            class="fa-solid fa-circle text-[5px] 2xl:pt-0 pt-1.5"
-                          ></i>
-                          <span>Multiple PHP versions</span>
-                        </div>
-                        <div class="py-1 flex 2xl:items-center gap-2">
-                          <i
-                            class="fa-solid fa-circle text-[5px] 2xl:pt-0 pt-1.5"
-                          ></i>
-                          <span>PHP-FPM Configuration</span>
-                        </div>
-                        <div class="py-1 flex 2xl:items-center gap-2">
-                          <i
-                            class="fa-solid fa-circle text-[5px] 2xl:pt-0 pt-1.5"
-                          ></i>
-                          <span>MySQL/MariaDB</span>
-                        </div>
-                        <div class="pt-1 flex 2xl:items-center gap-2">
-                          <i
-                            class="fa-solid fa-circle text-[5px] 2xl:pt-0 pt-1.5"
-                          ></i>
-                          <span>Redis</span>
-                        </div>
-                      </div>
-                      <div
-                        v-if="service.title === 'NodeJs'"
-                        class="px-1 py-2.5 text-[11px] xs:text-[12px] xl:text-[11px] 2xl:text-[12px] text-gray-600"
-                      >
-                        <div class="py-1 flex 2xl:items-center gap-2">
-                          <i
-                            class="fa-solid fa-circle text-[5px] 2xl:pt-0 pt-1.5"
-                          ></i>
-                          <span>Nginx</span>
-                        </div>
-                        <div class="py-1 flex 2xl:items-center gap-2">
-                          <i
-                            class="fa-solid fa-circle text-[5px] 2xl:pt-0 pt-1.5"
-                          ></i>
-                          <span>MongoDB</span>
-                        </div>
-                        <div class="py-1 flex 2xl:items-center gap-2">
-                          <i
-                            class="fa-solid fa-circle text-[5px] 2xl:pt-0 pt-1.5"
-                          ></i>
-                          <span>Redis</span>
-                        </div>
-                      </div>
-                      <div
-                        v-if="service.title === 'OLS'"
-                        class="px-1 py-2.5 text-[11px] xs:text-[12px] xl:text-[11px] 2xl:text-[12px] text-gray-600"
-                      >
-                        <div class="py-1 flex 2xl:items-center gap-2">
-                          <i
-                            class="fa-solid fa-circle text-[5px] 2xl:pt-0 pt-1.5"
-                          ></i>
-                          <span>OpenLiteSpeed</span>
-                        </div>
-                        <div class="py-1 flex 2xl:items-center gap-2">
-                          <i
-                            class="fa-solid fa-circle text-[5px] 2xl:pt-0 pt-1.5"
-                          ></i>
-                          <span>Multiple PHP versions</span>
-                        </div>
-                        <div class="py-1 flex 2xl:items-center gap-2">
-                          <i
-                            class="fa-solid fa-circle text-[5px] 2xl:pt-0 pt-1.5"
-                          ></i>
-                          <span>MySQL/MariaDB</span>
-                        </div>
-                        <div class="py-1 flex 2xl:items-center gap-2">
-                          <i
-                            class="fa-solid fa-circle text-[5px] 2xl:pt-0 pt-1.5"
-                          ></i>
-                          <span>Redis</span>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      v-if="service.title === 'Nginx'"
-                      class="px-1 py-3 text-[11px] xs:text-[12px] xl:text-[11px] 2xl:text-[12px] text-gray-600"
-                    >
-                      <div class="py-1 flex 2xl:items-center gap-2">
-                        <i
-                          class="fa-solid fa-circle text-[5px] 2xl:pt-0 pt-1.5"
-                        ></i>
-                        <span>Multiple PHP versions</span>
-                      </div>
-                      <div class="py-1 flex 2xl:items-center gap-2">
-                        <i
-                          class="fa-solid fa-circle text-[5px] 2xl:pt-0 pt-1.5"
-                        ></i>
-                        <span>PHP-FPM Configuration</span>
-                      </div>
-                      <div class="py-1 flex 2xl:items-center gap-2">
-                        <i
-                          class="fa-solid fa-circle text-[5px] 2xl:pt-0 pt-1.5"
-                        ></i>
-                        <span>MySQL/MariaDB</span>
-                      </div>
-                      <div class="py-1 flex 2xl:items-center gap-2">
-                        <i
-                          class="fa-solid fa-circle text-[5px] 2xl:pt-0 pt-1.5"
-                        ></i>
-                        <span>Redis</span>
-                      </div>
-                    </div>
-                  </div>
+                  <span class="font-medium">{{ service.title }}</span>
+                  <Badge v-if="service.beta" badgeTitle="BETA" />
                 </RadioGroupLabel>
+                <ul class="mt-3 space-y-1.5 text-sm text-muted-fg">
+                  <li v-for="feature in service.features" :key="feature" class="flex items-center gap-2">
+                    <Icon name="check" :size="14" class="text-brand-text" /> {{ feature }}
+                  </li>
+                </ul>
               </div>
             </RadioGroupOption>
           </div>
         </RadioGroup>
         <small
           id="web_server_message"
-          class="error_message text-red-500 text-xs"
+          class="error_message text-danger text-xs"
         ></small>
 
       </div>
     </div>
-    <div
-      class="relative my-5"
-      v-if="server.provider && providerList.length > 0"
+    <div class="panel mt-5 p-5" v-if="server.provider && providerList.length > 0"
     >
-      <div
-        class="absolute bg-gray-200 left-2 top-5 h-full w-[1px]"
-        aria-hidden="true"
-      ></div>
-      <span
-        :class="[
-          isLightColor ? 'text-custom-700' : 'text-custom-500',
-          ' z-10 justify-center  pl-[3px]   rounded-full tabular-nums',
-        ]"
-      >
-        <i class="fa-solid fa-circle text-[10px]"></i>
-      </span>
-      <div class="pl-8 -mt-5">
-        <h1 class="font-medium">OS Version</h1>
+      <div>
+        <h2 class="mb-4 text-[15px] font-semibold tracking-tight">OS Version</h2>
         <RadioGroup v-model="server.version">
-          <div
-            class="mt-5 grid sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 grid-cols-1 gap-5"
-          >
+          <div class="grid gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
             <RadioGroupOption
               as="template"
               v-for="version in selectVersion"
               :key="version.id"
               :value="version.value"
-              v-slot="{ active, checked }"
+              v-slot="{ checked }"
             >
               <div
                 :class="[
-                  active || checked
-                    ? isLightColor
-                      ? 'border-custom-700'
-                      : 'border-custom-500'
-                    : '',
-                  'relative flex gap-2  overflow-hidden rounded-lg border '
+                  'relative cursor-pointer rounded-2xl border p-4 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand',
+                  checked ? 'border-brand bg-brand/5' : 'border-line hover:border-muted-fg/50',
                 ]"
               >
-                <div
-                  :class="` absolute top-1 right-1  flex items-center p-1 justify-center ${
-                    checked
-                      ? isLightColor
-                        ? 'text-custom-700'
-                        : 'text-custom-500'
-                      : ' text-gray-400'
-                  }`"
-                >
-                  <span class="material-symbols-outlined text-[18px]">
-                    {{
-                      checked
-                        ? "radio_button_checked"
-                        : "radio_button_unchecked"
-                    }}
-                  </span>
-                </div>
-                <RadioGroupLabel as="span" class="flex">
-                  <div class="flex items-center gap-4 p-4">
-                    <div class="max-w-8 max-h-8">
-                      <img
-                        :src="`/logo/ubuntu.svg`"
-                        alt=""
-                        class="w-full h-full"
-                      />
-                    </div>
-                    <span class="text-tiny font-medium">{{
-                      version.title
-                    }}</span>
-                  </div>
+                <Icon
+                  :name="checked ? 'radio_button_checked' : 'radio_button_unchecked'"
+                  :size="18"
+                  :class="['absolute right-3 top-3', checked ? 'text-brand-text' : 'text-muted-fg']"
+                />
+                <RadioGroupLabel as="div" class="flex items-center gap-3 pr-6">
+                  <img src="/logo/ubuntu.svg" alt="" class="h-7 w-7" />
+                  <span class="text-sm font-medium">{{ version.title }}</span>
                 </RadioGroupLabel>
               </div>
             </RadioGroupOption>
@@ -414,50 +140,33 @@
         </RadioGroup>
         <small
           id="version_message"
-          class="text-red-500 error_message text-xs"
+          class="text-danger error_message text-xs"
         ></small>
       </div>
     </div>
-    <div
-      class="relative my-5"
-      v-if="server.provider && providerList.length > 0"
+    <div class="panel mt-5 p-5" v-if="server.provider && providerList.length > 0"
     >
-      <div
-        v-if="server.region !== null "
-        class="absolute bg-gray-200 left-2 top-5 h-full w-[1px]"
-        aria-hidden="true"
-      ></div>
-      <span
-        :class="[
-          isLightColor ? 'text-custom-700' : 'text-custom-500',
-          ' z-10 justify-center  pl-[3px]   rounded-full tabular-nums',
-        ]"
-      >
-        <i class="fa-solid fa-circle text-[10px]"></i>
-      </span>
-      <div class="pl-8 -mt-5">
-        <h1 class="font-medium">Location</h1>
+      <div>
+        <h2 class="mb-4 text-[15px] font-semibold tracking-tight">Location</h2>
         <div
           v-if="server.provider && providerList.length > 0"
-          class="grid sm:grid-cols-2 grid-cols-1 mt-2 xl:mt-4 xl:gap-x-20 md:gap-x-10 gap-x-5 gap-3"
+          class="grid gap-x-6 gap-y-4 sm:grid-cols-2"
         >
           <div>
-            <div
-              class="grid grid-cols-12 xl:grid-cols-8 2xl:grid-cols-12 sm:gap-x-3 gap-1"
-            >
-              <div class="2xl:col-span-3 xl:col-span-2 col-span-12 xl:pt-2">
+            <div class="space-y-1.5">
+              <div>
                 <label
-                  class="font-medium text-nowrap text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
+                  class="font-medium text-nowrap text-sm required"
                   >Location</label
                 >
               </div>
-              <div class="xl:col-span-6 2xl:col-span-9 col-span-12">
+              <div>
                 <div v-if="server.provider">
                   <select
                     v-model="server.region"
                     id="region"
                     name="region"
-                    class="block w-full rounded-md border border-primary focus:border-primary py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+                    class="field"
                   >
                     <option :value="null" selected>
                       Select a Server Location
@@ -472,7 +181,7 @@
                   </select>
                   <small
                     id="region_message"
-                    class="error_message text-red-500 text-xs"
+                    class="error_message text-danger text-xs"
                   ></small>
                 </div>
               </div>
@@ -481,21 +190,21 @@
           <div>
             <div
               v-if="selectPlan.length > 0 && server.provider === 'lightsail'"
-              class="grid grid-cols-12 xl:grid-cols-9 2xl:grid-cols-12 sm:gap-x-3 gap-1"
+              class="space-y-1.5"
             >
-              <div class="xl:col-span-3 col-span-12 xl:pt-2">
+              <div>
                 <label
-                  class="font-medium text-nowrap text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
+                  class="font-medium text-nowrap text-sm required"
                   >Availability Zone</label
                 >
               </div>
-              <div class="xl:col-span-6 2xl:col-span-9 col-span-12">
+              <div>
                 <div v-if="server.provider">
                   <select
                     v-model="server.availabilityZone"
                     id="availabilityZone"
                     name="location"
-                    class="block w-full rounded-md border border-primary focus:border-primary py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+                    class="field"
                   >
                     <option :value="null" selected>
                       Select an availability zone
@@ -510,7 +219,7 @@
                   </select>
                   <small
                     id="availabilityZone_message"
-                    class="error_message text-red-500 text-xs"
+                    class="error_message text-danger text-xs"
                   ></small>
                 </div>
               </div>
@@ -519,90 +228,41 @@
         </div>
       </div>
     </div>
-    <div
-      class="relative my-5"
-      v-if="server.region !== null "
+    <div class="panel mt-5 p-5" v-if="server.region !== null "
     >
-      <div v-if="server.region !== null && selectPlan.length > 0"
-        class="absolute bg-gray-200 left-2 top-5 h-full w-[1px]"
-        aria-hidden="true"
-      ></div>
-      <span
-        :class="[
-          isLightColor ? 'text-custom-700' : 'text-custom-500',
-          ' z-50 justify-center  pl-[3px]   rounded-full  tabular-nums',
-        ]"
-      >
-        <i class="fa-solid fa-circle text-[10px] z-50"></i>
-      </span>
-      <div class="pl-8 -mt-5">
-        <h1 class="font-medium mb-4">Plan Selection</h1>
-        <div class="xl:grid xl:grid-cols-10 2xl:grid-cols-11 grid-col-12 gap-4">
-          <div class="xl:col-span-2 col-span-12">
-            <div class="shadow rounded-md">
-              <h1
-                class="bg-[#F6F6F6] p-4 xl:text-center text-left rounded-t-md font-medium text-[15px]"
-              >
-                Select a Plan
-              </h1>
-              <perfectScrollbar
-                v-if="server.region !== null && selectPlan.length > 0"
-                class="max-h-[27rem]"
-              >
-                <RadioGroup v-model="server.plan">
-                  <div class="xl:px-3 xl:py-1.5 p-1.5">
-                    <RadioGroupOption
-                      as="template"
-                      v-for="plan in selectPlan"
-                      :key="plan"
-                      :value="plan.name"
-                      v-slot="{ active, checked }"
-                    >
-                      <div
-                        :class="[
-                          active || checked
-                            ? isLightColor
-                              ? 'bg-custom-200 text-custom-700 border-0'
-                              : 'text-custom-500 bg-custom-50 border-0'
-                            : '',
-                          'inline-flex xl:flex  items-center  cursor-pointer xl:m-0 m-2   xl:my-2  rounded-lg border',
-                        ]"
-                      >
-                        <div
-                          :class="`  inline-flex items-center gap-3  p-2  ${
-                            checked
-                              ? isLightColor
-                                ? 'text-custom-700'
-                                : 'text-custom-500'
-                              : ' text-gray-400 '
-                          }`"
-                        >
-                          <span class="material-symbols-outlined text-[18px]">
-                            {{
-                              checked
-                                ? "radio_button_checked"
-                                : "radio_button_unchecked"
-                            }}
-                          </span>
-                          <spab class="text-tiny">
-                            {{ plan.name }}
-                          </spab>
-                        </div>
-                      </div>
-                    </RadioGroupOption>
+      <div>
+        <h2 class="mb-4 text-[15px] font-semibold tracking-tight">Plan Selection</h2>
+        <div class="gap-5 xl:grid xl:grid-cols-[14rem_minmax(0,1fr)]">
+          <div>
+            <perfectScrollbar
+              v-if="server.region !== null && selectPlan.length > 0"
+              class="max-h-[30rem]"
+            >
+              <RadioGroup v-model="server.plan" class="flex flex-wrap gap-1.5 xl:flex-col xl:pr-3">
+                <RadioGroupLabel class="sr-only">Select a Plan</RadioGroupLabel>
+                <RadioGroupOption
+                  as="template"
+                  v-for="plan in selectPlan"
+                  :key="plan"
+                  :value="plan.name"
+                  v-slot="{ checked }"
+                >
+                  <div
+                    :class="[
+                      'flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-brand',
+                      checked ? 'border-brand bg-brand/5 text-brand-text' : 'border-line hover:bg-muted/60',
+                    ]"
+                  >
+                    <Icon :name="checked ? 'radio_button_checked' : 'radio_button_unchecked'" />
+                    {{ plan.name }}
                   </div>
-                </RadioGroup>
-              </perfectScrollbar>
-                <div v-else class="p-2 px-3">
-                    <Skeleton :count="11" v-if="refreshing"/>
-                </div>
-            </div>
-            <small
-              id="plan_message"
-              class="error_message text-red-500 text-xs"
-            ></small>
+                </RadioGroupOption>
+              </RadioGroup>
+            </perfectScrollbar>
+            <Skeleton v-else-if="refreshing" :count="6" />
+            <small id="plan_message" class="error_message text-xs text-danger"></small>
           </div>
-          <div class="xl:col-span-8 2xl:col-span-9 col-span-12 mt-5 xl:mt-0">
+          <div class="mt-5 xl:mt-0">
             <div v-if="newPlanList.length > 0">
               <Table
                 :bodyHeight="'max-h-[30rem]'"
@@ -612,10 +272,10 @@
               >
                 <tr
                   :class="[
-                    'text-[#2c3138] text-sm',
+                    'text-foreground text-sm',
                     index !== 0 ? 'border-t' : '',
                     list.price > credits ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer',
-                    server.sizeSlug === list.slug ? 'bg-custom-50' : ''
+                    server.sizeSlug === list.slug ? 'bg-brand/10' : ''
                     ]"
                     v-for="(list, index) in newPlanList[0].list"
                     :key="list.slug"
@@ -624,7 +284,7 @@
                     :disabled="list.price > credits"
                     >
                   <td
-                    class="whitespace-nowrap py-5 px-4 pl-6 truncate"
+                    class="whitespace-nowrap py-3 px-4 pl-5 truncate"
                     v-if="
                       server.provider == 'hetzner' ||
                       server.provider == 'linode'
@@ -632,22 +292,22 @@
                   >
                     {{ list.label ? list.label : "-" }}
                   </td>
-                  <td class="whitespace-nowrap pl-6 px-4 py-4">
+                  <td class="whitespace-nowrap pl-5 px-4 py-3">
                     {{ list.cpu_core }}
                   </td>
-                  <td class="whitespace-nowrap px-4 py-4">
+                  <td class="whitespace-nowrap px-4 py-3">
                     {{ (list.ram_size_in_mb / 1024).toFixed(1) }} GB
                   </td>
-                  <td class="whitespace-nowrap px-4 py-4">
+                  <td class="whitespace-nowrap px-4 py-3">
                     {{ list.disk_size_in_gb }} GB
                   </td>
-                  <td class="whitespace-nowrap px-4 py-4">
+                  <td class="whitespace-nowrap px-4 py-3">
                     {{ (list.bandwidth * 0.001).toFixed(1) }} TB
                   </td>
-                  <td class="whitespace-nowrap px-4 py-4">
+                  <td class="whitespace-nowrap px-4 py-3">
                     {{ formatMonthlyPrice(list.price) }} / Month
                   </td>               
-                  <td class="text-center px-4 py-4">
+                  <td class="text-center px-4 py-3">
                     <RadioGroup v-model="server.sizeSlug">
                         <RadioGroupOption
                             as="template"
@@ -656,29 +316,13 @@
                             v-slot="{ checked, disabled }"
                         >
                             <div
-                                :class="[
-                                    checked
-                                    ? isLightColor
-                                        ? 'bg-custom-700 text-white'
-                                        : 'bg-custom-500 text-white'
-                                    : 'bg-gray-200 text-gray-900',
-                                    'rounded-md mx-auto py-2 px-2 max-w-20 shadow-sm focus:outline-none',
-                                    disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
-                                ]"
+                              :class="[
+                                'btn !h-8',
+                                checked ? 'btn-brand' : 'btn-neutral',
+                                disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+                              ]"
                             >
-                                <RadioGroupLabel
-                                    as="span"
-                                    class="inline-block text-sm font-medium"
-                                >
-                                    {{ checked ? "Selected" : "Select" }}
-                                </RadioGroupLabel>
-                            <span
-                                :class="[
-                                checked ? isLightColor : 'border-transparent',
-                                'pointer-events-none absolute -inset-px rounded'
-                                ]"
-                                aria-hidden="true"
-                            />
+                              <RadioGroupLabel as="span">{{ checked ? "Selected" : "Select" }}</RadioGroupLabel>
                             </div>
                         </RadioGroupOption>
                     </RadioGroup>
@@ -687,7 +331,7 @@
               </Table>
               <small
               id="sizeSlug_message"
-              class="error_message text-red-500 text-xs"
+              class="error_message text-danger text-xs"
               ></small>
             </div>
             <template v-else>
@@ -696,7 +340,7 @@
                 <tr>
                   <td
                     colspan="6"
-                    class="text-center text-sm whitespace-nowrap py-4 px-4"
+                    class="text-center text-sm whitespace-nowrap py-3 px-4"
                   >
                     {{ refreshing ? "Please wait..." : "No plans found" }}
                   </td>
@@ -707,48 +351,36 @@
         </div>
       </div>
     </div>
-    <div
-      class="relative my-5"
-      v-if="server.region !== null && selectPlan.length > 0"
+    <div class="panel mt-5 p-5" v-if="server.region !== null && selectPlan.length > 0"
     >
-      <span
-        :class="[
-          isLightColor ? 'text-custom-700' : 'text-custom-500',
-          ' z-10 justify-center  pl-[3px]   rounded-full tabular-nums',
-        ]"
-      >
-        <i class="fa-solid fa-circle text-[10px]"></i>
-      </span>
-      <div class="pl-8 -mt-5" v-if="server.provider && providerList.length > 0">
-        <h1 class="font-medium">Basic Server Information</h1>
+      <div v-if="server.provider && providerList.length > 0">
+        <h2 class="mb-4 text-[15px] font-semibold tracking-tight">Basic Server Information</h2>
         <div
           v-if="server.provider && providerList.length > 0"
-          class="grid sm:grid-cols-2 grid-cols-1 md:mt-2 xl:mt-4 xl:gap-x-20 md:gap-x-10 gap-x-5 gap-2"
+          class="grid gap-x-6 gap-y-4 sm:grid-cols-2"
         >
           <div>
-            <div
-              class="grid grid-cols-12 2xl:grid-cols-12 xl:grid-cols-8 sm:gap-x-3 gap-1"
-            >
-              <div class="xl:col-span-2 2xl:col-span-3 col-span-12 xl:pt-2">
+            <div class="space-y-1.5">
+              <div>
                 <label
-                  class="font-medium text-nowrap text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
+                  class="font-medium text-nowrap text-sm required"
                   >Server Name</label
                 >
               </div>
 
-              <div class="xl:col-span-6 2xl:col-span-9 col-span-12">
+              <div>
                 <input
                   v-model="server.name"
                   type="text"
                   name="server"
                   id="name"
-                  class="block w-full rounded-md border border-primary focus:border-primary py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+                  class="field"
                   placeholder="Enter Server Name"
                 />
 
                 <small
                   id="name_message"
-                  class="error_message text-red-500 text-xs"
+                  class="error_message text-danger text-xs"
                 ></small>
               </div>
             </div>
@@ -756,15 +388,15 @@
           <div>
             <div
               v-if="selectPlan.length > 0 && server.provider === 'linode'"
-              class="grid grid-cols-12 2xl:grid-cols-12 xl:grid-cols-9 sm:gap-x-3 gap-1"
+              class="space-y-1.5"
             >
-              <div class="xl:col-span-3 col-span-12 xl:pt-2">
+              <div>
                 <label
-                  class="font-medium text-nowrap text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
+                  class="font-medium text-nowrap text-sm required"
                   >Root Password</label
                 >
               </div>
-              <div class="xl:col-span-6 2xl:col-span-9 col-span-12">
+              <div>
                 <div>
                   <div class="relative">
                     <input
@@ -774,7 +406,7 @@
                       placeholder="Pswd@135#79"
                       v-model="server.linode_root_password"
                       :class="{ 'tracking-widest': !showPassword }"
-                      class="block w-full rounded-md border border-primary focus:border-primary py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 placeholder:tracking-normal text-sm leading-6 focus:ring-0"
+                      class="field placeholder:tracking-normal"
                     />
                     <PasswordVisibility
                       :showPassword="showPassword"
@@ -782,7 +414,7 @@
                     />
                   </div>
                 </div>
-                <p class="text-[11px] text-gray-700">
+                <p class="text-[11px] text-foreground">
                   Note: Create a strong password with a mix of uppercase and
                   lowercase letters, numbers, and symbols. Avoid dictionary
                   words, repeated characters (aaa), sequences (abcd), and common
@@ -790,7 +422,7 @@
                 </p>
                 <small
                   id="linode_root_password_message"
-                  class="text-red-500 error_message text-xs"
+                  class="text-danger error_message text-xs"
                 ></small>
               </div>
             </div>
@@ -810,18 +442,12 @@
           "
         >
           <Button :disabled="user.email_verified_at === null">
-            <i
-              v-if="processing"
-              class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
-            ></i>
+            <Icon v-if="processing" name="spinner" class="animate-spin" />
             {{ processing ? "Please wait..." : "Create Server" }}
           </Button>
         </div>
         <Button :disabled="processing" @click="createServer" v-else>
-          <i
-            v-if="processing"
-            class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
-          ></i>
+          <Icon v-if="processing" name="spinner" class="animate-spin" />
           {{ processing ? "Please wait..." : "Create Server" }}
         </Button>
       </div>
@@ -901,7 +527,7 @@ export default {
       thead: [
         {
           title: "Core(s)",
-          classes: "pl-6",
+          classes: "pl-5",
         },
         {
           title: "Memory",
@@ -932,24 +558,29 @@ export default {
         {
           id: 1,
           title: "Apache",
+          features: ["Multiple PHP versions", "PHP-FPM Configuration", "MySQL/MariaDB", "Redis"],
           value: "apache2",
           img: "/service/apache.svg",
         },
         {
           id: 2,
           title: "Nginx",
+          features: ["Multiple PHP versions", "PHP-FPM Configuration", "MySQL/MariaDB", "Redis"],
           value: "nginx",
           img: "/service/nginx.svg",
         },
         {
           id: 3,
           title: "OLS",
+          features: ["OpenLiteSpeed", "Multiple PHP versions", "MySQL/MariaDB", "Redis"],
           value: "openlitespeed",
           img: "/logo/ols.svg",
         },
         {
           id: 4,
-          title: "NodeJs",
+          title: "Node Stack",
+          features: ["Nginx", "MongoDB", "Redis"],
+          beta: true,
           img: "/logo/node.svg",
           value: "mern",
         },
@@ -1030,7 +661,7 @@ export default {
           (column) => column.title === "Name"
         );
         if (!isAlreadyAdded) {
-          this.thead.splice(0, 0, { title: "Name", classes: "pl-6" });
+          this.thead.splice(0, 0, { title: "Name", classes: "pl-5" });
         }
       } else {
         this.thead = this.thead.filter((column) => column.title !== "Name");

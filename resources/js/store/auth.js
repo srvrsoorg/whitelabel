@@ -1,5 +1,8 @@
 import { defineStore } from 'pinia'
 import toast from '@/plugins/toast-notification'
+import { setTheme } from '@/theme'
+
+let savingTheme = false
 
 export const useAuthStore = defineStore({
     id: 'auth',
@@ -25,6 +28,7 @@ export const useAuthStore = defineStore({
         },
         setUser(value){
             this.user = value
+            this.useSavedTheme()
         },
         setIsAdmin(value){
             this.is_admin = value
@@ -39,6 +43,21 @@ export const useAuthStore = defineStore({
             this.setSwitchedFromAdmin(user?.switched_from_admin || false)
             this.setAuthenticated(true)
         },
+        useSavedTheme(){
+            // While a new choice is on its way, the server still answers with the old one.
+            if (this.user?.theme && !savingTheme) setTheme(this.user.theme)
+        },
+        async saveTheme(choice){
+            setTheme(choice)
+            if (!this.user) return
+            this.user.theme = choice
+            savingTheme = true
+            const { default: axios } = await import('@/plugins/axios')
+            await axios.patch('/user/theme', { theme: choice }).catch(({ response }) => {
+                toast.error(response?.data?.message ?? 'Something went wrong. Please try again.')
+            })
+            savingTheme = false
+        },
         async authLogout(){
             this.authenticated = false
             this.access_token = null
@@ -51,6 +70,7 @@ export const useAuthStore = defineStore({
             const { default: axios } = await import('@/plugins/axios')
             await axios.get('/me').then(({data}) => {
                 this.user = data.user
+                this.useSavedTheme()
             }).catch(({ response:{data} }) => {
                 toast.error(data.message);
             })

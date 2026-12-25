@@ -1,286 +1,173 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
-  <div class="container-fluid mx-auto">
-    <div class="text-[#2c3138] font-medium text-xl mb-5">Wallet</div>
-    <div class="grid xl:grid-cols-3 grid-cols-1 xl:gap-5 gap-y-5">
-    <div
-      class="p-7 bg-cover rounded-xl col-span-2"
-      :style="{ backgroundImage: 'url(/images/backgrnd.png)' }"
-    >
-      <div class="sm:flex justify-between gap-5 mb-5">
-        <div
-          class="text-[#2c3138] font-medium text-xl"
-        >
-          <div class="sm:flex gap-5">
-            <img src="/images/wallet1.png" class="xl:h-auto w-14 h-12" alt="" />
-            <div class="justify-center sm:mt-0 mt-5">
-              <p>Available Credits</p>
-            </div>
+  <div>
+    <h1 class="mb-5 text-2xl font-semibold tracking-tight">Wallet</h1>
+    <div class="grid gap-5 xl:grid-cols-3">
+      <section class="panel flex flex-col xl:col-span-2">
+        <div class="panel-head">
+          <span class="icon-tile"><Icon name="wallet" :size="18" /></span>
+          <h2 class="text-[15px] font-semibold tracking-tight">Available Credits</h2>
+        </div>
+        <div class="flex flex-1 flex-col gap-5 p-5">
+          <div>
+            <p class="text-3xl font-semibold tracking-tight tabular-nums">
+              {{ formatCurrency(credits) }}
+            </p>
+            <p v-if="creditsLast" class="mt-1 text-sm text-muted-fg">{{ creditsLast }}</p>
           </div>
-        </div>
-        <div class="mt-3 sm:mt-0 flex flex-col flex-shrink-0 justify-center sm:items-end whitespace-nowrap">
-          <p
-            :class="[
-              isLightColor ? 'text-custom-700' : 'text-custom-500',
-              'text-2xl font-semibold',
-            ]"
-          >
-            {{ formatCurrency(credits) }}
-          </p>
-          <p v-if="creditsLast" class="text-gray-500 text-sm">
-            {{ creditsLast }}
-          </p>
-        </div>
-      </div>
-      <div class="flex sm:mt-5 mt-3">
-        <div
-          class="flex xl:w-1/3 md:w-1/2 w-fit items-center shadow-sm rounded-l-md"
-        >
+          <form class="mt-auto flex gap-2 sm:max-w-md" @submit.prevent="addCredit">
+            <div class="relative min-w-0 flex-1">
+              <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-muted-fg">
+                {{ siteSettings.currency_symbol }}
+              </span>
+              <input
+                id="amount"
+                v-model="amount"
+                type="number"
+                step="any"
+                name="amount"
+                aria-label="Amount"
+                class="field pl-8"
+                placeholder="0.00"
+              />
+            </div>
+            <Button :disabled="amount === ''"><Icon name="plus" /> Add Credits</Button>
+          </form>
+          <p v-if="errorMessage" class="text-sm text-danger">{{ errorMessage }}</p>
           <div
-            class="pointer-events-none bg-gray-50 py-2 h-full rounded-l-md flex items-center p-3"
+            v-if="(paymentGateways || []).length === 0 && !fetchingProviders"
+            class="flex items-start gap-2.5 rounded-lg border border-warning/25 bg-warning/5 px-3 py-2.5 text-sm"
           >
-            <span class="text-tiny">{{ siteSettings.currency_symbol }}</span>
+            <Icon name="warning" class="mt-0.5 text-warning" />
+            <p>
+              Payments are not available at the moment. Please
+              <router-link :to="{ name: 'tickets' }" class="font-medium text-brand-text underline underline-offset-4"
+                >open a support ticket</router-link
+              >.
+            </p>
           </div>
-          <input
-            type="number"
-            name="amount"
-            v-model="amount"
-            id="amount"
-            class="w-full block py-2 text-gray-800 border-none ring-0 placeholder:text-gray-400 text-sm leading-6 focus:border-none focus:ring-0"
-            placeholder="0.00"
-          />
         </div>
-        <Button
-          :class="['rounded-l-none whitespace-nowrap py-2.5 disabled:opacity-75']"
-          @click="addCredit"
-          :disabled="amount == ''"
-        > 
-          Add Credits
-        </Button>
-      </div>
+      </section>
 
-      <div v-if="errorMessage" class="error-message text-red-500 pt-2 text-xs">
-        {{ errorMessage }}
-      </div>
-      <template
-        v-if="(paymentGateways || []).length === 0 && !fetchingProviders"
-      >
-        <div
-          class="bg-[#fcf2cc] mt-5 text-[#f09030] text-tiny px-4 py-2 rounded-md"
-        >
-          Payments are not available at the moment. Please
-          <router-link :to="{ name: 'tickets' }" class="font-medium underline"
-            >open a support ticket</router-link
-          >.
-        </div>
-      </template>
-    </div>
-      <div class="flex flex-col h-full">
-        <div class="bg-gray-50 border-b-0 border rounded-t-xl p-3 sm:p-4 lg:px-5">
-          <div class="flex items-center gap-4">
-            <div class="min-w-[40px] w-10 h-10 flex justify-center items-center text-custom-500">
-              <span class="material-symbols-outlined text-3xl sm:text-4xl">credit_card_clock</span>
-            </div>
-            <div class="flex flex-col gap-1 flex-1">
-              <p class="text- font-medium leading-tight">Minimum Credit Reminder</p>
-              <p class="text-xs text-gray-500 leading-tight">
-                Get an email when your credits are low.
-              </p>
-            </div>
+      <section class="panel flex flex-col">
+        <div class="panel-head">
+          <span class="icon-tile"><Icon name="reminder" :size="18" /></span>
+          <div class="min-w-0">
+            <h2 class="text-[15px] font-semibold tracking-tight">Minimum Credit Reminder</h2>
+            <p class="text-sm text-muted-fg">Get an email when your credits are low.</p>
           </div>
         </div>
-        <div class="bg-white border-t-0 border rounded-b-xl p-4 flex-grow flex flex-col">
-          <div class="mb-4">
-            <h3 class="text-tiny font-medium">Minimum Threshold</h3>
-            <p class="text-gray-500 text-xs leading-relaxed">
+        <form class="flex flex-1 flex-col gap-4 p-5" @submit.prevent="updateReminderMinCredit()">
+          <div>
+            <label for="reminder_minimum_credit" class="text-sm font-medium">Minimum Threshold</label>
+            <p class="mt-1 text-sm text-muted-fg">
               The email is sent when your credits fall below this amount.
             </p>
           </div>
-          <div class="mt-auto flex flex-col sm:flex-row gap-3 sm:gap-4">
-            <div class="flex-1 flex flex-col">
-              <div class="flex flex-1 items-center shadow-sm rounded-md">
-                <div class="pointer-events-none bg-gray-50 h-full flex items-center px-3 border border-r-0 border-slate-300 rounded-l-md">
-                  <span class="text-sm font-medium text-gray-700">
-                    {{ siteSettings.currency_symbol }}
-                  </span>
-                </div>
+          <div class="mt-auto flex items-start gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="relative">
+                <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-muted-fg">
+                  {{ siteSettings.currency_symbol }}
+                </span>
                 <input
-                  type="number"
+                  id="reminder_minimum_credit"
                   v-model="user.reminder_minimum_credit"
-                  class="w-full text-sm p-2.5 border border-slate-300 focus:border-slate-300 focus:ring-0 rounded-r-md"
+                  type="number"
+                  step="any"
+                  class="field pl-8"
                   placeholder="Enter Minimum Credit"
                   aria-describedby="reminder_minimum_credit_message"
-                >
+                />
               </div>
-              <small
-                id="reminder_minimum_credit_message"
-                class="text-red-500 error_message text-xs block mt-1.5"
-              ></small>
+              <small id="reminder_minimum_credit_message" class="error_message mt-1.5 block text-xs text-danger"></small>
             </div>
-
-            <Button
-              class="w-full sm:w-auto px-4 py-2.5 text-sm whitespace-nowrap"
-              :disabled="saveDisabled"
-              @click="updateReminderMinCredit()"
-            >
-                {{ minimumCreditReminder.processing ? 'Please wait...' : 'Save' }}
+            <Button :disabled="saveDisabled">
+              {{ minimumCreditReminder.processing ? "Please wait..." : "Save" }}
             </Button>
           </div>
-        </div>
-      </div>
+        </form>
+      </section>
     </div>
-    <div class="my-5">
-      <h1 class="text-xl font-medium">Usage</h1>
-    </div>
-    <div class="sm:flex justify-between items-center gap-2 sm:gap-x-10 rounded-md border border-gray-200 p-4">
-      <div class="flex gap-4 items-center">
-        <span class="material-symbols-outlined text-custom-500 text-3xl">
-            event_upcoming
-        </span>
-          <div class="flex flex-col">
-            <span class="text-[18px] font-medium">Current Month Usage</span>
-            <span class="text-gray-500 py-0.5 text-[14px]">
-              Credits you have used this month.
-            </span>
-          </div>
-        </div>
-        <div class="flex flex-col text-end items-end mt-3 sm:mt-0 pr-2">
-        <span class="text-xl text-custom-500 font-medium">{{ formatCurrency(monthlyAmount) }}</span>
-      </div>
-    </div>
-    <div class="sm:flex gap-5 mt-5 items-center">
-      <h1 class="text-xl font-medium xl:w-1/2 sm:w-2/5">Usage Summary</h1>
-      <div class="flex-1">
-        <div class="xs:flex items-center mt-4 sm:mt-0 sm:justify-end gap-5">
-          <div>
-            <select
-              name=""
-              id=""
-              class="w-full block rounded-md border border-primary focus:border-primary py-1.5 text-sm leading-6 focus:ring-0"
-              v-model="selectedMonth"
-              @change="fetchUsageSummary(pagination.current_page)"
-            >
-              <option value="">Select Month</option>
-              <option
-                :value="months.id"
-                v-for="months in month"
-                :key="months.id"
-              >
-                {{ months.name }}
-              </option>
-            </select>
-          </div>
-          <div>
-            <select
-              name=""
-              id=""
-              class="w-full mt-3 xs:mt-0 block rounded-md border border-primary focus:border-primary py-1.5 text-sm leading-6 focus:ring-0"
-              v-model="selectedYear"
-              @change="fetchUsageSummary(pagination.current_page)"
-            >
-              <option value="">Select Year</option>
-              <option :value="years" v-for="years in year" :key="years">
-                {{ years }}
-              </option>
-            </select>
-          </div>
-          <button
-            @click="fetchUsageSummary(pagination.current_page)"
-            :class="[
-              textColorClass,
-              'bg-gray-50 mt-3 xs:mt-0 p-1.5 border border-primary rounded-md flex items-center ',
-            ]"
+
+    <section class="mt-8">
+      <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <h2 class="text-lg font-semibold tracking-tight">Usage Summary</h2>
+        <div class="flex w-full items-center gap-2 sm:w-auto">
+          <select
+            v-model="selectedMonth"
+            aria-label="Month"
+            class="field sm:!w-36"
+            @change="fetchUsageSummary(pagination.current_page)"
           >
-            <span
-              :class="[
-                refreshing ? 'fa-spin' : '',
-                'material-symbols-outlined text-[22px] text-gray-500',
-              ]"
-            >
-              refresh
-            </span>
+            <option value="">Select Month</option>
+            <option v-for="months in month" :key="months.id" :value="months.id">{{ months.name }}</option>
+          </select>
+          <select
+            v-model="selectedYear"
+            aria-label="Year"
+            class="field sm:!w-28"
+            @change="fetchUsageSummary(pagination.current_page)"
+          >
+            <option value="">Select Year</option>
+            <option v-for="years in year" :key="years" :value="years">{{ years }}</option>
+          </select>
+          <button
+            type="button"
+            aria-label="Refresh"
+            v-tooltip="'Refresh'"
+            class="btn btn-neutral btn-icon"
+            @click="fetchUsageSummary(pagination.current_page)"
+          >
+            <Icon name="refresh" :class="{ 'animate-spin': refreshing }" />
           </button>
         </div>
       </div>
-    </div>
-    <div class="h-full mt-5">
-      <Table :head="thead" v-if="(summary || []).length > 0">
-        <tr
-          v-for="(item, index) in summary"
-          :key="index"
-          class="border-b border-primary text-[#2c3138] text-sm"
-        >
-          <td class="py-3 px-5 pl-10 font-medium">#{{ item.id }}</td>
-          <td class="px-4 py-3 whitespace-nowrap">
-            <div class="flex flex-col max-w-[200px] truncate">
-              <span
-                class="font-medium pb-1.5 text-tiny truncate"
-                v-tooltip="item.server_name"
-                >{{ item.server_name }}</span
-              >
-              <p class="text-gray-500">{{ item.server_ip }}</p>
-            </div>
+
+      <div class="panel mt-4 flex items-center justify-between gap-4 px-5 py-4">
+        <div class="flex min-w-0 items-center gap-3">
+          <span class="icon-tile"><Icon name="calendar" :size="18" /></span>
+          <div class="min-w-0">
+            <p class="font-medium">Current Month Usage</p>
+            <p class="text-sm text-muted-fg">Credits you have used this month.</p>
+          </div>
+        </div>
+        <p class="text-xl font-semibold tabular-nums">{{ formatCurrency(monthlyAmount) }}</p>
+      </div>
+
+      <TableSkeleton v-if="refreshing && !summary.length" :heads="6" />
+      <Table v-else :head="thead" margin="mt-4">
+        <tr v-for="(item, index) in summary" :key="index" class="transition-colors hover:bg-muted/50">
+          <td class="py-3 pl-5 pr-4 text-muted-fg">#{{ item.id }}</td>
+          <td class="px-4 py-3">
+            <p class="max-w-[220px] truncate font-medium" v-tooltip="item.server_name">{{ item.server_name }}</p>
+            <p class="font-mono text-xs text-muted-fg">{{ item.server_ip }}</p>
           </td>
-          <td class="whitespace-nowrap px-4 py-3">
-            <p class="">
-              {{
-                item.subscription
-                  ? formatMonthlyPrice(item.subscription.monthly_price)
-                  : "-"
-              }}
-            </p>
+          <td class="whitespace-nowrap px-4 py-3 tabular-nums">
+            {{ item.subscription ? formatMonthlyPrice(item.subscription.monthly_price) : "-" }}
           </td>
-          <td class="whitespace-nowrap px-4 py-3">
-            <div class="">
-              <span class="block">
-                {{ formatCurrency(item.deduct_amount) }}
-              </span>
-            </div>
-          </td>
-          <td class="whitespace-nowrap px-4 py-3">
-            <span class="">{{ item.hours }}</span>
-          </td>
-          <td class="whitespace-nowrap px-4 py-3">
-            <p class="">{{ item.last_deduct_at }}</p>
-          </td>
+          <td class="whitespace-nowrap px-4 py-3 tabular-nums">{{ formatCurrency(item.deduct_amount) }}</td>
+          <td class="whitespace-nowrap px-4 py-3 tabular-nums">{{ item.hours }}</td>
+          <td class="whitespace-nowrap px-4 py-3 text-muted-fg">{{ item.last_deduct_at }}</td>
+        </tr>
+        <tr v-if="!summary.length">
+          <td colspan="6" class="px-6 py-3 text-center text-muted-fg">No usage yet</td>
         </tr>
         <template #pagination>
-          <div
-            v-if="pagination.total > 10"
-            :class="[
-              pagination.total > 10 ? 'justify-between' : 'justify-end',
-              'sm:flex gap-3 py-5 px-4',
-            ]"
-          >
-            <div v-if="pagination.total > 10">
-              <Perpage v-model="per_page" :initialPerPage="pagination.per_page" @changePage="handlePerPageChange" />
-            </div>
-            <div v-if="summary.length > 0" class="mt-5 sm:mt-0">
-              <Pagination
-                :pagination="pagination"
-                @page-change="handlePageChange"
-              />
-            </div>
+          <div v-if="pagination.total > 10" class="flex flex-wrap items-center justify-between gap-3 py-5">
+            <Perpage v-model="per_page" :initialPerPage="pagination.per_page" @changePage="handlePerPageChange" />
+            <Pagination :pagination="pagination" @page-change="handlePageChange" />
           </div>
         </template>
       </Table>
-      <template v-else>
-        <TableSkeleton :heads="6" v-if="refreshing" />
-        <Table :head="thead" v-else>
-          <tr>
-            <td colspan="6" class="text-center text-sm px-6 py-5">
-              {{ refreshing ? "Please wait..." : "No usage yet" }}
-            </td>
-          </tr>
-        </Table>
-      </template>
-    </div>
+    </section>
   </div>
 </template>
 
 <script>
 import { useAuthStore } from "@/store/auth";
 import { mapState, mapActions } from "pinia";
+
 export default {
   data() {
     return {
@@ -306,27 +193,12 @@ export default {
       refreshing: false,
       transactions: [],
       thead: [
-        {
-          title: "ID",
-          classes: "pl-10 font-medium",
-        },
-        {
-          title: "Server Details",
-          classes: "font-medium whitespace-nowrap",
-        },
-        {
-          title: "Price per Month",
-          classes: "text-left font-medium",
-        },
-        {
-          title: "Usage",
-          classes: "text-left font-medium",
-        },
-        {
-          title: "Hours",
-          classes: "text-left font-medium",
-        },
-        { title: "Last Deducted At", classes: "" },
+        { title: "ID", classes: "pl-5" },
+        { title: "Server Details" },
+        { title: "Price per Month" },
+        { title: "Usage" },
+        { title: "Hours" },
+        { title: "Last Deducted At" },
       ],
       summary: [],
       month: [

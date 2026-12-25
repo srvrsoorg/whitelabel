@@ -10,24 +10,24 @@
       <Skeleton :count="4" height="h-12" />
     </div>
     <div v-else-if="message" class="py-4 text-center">
-      <p class="text-tiny text-gray-600">{{ message }}</p>
-      <Button v-if="canRetry" type="button" class="mt-4" @click="fetchPlans">
+      <p class="text-sm text-muted-fg">{{ message }}</p>
+      <Button v-if="canRetry" type="button" @click="fetchPlans" class="mt-4">
         Try Again
       </Button>
     </div>
-    <p v-else-if="!plans.length" class="py-4 text-center text-tiny text-gray-600">
+    <p v-else-if="!plans.length" class="py-4 text-center text-sm text-muted-fg">
       There is no bigger plan for this server at the moment.
     </p>
     <template v-else>
       <p
         v-if="refusal"
         role="alert"
-        class="mb-4 rounded-md bg-red-50 px-4 py-3 text-sm text-red-700"
+        class="mb-4 rounded-md bg-danger/10 px-4 py-3 text-sm text-danger"
       >
         {{ refusal }}
       </p>
-      <div class="rounded-md bg-gray-50 px-4 py-3 text-sm">
-        <p class="text-gray-500">Your current plan</p>
+      <div class="rounded-md bg-muted px-4 py-3 text-sm">
+        <p class="text-muted-fg">Your current plan</p>
         <div class="mt-1 flex flex-wrap justify-between gap-x-4 gap-y-1 font-medium">
           <span>{{ describe(current) }}</span>
           <span>{{ formatMonthlyPrice(current.monthly) }} / month</span>
@@ -42,8 +42,8 @@
             :key="plan.id"
             :class="[
               'flex items-center gap-3 rounded-md border px-4 py-3 text-sm',
-              selected?.id === plan.id ? 'border-custom-500 bg-custom-50' : 'border-gray-200',
-              plan.enough_credits ? 'cursor-pointer' : 'cursor-not-allowed bg-gray-50',
+              selected?.id === plan.id ? 'border-brand bg-brand/10' : 'border-line',
+              plan.enough_credits ? 'cursor-pointer' : 'cursor-not-allowed bg-muted',
             ]"
           >
             <input
@@ -52,16 +52,16 @@
               name="upgrade-plan"
               :value="plan"
               :disabled="!plan.enough_credits"
-              class="text-custom-500 focus:ring-custom-500 disabled:opacity-40"
+              class="text-brand-text focus:ring-brand disabled:opacity-40"
             />
             <span class="flex flex-1 flex-wrap justify-between gap-x-4 gap-y-1">
-              <span :class="plan.enough_credits ? 'font-medium' : 'text-gray-500'">
+              <span :class="plan.enough_credits ? 'font-medium' : 'text-muted-fg'">
                 {{ describe(plan) }}
               </span>
-              <span :class="plan.enough_credits ? 'font-medium' : 'text-gray-500'">
+              <span :class="plan.enough_credits ? 'font-medium' : 'text-muted-fg'">
                 {{ formatMonthlyPrice(plan.monthly) }} / month
               </span>
-              <span v-if="!plan.enough_credits" class="w-full text-xs text-red-600">
+              <span v-if="!plan.enough_credits" class="w-full text-xs text-danger">
                 Not enough credits for this plan.
               </span>
             </span>
@@ -69,19 +69,19 @@
         </div>
       </fieldset>
 
-      <p v-if="!hasEnoughForAll" class="mt-3 text-sm text-gray-600">
+      <p v-if="!hasEnoughForAll" class="mt-3 text-sm text-muted-fg">
         You have {{ formatCurrency(credits) }} in credits.
         <router-link
           :to="{ name: 'wallet' }"
-          :class="[linkClass, 'font-medium underline']"
-        > Add Credits
+          class="font-medium text-brand-text underline"
+        >Add Credits
         </router-link>
       </p>
 
       <div class="mt-5 flex justify-end gap-3">
         <button
           type="button"
-          class="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+          class="btn btn-neutral"
           @click="$emit('close')"
         >
           Cancel
@@ -97,34 +97,32 @@
     :show="show && confirming"
     :showLoader="starting"
     confirmationTitle="Upgrade this server?"
-    btnBgColor="bg-[#FFB74D]"
+    btnBgColor="bg-warning"
     submitBtnTitle="Upgrade Now"
     @confirm="startUpgrade"
     @closeModal="closeConfirmation"
   >
     <template #icon>
-      <span class="material-symbols-outlined text-orange-600 text-[22px]">
-        rocket_launch
-      </span>
+      <span class="inline-flex text-warning"><Icon name="rocket_launch" :size="18" /></span>
     </template>
     <template #content>
-      <dl v-if="selected" class="divide-y divide-gray-100 text-sm">
-        <div class="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2 text-gray-500">
+      <dl v-if="selected" class="divide-y divide-line text-sm">
+        <div class="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2 text-muted-fg">
           <dt>Now: {{ describe(current) }}</dt>
           <dd>{{ formatMonthlyPrice(current.monthly) }} / month</dd>
         </div>
-        <div class="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2 font-medium text-gray-900">
+        <div class="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2 font-medium text-foreground">
           <dt>New: {{ describe(selected) }}</dt>
           <dd>{{ formatMonthlyPrice(selected.monthly) }} / month</dd>
         </div>
       </dl>
-      <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-gray-600">
+      <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-muted-fg">
         <li>
           Your server and your websites will be offline during the upgrade. This
           usually takes 1 to 10 minutes, or longer if you have a
           lot of data.
         </li>
-        <li class="font-medium text-gray-900">
+        <li class="font-medium text-foreground">
           You cannot go back to a smaller plan.
         </li>
         <li>The new price starts when the upgrade is finished.</li>
@@ -165,9 +163,6 @@ export default {
   computed: {
     hasEnoughForAll() {
       return this.plans.every((plan) => plan.enough_credits);
-    },
-    linkClass() {
-      return this.isLightColor ? "text-custom-700" : "text-custom-500";
     },
   },
   watch: {

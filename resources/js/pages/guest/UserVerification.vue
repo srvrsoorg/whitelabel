@@ -1,30 +1,11 @@
 <template>
-  <div class="bg-white flex flex-col h-full min-h-screen">
-    <div class="flex flex-1 items-center justify-center h-full">
-      <div
-        class="p-5 w-full max-w-lg bg-white rounded-lg border border-gray-200 shadow-md sm:p-6 md:p-8"
-      >
-        <div class="flex justify-center items-center">
-          <div>
-            <div class="mb-5 text-center">
-              <img
-                src="/images/object.png"
-                alt=""
-                width="200"
-                class="mx-auto"
-              />
-            </div>
-            <p class="mt-8 mb-5 text-xl font-bold text-center">
-              Verifying your email address...
-            </p>
-            <p class="text-center text-gray-700">
-              This may take a few seconds.
-            </p>
-          </div>
-        </div>
-      </div>
+  <GuestCard>
+    <div role="status" class="py-6 text-center">
+      <span class="icon-tile mx-auto h-12 w-12"><Icon name="spinner" :size="24" class="animate-spin" /></span>
+      <h1 class="mt-5 text-xl font-semibold tracking-tight">Verifying your email address...</h1>
+      <p class="mt-2 text-sm text-muted-fg">This may take a few seconds.</p>
     </div>
-  </div>
+  </GuestCard>
 </template>
 <script>
 import { useAuthStore } from "@/store/auth";

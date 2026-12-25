@@ -1,237 +1,172 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
-  <p class="text-xl flex gap-3 justify-between font-medium text-[#31363f]">
+  <p class="text-2xl flex gap-3 justify-between font-semibold tracking-tight text-foreground">
     Settings
   </p>
-  <div class="my-5 sm:py-4 mt-8 ml-3 rounded-md bg-white border relative">
-    <div
-      class="-left-5 p-2 bg-white -top-5 absolute flex justify-center items-center gap-2"
-    >
-      <span
-        :class="[
-          isLightColor ? 'text-custom-700' : 'text-custom-500',
-          'material-symbols-outlined ',
-        ]"
-      >
-        prescriptions
-      </span>
-      <p class="font-medium">Billing Details</p>
+  <div class="panel mt-5 sm:py-4">
+    <div class="panel-head">
+      <span class="icon-tile"><Icon name="prescriptions" :size="18" /></span>
+      <h2 class="text-[15px] font-semibold tracking-tight">Billing Details</h2>
     </div>
-    <div
-      class="grid sm:grid-cols-2 grid-cols-1 my-5 mb-0 xl:px-10 px-5 2xl:gap-40 xl:gap-28 sm:gap-x-14 gap-x-1 "
-    >
+    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
       <div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div
-            class="xl:col-span-3 2xl:grid-cols-4 md:pt-0 pt-2 sm:col-span-3 col-span-12"
-          >
+        <div class="space-y-1.5">
+          <div>
             <label
-              class="font-medium text-nowrap text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
+              class="font-medium text-nowrap text-sm required"
               >Full Name</label
             >
           </div>
-          <div class="xl:col-span-9 2xl:grid-cols-10 sm:col-span-8 col-span-12">
+          <div>
             <input
               type="text"
               name="name"
               v-model="billingDetails.name"
               id="name"
               placeholder="Your company name"
-              class="w-full block rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+              class="field"
             />
           </div>
         </div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-3 gap-1"
-        >
-          <div
-            class="xl:col-span-3 2xl:grid-cols-4 sm:col-span-3 col-span-12 hidden xl:block"
-          ></div>
-          <div class="xl:col-span-9 2xl:grid-cols-10 sm:col-span-8 col-span-12">
+        <div class="space-y-1.5">
+          <div>
             <small
               id="name_message"
-              class="text-red-500 error_message text-xs"
+              class="text-danger error_message text-xs"
             ></small>
           </div>
         </div>
       </div>
       <div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div
-            class="xl:col-span-4 2xl:col-span-3 md:pt-0 pt-2 sm:col-span-3 col-span-12"
-          >
+        <div class="space-y-1.5">
+          <div>
             <label
-              class="font-medium text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
+              class="font-medium text-sm required"
               >City</label
             >
           </div>
-          <div
-            class="xl:col-span-8 2xl:col-span-9 md:grid-cols-4 sm:col-span-9 col-span-12"
-          >
+          <div>
             <input
               v-model="billingDetails.city"
               type="text"
               name="city"
               id="city"
-              class="block w-full rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+              class="field"
               placeholder="City"
             />
           </div>
         </div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-3 gap-1 "
-        >
-          <div
-            class="xl:col-span-4 2xl:col-span-3 md:pt-0 pt-2 sm:col-span-3 col-span-12 hidden xl:block"
-          ></div>
-          <div
-            class="xl:col-span-8 2xl:col-span-9 md:grid-cols-4 sm:col-span-9 col-span-12"
-          >
+        <div class="space-y-1.5">
+          <div>
             <small
               id="city_message"
-              class="text-red-500 error_message text-xs"
+              class="text-danger error_message text-xs"
             ></small>
           </div>
         </div>
       </div>
     </div>
-    <div
-      class="grid sm:grid-cols-2 grid-cols-1 sm:my-3.5 xl:my-5 xl:px-10 px-5 2xl:gap-40 xl:gap-28 sm:gap-x-14 gap-1"
-    >
+    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
       <div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div class="xl:col-span-3 md:pt-0 pt-2 sm:col-span-3 col-span-12">
+        <div class="space-y-1.5">
+          <div>
             <label
-              class="font-medium text-nowrap text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
+              class="font-medium text-nowrap text-sm required"
               >Email</label
             >
           </div>
-          <div class="xl:col-span-9 sm:col-span-8 col-span-12">
+          <div>
             <input
               v-model="billingDetails.email"
               type="email"
               name="email"
               id="email"
-              class="block w-full rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+              class="field"
               placeholder="noreply@example.com"
             />
           </div>
         </div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-3 gap-1 items-center"
-        >
-          <div
-            class="xl:col-span-3 md:pt-0 pt-2 sm:col-span-3 col-span-12 hidden xl:block"
-          ></div>
-          <div class="xl:col-span-9 sm:col-span-8 col-span-12">
+        <div class="space-y-1.5">
+          <div>
             <small
               id="email_message"
-              class="text-red-500 error_message text-xs"
+              class="text-danger error_message text-xs"
             ></small>
           </div>
         </div>
       </div>
       <div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div
-            class="xl:col-span-4 2xl:col-span-3 md:pt-0 pt-2 sm:col-span-3 col-span-12"
-          >
+        <div class="space-y-1.5">
+          <div>
             <label
-              class="font-medium text-tiny text-nowrap after:content-['*'] after:ml-0.5 after:text-red-500"
+              class="font-medium text-sm text-nowrap required"
             >
               Postal Code</label
             >
           </div>
-          <div
-            class="xl:col-span-8 2xl:col-span-9 md:grid-cols-4 sm:col-span-9 col-span-12"
-          >
+          <div>
             <input
               v-model="billingDetails.postal_code"
               type="text"
               name="postal"
               id="postal_code"
-              class="block w-full rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+              class="field"
               placeholder="395006"
             />
           </div>
         </div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-3 gap-1 items-center"
-        >
-          <div
-            class="xl:col-span-4 2xl:col-span-3 md:pt-0 pt-2 sm:col-span-3 col-span-12 hidden xl:block"
-          ></div>
-          <div
-            class="xl:col-span-8 2xl:col-span-9 md:grid-cols-4 sm:col-span-9 col-span-12"
-          >
+        <div class="space-y-1.5">
+          <div>
             <small
               id="postal_code_message"
-              class="text-red-500 error_message text-xs"
+              class="text-danger error_message text-xs"
             ></small>
           </div>
         </div>
       </div>
     </div>
-    <div
-      class="grid sm:grid-cols-2 grid-cols-1 xl:my-5 mb-5 xl:px-10 px-5 2xl:gap-40 xl:gap-28 sm:gap-14 gap-1"
-    >
-      <div
-        class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1"
-      >
-        <div class="xl:col-span-3 md:pt-0 pt-2 sm:col-span-3 col-span-12">
+    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
+      <div class="space-y-1.5">
+        <div>
           <label
-            class="font-medium text-nowrap text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
+            class="font-medium text-nowrap text-sm required"
             >Address</label
           >
         </div>
-        <div class="xl:col-span-9 sm:col-span-8 col-span-12">
+        <div>
           <textarea
             v-model="billingDetails.address"
             rows="4"
             name="address"
             id="address"
             placeholder="Enter Your Address"
-            class="block w-full rounded-md border border-primary focus:border-primary py-2 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+            class="field !h-auto py-2"
           ></textarea>
           <small
             id="address_message"
-            class="text-red-500 error_message text-xs"
+            class="text-danger error_message text-xs"
           ></small>
         </div>
       </div>
 
       <div class="grid grid-cols-1 xl:gap-0 gap-3">
         <div>
-          <div
-            class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-          >
-            <div
-              class="xl:col-span-4 2xl:col-span-3 md:pt-0 pt-2 sm:col-span-3 col-span-12"
-            >
+          <div class="space-y-1.5">
+            <div>
               <label
                 for="region"
-                class="block text-tiny after:content-['*'] after:ml-0.5 after:text-red-500 text-neutral-800 font-medium"
+                class="block text-sm required text-foreground font-medium"
               >
                 Country
               </label>
             </div>
-            <div
-              class="xl:col-span-8 2xl:col-span-9 md:grid-cols-4 sm:col-span-9 pt-1 xl:pt-0 col-span-12"
-            >
+            <div>
               <select
                 id="country_code"
                 v-model="billingDetails.country_code"
                 @change="updateCountryName()"
                 placeholder="Select a Country"
-                class="block w-full rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 placeholder:tracking-normal text-sm leading-6 focus:ring-0"
+                class="field"
               >
                 <option value="" disabled>Select a Country</option>
                 <template v-for="country in countries" :key="country.iso2">
@@ -244,44 +179,33 @@
               </select>
             </div>
           </div>
-          <div
-            class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-          >
-            <div
-              class="xl:col-span-4 2xl:col-span-3 sm:col-span-3 col-span-12 hidden xl:block"
-            ></div>
-            <div
-              class="xl:col-span-8 2xl:col-span-9 md:grid-cols-4 sm:col-span-9 col-span-12"
-            >
+          <div class="space-y-1.5">
+            <div>
               <small
                 id="country_code_message"
-                class="text-red-500 error_message text-xs"
+                class="text-danger error_message text-xs"
               ></small>
             </div>
           </div>
         </div>
         <div>
-          <div
-            class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 gap-1 items-center"
-          >
-            <div class="xl:col-span-4 2xl:col-span-3 sm:col-span-3 col-span-12">
+          <div class="space-y-1.5">
+            <div>
               <label
                 for="country"
-                class="block text-tiny whitespace-nowrap after:content-['*'] after:ml-0.5 after:text-red-500 text-neutral-800 font-medium"
+                class="block text-sm whitespace-nowrap required text-foreground font-medium"
               >
                 Region
               </label>
             </div>
-            <div
-              class="xl:col-span-8 2xl:col-span-9 md:grid-cols-4 pt-1 xl:pt-0 sm:col-span-9 col-span-12"
-            >
+            <div>
               <select
                 id="region_code"
                 name="region_code"
                 @change="updateRegionName()"
                 v-model="billingDetails.region_code"
                 placeholder="Select a Region"
-                class="border text-gray-900 text-sm rounded-lg border-gray-300 focus:border-sa-500 focus:ring-0 block w-full p-2"
+                class="field"
               >
                 <option value="" disabled>Select a Region</option>
                 <template
@@ -295,18 +219,11 @@
               </select>
             </div>
           </div>
-          <div
-            class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 gap-1 items-center"
-          >
-            <div
-              class="xl:col-span-4 2xl:col-span-3 sm:col-span-3 col-span-12 hidden xl:block"
-            ></div>
-            <div
-              class="xl:col-span-8 2xl:col-span-9 md:grid-cols-4 sm:col-span-9 col-span-12"
-            >
+          <div class="space-y-1.5">
+            <div>
               <small
                 id="region_code_message"
-                class="text-red-500 error_message text-xs"
+                class="text-danger error_message text-xs"
               ></small>
             </div>
           </div>
@@ -314,58 +231,37 @@
       </div>
     </div>
   </div>
-  <div class="my-5 sm:py-4 mt-10 ml-3 rounded-md bg-white border relative">
-    <div
-      class="-left-5 p-2 bg-white -top-5 absolute flex justify-center items-center gap-2"
-    >
-      <span
-        :class="[
-          isLightColor ? 'text-custom-700' : 'text-custom-500',
-          'material-symbols-outlined',
-        ]"
-      >
-        settings_applications
-      </span>
-      <p class="font-medium">Billing Settings</p>
+  <div class="panel mt-5 sm:py-4">
+    <div class="panel-head">
+      <span class="icon-tile"><Icon name="settings_applications" :size="18" /></span>
+      <h2 class="text-[15px] font-semibold tracking-tight">Billing Settings</h2>
     </div>
-    <div
-      class="grid sm:grid-cols-2 grid-cols-1 xl:mt-6 mb-3 mt-6 xl:px-10 px-5 2xl:gap-x-40 xl:gap-x-28 sm:gap-x-14 gap-x-1 gap-y-3"
-    >
+    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
     <div>
-     <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div class="xl:col-span-12 md:col-span-12 col-span-12">
-            <div class="bg-orange-50 text-orange-500 text-xs px-3 py-2 rounded-md md:mb-2">
+     <div class="space-y-1.5">
+          <div>
+            <div class="bg-warning/10 text-warning text-xs px-3 py-2 rounded-md md:mb-2">
               <b class="font-medium">Note:</b> Once you set the currency, you can't update it.
             </div>
           </div>
       </div>
       </div>
       <div>
-         <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div class="xl:col-span-12 md:col-span-12 col-span-12">
-            <div class="bg-blue-50 text-blue-600 text-xs px-3 py-2 rounded-md md:mb-2">
+         <div class="space-y-1.5">
+          <div>
+            <div class="bg-brand/10 text-brand-text text-xs px-3 py-2 rounded-md md:mb-2">
               <b class="font-medium">Note:</b> Select a currency format, or use billing country format by default.
             </div>
           </div>
           </div>
       </div>
   </div>
-    <div
-      class="grid sm:grid-cols-2 grid-cols-1 xl:mb-6 mt-3 xl:px-10 px-5 2xl:gap-x-40 xl:gap-x-28 sm:gap-x-14 gap-x-1 gap-y-3"
-    >
+    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
       <div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div
-            class="xl:col-span-6 2xl:col-span-5 items-center flex gap-1 col-span-12"
-          >
+        <div class="space-y-1.5">
+          <div class="items-center flex gap-1">
             <label
-              class="font-medium text-nowrap text-tiny after:content-['*'] after:text-red-500"
+              class="font-medium text-nowrap text-sm after:content-['*'] after:text-danger"
             >
               Currency</label
             >
@@ -373,22 +269,17 @@
               v-tooltip="
                 `Select your preferred currency from the dropdown. The chosen currency symbol will be displayed across the panel, and all payments will be processed in that currency.`
               "
-              :class="[
-                isLightColor ? 'text-custom-700' : 'text-custom-500',
-                'material-symbols-outlined text-[16px] cursor-pointer',
-              ]"
-            >
-              info
-            </span>
+              class="text-brand-text inline-flex cursor-pointer"
+            ><Icon name="info" :size="16" /></span>
           </div>
-          <div class="2xl:col-span-7 xl:col-span-6 col-span-12">
+          <div>
             
             <select
               id="currency"
               name="currency"
               :disabled="isDisableCurrency"
               v-model="billingDetails.currency"
-              class="block w-full rounded-md disabled:bg-gray-50 border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+              class="field"
             >
               <option value="">Select a Currency</option>
               <option
@@ -401,48 +292,35 @@
             </select>
           </div>
         </div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div
-            class="xl:col-span-6 2xl:col-span-5 items-center sm:col-span-3 col-span-12 hidden xl:block"
-          ></div>
-          <div class="2xl:col-span-7 xl:col-span-6 sm:col-span-8 col-span-12">
+        <div class="space-y-1.5">
+          <div class="items-center"></div>
+          <div>
             <small
               id="currency_message"
-              class="text-red-500 error_message text-xs"
+              class="text-danger error_message text-xs"
             ></small>
           </div>
         </div>
       </div>
       <div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div
-            class="xl:col-span-5 2xl:col-span-4 items-center flex gap-1 sm:col-span-3 col-span-12"
-          >
-            <label class="font-medium text-nowrap text-tiny">
+        <div class="space-y-1.5">
+          <div class="items-center flex gap-1">
+            <label class="font-medium text-nowrap text-sm">
               Currency Format
             </label>
             <span
               v-tooltip="
                 `Select a Currency Format (locale) for number/currency display. If not selected, billing country locale will be used automatically.`
               "
-              :class="[
-                isLightColor ? 'text-custom-700' : 'text-custom-500',
-                'material-symbols-outlined text-[16px] cursor-pointer',
-              ]"
-            >
-              info
-            </span>
+              class="text-brand-text inline-flex cursor-pointer"
+            ><Icon name="info" :size="16" /></span>
           </div>
-          <div class="2xl:col-span-8 xl:col-span-7 sm:col-span-8 col-span-12">
+          <div>
             
             <select
               id="currency_locale"
               v-model="billingDetails.currency_locale"
-              class="block w-full rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+              class="field"
             >
               <option value="">Auto (based on Billing Country)</option>
               <option
@@ -455,28 +333,20 @@
             </select>
           </div>
         </div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div
-            class="xl:col-span-5 2xl:col-span-4 items-center flex gap-1 sm:col-span-3 col-span-12"
-          ></div>
-          <div class="2xl:col-span-8 xl:col-span-7 sm:col-span-8 col-span-12">
-            <small id="currency_locale_message" class="text-gray-500 text-xs">
+        <div class="space-y-1.5">
+          <div class="items-center flex gap-1"></div>
+          <div>
+            <small id="currency_locale_message" class="text-muted-fg text-xs">
               Example: {{ currencyFormatExample }}
             </small>
           </div>
         </div>
       </div>
       <div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-2"
-        >
-          <div
-            class="2xl:col-span-5 xl:col-span-6 items-center flex gap-1 sm:col-span-3 col-span-12"
-          >
+        <div class="space-y-1.5">
+          <div class="items-center flex gap-1">
             <label
-              class="font-medium text-nowrap text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
+              class="font-medium text-nowrap text-sm required"
             >
               Billing Mode</label
             >
@@ -484,15 +354,10 @@
               v-tooltip="
                 `Select the billing mode between prepaid or postpaid. Prepaid requires >0 credits, either free sign up credits or paid credits. Postpaid allows users to pay on the monthly basis after the services have been used.`
               "
-              :class="[
-                isLightColor ? 'text-custom-700' : 'text-custom-500',
-                'material-symbols-outlined text-[16px] cursor-pointer',
-              ]"
-            >
-              info
-            </span>
+              class="text-brand-text inline-flex cursor-pointer"
+            ><Icon name="info" :size="16" /></span>
           </div>
-          <div class="2xl:col-span-7 xl:col-span-6 sm:col-span-8 col-span-12">
+          <div>
             <div class="flex flex-row 2xl:flex-row 2xl:gap-10 gap-5 w-full">
               <div class="flex items-center">
                 <input
@@ -500,12 +365,12 @@
                   id="postpaid"
                   name="billing_mode"
                   type="radio"
-                  class="inline-flex h-4 w-4 border-gray-300 bg-white focus:ring-0"
+                  class="inline-flex h-4 w-4 border-line bg-card focus:ring-0"
                   value="postpaid"
                 />
                 <label
                   for="postpaid"
-                  class="ml-2 text-sm text-gray-500 inline-flex"
+                  class="ml-2 text-sm text-muted-fg inline-flex"
                 >
                   Postpaid
                 </label>
@@ -516,12 +381,12 @@
                   id="prepaid"
                   name="billing_mode"
                   type="radio"
-                  class="inline-flex h-4 w-4 border-gray-300 bg-white focus:ring-0"
+                  class="inline-flex h-4 w-4 border-line bg-card focus:ring-0"
                   value="prepaid"
                 />
                 <label
                   for="prepaid"
-                  class="ml-2 text-sm text-gray-500 inline-flex"
+                  class="ml-2 text-sm text-muted-fg inline-flex"
                 >
                   Prepaid
                 </label>
@@ -529,33 +394,22 @@
             </div>
           </div>
         </div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 mt-2 sm:gap-x-3 gap-2"
-        >
-          <div
-            class="xl:col-span-5 2xl:col-span-4 sm:col-span-x-3 col-span-12 hidden xl:block"
-          ></div>
-          <div class="xl:col-span-7 2xl:col-span-6 col-span-12">
+        <div class="space-y-1.5">
+          <div>
             <small
               id="billing_mode_message"
-              class="text-red-500 error_message text-xs"
+              class="text-danger error_message text-xs"
             ></small>
           </div>
         </div>
       </div>
     </div>
-    <div
-      class="grid sm:grid-cols-2 grid-cols-1 xl:my-6 mt-3 xl:px-10 px-5 2xl:gap-x-40 xl:gap-x-28 sm:gap-x-14 gap-x-1 gap-y-3"
-    >
+    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
       <div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div
-            class="2xl:col-span-5 xl:col-span-6 items-center flex gap-1 sm:col-span-3 col-span-12"
-          >
+        <div class="space-y-1.5">
+          <div class="items-center flex gap-1">
             <label
-              class="font-medium text-nowrap text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
+              class="font-medium text-nowrap text-sm required"
             >
               Free Signup Credit</label
             >
@@ -563,114 +417,86 @@
               v-tooltip="
                 'This option allows you to offer a specific amount of free credit to new users who registered for the service. This can be used as an incentive to encourage users to signup and experience the service.'
               "
-              :class="[
-                isLightColor ? 'text-custom-700' : 'text-custom-500',
-                'material-symbols-outlined text-[16px] cursor-pointer',
-              ]"
-            >
-              info
-            </span>
+              class="text-brand-text inline-flex cursor-pointer"
+            ><Icon name="info" :size="16" /></span>
           </div>
-          <div class="2xl:col-span-7 xl:col-span-6 sm:col-span-8 col-span-12">
+          <div>
             <div class="flex">
               <div
-                class="pointer-events-none flex items-center pl-3 pr-2 py-2 bg-gray-50 text-gray-500 border border-neutral-300 rounded-l-md"
+                class="pointer-events-none flex items-center pl-3 pr-2 py-2 bg-muted text-muted-fg border border-line rounded-l-lg"
               >
-                <span class="text-tiny pr-0.5">{{ currencySymbol }}</span>
+                <span class="text-sm pr-0.5">{{ currencySymbol }}</span>
               </div>
               <input
                 v-model="billingDetails.new_registration_free_credits"
                 type="number"
                 name="New Registration"
                 id="new_registration_free_credits"
-                class="block w-full rounded-r-md border border-l-0 border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+                class="field rounded-r-lg border-l-0"
                 placeholder="0"
               />
             </div>
           </div>
         </div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div
-            class="2xl:col-span-5 xl:col-span-6 items-center sm:col-span-3 col-span-12 xl:block hidden"
-          ></div>
-          <div class="2xl:col-span-7 xl:col-span-6 sm:col-span-8 col-span-12">
+        <div class="space-y-1.5">
+          <div class="items-center"></div>
+          <div>
             <small
               id="new_registration_free_credits_message"
-              class="text-red-500 error_message text-xs"
+              class="text-danger error_message text-xs"
             ></small>
           </div>
         </div>
       </div>
       <div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div
-            class="xl:col-span-5 2xl:col-span-4 items-center flex gap-1 sm:col-span-3 col-span-12"
-          >
+        <div class="space-y-1.5">
+          <div class="items-center flex gap-1">
             <label
-              class="font-medium text-nowrap text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
+              class="font-medium text-nowrap text-sm required"
               >Min. Recharge</label
             >
             <span
               v-tooltip="
                 `Specify the minimum amount that users must recharge their account with to access the service. This ensures that users have a certain level of investment in the service and users cannot add less than the designated amount to their balance.`
               "
-              :class="[
-                isLightColor ? 'text-custom-700' : 'text-custom-500',
-                'material-symbols-outlined text-[16px] cursor-pointer',
-              ]"
-            >
-              info
-            </span>
+              class="text-brand-text inline-flex cursor-pointer"
+            ><Icon name="info" :size="16" /></span>
           </div>
-          <div class="2xl:col-span-8 xl:col-span-7 sm:col-span-8 col-span-12">
+          <div>
             <div class="flex">
               <div
-                class="pointer-events-none flex items-center pl-3 pr-2 py-2 bg-gray-50 text-gray-500 border border-neutral-300 rounded-l-md"
+                class="pointer-events-none flex items-center pl-3 pr-2 py-2 bg-muted text-muted-fg border border-line rounded-l-lg"
               >
-                <span class="text-tiny pr-0.5">{{ currencySymbol }}</span>
+                <span class="text-sm pr-0.5">{{ currencySymbol }}</span>
               </div>
               <input
                 v-model="billingDetails.minimum_recharge_amount"
                 type="number"
                 name="minimum_recharge_amount"
                 id="minimum_recharge_amount"
-                class="block w-full rounded-r-md border border-l-0 border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+                class="field rounded-r-lg border-l-0"
                 placeholder="10"
               />
             </div>
           </div>
         </div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div
-            class="xl:col-span-5 2xl:col-span-4 items-center sm:col-span-3 col-span-12 xl:block hidden"
-          ></div>
-          <div class="2xl:col-span-8 xl:col-span-7 sm:col-span-8 col-span-12">
+        <div class="space-y-1.5">
+          <div class="items-center"></div>
+          <div>
             <small
               id="minimum_recharge_amount_message"
-              class="text-red-500 error_message text-xs"
+              class="text-danger error_message text-xs"
             ></small>
           </div>
         </div>
       </div>
     </div>
-    <div
-      class="grid sm:grid-cols-2 grid-cols-1 xl:my-6 my-3 xl:px-10 px-5 2xl:gap-40 xl:gap-28 sm:gap-14 gap-3"
-    >
+    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
       <div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div
-            class="xl:col-span-6 2xl:col-span-5 items-center flex gap-1 sm:col-span-3 col-span-12"
-          >
+        <div class="space-y-1.5">
+          <div class="items-center flex gap-1">
             <label
-              class="font-medium text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
+              class="font-medium text-sm required"
             >
               Payment Due</label
             >
@@ -678,48 +504,35 @@
               v-tooltip="
                 `Number of days customers have to add credits after their balance runs out. After that, they can't open the panels of their servers.`
               "
-              :class="[
-                isLightColor ? 'text-custom-700' : 'text-custom-500',
-                'material-symbols-outlined text-[16px] cursor-pointer',
-              ]"
-            >
-              info
-            </span>
+              class="text-brand-text inline-flex cursor-pointer"
+            ><Icon name="info" :size="16" /></span>
           </div>
-          <div class="2xl:col-span-7 xl:col-span-6 sm:col-span-8 col-span-12">
+          <div>
             <input
               v-model="billingDetails.due_days"
               type="number"
               name="due_days"
               id="due_days"
-              class="block w-full rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+              class="field"
               placeholder="3"
             />
           </div>
         </div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div
-            class="xl:col-span-6 2xl:col-span-5 items-center sm:col-span-3 col-span-12 xl:block hidden"
-          ></div>
-          <div class="2xl:col-span-7 xl:col-span-6 sm:col-span-8 col-span-12">
+        <div class="space-y-1.5">
+          <div class="items-center"></div>
+          <div>
             <small
               id="due_days_message"
-              class="text-red-500 error_message text-xs"
+              class="text-danger error_message text-xs"
             ></small>
           </div>
         </div>
       </div>
       <div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div
-            class="xl:col-span-5 2xl:col-span-4 items-center gap-1 flex sm:col-span-3 col-span-12"
-          >
+        <div class="space-y-1.5">
+          <div class="items-center gap-1 flex">
             <label
-              class="font-medium text-nowrap text-tiny after:content-['*'] after:ml-0.5 after:text-red-500"
+              class="font-medium text-nowrap text-sm required"
             >
               Retention Time</label
             >
@@ -727,61 +540,41 @@
               v-tooltip="
                 `Number of days the servers are kept after the payment is due. After that, they are deleted permanently.`
               "
-              :class="[
-                isLightColor ? 'text-custom-700' : 'text-custom-500',
-                'material-symbols-outlined text-[16px] cursor-pointer',
-              ]"
-            >
-              info
-            </span>
+              class="text-brand-text inline-flex cursor-pointer"
+            ><Icon name="info" :size="16" /></span>
           </div>
-          <div class="2xl:col-span-8 xl:col-span-7 sm:col-span-8 col-span-12">
+          <div>
             <input
               v-model="billingDetails.retention_period"
               type="number"
               name="retention "
               id="retention_period"
-              class="block w-full rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+              class="field"
               placeholder="5"
             />
           </div>
         </div>
-        <div
-          class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-        >
-          <div
-            class="xl:col-span-5 2xl:col-span-4 items-center sm:col-span-3 col-span-12 xl:block hidden"
-          ></div>
-          <div class="2xl:col-span-8 xl:col-span-7 sm:col-span-8 col-span-12">
+        <div class="space-y-1.5">
+          <div class="items-center"></div>
+          <div>
             <small
               id="retention_period_message"
-              class="text-red-500 error_message text-xs"
+              class="text-danger error_message text-xs"
             ></small>
           </div>
         </div>
       </div>
     </div>
   </div>
-  <div
-    class="my-10 mb-5 sm:py-4 mt-10 ml-3 rounded-md bg-white border pb-3 relative"
-  >
-    <div
-      class="-left-5 p-2 bg-white -top-5 absolute flex justify-center items-center gap-2"
-    >
-      <span
-        :class="[
-          isLightColor ? 'text-custom-700' : 'text-custom-500',
-          'material-symbols-outlined',
-        ]"
-      >
-        contract
-      </span>
-      <p class="font-medium">Tax Identification Numbers</p>
+  <div class="panel mt-5 sm:py-4 pb-3">
+    <div class="panel-head">
+      <span class="icon-tile"><Icon name="contract" :size="18" /></span>
+      <h2 class="text-[15px] font-semibold tracking-tight">Tax Identification Numbers</h2>
     </div>
 
     <div class="xl:px-10 px-5 sm:my-5 mt-3">
       <div class="sm:flex gap-8">
-        <p class="text-sm text-gray-500 pt-0.5 flex-1">
+        <p class="text-sm text-muted-fg pt-0.5 flex-1">
           Add your tax numbers here, for example GST number or VAT ID. They are
           shown on the invoices.
         </p>
@@ -790,60 +583,49 @@
     <div
       v-for="(items, index) in billingDetails.tax_numbers"
       :key="index"
-      class="grid sm:grid-cols-2 grid-cols-1 xl:my-5 sm:my-3 xl:px-10 px-5 2xl:gap-x-40 xl:gap-x-28 sm:gap-x-14 gap-x-1 gap-y-3 "
+      class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2"
     >
-      <div
-        class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-      >
-        <div class="xl:col-span-3 md:pt-0 pt-2 sm:col-span-3 col-span-12">
-          <label class="font-medium text-nowrap text-tiny">Label</label>
+      <div class="space-y-1.5">
+        <div>
+          <label class="font-medium text-nowrap text-sm">Label</label>
         </div>
-        <div class="xl:col-span-9 sm:col-span-8 col-span-12">
+        <div>
           <input
             v-model="items.name"
             type="text"
             placeholder="Enter Label"
-            class="w-full block rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+            class="field"
           />
           <small
             id="Label_message"
-            class="text-red-500 error_message text-xs"
+            class="text-danger error_message text-xs"
           ></small>
         </div>
       </div>
 
-      <div
-        class="grid xl:grid-cols-12 md:grid-cols-4 sm:grid-cols-1 grid-cols-12 sm:gap-x-3 gap-1 items-center"
-      >
-        <div class="xl:col-span-3 md:pt-0 pt-2 sm:col-span-3 col-span-12">
-          <label class="font-medium text-tiny">Number</label>
+      <div class="space-y-1.5">
+        <div>
+          <label class="font-medium text-sm">Number</label>
         </div>
-        <div class="xl:col-span-9 sm:col-span-9 col-span-12 flex gap-5">
+        <div class="flex gap-5">
           <input
             v-model="items.value"
             type="text"
-            class="block w-full rounded-md border border-neutral-300 focus:border-neutral-300 py-1.5 text-gray-800 ring-gray-300 placeholder:text-gray-400 text-sm leading-6 focus:ring-0"
+            class="field"
             placeholder="Enter Number"
           />
           <button type="button" @click="removeTax(index)">
-            <i class="las la-trash text-red-500 text-[22px]"></i>
+            <Icon name="delete" class="text-danger" />
           </button>
         </div>
       </div>
     </div>
     <div class="flex justify-end mr-5">
       <Button
-        :class="[
-          '',
-          isLightColor
-            ? 'bg-custom-200 text-custom-700'
-            : 'bg-custom-50 text-custom-500',
-          'mt-2 sm:mt-0 flex justify-end items-center gap-1',
-        ]"
         type="button"
         @click="addTax()"
-      >
-        <i class="las la-plus"></i>
+       variant="neutral" class="mt-2 sm:mt-0">
+        <Icon name="plus" />
         Add
       </Button>
     </div>
@@ -857,27 +639,24 @@
     :show="openConfirmation"
     :showLoader="showLoader"
     :confirmationTitle="'Update Billing Management'"
-    :btnBgColor="'bg-[#FFB74D]'"
+    :btnBgColor="'bg-warning'"
     :submitBtnTitle="`Yes I'm sure`"
     @confirm="saveData"
   >
     <template #icon>
-      <span class="material-symbols-outlined text-[#FFB74D] text-[22px]"
-        >subheader</span
-      >
+      <span class="inline-flex text-warning"
+        ><Icon name="subheader" :size="18" /></span>
     </template>
 
     <template v-slot:content
-      ><span class="text-tiny text-gray-600"
+      ><span class="text-sm text-muted-fg"
         >Are you sure you want to update your billing details?
       </span>
-      <div class="my-5 text-tiny font-medium flex gap-3">
+      <div class="my-5 text-sm font-medium flex gap-3">
         <div>
           <span
-            class="material-symbols-outlined bg-[#FFB74D] text-white rounded-full font-semibold text-[20px] p-0.5 flex items-center"
-          >
-            check
-          </span>
+            class="inline-flex bg-warning/10 text-warning rounded-full p-0.5 flex items-center"
+          ><Icon name="check" :size="20" /></span>
         </div>
         <span>
           The changes for billing settings will be applied to all the users.

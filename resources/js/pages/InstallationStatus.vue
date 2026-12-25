@@ -1,8 +1,8 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrum" />
-  <p class="text-xl font-medium pb-5">Installation Status</p>
+  <p class="text-2xl font-semibold tracking-tight pb-5">Installation Status</p>
 
-  <div class="mx-auto h-full shadow bg-white rounded-md p-5">
+  <div class="panel mx-auto h-full p-5">
     <div
       class="grid 2xl:grid-cols-4 xl:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-5 justify-center"
     >
@@ -10,17 +10,11 @@
       <div class="grid">
         <div class="flex items-center gap-5">
           <span
-            :class="[
-              isLightColor
-                ? 'bg-custom-300 text-custom-700'
-                : 'bg-custom-50 text-custom-500',
-              'material-symbols-outlined text-[22px] rounded-md p-1.5',
-            ]"
-            >cloud_done</span
-          >
+            class="bg-brand/10 text-brand-text inline-flex rounded-md p-1.5"
+            ><Icon name="cloud_done" :size="18" /></span>
           <div class="text-nowrap">
             <p class="font-medium">Provider</p>
-            <p class="text-tiny text-gray-500 capitalize">
+            <p class="text-sm text-muted-fg capitalize">
               {{ server.provider_name || "-" }}
             </p>
           </div>
@@ -29,17 +23,11 @@
       <!-- Name Section -->
       <div class="flex items-center gap-5">
         <span
-          :class="[
-            isLightColor
-              ? 'bg-custom-300 text-custom-700'
-              : 'bg-custom-50 text-custom-500',
-            'material-symbols-outlined rounded-md text-[22px] p-1.5',
-          ]"
-          >dns</span
-        >
+          class="bg-brand/10 text-brand-text inline-flex rounded-md p-1.5"
+          ><Icon name="dns" :size="18" /></span>
         <div class="md:text-nowrap">
           <p class="font-medium">Name</p>
-          <p class="text-tiny text-gray-500 max-w-56 truncate" v-tooltip="server.name">
+          <p class="text-sm text-muted-fg max-w-56 truncate" v-tooltip="server.name">
             {{ server.name || "-" }}
           </p>
         </div>
@@ -47,17 +35,11 @@
       <!-- IP Section -->
       <div class="flex items-center gap-5">
         <span
-          :class="[
-            isLightColor
-              ? 'bg-custom-300 text-custom-700'
-              : 'text-custom-500 bg-custom-50',
-            'material-symbols-outlined rounded-md text-[22px] p-1.5',
-          ]"
-          >location_on</span
-        >
+          class="text-brand-text bg-brand/10 inline-flex rounded-md p-1.5"
+          ><Icon name="location_on" :size="18" /></span>
         <div class="text-nowrap">
           <p class="font-medium">IP</p>
-          <p class="text-tiny text-gray-500">
+          <p class="text-sm text-muted-fg">
             {{ server.ip && server.ip !== "8.8.8.8" ? server.ip : "-" }}
           </p>
         </div>
@@ -65,33 +47,26 @@
 
       <div class="flex items-center gap-5">
         <span
-          :class="[
-            isLightColor
-              ? 'bg-custom-300 text-custom-700'
-              : 'bg-custom-50 text-custom-500',
-            'material-symbols-outlined  rounded-md text-[22px] p-1.5',
-          ]"
-          >settings_b_roll</span
-        >
+          class="bg-brand/10 text-brand-text inline-flex rounded-md p-1.5"
+          ><Icon name="settings_b_roll" :size="18" /></span>
         <div class="md:text-nowrap">
           <p class="font-medium">Operating System</p>
-          <p class="text-tiny text-gray-500" v-if="server.version">
+          <p class="text-sm text-muted-fg" v-if="server.version">
             Ubuntu {{ server.version }}
           </p>
-          <p class="text-tiny text-gray-500" v-else>-</p>
+          <p class="text-sm text-muted-fg" v-else>-</p>
         </div>
       </div>
     </div>
     <hr class="my-7" />
     <template v-if="hasFailed">
       <div class="flex gap-5 items-start">
-        <span class="material-symbols-outlined text-[36px] text-red-500"
-          >error</span
-        >
+        <span class="inline-flex text-danger"
+          ><Icon name="error" :size="36" /></span>
         <div class="min-w-0">
           <p class="font-medium">The installation has failed</p>
-          <p class="text-red-500 text-tiny break-words">{{ label }}</p>
-          <p class="text-gray-500 text-tiny mt-3">
+          <p class="text-danger text-sm break-words">{{ label }}</p>
+          <p class="text-muted-fg text-sm mt-3">
             Please delete this server and create a new one. If it fails again,
             please
             <router-link :to="{ name: 'tickets' }" class="underline"
@@ -100,10 +75,8 @@
           </p>
           <button
             type="button"
-            class="mt-5 inline-flex h-10 items-center justify-center gap-1.5 rounded-md bg-red-600 px-4 text-sm font-medium text-white hover:bg-red-700"
-            @click="deleting = true"
-          >
-            <span class="material-symbols-outlined text-[20px]">delete</span>
+            @click="deleting = true" class="btn btn-danger mt-5">
+            <span class="inline-flex"><Icon name="delete" :size="20" /></span>
             Delete Server
           </button>
         </div>
@@ -114,7 +87,7 @@
         <img src="/images/Frame.png" class="w-9 h-9" />
         <div>
           <p class="font-medium">Your server is being set up</p>
-          <p class="text-gray-500 text-tiny">
+          <p class="text-muted-fg text-sm">
             You can close this page, the installation will continue.
           </p>
         </div>
@@ -123,14 +96,14 @@
         <span class="font-medium text-lg">{{ label }}</span>
         <div class="text-sm">
           <div class="mt-3" aria-hidden="true">
-            <div class="overflow-hidden rounded-full bg-gray-200">
+            <div class="overflow-hidden rounded-full bg-muted">
               <div
-                class="h-2 rounded-full bg-gradient-to-r from-blue-700 to-blue-500"
+                class="h-2 rounded-full bg-gradient-to-r from-brand to-brand"
                 :style="{ width: percentage + '%' }"
               ></div>
             </div>
           </div>
-          <p class="text-gray-500 mt-2">{{ percentage }}%</p>
+          <p class="text-muted-fg mt-2">{{ percentage }}%</p>
         </div>
       </div>
     </template>

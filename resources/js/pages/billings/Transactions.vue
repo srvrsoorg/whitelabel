@@ -1,108 +1,46 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
-  <div class="flex justify-between items-center ">
-    <div class="text-[#2c3138] font-medium text-xl">Transactions</div>
-    <button
-      @click="fetchTransactions(pagination.current_page)"
-      :class="[
-        textColorClass,
-        'bg-gray-50 p-1.5 border rounded-md flex items-center ',
-      ]"
-    >
-      <span
-        :class="[
-          refreshing ? 'fa-spin' : '',
-          'material-symbols-outlined text-[22px] text-gray-500',
-        ]"
-      >
-        refresh
-      </span>
-    </button>
+  <div class="flex justify-between items-center">
+    <div class="text-foreground font-semibold tracking-tight text-2xl">Transactions</div>
+    <RefreshButton :loading="refreshing" @click="fetchTransactions(pagination.current_page)" />
   </div>
 
   <div class="h-full mt-5">
     <Table :head="thead" v-if="transactions.length > 0">
       <tr
-        class="border-b text-[#2c3138] text-sm"
+        class="hover:bg-muted/50"
         v-for="transaction in transactions"
         :key="transaction.id"
       >
-        <td class="whitespace-nowrap py-4 pl-10 px-8">
+        <td class="whitespace-nowrap py-3 pl-5 px-4">
           {{ transaction.payment_gateway }}
         </td>
-        <td class="whitespace-nowrap py-4 px-4 flex max-w-[250px]">
+        <td class="whitespace-nowrap py-3 px-4 flex max-w-[250px]">
           <span v-tooltip="transaction.service" class="truncate pt-1">{{
             transaction.service
           }}</span>
         </td>
-        <td class="whitespace-nowrap py-4 px-4">
+        <td class="whitespace-nowrap py-3 px-4">
           {{ formatCurrency(transaction.final_amount) }}
         </td>
-        <td class="whitespace-nowrap py-4 px-4">
+        <td class="whitespace-nowrap py-3 px-4">
           {{ formatCurrency(transaction.discount_amount) }}
         </td>
-        <td class="whitespace-nowrap py-4 px-4">
+        <td class="whitespace-nowrap py-3 px-4">
           {{ transaction.created_at }}
         </td>
-        <td class="whitespace-nowrap py-4 px-4">
-          <span
-            class="text-xs text-green-600 py-1.5 rounded-2xl flex items-center"
-            v-if="transaction.status === 1"
-          >
-            <span class="material-symbols-outlined mr-1 text-[18px]">
-              check_circle
-            </span>
-            Success
-          </span>
-
-          <span
-            class="text-xs text-gray-600 py-1.5 rounded-2xl flex items-center"
-            v-if="transaction.status === 2"
-          >
-            <span class="material-symbols-outlined mr-1 text-[18px]">
-              schedule
-            </span>
-            Pending
-          </span>
-          <span
-            class="text-xs text-red-600 py-1.5 rounded-2xl flex items-center"
-            v-if="transaction.status === 0"
-          >
-            <span class="material-symbols-outlined mr-1 text-[18px]">
-              cancel
-            </span>
-            Failed
-          </span>
-
-          <span
-            class="text-xs text-blue-600 py-1.5 flex items-center"
-            v-if="transaction.status === 3"
-          >
-            <span class="material-symbols-outlined text-[15px] pr-1">
-              currency_exchange
-            </span>
-            Refunded
-          </span>
+        <td class="whitespace-nowrap py-3 px-4">
+          <TransactionStatus :status="transaction.status" />
         </td>
-        <td class="whitespace-nowrap py-4 px-4 text-center">
+        <td class="whitespace-nowrap py-3 px-4 text-center">
           <button
-            :class="[
-              'text-sm cursor-pointer border px-2.5 py-1.5 rounded-md ',
-              isLightColor
-                ? 'text-custom-700 border-custom-700'
-                : 'text-custom-500 border-custom-500',
-            ]"
             :disabled="isProcessing && activeTransactionKey === transaction.key"
             @click="executePayment(transaction)"
             v-if="
               transaction.status === 2 && transaction.payment_gateway !== 'Cashfree' &&
               isEnabledPaymentProvider(transaction.payment_gateway) 
-            "
-          >
-            <i
-              v-if="isProcessing && activeTransactionKey === transaction.key"
-              class="fa-solid fa-circle-notch fa-spin mr-1 self-center inline-flex"
-            ></i>
+            " class="btn btn-neutral">
+            <Icon v-if="isProcessing && activeTransactionKey === transaction.key" name="spinner" class="animate-spin" />
             {{
               isProcessing && activeTransactionKey === transaction.key
                 ? "Please wait..."
@@ -127,14 +65,7 @@
                 key: transaction.key,
               },
             }"
-            v-if="transaction.status == 1"
-            :class="[
-              'px-4 py-2 rounded-md',
-              isLightColor
-                ? 'bg-custom-700 text-black'
-                : 'bg-custom-500 text-white',
-            ]"
-            >Invoice</router-link
+            v-if="transaction.status == 1" class="btn btn-brand">Invoice</router-link
           >
         </td>
       </tr>
@@ -163,7 +94,7 @@
       <TableSkeleton :heads="7" v-if="refreshing" />
       <Table :head="thead" v-else>
         <tr>
-          <td colspan="7" class="text-center text-sm px-6 py-5">
+          <td colspan="7" class="px-6 py-8 text-center text-muted-fg">
             {{ refreshing ? "Please wait..." : "No Transactions Found" }}
           </td>
         </tr>
@@ -198,7 +129,7 @@ export default {
       },
       per_page: 10,
       thead: [
-        { title: "Payment Gateway", classes: ["px-8 pl-10"] },
+        { title: "Payment Gateway", classes: ["px-8 pl-5"] },
         { title: "Description" },
         { title: "Amount" },
         { title: "Discount" },
