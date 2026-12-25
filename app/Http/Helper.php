@@ -191,13 +191,24 @@ class Helper
         }
     }
 
+    /**
+     * The product name for places that take only letters, numbers and hyphens, such as the names
+     * and tags at the cloud companies: "Ravi & Sons" becomes "Ravi-Sons".
+     */
+    public static function plainTitle(): string
+    {
+        $plain = preg_replace('/[^A-Za-z0-9]+/', '-', str()->ascii((string) config('app.title')));
+
+        return trim(substr($plain, 0, 40), '-') ?: 'Hosting';
+    }
+
     // To Generate unique SSH key name 
     public static function generateUniqueSshKeyName()
 	{
-		$keyName = config('app.title')."-".Helper::generateUniqueToken(6);
+		$keyName = self::plainTitle()."-".Helper::generateUniqueToken(6);
 
 		if(\DB::table('cloud_provider_ssh_keys')->where('name', $keyName)->exists()){
-			self::generateUniqueSshKeyName();
+			return self::generateUniqueSshKeyName();
 		}
 
 		return $keyName;

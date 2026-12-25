@@ -3,7 +3,11 @@
 namespace Tests\Feature;
 
 use App\Http\Controllers\Admin\PromoCodeController;
+use App\Http\Helper;
+use App\Jobs\Admin\Webhook\SendWebhook;
+use App\Mail\User\EmailVerification;
 use App\Models\Admin\SiteSetting;
+use App\Models\Admin\Webhook\Webhook;
 use App\Models\Billing\PromoCode;
 use App\Models\Ticket;
 use App\Models\User;
@@ -12,6 +16,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PragmaRX\Google2FAQRCode\Google2FA;
 use Tests\TestCase;
 
 /** What people may write as a name or a title, and how many requests they have. */
@@ -67,5 +72,47 @@ class NamesTest extends TestCase
         $this->getJson('/api/site-setting')->assertHeader('X-RateLimit-Limit', '120');
         $token = User::factory()->create()->createToken('x')->plainTextToken;
         $this->withToken($token)->getJson('/api/me')->assertOk()->assertHeader('X-RateLimit-Limit', '300');
+    }
+
+    /** @return array<string, array{string, string}> */
+    public static function titles(): array
+    {
+        return [
+            'one word' => ['RaviCloud', 'RaviCloud'], 'spaces' => ['Ravi Cloud 24', 'Ravi-Cloud-24'], 'signs' => ["Ravi's & Sons Ltd.", 'Ravi-s-Sons-Ltd'],
+            'accent' => ['Café Nuage', 'Cafe-Nuage'], 'only signs' => ['&&&', 'Hosting'], 'long' => [str_repeat('Ravi ', 40), 'Ravi-Ravi-Ravi-Ravi-Ravi-Ravi-Ravi-Ravi'],
+        ];
+    }
+
+    #[DataProvider('titles')]
+    public function test_the_product_name_at_the_cloud_companies(string $title, string $plain): void
+    {
+        config(['app.title' => $title]);
+
+        $this->assertSame($plain, Helper::plainTitle());
+        // What AWS takes as the name of a key, the strictest of them.
+        $this->assertMatchesRegularExpression('/\A\w[\w\-]*\w\z/', Helper::generateUniqueSshKeyName());
+    }
+
+    public function test_a_language_without_latin_letters_still_gives_a_name(): void
+    {
+        config(['app.title' => 'રવિ ક્લાઉડ']);
+        $this->assertMatchesRegularExpression('/\A[A-Za-z0-9][A-Za-z0-9-]*\z/', Helper::plainTitle());
+    }
+
+    public function test_the_name_in_a_webhook_an_email_and_the_app_code(): void
+    {
+        config(['app.title' => "Ravi's & Sons 24"]);
+        $job = new SendWebhook(new Webhook, null, ['event' => ['type' => 'Server', 'action' => 'Created']]);
+        $this->assertSame('Ravi-s-Sons-24/Webhook', (fn () => $this->getHeaders())->call($job)['User-Agent']);
+
+        $ann = User::factory()->create(['name' => "Pat O'Brien"]);
+        $mail = new EmailVerification($ann, 'TOK');
+        $mail->assertHasSubject("Confirm your email address for Ravi's & Sons 24");
+        $mail->assertSeeInText("Hello Pat O'Brien");
+        $mail->assertSeeInText("Ravi's & Sons 24");
+        $mail->assertSeeInHtml("Ravi's &amp; Sons 24", false);
+
+        $url = (new Google2FA)->getQRCodeUrl(config('app.title'), $ann->email, 'SECRET');
+        $this->assertStringContainsString('issuer=Ravi%27s%20%26%20Sons%2024&', $url);
     }
 }

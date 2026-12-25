@@ -45,7 +45,7 @@ class ServerController extends Controller
     public function __construct(ServerRepositoryInterface $serverRepository)
     {   
         // Set the product name from the application configuration
-        $this->productName = config('app.title');
+        $this->productName = Helper::plainTitle();
 
         // Apply middleware to verify ownership of the resource
         $this->middleware('verifyOwnership');

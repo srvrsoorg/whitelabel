@@ -8,6 +8,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Http;
+use App\Http\Helper;
 
 class SendWebhook implements ShouldQueue
 {
@@ -30,7 +31,7 @@ class SendWebhook implements ShouldQueue
         $this->webhook = $webhook;
         $this->event   = $event;
         $this->payload = $payload;
-        $this->productName = config('app.title');
+        $this->productName = Helper::plainTitle();
     }
 
     /**

@@ -337,22 +337,9 @@ class CloudProviderController extends Controller
     {
         try {
             $provider = "Linode";
-            $tagList = Client::linode("tags", "GET", $request->access_key);
-            
-            if (isset($tagList['error'])) {
-                // ❌ Error response
-                return response()->json([
-                    'message' => $tagList['message']
-                ], 500);
-            }
-            
-            $tagList = json_decode($tagList);
-            $data = $tagList->data;
-            $tag = config('app.title');
-
-            if (collect($data)->where('label', $tag)->isNotEmpty()) {
-                Client::linode("tags/$tag", "DELETE", $request->access_key);
-            }
+            // A tag made and removed again shows that the key may change things. Its name is
+            // random: the account can have tags of its own, and those must stay.
+            $tag = 'panel-check-'.strtolower(Helper::generateUniqueToken(8));
 
             $accountInfo = Client::linode("tags", "POST", $request->access_key, json_encode(['label' => $tag]));
 
