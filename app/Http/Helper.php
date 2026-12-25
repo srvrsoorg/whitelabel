@@ -109,19 +109,6 @@ class Helper
         }
 	}
 
-	// Admin Activity
-	public static function adminActivity($user, $on, $action, $content)
-	{
-		$user->adminActivities()->create(['on' => $on, 'action' => $action, 'content' => $content, 'ip' => request()->ip()]);
-	}
-
-	// User Activity
-	public static function createActivity($user, $on, $action, $content)
-	{
-		$ip = app()->runningInConsole() ? null : request()->ip();
-		$user->activities()->create(['ip' => $ip, 'on' => $on, 'action' => $action, 'content' => $content]);
-	}
-
 	// Generate unique google secret
 	public static function generateUniqueGoogleSecret($size = 32, string $table = null, string $column = null)
 	{

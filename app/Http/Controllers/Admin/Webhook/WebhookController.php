@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Webhook;
 
+use App\Services\ActivityLog;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Admin\Webhook\Webhook;
@@ -9,7 +10,6 @@ use App\Models\Admin\Webhook\WebhookEvent;
 use Database\Seeders\WebhookEventSeeder;
 use Artisan;
 use App\Services\WebhookService;
-use App\Http\Helper;
 
 class WebhookController extends Controller
 {
@@ -58,7 +58,7 @@ class WebhookController extends Controller
 
             $webhook->events()->sync($request->event_ids);
 
-            Helper::adminActivity(auth()->user(), 'Webhook', 'Create', "Webhook ({$webhook->name}) has been created successfully.");
+            ActivityLog::administrator('Webhook', 'Create', "Webhook {$webhook->name} created.");
 
             return response()->json([
                 "message" => "Webhook ({$webhook->name}) has been created successfully."
@@ -123,11 +123,16 @@ class WebhookController extends Controller
         ]);
 
         try {
+            $names = ['name' => 'name|text', 'url' => 'address', 'secret' => 'secret', 'status' => 'on or off'];
+            $before = $webhook->only(array_keys($names));
             $webhook->update($request->only(['name','url','secret', 'status']));
 
-            $webhook->events()->sync($request->event_ids);
+            $events = array_filter($webhook->events()->sync($request->event_ids));
 
-            Helper::adminActivity(auth()->user(), 'Webhook', 'Update', "Webhook ({$webhook->name}) has been updated successfully.");
+            $changes = implode(', ', array_filter([ActivityLog::changes($before, $webhook->only(array_keys($names)), $names), $events === [] ? '' : 'events']));
+            if ($changes !== '') {
+                ActivityLog::administrator('Webhook', 'Update', "Webhook {$webhook->name} changed: {$changes}.");
+            }
 
             return response()->json([
                 "message" => "Webhook ({$webhook->name}) has been updated successfully."
@@ -152,7 +157,7 @@ class WebhookController extends Controller
             $webhookName = $webhook->name;
             $webhook->delete();
             
-            Helper::adminActivity(auth()->user(), 'Webhook', 'Delete', "Webhook ({$webhookName}) has been deleted successfully.");
+            ActivityLog::administrator('Webhook', 'Delete', "Webhook {$webhookName} deleted.");
 
             return response()->json([
                 "message" => "Webhook ({$webhookName}) has been deleted successfully."
@@ -180,7 +185,7 @@ class WebhookController extends Controller
             // Determine status text for response
             $status = $webhook->status ? 'enabled' : 'disabled';
 
-            Helper::adminActivity(auth()->user(), 'Webhook', 'Update', "Webhook ({$webhook->name}) has been {$status}.");
+            ActivityLog::administrator('Webhook', 'Update', "Webhook {$webhook->name} switched ".($webhook->status ? 'on.' : 'off.'));
 
             return response()->json([
                 'message' => "Webhook ({$webhook->name}) has been {$status} successfully."

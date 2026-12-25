@@ -6,6 +6,7 @@ use App\Enums\RemovalReason;
 use App\Mail\Server\ServerCreated;
 use App\Mail\Server\ServerCreationFailed;
 use App\Models\Server\Server;
+use App\Services\ActivityLog;
 use App\Services\Central\CentralApi;
 use App\Services\Central\CentralException;
 use Illuminate\Support\Facades\DB;
@@ -102,7 +103,10 @@ class ServerCreation
             }
             $fresh->metas()->firstOrCreate(['name' => 'server_creation_mail_sent'], ['value' => true]);
             $fresh->metas()->whereIn('name', ['install_command', 'monthly_price'])->delete();
-            DB::afterCommit(fn () => Mail::to($fresh->user)->queue((new ServerCreated($fresh))->onQueue('server')));
+            DB::afterCommit(function () use ($fresh): void {
+                ActivityLog::system($fresh->user, 'Server', 'Create', 'Server '.ActivityLog::server($fresh).' is ready.');
+                Mail::to($fresh->user)->queue((new ServerCreated($fresh))->onQueue('server'));
+            });
         });
         $server->refresh();
     }
@@ -130,6 +134,7 @@ class ServerCreation
         $server->metas()->updateOrCreate(['name' => 'error_message'], ['value' => $reason]);
         $server->metas()->where('name', 'install_command')->delete();
         if ($server->user) {
+            ActivityLog::system($server->user, 'Server', 'Create', "Server {$server->name} could not be created.");
             rescue(fn () => Mail::to($server->user)->queue((new ServerCreationFailed($server, $reason))->onQueue('server')));
         }
 

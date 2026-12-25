@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\User;
 
+use App\Services\ActivityLog;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Interfaces\TicketRepositoryInterface;
 use App\Models\{Ticket, Reply, User};
-use App\Http\Helper;
 use App\Mail\Admin\Ticket\CustomerReplied;
 use Illuminate\Support\Facades\Mail;
 
@@ -98,7 +98,7 @@ class ReplyController extends Controller
             }
 
             // Create activity
-            Helper::createActivity(auth()->user(), 'Ticket', 'Create', 'Reply has been created for Ticket #' . $ticket->id . '.');
+            ActivityLog::customer(auth()->user(), 'Ticket', 'Create', "Reply to ticket #{$ticket->id} sent.");
 
             // Success response
             return response()->json([

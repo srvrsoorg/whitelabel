@@ -2,6 +2,7 @@
 
 namespace App\Jobs\Subscription;
 
+use App\Services\ActivityLog;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -14,7 +15,6 @@ use App\Models\Admin\BillingDetail;
 use App\Mail\User\CreditReminder\CreditReminder as CreditReminderMail;
 use App\Mail\User\CreditReminder\{SecondCreditReminderMail, ServerDeletionMail};
 use Carbon\Carbon;
-use App\Http\Helper;
 use App\Services\Central\CentralException;
 use App\Services\Server\ServerRemoval;
 
@@ -106,6 +106,7 @@ class CreditReminder implements ShouldQueue
             try {
                 app(ServerRemoval::class)->remove($server, RemovalReason::UNPAID);
                 $deleted[] = ['name' => $server->name, 'ip' => $server->ip];
+                ActivityLog::system($user, 'Server', 'Delete', 'Server '.ActivityLog::server($server).' deleted, because it was not paid in time.');
             } catch (CentralException $e) {
                 // Not deleted. The other servers go on.
                 report($e);

@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Admin\Server;
 
+use App\Services\ActivityLog;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Server\{Server, Subscription};
 use App\Models\User;
-use App\Http\Helper;
 
 class SubscriptionController extends Controller
 {
@@ -40,13 +40,15 @@ class SubscriptionController extends Controller
                 ],500);
             }
 
-            $currency = Helper::currency();
-            
-            // Store Admin Activity
-            Helper::adminActivity(auth()->user(), 'Subscription', 'Update', 'Subscription price updated from ' . $currency['currency_symbol'] . $subscription->monthly_price . ' to ' . $currency['currency_symbol'] . $request->amount . '.');
-
-            // Update the subscription price with the new amount
+            $before = $subscription->only('monthly_price');
             $subscription->update(["monthly_price" => $request->amount]);
+
+            $change = ActivityLog::changes($before, $subscription->only('monthly_price'), ['monthly_price' => 'price per month|money']);
+            if ($change !== '') {
+                $name = ActivityLog::server($server);
+                ActivityLog::administrator('Subscription', 'Update', "Server {$name} of ".ActivityLog::who($user)." changed: {$change}.");
+                ActivityLog::byAdministrator($user, 'Server', 'Update', "Server {$name} changed: {$change}.");
+            }
 
             // Return a success response: subscription updated successfully.
             return response()->json([

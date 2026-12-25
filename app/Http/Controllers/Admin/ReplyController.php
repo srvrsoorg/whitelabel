@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\ActivityLog;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Interfaces\TicketRepositoryInterface;
 use App\Models\{Ticket, Reply, User};
-use App\Http\Helper;
 use App\Mail\User\Ticket\TicketAnswered;
 use Illuminate\Support\Facades\Mail;
 
@@ -85,7 +85,7 @@ class ReplyController extends Controller
             rescue(fn () => Mail::to($ticket->user)->queue((new TicketAnswered($reply))->onQueue('default')));
 
             // Store Activity
-            Helper::adminActivity(auth()->user(), 'Ticket', 'Create', 'Reply has been created for Ticket #' . $ticket->id . '.');
+            ActivityLog::administrator('Ticket', 'Create', "Reply to ticket #{$ticket->id} of ".ActivityLog::who($ticket->user).' sent.');
 
             // Success response
             return response()->json([

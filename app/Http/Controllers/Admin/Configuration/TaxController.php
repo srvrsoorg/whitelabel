@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Admin\Configuration;
 
+use App\Services\ActivityLog;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Admin\Tax;
-use App\Http\Helper;
 
 class TaxController extends Controller
 {
@@ -187,7 +187,7 @@ class TaxController extends Controller
             \DB::commit();
 
             // Log the admin activity for tax synchronization
-            Helper::adminActivity(auth()->user(), 'Tax', 'Sync', 'Tax records have been synchronized.');
+            ActivityLog::administrator('Tax', 'Update', 'Taxes saved. Tax rates now: '.count($newTaxIds).'.');
 
             // Return success response
             return response()->json([

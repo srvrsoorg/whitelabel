@@ -235,6 +235,41 @@ class PaymentsTest extends TestCase
 
         $this->assertSame(1999, $stripe->asked['post /v1/payment_intents']['amount'] ?? null);
         $this->assertCredited($this->user->transactions()->sole(), 'pi_1');
+        $this->assertSame('Auto-recharge: payment of $19.99 received. $19.99 added to the credits.', $this->user->activities()->sole()->content);
+    }
+
+    public function test_a_failing_auto_recharge_is_one_line_a_day(): void
+    {
+        Payment::create(['provider' => 'Stripe', 'client_id' => 'id', 'client_secret' => 'sk_test_x', 'enabled' => true]);
+        $this->user->forceFill(['stripe_id' => 'cus_1', 'auto_recharge_enabled' => true, 'auto_recharge_minimum_credit' => 10, 'auto_recharge_amount' => 19.99, 'auto_recharge_payment_gateway' => 'Stripe'])->save();
+        $this->stripe(['get /v1/customers/cus_1' => ['id' => 'cus_1', 'object' => 'customer', 'invoice_settings' => ['default_payment_method' => null], 'default_source' => null]]);
+        $try = fn () => (new AutoRechargeWallet($this->user->fresh()))->handle();
+
+        $try();
+        $try();
+        $this->assertSame(['Auto-recharge of $19.99 failed.'], $this->user->activities()->pluck('content')->all());
+        $this->travel(25)->hours();
+        $try();
+        $this->assertSame(2, $this->user->activities()->count());
+    }
+
+    public function test_the_cards_in_the_activity_log(): void
+    {
+        $card = fn (string $id, string $last4) => ['id' => $id, 'object' => 'payment_method', 'customer' => 'cus_1', 'type' => 'card', 'card' => ['brand' => 'visa', 'last4' => $last4]];
+        $customer = ['id' => 'cus_1', 'object' => 'customer', 'invoice_settings' => ['default_payment_method' => $card('pm_1', '4242')]];
+        Payment::create(['provider' => 'Stripe', 'client_id' => 'id', 'client_secret' => 'sk_test_x', 'enabled' => true]);
+        $this->user->forceFill(['stripe_id' => 'cus_1'])->save();
+        Sanctum::actingAs($this->user->fresh());
+        $this->stripe([
+            'get /v1/customers/cus_1' => $customer, 'post /v1/customers/cus_1' => $customer,
+            'get /v1/payment_methods/pm_1' => $card('pm_1', '4242'), 'get /v1/payment_methods/pm_2' => $card('pm_2', '1881'),
+            'post /v1/payment_methods/pm_2/detach' => $card('pm_2', '1881'),
+        ]);
+
+        $this->patchJson('/api/auto-recharge/default-payment-method', ['payment_method_id' => 'pm_1'])->assertOk();
+        $this->deleteJson('/api/auto-recharge/default-payment-method', ['payment_method_id' => 'pm_2'])->assertOk();
+
+        $this->assertSame(['Card ending in 4242 is now used for auto-recharge.', 'Card ending in 1881 removed.'], $this->user->activities()->orderBy('id')->pluck('content')->all());
     }
 
     /** @param array<int, array> $answers bodies in order; a token is given before each new client */

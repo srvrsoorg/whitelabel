@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers\User;
 
+use App\Services\ActivityLog;
+use App\Helpers\MailText;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Http\Helper;
 use App\Models\Admin\Configuration\Payment as PaymentConfig;
 use App\Models\Admin\BillingDetail;
 use App\Enums\PaymentGateway as PaymentGatewayEnum;
@@ -32,7 +33,7 @@ class WalletReminderController extends Controller
             $user->update(['reminder_minimum_credit' => $newReminderCredit]);
 
             // Create an activity record
-            Helper::createActivity($user, 'Billing', 'Update', 'Credit reminder updated.');
+            ActivityLog::customer($user, 'Billing', 'Update', $newReminderCredit === null ? 'Credit reminder switched off.' : 'Credit reminder set to '.MailText::money($newReminderCredit).'.');
 
             // Success response
             return response()->json([
@@ -129,6 +130,7 @@ class WalletReminderController extends Controller
 
             }
 
+            $wasEnabled = (bool) $user->auto_recharge_enabled;
             $user->update([
                 'auto_recharge_enabled' => $enabled,
                 'auto_recharge_minimum_credit' => $enabled ? $request->auto_recharge_minimum_credit : null,
@@ -136,7 +138,9 @@ class WalletReminderController extends Controller
                 'auto_recharge_payment_gateway' => $enabled ? $gateway : null,
             ]);
 
-            Helper::createActivity($user, 'Billing', 'Update', 'Auto recharge settings updated.');
+            ActivityLog::customer($user, 'Billing', 'Update', $enabled
+                ? 'Auto-recharge '.($wasEnabled ? 'changed' : 'switched on').': '.MailText::money($user->auto_recharge_amount).' when the credits fall to '.MailText::money($user->auto_recharge_minimum_credit).'.'
+                : 'Auto-recharge switched off.');
 
             return response()->json([
                 'message' => 'Auto recharge settings updated successfully.',
@@ -237,7 +241,7 @@ class WalletReminderController extends Controller
 
             $user->updateDefaultPaymentMethod($paymentMethodId);
 
-            Helper::createActivity($user, 'Billing', 'Update', 'Default payment method updated for auto recharge.');
+            ActivityLog::customer($user, 'Billing', 'Update', 'New card for auto-recharge saved.');
 
             return response()->json([
                 'message' => 'Default payment method saved successfully.',
@@ -334,7 +338,7 @@ class WalletReminderController extends Controller
 
             $user->deletePaymentMethod($paymentMethodId);
 
-            Helper::createActivity($user, 'Billing', 'Update', 'Default payment method removed for auto recharge.');
+            ActivityLog::customer($user, 'Billing', 'Update', 'Card'.$this->ending($paymentMethod).' removed.');
 
             return response()->json([
                 'message' => 'Payment method removed successfully.',
@@ -375,7 +379,7 @@ class WalletReminderController extends Controller
 
             $user->updateDefaultPaymentMethod($request->payment_method_id);
 
-            Helper::createActivity($user, 'Billing', 'Update', 'Default payment method changed for auto recharge.');
+            ActivityLog::customer($user, 'Billing', 'Update', 'Card'.$this->ending($paymentMethod).' is now used for auto-recharge.');
 
             return response()->json([
                 'message' => 'Default payment method updated successfully.',
@@ -386,5 +390,13 @@ class WalletReminderController extends Controller
                 "message" => "Something went really wrong!",
             ], 500);
         }
+    }
+
+    /** " ending in 4242", when Stripe tells it. */
+    private function ending(object $paymentMethod): string
+    {
+        $digits = $paymentMethod->card->last4 ?? null;
+
+        return $digits ? " ending in {$digits}" : '';
     }
 }

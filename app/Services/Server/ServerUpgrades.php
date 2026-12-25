@@ -2,7 +2,7 @@
 
 namespace App\Services\Server;
 
-use App\Http\Helper;
+use App\Helpers\MailText;
 use App\Mail\Admin\Server\ServerUpgradeFailed;
 use App\Mail\Server\ServerNotUpgraded;
 use App\Mail\Server\ServerUpgraded;
@@ -10,6 +10,7 @@ use App\Models\Admin\Configuration\Plan;
 use App\Models\Server\Server;
 use App\Models\Server\ServerUpgrade;
 use App\Models\User;
+use App\Services\ActivityLog;
 use App\Services\Cloud\CloudRefused;
 use App\Services\Cloud\CloudResize;
 use App\Services\Cloud\CloudSilent;
@@ -243,7 +244,7 @@ class ServerUpgrades
             $upgrade->update(['status' => ServerUpgrade::FINISHED, 'finished_at' => now()]);
         });
         if ($upgrade->server->user) {
-            Helper::createActivity($upgrade->server->user, 'Server', 'Upgrade', "Server ({$upgrade->server->ip}) has been upgraded.");
+            ActivityLog::system($upgrade->server->user, 'Server', 'Upgrade', 'Server '.ActivityLog::server($upgrade->server).' upgraded. Price per month: '.MailText::money($upgrade->new_price).' (before: '.MailText::money($upgrade->old_price).').');
             rescue(fn () => Mail::to($upgrade->server->user)->queue((new ServerUpgraded($upgrade))->onQueue('server')));
         }
     }
@@ -252,6 +253,7 @@ class ServerUpgrades
     {
         $upgrade->update(['status' => ServerUpgrade::FAILED, 'finished_at' => now(), 'error' => $upgrade->error ?? $error]);
         if ($upgrade->server?->user) {
+            ActivityLog::system($upgrade->server->user, 'Server', 'Upgrade', 'Upgrade of server '.ActivityLog::server($upgrade->server).' failed. Its plan and its price stay the same.');
             rescue(fn () => Mail::to($upgrade->server->user)->queue((new ServerNotUpgraded($upgrade, $runsAgain))->onQueue('server')));
         }
         if ($admin = User::where('role', 'administrator')->first()) {

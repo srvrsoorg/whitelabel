@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Admin\Configuration;
 
+use App\Services\ActivityLog;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Admin\Configuration\{CloudProvider, Plan};
-use App\Http\Helper;
 
 class CloudProviderPlanController extends Controller
 {
@@ -93,7 +93,8 @@ class CloudProviderPlanController extends Controller
             }
 
             // Store Admin Activity
-            Helper::adminActivity(auth()->user(), 'Cloud Platform Plan', 'Update', 'Cloud platform plans have been updated in the ' . $cloudProvider->provider . ' account.');
+            $onSale = $cloudProvider->plans()->whereRegion($request->region)->whereVisible(true)->count();
+            ActivityLog::administrator('Cloud Platform Plan', 'Update', 'Plans of '.ActivityLog::cloud($cloudProvider)." in the location {$request->region} saved. On sale there now: {$onSale}.");
 
             // Success response
             return response()->json([

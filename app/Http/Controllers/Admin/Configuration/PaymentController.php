@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Admin\Configuration;
 
+use App\Services\ActivityLog;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use App\Models\Admin\Configuration\Payment;
-use App\Http\Helper;
 use App\Enums\PaymentGateway as PaymentGatewayEnum;
 
 class PaymentController extends Controller
@@ -56,7 +56,7 @@ class PaymentController extends Controller
             ]);
 
             //  Activity
-            Helper::adminActivity(auth()->user(), 'Payment', 'Update', $request->provider . ' configuration has been updated.');
+            ActivityLog::administrator('Payment', 'Update', "Settings of the payment company {$request->provider} saved. It is switched on.");
 
             // :white_check_mark: Success response
             return response()->json([
@@ -106,7 +106,7 @@ class PaymentController extends Controller
             $payment->save();
 
             //  Activity
-            Helper::adminActivity(auth()->user(), 'Payment', 'Update', $payment->provider . ' configuration has been disabled.');
+            ActivityLog::administrator('Payment', 'Update', "Payment company {$payment->provider} switched off.");
 
             // Success Response
             return response()->json([

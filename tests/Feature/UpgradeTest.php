@@ -255,7 +255,7 @@ class UpgradeTest extends TestCase
         $this->assertTrue($this->on);
         $this->assertSame([24.0, 'big', 'big', 2], [(float) $this->server->subscription()->value('monthly_price'), $this->server->fresh()->plan->size_slug, $this->server->fresh()->subscription->plan->size_slug, (int) $this->server->serverInstance()->value('cpu')]);
         $this->assertSame(1, count(array_filter($this->changes, fn ($change) => preg_match('/resize|change_type|PATCH/', $change) || ($change === 'POST droplets/7/actions'))) - ($company === 'digitalocean' ? 1 : 0), 'asked once');
-        $this->assertSame('Upgrade', $this->ann->activities()->latest('id')->value('action'));
+        $this->assertSame(['Upgrade of server my-shop (192.0.2.10) started: 2 CPU, 4 GB RAM, 80 GB disk.', 'Server my-shop (192.0.2.10) upgraded. Price per month: $24.00 (before: $8.00).'], $this->ann->activities()->where('action', 'Upgrade')->orderBy('id')->pluck('content')->all());
         $page = $this->getJson("/api/servers/{$this->server->id}")->json('page');
         $this->assertEquals(['online', 'finished', 24, ['cores' => 2, 'ram_mb' => 4096, 'disk_gb' => 80]], [$page['status'], $page['upgrade']['status'], $page['cost']['monthly'], $page['plan']]);
         Mail::assertQueued(ServerUpgraded::class, 1);
@@ -280,6 +280,7 @@ class UpgradeTest extends TestCase
         $this->assertOldPlan();
         Mail::assertQueued(ServerUpgradeFailed::class, 1);
         Mail::assertQueued(ServerNotUpgraded::class, 1);
+        $this->assertSame('Upgrade of server my-shop (192.0.2.10) failed. Its plan and its price stay the same.', $this->ann->activities()->latest('id')->value('content'));
         Mail::assertQueued(ServerNotUpgraded::class, fn (ServerNotUpgraded $mail) => $mail->hasTo('ann@example.com') && ! str_contains($mail->render(), 'limit reached') && ! str_contains($mail->render(), 'Account limit') && str_contains($mail->render(), 'is running with its old plan'));
         Mail::assertNotQueued(ServerUpgraded::class);
         Mail::assertQueued(ServerUpgradeFailed::class, fn (ServerUpgradeFailed $mail) => $mail->hasTo('admin@example.com') && str_contains($mail->render(), 'Account limit reached (422)') && str_contains($mail->render(), "The customer's server is running."));

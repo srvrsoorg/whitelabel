@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Server;
 
+use App\Services\ActivityLog;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Server\Server;
@@ -9,7 +10,6 @@ use App\Models\Server\ServerUpgrade;
 use App\Interfaces\Server\ServerRepositoryInterface;
 use App\Http\Utilities\Client;
 use App\Enums\RemovalReason;
-use App\Http\Helper;
 use Exception;
 use App\Models\User;
 use App\Services\Central\CentralException;
@@ -107,14 +107,15 @@ class ServerController extends Controller
         }
 
         try {
-            // Store the server's IP address
-            $ip = $server->ip;
-
             // Deleting the server
             app(ServerRemoval::class)->remove($server, RemovalReason::ADMINISTRATOR);
 
             // Store Admin Activity
-            Helper::adminActivity(auth()->user(), 'Server', 'Delete', 'Server with IP (' . $ip . ') has been deleted.');
+            $name = ActivityLog::server($server);
+            ActivityLog::administrator('Server', 'Delete', "Server {$name}".($server->user ? ' of '.ActivityLog::who($server->user) : '').' deleted.');
+            if ($server->user) {
+                ActivityLog::byAdministrator($server->user, 'Server', 'Delete', "Server {$name} deleted.");
+            }
 
             // Return a JSON response: Server deleted successfully.
             return response()->json([

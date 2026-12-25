@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\User;
 
+use App\Services\ActivityLog;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use App\Http\Helper;
 use App\Mail\User\PasswordChanged;
 use App\Services\Billing\CreditsLeft;
 use Illuminate\Support\Facades\Mail;
@@ -59,10 +59,13 @@ class AuthController extends Controller
             // Get the authenticated user
             $user = auth()->user();
 
+            $before = $user->only(array_keys($validatedData));
             $user->fill($validatedData)->save();
 
-            // Log activity
-            Helper::createActivity($user, 'Account', 'Update', 'Profile details have been updated.');
+            $changes = ActivityLog::changes($before, $user->only(array_keys($validatedData)), ['name' => 'name|text', 'country_name' => 'country|text', 'region_name' => 'region|text', 'timezone' => 'time zone|text']);
+            if ($changes !== '') {
+                ActivityLog::customer($user, 'Account', 'Update', "Profile changed: {$changes}.");
+            }
 
             // ✅ Fire webhook directly here
             app(\App\Services\WebhookService::class)->send('User', 'Updated', [
@@ -127,7 +130,7 @@ class AuthController extends Controller
             rescue(fn () => Mail::to($user)->queue((new PasswordChanged($user, $request->ip()))->onQueue('default')));
             
             // Log activity
-            Helper::createActivity($user, 'Account', 'Update', 'Password has been changed.');
+            ActivityLog::customer($user, 'Account', 'Update', 'Password changed.');
 
             // ✅ Success response: Password changed successfully
             return response()->json([
@@ -189,7 +192,7 @@ class AuthController extends Controller
             }
 
             // Log activity
-            Helper::createActivity($user, 'Account', 'Delete', 'Account has been permanently deleted.');
+            ActivityLog::customer($user, 'Account', 'Delete', 'Account deleted.');
 
             // Attempt to delete the user account
             $user->delete();
@@ -253,7 +256,7 @@ class AuthController extends Controller
                 'confirmation_timer' => $request->confirmation_timer,
             ]);
 
-            Helper::createActivity($user, 'Account', 'Update', 'Confirmation timer updated to ' . $request->confirmation_timer . ' second(s).');
+            ActivityLog::customer($user, 'Account', 'Update', 'Confirmation timer set to '.(int) $request->confirmation_timer.((int) $request->confirmation_timer === 1 ? ' second.' : ' seconds.'));
 
             return response()->json([
                 "message" => "Confirmation timer updated successfully."
@@ -278,7 +281,7 @@ class AuthController extends Controller
             $currentUser = auth()->user();
             $currentToken = $currentUser->currentAccessToken();
             $tokenName = $currentToken?->name ?? '';
-            $prefix = 'switched_by_admin:';
+            $prefix = ActivityLog::SWITCHED;
 
             if (!str_starts_with($tokenName, $prefix)) {
                 return response()->json([
@@ -309,7 +312,7 @@ class AuthController extends Controller
             $admin['switched_from_admin'] = false;
 
             // Store Activity
-            Helper::adminActivity($admin, 'User', 'Switch', 'Switched back from user (#' . $currentUser->id . ') account.');
+            ActivityLog::administrator('User', 'Switch', 'Left the account of '.ActivityLog::who($currentUser).'.', $admin);
 
             return response()->json([
                 'user' => $admin,

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin\User;
 
+use App\Services\ActivityLog;
+use App\Helpers\MailText;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Billing\{Transaction, PromoCode};
@@ -14,6 +16,14 @@ use App\Rules\AmountFormatRule;
 
 class TransactionController extends Controller
 {
+    private const STATUSES = ['failed', 'paid', 'pending', 'refunded'];
+
+    /** What a change of a transaction names in the log. */
+    private const LOGGED = [
+        'status' => 'status|text', 'service' => 'description|text', 'base_amount' => 'base amount|money', 'discount_amount' => 'discount|money', 'tax_amount' => 'tax|money', 'final_amount' => 'total|money',
+        'payment_gateway' => 'payment company|text', 'transaction_id' => 'payment number|text', 'promo_code_id' => 'promo code', 'payment_link' => 'payment link', 'refund_id' => 'refund number|text', 'refund_reason' => 'refund reason|text',
+    ];
+
     /**
      * Display a listing of the transactions for a specific user.
      *
@@ -154,7 +164,7 @@ class TransactionController extends Controller
             }
 
             // Store Activity
-            Helper::adminActivity(auth()->user(), 'Transaction', 'Create', 'Transaction (#' . $transaction->id . ') has been created.');
+            ActivityLog::administrator('Transaction', 'Create', "Transaction #{$transaction->id} of ".ActivityLog::who($user).' created: '.MailText::money($transaction->final_amount).', '.self::STATUSES[(int) $transaction->status].'.');
 
             // Success response: Transaction created
             return response()->json([
@@ -253,6 +263,9 @@ class TransactionController extends Controller
             // Determine paid at date
             $paidAt = $request->paid_at_human && $request->paid_at_human != "0000-00-00 00:00:00" ? $request->paid_at_human : null;
 
+            $logged = fn () => ['status' => self::STATUSES[(int) $transaction->status] ?? ''] + $transaction->only(array_keys(self::LOGGED));
+            $before = $logged();
+
             // Update transaction data
             $transaction->promo_code_id = $request->promo_code_id;
             $transaction->transaction_id = $request->transaction_id;
@@ -271,8 +284,10 @@ class TransactionController extends Controller
             $transaction->paid_at = $paidAt;
             $transaction->save();
 
-            // Store Activity
-            Helper::adminActivity(auth()->user(), 'Transaction', 'Update', 'Transaction (#' . $transaction->id . ') has been updated.');
+            $changes = ActivityLog::changes($before, $logged(), self::LOGGED);
+            if ($changes !== '') {
+                ActivityLog::administrator('Transaction', 'Update', "Transaction #{$transaction->id} of ".ActivityLog::who($user)." changed: {$changes}.");
+            }
 
             // ✅ Success response: Transaction updated successfully
             return response()->json([
@@ -299,14 +314,11 @@ class TransactionController extends Controller
         $transaction = $user->transactions()->findOrFail($transaction->id);
 
         try {
-            // Store the ID of the transaction before deleting it
-            $transactionId = $transaction->id;
-
             // Delete Transaction
             $transaction->delete();
 
             // Store Activity
-            Helper::adminActivity(auth()->user(), 'Transaction', 'Delete', 'Transaction (#' . $transactionId . ') has been deleted.');
+            ActivityLog::administrator('Transaction', 'Delete', "Transaction #{$transaction->id} of ".ActivityLog::who($user).' deleted: '.MailText::money($transaction->final_amount).', '.(self::STATUSES[(int) $transaction->status] ?? '-').'.');
 
               // ✅ Success response: Transaction deleted successfully
             return response()->json([

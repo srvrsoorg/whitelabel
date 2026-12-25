@@ -2,6 +2,8 @@
 
 namespace App\Jobs\User;
 
+use App\Services\ActivityLog;
+use App\Helpers\MailText;
 use App\Enums\PaymentGateway as PaymentGatewayEnum;
 use App\Http\Helper;
 use App\Services\Billing\PaymentCheck;
@@ -215,6 +217,7 @@ class AutoRechargeWallet implements ShouldQueue
                 'current_credits' => $user->credits,
             ]);
 
+            ActivityLog::system($user, 'Transaction', 'Create', 'Auto-recharge: payment of '.MailText::money($transaction->final_amount).' received. '.MailText::money($transaction->base_amount).' added to the credits.');
             \Mail::to($transaction->user)->queue((new TransactionSuccessful($transaction))->onQueue('default'));
 
             Log::info('Auto recharge completed successfully.', [
@@ -239,6 +242,11 @@ class AutoRechargeWallet implements ShouldQueue
 
     protected function sendFailureEmail(User $user, string $reason): void
     {
+        // It is tried every hour: one line a day says enough.
+        $line = 'Auto-recharge of '.MailText::money($user->auto_recharge_amount).' failed.';
+        if (! $user->activities()->where('content', $line)->where('created_at', '>', now()->subDay())->exists()) {
+            ActivityLog::system($user, 'Transaction', 'Create', $line);
+        }
         \Mail::to($user)->queue((new AutoRechargeFailed($user, $reason))->onQueue('default'));
     }
 }

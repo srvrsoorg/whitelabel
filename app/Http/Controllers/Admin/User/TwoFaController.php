@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Admin\User;
 
+use App\Services\ActivityLog;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User\TwoFa;
 use App\Models\User;
-use App\Http\Helper;
 use PragmaRX\Google2FAQRCode\Google2FA;
 use App\Interfaces\TwoFaRepositoryInterface;
 
@@ -30,6 +30,15 @@ class TwoFaController extends Controller
         $this->twoFaRepository = $twoFaRepository;
     }
 
+    /** In both logs: the account is the customer's. */
+    private function log(User $user, string $action, string $what, string $done): void
+    {
+        ActivityLog::administrator('Account', $action, "{$what} of ".ActivityLog::who($user)." {$done}.");
+        if (! $user->is(auth()->user())) {
+            ActivityLog::byAdministrator($user, 'Account', $action, "{$what} {$done}.");
+        }
+    }
+
     /**
      * Toggle two-factor authentication.
      *
@@ -40,8 +49,7 @@ class TwoFaController extends Controller
         try {
             $twoFa = $this->twoFaRepository->getTwoFa($user);
 
-            // Store Activity
-            Helper::adminActivity(auth()->user(), 'Account', 'Update', $twoFa['message']);
+            $this->log($user, $twoFa['two_fa'] ? 'Enable' : 'Disable', 'Two-factor login', 'switched '.($twoFa['two_fa'] ? 'on' : 'off'));
 
             // Return the status of two-factor authentication for the user
             return response()->json($twoFa);
@@ -85,11 +93,10 @@ class TwoFaController extends Controller
     {
         try {
 
-            // Store Activity
-            Helper::adminActivity(auth()->user(), 'Account', 'Update', 'Backup codes have been regenerated.');
+            $codes = $this->twoFaRepository->getRegeneratedBackupCode($user);
+            $this->log($user, 'Update', 'New backup codes for the two-factor login', 'created');
 
-            // Return the regenerated backup codes for the user
-            return response()->json($this->twoFaRepository->getRegeneratedBackupCode($user));
+            return response()->json($codes);
 
         } catch (\Exception $e) {
             // Error response in case of an exception
@@ -109,11 +116,10 @@ class TwoFaController extends Controller
     {
         try {
 
-            // Store Activity
-            Helper::adminActivity(auth()->user(), 'Account', 'Update', 'Backup codes sent via email.');
+            $sent = $this->twoFaRepository->sendBackupCode($user);
+            $this->log($user, 'Update', 'Backup codes for the two-factor login', 'sent by email');
 
-            // Return the result of sending backup codes via email for the user
-            return response()->json($this->twoFaRepository->sendBackupCode($user));
+            return response()->json($sent);
             
         } catch (\Exception $e) {
             // Log the exception

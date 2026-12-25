@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\ActivityLog;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Billing\PromoCode;
@@ -150,7 +151,7 @@ class PromoCodeController extends Controller
             ]);
 
             // Store Activity
-            Helper::adminActivity(auth()->user(), 'Promo Code', 'Create', ucfirst($request->code) . ' promo code has been created.');
+            ActivityLog::administrator('Promo Code', 'Create', "Promo code {$promoCode->code} created: {$promoCode->discount}% discount.");
 
             // ✅ Success response: Promo Code Created Successfully.
             return response()->json([
@@ -184,6 +185,9 @@ class PromoCodeController extends Controller
         ]);
 
         try {
+            $names = ['code' => 'code|text', 'discount' => 'discount in %|text', 'description' => 'description|text', 'customer_type' => 'who can use it', 'usable' => 'how often it can be used|text', 'expires_at' => 'last day'];
+            $before = $promoCode->only(array_keys($names));
+
             // Update Promo code
             $promoCode->code = $request->code;
             $promoCode->discount = $request->discount;
@@ -198,8 +202,10 @@ class PromoCodeController extends Controller
             // Store PromoCode data
             $promoCode->save();
 
-            // Store Activity
-            Helper::adminActivity(auth()->user(), 'Promo Code', 'Update', ucfirst($promoCode->code) . ' promo code has been updated.');
+            $changes = ActivityLog::changes($before, $promoCode->only(array_keys($names)), $names);
+            if ($changes !== '') {
+                ActivityLog::administrator('Promo Code', 'Update', "Promo code {$promoCode->code} changed: {$changes}.");
+            }
 
             // ✅ Success response: Promo Code Updated.
             return response()->json([
@@ -229,7 +235,7 @@ class PromoCodeController extends Controller
             $promoCode->delete();
 
             // Store Activity
-            Helper::adminActivity(auth()->user(), 'Promo Code', 'Delete', ucfirst($promoCodeName) . ' promo code has been deleted.');
+            ActivityLog::administrator('Promo Code', 'Delete', "Promo code {$promoCodeName} deleted.");
 
             // Success response
             return response()->json([

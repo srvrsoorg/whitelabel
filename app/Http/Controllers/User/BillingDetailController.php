@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\User;
 
+use App\Services\ActivityLog;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Http\Helper;
 
 class BillingDetailController extends Controller
 {
@@ -88,11 +88,13 @@ class BillingDetailController extends Controller
                 'region_code' => $request->region_code,
             ];
 
-            // Update or create the billing details for the user
+            $before = $user->billingDetail()->first()?->only(array_keys($billingDetailData));
             $user->billingDetail()->updateOrCreate(['user_id' => $user->id], $billingDetailData);
 
-            // Store Activity
-            Helper::createActivity($user, 'Billing', 'Update', 'Billing details have been updated.');
+            $changes = ActivityLog::changes($before ?? [], $billingDetailData, ['name' => 'name', 'email' => 'email', 'address' => 'address', 'city' => 'city', 'postal_code' => 'postal code', 'region' => 'region', 'country' => 'country', 'tax_numbers' => 'tax numbers']);
+            if ($before === null || $changes !== '') {
+                ActivityLog::customer($user, 'Billing', 'Update', $before === null ? 'Billing details added.' : "Billing details changed: {$changes}.");
+            }
 
             // Success response: Return Billing Detail and a success message
             return response()->json([

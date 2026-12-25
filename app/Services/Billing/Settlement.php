@@ -2,10 +2,12 @@
 
 namespace App\Services\Billing;
 
-use App\Http\Helper;
+use App\Helpers\MailText;
 use App\Mail\Transaction\TransactionSuccessful;
 use App\Models\Billing\PromoCode;
 use App\Models\Billing\Transaction;
+use App\Services\ActivityLog;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 
@@ -47,7 +49,11 @@ class Settlement
         if ($settled) {
             $transaction->refresh();
             Mail::to($transaction->user)->queue((new TransactionSuccessful($transaction))->onQueue('default'));
-            Helper::createActivity($transaction->user, 'Transaction', 'Create', 'Transaction of '.Helper::currency()['currency_symbol'].$transaction->final_amount.' has been created.');
+            $text = 'Payment of '.MailText::money($transaction->final_amount).' received. '.MailText::money($transaction->base_amount + $transaction->discount_amount).' added to the credits.';
+            // The payment company may tell it before the customer comes back.
+            Auth::id() === $transaction->user_id
+                ? ActivityLog::customer($transaction->user, 'Transaction', 'Create', $text)
+                : ActivityLog::system($transaction->user, 'Transaction', 'Create', $text);
         }
 
         return $settled;

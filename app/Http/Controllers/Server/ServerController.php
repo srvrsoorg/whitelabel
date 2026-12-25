@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Server;
 
+use App\Services\ActivityLog;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Admin\Configuration\CloudProvider;
@@ -209,7 +210,7 @@ class ServerController extends Controller
             InstanceDetail::dispatch($server)->onQueue('instanceDetail')->delay(now()->addSeconds($delayTime));
 
             // Create activity
-            Helper::createActivity(auth()->user(), 'Server', 'Create', 'Server ' . $server->name . ' has been created.');
+            ActivityLog::customer(auth()->user(), 'Server', 'Create', "Creation of server {$server->name} started.");
             
             // Success response
             return response()->json([
@@ -767,14 +768,11 @@ class ServerController extends Controller
             // Retrieve the authenticated user
             $user = auth()->user();
 
-            // Store the IP address before deleting the server
-            $ip = $server->ip;
-
             // Deleting the server
             app(ServerRemoval::class)->remove($server, RemovalReason::CUSTOMER);
 
             // Create activity
-            Helper::createActivity($user, 'Server', 'Delete', 'Server (' . $ip . ') has been deleted.');
+            ActivityLog::customer($user, 'Server', 'Delete', 'Server '.ActivityLog::server($server).' deleted.');
             
             // Return a success response
             return response()->json(['message' => 'Server deleted successfully.'], 200);

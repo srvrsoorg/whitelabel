@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\User;
 
+use App\Services\ActivityLog;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User\TwoFa;
@@ -45,7 +46,7 @@ class TwoFaController extends Controller
             $twoFa = $this->twoFaRepository->getTwoFa($user);
 
             // Create activity
-            Helper::createActivity(auth()->user(), 'Account', "Update", $twoFa['message']);
+            ActivityLog::customer($user, 'Account', $twoFa['two_fa'] ? 'Enable' : 'Disable', 'Two-factor login switched '.($twoFa['two_fa'] ? 'on.' : 'off.'));
 
             // Return the status of two-factor authentication for the user
             return response()->json($twoFa);
@@ -91,11 +92,10 @@ class TwoFaController extends Controller
             // Get the authenticated user
             $user = auth()->user();
 
-            // Create activity
-            Helper::createActivity($user, 'Account', "Update", "Backup codes have been regenerated.");
+            $codes = $this->twoFaRepository->getRegeneratedBackupCode($user);
+            ActivityLog::customer($user, 'Account', 'Update', 'New backup codes for the two-factor login created.');
 
-            // Return the regenerated backup codes for the user
-            return response()->json($this->twoFaRepository->getRegeneratedBackupCode($user));
+            return response()->json($codes);
 
         } catch (\Exception $e) {
             // Error response in case of an exception
@@ -117,11 +117,10 @@ class TwoFaController extends Controller
             // Get the authenticated user
             $user = auth()->user();
 
-            // Create activity
-            Helper::createActivity($user, 'Account', "Update", "Backup codes sent via email.");
+            $sent = $this->twoFaRepository->sendBackupCode($user);
+            ActivityLog::customer($user, 'Account', 'Update', 'Backup codes for the two-factor login sent by email.');
 
-            // Return the result of sending backup codes via email for the user
-            return response()->json($this->twoFaRepository->sendBackupCode($user));
+            return response()->json($sent);
             
         } catch (\Exception $e) {
             // Log the exception
@@ -202,7 +201,7 @@ class TwoFaController extends Controller
             // Create activity log for toggling Google two-factor authentication
             $action = $status === 'enabled' ? 'Enable' : 'Disable';
             $message = "Google two-factor authentication $status successfully.";
-            Helper::createActivity($user, 'Account', $action, "Google two-factor authentication has been $status.");
+            ActivityLog::customer($user, 'Account', $action, 'Two-factor login with an authenticator app switched '.($status === 'enabled' ? 'on.' : 'off.'));
 
             // Success response
             return response()->json(["message" => $message], 200);

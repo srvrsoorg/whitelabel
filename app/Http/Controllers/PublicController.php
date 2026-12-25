@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ActivityLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Auth;
@@ -79,6 +80,8 @@ class PublicController extends Controller
 
             // Create an authentication token for the user
             $token = $user->createToken('auth_token')->plainTextToken;
+
+            ActivityLog::customer($user, 'Account', 'Create', 'Account created.');
 
             // Store Login History
             $user->storeLogin();
@@ -320,6 +323,8 @@ class PublicController extends Controller
             $user->password = bcrypt($request->password);
             $user->save();
 
+            ActivityLog::customer($user, 'Account', 'Update', 'Password changed with the "Forgot password" link.');
+
             $user->logoutEverywhere();
             rescue(fn () => Mail::to($user)->queue((new PasswordChanged($user, $request->ip()))->onQueue('default')));
             app(LoginAttempts::class)->forgetCodes($user);
@@ -363,7 +368,7 @@ class PublicController extends Controller
                 $user->save();
 
                 // Create activity
-                Helper::createActivity($user, 'Account', 'Verify', 'Verified account using verification link.');
+                ActivityLog::customer($user, 'Account', 'Verify', 'Email address confirmed.');
 
                 // Delete token
                 $verificationToken->delete();

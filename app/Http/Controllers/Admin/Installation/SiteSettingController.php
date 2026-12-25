@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Installation;
 
+use App\Services\ActivityLog;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Admin\{SiteSetting, BillingDetail, Smtp};
@@ -63,6 +64,9 @@ class SiteSettingController extends Controller
             if(!$siteSetting = SiteSetting::first()) {
                 $siteSetting = new SiteSetting;
             }
+
+            $names = ['app_name' => 'name|text', 'tag_line' => 'tag line|text', 'color_code' => 'colour|text', 'logo' => 'logo', 'icon' => 'icon', 'favicon' => 'favicon', 'sa_org_id' => 'organization of new servers', 'analytics' => 'analytics', 'header' => 'header code', 'footer' => 'footer code'];
+            $before = $siteSetting->only(array_keys($names));
 
             // Create or Update
             $siteSetting->sa_org_id = $request->sa_org_id;
@@ -133,8 +137,10 @@ class SiteSettingController extends Controller
             
             \Artisan::call("queue:restart");
             
-            // Store Admin Activity
-            Helper::adminActivity($user, 'Whitelabel', 'Update', 'Site settings have been updated.');
+            $changes = ActivityLog::changes($before, $siteSetting->only(array_keys($names)), $names);
+            if ($changes !== '') {
+                ActivityLog::administrator('Whitelabel', 'Update', "Site settings changed: {$changes}.", $user);
+            }
 
             // ✅ Success response
             return response()->json([
@@ -237,6 +243,12 @@ class SiteSettingController extends Controller
                 $billingDetail->currency_symbol = $request->currency_symbol;
             }
 
+            $names = [
+                'billing_mode' => 'billing mode|text', 'new_registration_free_credits' => 'free credits for new customers|money', 'minimum_recharge_amount' => 'smallest payment|money', 'due_days' => 'days to pay|text', 'retention_period' => 'days until the deletion after that|text',
+                'name' => 'name|text', 'email' => 'email|text', 'address' => 'address', 'city' => 'city', 'postal_code' => 'postal code', 'region' => 'region', 'country' => 'country', 'tax_numbers' => 'tax numbers', 'currency_locale' => 'number format|text',
+            ];
+            $before = $billingDetail->only(array_keys($names));
+
             // Create or Update
             $billingDetail->name = $request->name;
             $billingDetail->email = $request->email;
@@ -258,8 +270,10 @@ class SiteSettingController extends Controller
             // Save the Billing Details
             $billingDetail->save();
 
-            // Store Activity
-            Helper::adminActivity($user, 'Billing', 'Update', 'Billing details have been updated.');
+            $changes = ActivityLog::changes($before, $billingDetail->only(array_keys($names)), $names);
+            if ($changes !== '') {
+                ActivityLog::administrator('Billing', 'Update', "Billing settings changed: {$changes}.", $user);
+            }
 
             // ✅ Success response: Return Billing Detail and a success message
             return response()->json([

@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\User;
 
+use App\Services\ActivityLog;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use App\Models\{User, Ticket};
 use Storage;
 use App\Interfaces\TicketRepositoryInterface;
-use App\Http\Helper;
 use App\Mail\Admin\Ticket\NotifyTicketCreated;
 use Mail;
 
@@ -99,7 +99,7 @@ class TicketController extends Controller
             Mail::to($adminUser->email)->queue((new NotifyTicketCreated($adminUser, $ticket))->onQueue('default'));
 
             // Create activity
-            Helper::createActivity($user, 'Ticket', 'Create', 'Ticket (#' . $ticket->id . ') has been created.');
+            ActivityLog::customer($user, 'Ticket', 'Create', "Ticket #{$ticket->id} created: {$ticket->title}");
 
             // Success response
             return response()->json([
@@ -175,10 +175,10 @@ class TicketController extends Controller
                 ],500);
             }
 
-            Helper::createActivity(auth()->user(), 'Ticket', 'Update', 'Ticket (#' . $ticket->id . ') status has been updated to ' . $action . '.');
+            $answer = $this->ticketRepository->statusUpdate($ticket, $action);
+            ActivityLog::customer(auth()->user(), 'Ticket', 'Update', "Ticket #{$ticket->id} ".($action === 'closed' ? 'closed.' : 'opened again.'));
 
-            // Update the status using the repository
-            return response()->json($this->ticketRepository->statusUpdate($ticket, $action));
+            return response()->json($answer);
         } catch (\Exception $e) {
             // Log and handle exceptions
             report($e);

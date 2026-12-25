@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Admin\Configuration;
 
+use App\Services\ActivityLog;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Admin\BasicDetail;
-use App\Http\Helper;
 
 class OtherSettingController extends Controller
 {
@@ -50,6 +50,7 @@ class OtherSettingController extends Controller
                 'refund_policy'   => $request->refund_policy,
             ];
 
+            $before = BasicDetail::whereIn('key', array_keys($policies))->pluck('value', 'key')->all();
             foreach ($policies as $key => $value) {
                 BasicDetail::updateOrCreate(
                     ['key' => $key],
@@ -57,7 +58,10 @@ class OtherSettingController extends Controller
                 );
             }
             
-            Helper::adminActivity(auth()->user(), 'Link', 'Update', 'Policy links (Terms & Conditions, Privacy Policy, Refund Policy) have been updated.');
+            $changes = ActivityLog::changes($before, $policies, ['terms_condition' => 'terms and conditions', 'privacy_policy' => 'privacy policy', 'refund_policy' => 'refund policy']);
+            if ($changes !== '') {
+                ActivityLog::administrator('Link', 'Update', "Links changed: {$changes}.");
+            }
 
             return response()->json([
                 'message' => 'Links updated successfully.'

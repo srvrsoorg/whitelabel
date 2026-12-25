@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\ActivityLog;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\{User, Ticket};
 use App\Interfaces\TicketRepositoryInterface;
-use App\Http\Helper;
 
 class TicketController extends Controller
 {
@@ -88,10 +88,14 @@ class TicketController extends Controller
                 ],500);
             }
 
-            Helper::adminActivity(auth()->user(), 'Ticket', 'Update', 'Ticket (#' . $ticket->id . ') status has been updated to ' . $action . '.');
+            $answer = $this->ticketRepository->statusUpdate($ticket, $action);
+            $done = $action === 'closed' ? 'closed.' : 'opened again.';
+            ActivityLog::administrator('Ticket', 'Update', "Ticket #{$ticket->id}".($ticket->user ? ' of '.ActivityLog::who($ticket->user) : '')." {$done}");
+            if ($ticket->user) {
+                ActivityLog::byAdministrator($ticket->user, 'Ticket', 'Update', "Ticket #{$ticket->id} {$done}");
+            }
 
-            // Update the status using the repository
-            return response($this->ticketRepository->statusUpdate($ticket, $action));
+            return response($answer);
         } catch (\Exception $e) {
             // Log and handle exceptions
             report($e);

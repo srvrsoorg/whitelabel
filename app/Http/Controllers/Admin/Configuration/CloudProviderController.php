@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Configuration;
 
+use App\Services\ActivityLog;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Admin\Configuration\{CloudProvider, Plan};
@@ -647,7 +648,7 @@ class CloudProviderController extends Controller
      */
     public function getResponse($user, $provider)
     {
-        Helper::adminActivity($user, 'Cloud Platform', 'Update', ucfirst($provider) . ' account has been linked.');
+        ActivityLog::administrator('Cloud Platform', 'Update', ActivityLog::cloud(new CloudProvider(['provider' => $provider])).' account connected.');
 
         return response()->json([
             'message' => "{$provider} account successfully linked.",
@@ -683,7 +684,7 @@ class CloudProviderController extends Controller
             $cloudProvider->visible = $cloudProvider->visible?false:true;
             $cloudProvider->save();
 
-            Helper::adminActivity(auth()->user(), 'Cloud Platform', 'Update', ucfirst($cloudProvider->provider) . ' account is now ' . $visible . '.');
+            ActivityLog::administrator('Cloud Platform', 'Update', ActivityLog::cloud($cloudProvider).' account switched '.($cloudProvider->visible ? 'on.' : 'off. Customers cannot create servers there.'));
 
             return response()->json([
                 'message' => ucfirst($cloudProvider->provider)." account is {$visible} successfully."
@@ -718,7 +719,7 @@ class CloudProviderController extends Controller
 
             $cloudProvider->delete();
 
-            Helper::adminActivity($user, 'Cloud Platform', 'Delete', ucfirst($provider) . ' account has been unlinked.');
+            ActivityLog::administrator('Cloud Platform', 'Delete', ActivityLog::cloud($cloudProvider).' account removed.');
 
             return response()->json([
                 'message' => ucfirst($provider)." account successfully unlinked."

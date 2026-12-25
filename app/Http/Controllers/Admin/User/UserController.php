@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin\User;
 
+use App\Services\ActivityLog;
+use App\Helpers\MailText;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
@@ -13,6 +15,12 @@ use DB;
 
 class UserController extends Controller
 {
+    /** What a change of an account names in the logs. */
+    private const LOGGED = [
+        'name' => 'name|text', 'email' => 'email|text', 'role' => 'role|text', 'credits' => 'credits|money', 'status' => 'status|text',
+        'country_name' => 'country|text', 'region_name' => 'region|text', 'timezone' => 'time zone|text',
+    ];
+
 
     /**
      * Display a paginated list of users with optional search and associated data.
@@ -91,7 +99,8 @@ class UserController extends Controller
             ]);
 
             // Store Activity
-            Helper::adminActivity(auth()->user(), 'User', 'Create', 'User (#' . $user->id . ') has been created.');
+            ActivityLog::administrator('User', 'Create', ucfirst(ActivityLog::who($user)).' created, with '.MailText::money($user->credits).' credits.');
+            ActivityLog::byAdministrator($user, 'Account', 'Create', 'Account created.');
     
             // ✅ Success response: User created successfully
             return response()->json([
@@ -160,6 +169,9 @@ class UserController extends Controller
         ]);
 
         try {
+            $before = $user->only(array_keys(self::LOGGED));
+            $wasConfirmed = (bool) $user->email_verified_at;
+
             // Update user with the validated request data
             $user->name = $request->name;
             $user->email = $request->email;
@@ -200,8 +212,17 @@ class UserController extends Controller
                 rescue(fn () => Mail::to($user)->queue((new PasswordChanged($user, $user->is(auth()->user()) ? $request->ip() : null))->onQueue('default')));
             }
 
-            // Store Activity
-            Helper::adminActivity(auth()->user(), 'User', 'Update', 'User (#' . $user->id . ') has been updated.');
+            $changes = implode(', ', array_filter([
+                ActivityLog::changes($before, $user->only(array_keys(self::LOGGED)), self::LOGGED),
+                $wasConfirmed === (bool) $user->email_verified_at ? '' : ($user->email_verified_at ? 'email address confirmed' : 'email address no longer confirmed'),
+                $request->password ? 'password' : '',
+            ]));
+            if ($changes !== '') {
+                ActivityLog::administrator('User', 'Update', ucfirst(ActivityLog::who($user))." changed: {$changes}.");
+                if (! $user->is(auth()->user())) {
+                    ActivityLog::byAdministrator($user, 'Account', 'Update', "Account changed: {$changes}.");
+                }
+            }
 
             // ✅ Fire webhook directly here
             app(\App\Services\WebhookService::class)->send('User', 'Updated', [
@@ -270,6 +291,7 @@ class UserController extends Controller
             }
 
             // Update user's status
+            $oldStatus = $user->status;
             $user->update(["status" => $action]);
 
             // Token revoke
@@ -277,8 +299,11 @@ class UserController extends Controller
                 $user->tokens()->delete();
             }
 
-            // Store Activity
-            Helper::adminActivity(auth()->user(), 'User', 'Update', 'User (#' . $user->id . ') changed status to ' . $action . '.');
+            if ($oldStatus !== $action) {
+                $reason = $action === UserStatusEnum::ACTIVE() ? '' : " Reason: {$request->reason}";
+                ActivityLog::administrator('User', 'Update', ucfirst(ActivityLog::who($user))." changed: status from {$oldStatus} to {$action}.{$reason}");
+                ActivityLog::byAdministrator($user, 'Account', 'Update', "Account changed: status from {$oldStatus} to {$action}.");
+            }
 
             // ✅ Success response: User updated successfully
             return response()->json([
@@ -318,14 +343,11 @@ class UserController extends Controller
                 ], 500);
             }
 
-            // Store user Id before deleting user
-            $userId = $user->id;
-
             // Delete specified user 
             $user->delete();
 
             // Store Activity
-            Helper::adminActivity(auth()->user(), 'User', 'Delete', 'User (#' . $userId . ') has been deleted.');
+            ActivityLog::administrator('User', 'Delete', ucfirst(ActivityLog::who($user))." deleted. Email address: {$user->email}");
 
             // ✅ Success response: User deleted successfully
             return response()->json([
@@ -369,13 +391,13 @@ class UserController extends Controller
                 ], 422);
             }
 
-            $token = $user->createToken('switched_by_admin:' . $admin->id)->plainTextToken;
+            $token = $user->createToken(ActivityLog::SWITCHED.$admin->id)->plainTextToken;
 
             $user['is_admin'] = false;
             $user['switched_from_admin'] = true;
 
             // Store Activity
-            Helper::adminActivity($admin, 'User', 'Switch', 'Switched into user (#' . $user->id . ') account.');
+            ActivityLog::administrator('User', 'Switch', 'Opened the account of '.ActivityLog::who($user).'.', $admin);
 
             return response()->json([
                 'user' => $user,
