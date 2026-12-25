@@ -19,7 +19,7 @@ class Settlement
     private const CAN_BE_PAID = [0, 2];
 
     /** @return bool false when it was settled before, or cannot be any more */
-    public function settle(Transaction $transaction, string $paymentId): bool
+    public function settle(Transaction $transaction, string $paymentId, bool $isAutomatic = false): bool
     {
         $settled = DB::transaction(function () use ($transaction, $paymentId) {
             $row = Transaction::whereKey($transaction->id)->lockForUpdate()->first();
@@ -50,7 +50,7 @@ class Settlement
         if ($settled) {
             $transaction->refresh();
             Mail::to($transaction->user)->queue((new TransactionSuccessful($transaction))->onQueue('default'));
-            $text = LogLine::of('Payment of :paid received. :credits added to the credits.', ['paid' => MailText::money($transaction->final_amount), 'credits' => MailText::money($transaction->base_amount + $transaction->discount_amount)]);
+            $text = LogLine::of($isAutomatic ? 'Auto-recharge: payment of :paid received. :credits added to the credits.' : 'Payment of :paid received. :credits added to the credits.', ['paid' => MailText::money($transaction->final_amount), 'credits' => MailText::money($transaction->base_amount + $transaction->discount_amount)]);
             // The payment company may tell it before the customer comes back.
             Auth::id() === $transaction->user_id
                 ? ActivityLog::customer($transaction->user, 'Transaction', 'Create', $text)

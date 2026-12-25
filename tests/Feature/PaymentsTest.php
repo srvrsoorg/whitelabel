@@ -16,10 +16,12 @@ use GuzzleHttp\Client;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Psr7\Response;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Laravel\Sanctum\Sanctum;
 use Srmklive\PayPal\Services\PayPal;
 use Stripe\ApiRequestor;
+use Stripe\Exception\ApiConnectionException;
 use Stripe\HttpClient\ClientInterface;
 use Tests\TestCase;
 use WpOrg\Requests\Requests;
@@ -257,6 +259,93 @@ class PaymentsTest extends TestCase
         $this->assertSame('Auto-recharge: payment of $19.99 received. $19.99 added to the credits.', $this->user->activities()->sole()->content);
     }
 
+    /** A customer below the limit with a card, and what Stripe answers. */
+    private function autoRecharge(array $answers): object
+    {
+        Payment::create(['provider' => 'Stripe', 'client_id' => 'id', 'client_secret' => 'sk_test_x', 'enabled' => true]);
+        $this->user->billingDetail()->create(['name' => 'Ann', 'email' => 'ann@example.com', 'address' => 'Street 1', 'city' => 'Surat', 'region' => 'Gujarat', 'country' => 'India', 'country_code' => 'IN', 'postal_code' => '1']);
+        $this->user->forceFill(['stripe_id' => 'cus_1', 'auto_recharge_enabled' => true, 'auto_recharge_minimum_credit' => 10, 'auto_recharge_amount' => 19.99, 'auto_recharge_payment_gateway' => 'Stripe'])->save();
+        $card = ['id' => 'pm_1', 'object' => 'payment_method', 'customer' => 'cus_1', 'type' => 'card', 'card' => ['brand' => 'visa', 'last4' => '4242']];
+
+        return $this->stripe($answers + ['get /v1/customers/cus_1' => ['id' => 'cus_1', 'object' => 'customer', 'invoice_settings' => ['default_payment_method' => $card]], 'get /v1/payment_methods/pm_1' => $card]);
+    }
+
+    private function openAutoRecharge(): Transaction
+    {
+        return $this->user->transactions()->create(['service' => 'Auto recharge wallet credits.', 'payment_gateway' => 'Stripe', 'base_amount' => 19.99, 'final_amount' => 19.99, 'key' => 'OPEN', 'status' => 2]);
+    }
+
+    public function test_two_auto_recharges_at_once_take_the_money_once(): void
+    {
+        $stripe = $this->autoRecharge(['post /v1/payment_intents' => ['id' => 'pi_1', 'object' => 'payment_intent', 'status' => 'succeeded']]);
+        $lock = Cache::lock('auto-recharge:'.$this->user->id, 900);
+        $lock->get();
+
+        (new AutoRechargeWallet($this->user))->handle();
+        $this->assertSame([], $stripe->asked, 'The other one is at work.');
+
+        $lock->release();
+        (new AutoRechargeWallet($this->user))->handle();
+        (new AutoRechargeWallet($this->user))->handle();
+        $this->assertCredited($this->user->transactions()->sole(), 'pi_1');
+        $this->assertSame($this->user->transactions()->sole()->key, $stripe->asked['post /v1/payment_intents']['metadata']['transaction_key']);
+    }
+
+    public function test_an_auto_recharge_without_an_answer_is_not_paid_twice(): void
+    {
+        $this->autoRecharge([]);
+        ApiRequestor::setHttpClient(new class implements ClientInterface
+        {
+            public function request($method, $absUrl, $headers, $params, $hasFile, $apiMode = 'v1', $maxNetworkRetries = null)
+            {
+                if ($method === 'post') {
+                    throw new ApiConnectionException('The connection broke.');
+                }
+
+                return [json_encode(['id' => 'cus_1', 'object' => 'customer', 'invoice_settings' => ['default_payment_method' => ['id' => 'pm_1', 'object' => 'payment_method', 'customer' => 'cus_1', 'card' => ['last4' => '4242']]]]), 200, []];
+            }
+        });
+        (new AutoRechargeWallet($this->user))->handle();
+        $transaction = $this->user->transactions()->sole();
+        $this->assertSame(2, (int) $transaction->status);
+        $this->assertSame([], $this->user->activities()->pluck('content')->all());
+
+        // The next hour: Stripe has taken the money.
+        $stripe = $this->stripe(['get /v1/customers/cus_1' => ['id' => 'cus_1', 'object' => 'customer'], 'get /v1/payment_intents' => ['object' => 'list', 'data' => [
+            ['id' => 'pi_0', 'object' => 'payment_intent', 'status' => 'succeeded', 'metadata' => ['transaction_key' => 'ANOTHER']],
+            ['id' => 'pi_1', 'object' => 'payment_intent', 'status' => 'succeeded', 'metadata' => ['transaction_key' => $transaction->key]],
+        ]]]);
+        (new AutoRechargeWallet($this->user))->handle();
+        $this->assertArrayNotHasKey('post /v1/payment_intents', $stripe->asked);
+        $this->assertCredited($transaction, 'pi_1');
+        $this->assertSame(['Auto-recharge: payment of $19.99 received. $19.99 added to the credits.'], $this->user->activities()->pluck('content')->all());
+    }
+
+    public function test_an_open_auto_recharge_stripe_never_saw_makes_room_for_a_new_one(): void
+    {
+        $this->autoRecharge(['get /v1/payment_intents' => ['object' => 'list', 'data' => []], 'post /v1/payment_intents' => ['id' => 'pi_2', 'object' => 'payment_intent', 'status' => 'succeeded']]);
+        $open = $this->openAutoRecharge();
+
+        (new AutoRechargeWallet($this->user))->handle();
+
+        $this->assertSame(0, (int) $open->fresh()->status);
+        $this->assertCredited($this->user->transactions()->where('key', '!=', 'OPEN')->sole(), 'pi_2');
+    }
+
+    public function test_an_auto_recharge_that_is_still_processing_adds_nothing(): void
+    {
+        $payment = ['id' => 'pi_1', 'object' => 'payment_intent', 'status' => 'processing'];
+        $this->autoRecharge(['post /v1/payment_intents' => $payment]);
+        (new AutoRechargeWallet($this->user))->handle();
+        $transaction = $this->user->transactions()->sole();
+        $this->assertNothingAdded($transaction);
+
+        $stripe = $this->stripe(['get /v1/customers/cus_1' => ['id' => 'cus_1', 'object' => 'customer'], 'get /v1/payment_intents' => ['object' => 'list', 'data' => [$payment + ['metadata' => ['transaction_key' => $transaction->key]]]]]);
+        (new AutoRechargeWallet($this->user))->handle();
+        $this->assertArrayNotHasKey('post /v1/payment_intents', $stripe->asked);
+        $this->assertNothingAdded($transaction);
+    }
+
     public function test_a_failing_auto_recharge_is_one_line_a_day(): void
     {
         Payment::create(['provider' => 'Stripe', 'client_id' => 'id', 'client_secret' => 'sk_test_x', 'enabled' => true]);
@@ -267,6 +356,7 @@ class PaymentsTest extends TestCase
         $try();
         $try();
         $this->assertSame(['Auto-recharge of $19.99 failed.'], $this->user->activities()->pluck('content')->all());
+        Mail::assertQueuedCount(1);
         $this->travel(25)->hours();
         $try();
         $this->assertSame(2, $this->user->activities()->count());

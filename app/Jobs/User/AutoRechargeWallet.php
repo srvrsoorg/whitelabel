@@ -8,24 +8,30 @@ use App\Helpers\MailText;
 use App\Enums\PaymentGateway as PaymentGatewayEnum;
 use App\Http\Helper;
 use App\Services\Billing\PaymentCheck;
+use App\Services\Billing\Settlement;
 use App\Models\Admin\BillingDetail;
 use App\Models\Admin\Configuration\Payment as PaymentConfig;
 use App\Models\Billing\Transaction;
 use App\Models\User;
 use App\Models\Admin\Tax;
-use App\Mail\Transaction\TransactionSuccessful;
 use App\Mail\User\AutoRechargeFailed;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Stripe\Exception\ApiConnectionException;
+use Stripe\Exception\ApiErrorException;
 
 class AutoRechargeWallet implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+
+    private const SERVICE = 'Auto recharge wallet credits.';
 
     protected User $user;
 
@@ -41,6 +47,22 @@ class AutoRechargeWallet implements ShouldQueue
      * Execute the job.
      */
     public function handle(): void
+    {
+        // A late queue may hold two of these jobs: the card is charged by one at a time, and the
+        // next one sees the new credits.
+        $lock = Cache::lock('auto-recharge:' . $this->user->id, 900);
+        if (!$lock->get()) {
+            return;
+        }
+
+        try {
+            $this->recharge();
+        } finally {
+            $lock->release();
+        }
+    }
+
+    private function recharge(): void
     {
         $transaction = null;
         try {
@@ -84,6 +106,9 @@ class AutoRechargeWallet implements ShouldQueue
             }
 
             $user->createOrGetStripeCustomer();
+            if ($this->hasOpenPayment($user)) {
+                return;
+            }
             $defaultPaymentMethod = $user->defaultPaymentMethod();
             if (!$defaultPaymentMethod) {
                 $this->sendFailureEmail($user, "No default payment method found. Please save a default card for Stripe auto recharge.");
@@ -124,7 +149,7 @@ class AutoRechargeWallet implements ShouldQueue
 
             $transaction = DB::transaction(function () use ($user, $baseAmount, $taxAmount, $taxDetails, $companyBillingDetails, $billingDetail) {
                 return $user->transactions()->create([
-                    'service' => 'Auto recharge wallet credits.',
+                    'service' => self::SERVICE,
                     'base_amount' => $baseAmount,
                     'discount_amount' => 0,
                     'tax_amount' => $taxAmount,
@@ -172,6 +197,7 @@ class AutoRechargeWallet implements ShouldQueue
                 'confirm' => true,
                 'description' => 'Auto recharge wallet credits',
                 'receipt_email' => $user->email,
+                'metadata' => ['transaction_key' => $transaction->key],
                 'automatic_payment_methods' => [
                     'enabled' => true,
                     'allow_redirects' => 'never',
@@ -188,9 +214,13 @@ class AutoRechargeWallet implements ShouldQueue
                 ],
             ];
 
-            $payment = $user->stripe()->paymentIntents->create($paymentIntentPayload);
+            $payment = $user->stripe()->paymentIntents->create($paymentIntentPayload, ['idempotency_key' => $transaction->key]);
 
-            if (!in_array($payment->status, ['succeeded', 'processing'])) {
+            if ($payment->status === 'processing') {
+                // Not paid yet: the next run looks again.
+                return;
+            }
+            if ($payment->status !== 'succeeded') {
                 $transaction->update(['status' => 0]);
                 $this->sendFailureEmail($user, "Auto recharge payment failed with status: {$payment->status}.");
                 Log::warning('Auto recharge payment intent did not succeed.', [
@@ -202,24 +232,7 @@ class AutoRechargeWallet implements ShouldQueue
                 return;
             }
 
-            $transaction->update([
-                'status' => 1,
-                'transaction_id' => $payment->id ?? null,
-                'payment_link' => null,
-                'paid_at' => now(),
-            ]);
-
-            // In the database: an hourly charge may have come while Stripe was asked.
-            $user->increment('credits', $transaction->base_amount);
-            Log::info('Auto recharge credits updated.', [
-                'user_id' => $user->id,
-                'transaction_id' => $transaction->id,
-                'added_credits' => $transaction->base_amount,
-                'current_credits' => $user->credits,
-            ]);
-
-            ActivityLog::system($user, 'Transaction', 'Create', LogLine::of('Auto-recharge: payment of :paid received. :credits added to the credits.', ['paid' => MailText::money($transaction->final_amount), 'credits' => MailText::money($transaction->base_amount)]));
-            \Mail::to($transaction->user)->queue((new TransactionSuccessful($transaction))->onQueue('default'));
+            app(Settlement::class)->settle($transaction, $payment->id, isAutomatic: true);
 
             Log::info('Auto recharge completed successfully.', [
                 'user_id' => $user->id,
@@ -229,8 +242,16 @@ class AutoRechargeWallet implements ShouldQueue
             ]);
         } catch (\Exception $e) {
             report($e);
+            if ($e instanceof ApiConnectionException || ($e instanceof ApiErrorException && $e->getHttpStatus() >= 500)) {
+                // No clear answer: the money may be taken or not. The transaction stays open, the next run asks Stripe.
+                return;
+            }
             if ($transaction) {
-                $transaction->update(['status' => 0]);
+                app(Settlement::class)->fail($transaction);
+                if ((int) $transaction->fresh()->status === 1) {
+                    // Paid and added; only something after that went wrong.
+                    return;
+                }
             }
             $this->sendFailureEmail($this->user, $e->getMessage());
             Log::error('Auto recharge job failed.', [
@@ -241,13 +262,38 @@ class AutoRechargeWallet implements ShouldQueue
         }
     }
 
+    /**
+     * A payment from an earlier run whose end nobody saw, e.g. because the connection to Stripe broke:
+     * its money becomes credits now, instead of being taken a second time.
+     */
+    private function hasOpenPayment(User $user): bool
+    {
+        $isOpen = false;
+        $transactions = $user->transactions()->where('service', self::SERVICE)->where('payment_gateway', PaymentGatewayEnum::STRIPE())->where('status', 2)->get();
+        foreach ($transactions as $transaction) {
+            $payments = $user->stripe()->paymentIntents->all([
+                'customer' => $user->stripe_id,
+                'created' => ['gte' => Carbon::parse($transaction->getRawOriginal('created_at'))->subMinutes(5)->timestamp],
+                'limit' => 100,
+            ]);
+            $payment = collect($payments->data)->first(fn ($payment) => ($payment->metadata->transaction_key ?? null) === $transaction->key);
+            match ($payment->status ?? null) {
+                'succeeded' => $isOpen = app(Settlement::class)->settle($transaction, $payment->id, isAutomatic: true) || $isOpen,
+                'processing' => $isOpen = true,
+                default => app(Settlement::class)->fail($transaction),
+            };
+        }
+
+        return $isOpen;
+    }
+
     protected function sendFailureEmail(User $user, string $reason): void
     {
-        // It is tried every hour: one line a day says enough.
+        // It is tried every hour: one line and one email a day say enough.
         $line = LogLine::of('Auto-recharge of :amount failed.', ['amount' => MailText::money($user->auto_recharge_amount)]);
         if (! $user->activities()->where('content', (string) $line)->where('created_at', '>', now()->subDay())->exists()) {
             ActivityLog::system($user, 'Transaction', 'Create', $line);
+            \Mail::to($user)->queue((new AutoRechargeFailed($user, $reason))->onQueue('default'));
         }
-        \Mail::to($user)->queue((new AutoRechargeFailed($user, $reason))->onQueue('default'));
     }
 }
