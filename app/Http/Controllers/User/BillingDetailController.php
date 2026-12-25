@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\User;
 
 use App\Services\ActivityLog;
+use App\Services\LogLine;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Rules\NameRule;
@@ -93,8 +94,8 @@ class BillingDetailController extends Controller
             $user->billingDetail()->updateOrCreate(['user_id' => $user->id], $billingDetailData);
 
             $changes = ActivityLog::changes($before ?? [], $billingDetailData, ['name' => 'name', 'email' => 'email', 'address' => 'address', 'city' => 'city', 'postal_code' => 'postal code', 'region' => 'region', 'country' => 'country', 'tax_numbers' => 'tax numbers']);
-            if ($before === null || $changes !== '') {
-                ActivityLog::customer($user, 'Billing', 'Update', $before === null ? 'Billing details added.' : "Billing details changed: {$changes}.");
+            if ($before === null || $changes !== []) {
+                ActivityLog::customer($user, 'Billing', 'Update', $before === null ? LogLine::of('Billing details added.') : LogLine::of('Billing details changed: :changes.', ['changes' => $changes]));
             }
 
             // Success response: Return Billing Detail and a success message

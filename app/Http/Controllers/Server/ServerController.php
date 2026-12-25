@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Server;
 
 use App\Services\ActivityLog;
+use App\Services\LogLine;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Admin\Configuration\CloudProvider;
@@ -205,7 +206,7 @@ class ServerController extends Controller
             InstanceDetail::dispatch($server)->onQueue('instanceDetail')->delay(now()->addSeconds($delayTime));
 
             // Create activity
-            ActivityLog::customer(auth()->user(), 'Server', 'Create', "Creation of server {$server->name} started.");
+            ActivityLog::customer(auth()->user(), 'Server', 'Create', LogLine::of('Creation of server :server started.', ['server' => $server->name]));
             
             // Success response
             return response()->json([
@@ -273,7 +274,7 @@ class ServerController extends Controller
         }
 
         if($user->credits < $plan->price_per_month) {
-            return ['success' => false, 'message' => 'You need '.MailText::money(ceil(round(($plan->price_per_month - $user->credits) * 100, 4)) / 100).' more credits for this plan.', 'status' => 500];
+            return ['success' => false, 'message' => __('You need :amount more credits for this plan.', ['amount' => MailText::money(ceil(round(($plan->price_per_month - $user->credits) * 100, 4)) / 100)]), 'status' => 500];
         }
 
         $providerVersions = UbuntuImages::AT;
@@ -287,7 +288,7 @@ class ServerController extends Controller
         if (!array_key_exists($request->version, $providerVersions[$request->provider])) {
             return [
                 'success' => false,
-                'message' => "Ubuntu {$request->version}.04 is not available at this cloud provider. Please choose another version.",
+                'message' => __('Ubuntu :version is not available at this cloud provider. Please choose another version.', ['version' => $request->version.'.04']),
                 'status' => 500
             ];
         }
@@ -750,7 +751,7 @@ class ServerController extends Controller
             app(ServerRemoval::class)->remove($server, RemovalReason::CUSTOMER);
 
             // Create activity
-            ActivityLog::customer($user, 'Server', 'Delete', 'Server '.ActivityLog::server($server).' deleted.');
+            ActivityLog::customer($user, 'Server', 'Delete', LogLine::of('Server :server deleted.', ['server' => ActivityLog::server($server)]));
             
             // Return a success response
             return response()->json(['message' => 'The server is deleted.'], 200);

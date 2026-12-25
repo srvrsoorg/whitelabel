@@ -5,6 +5,7 @@ namespace App\Repositories;
 use App\Interfaces\TicketRepositoryInterface;
 use App\Models\Ticket;
 use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Str, Storage;
 use App\Http\Helper;
 
@@ -66,11 +67,11 @@ class TicketRepository implements TicketRepositoryInterface
         		$userRecord = auth()->user();
         	}
 
-        	$ticket->formatted_created_at = $ticket->created_at ? Carbon::parse($ticket->created_at)->diffForHumans(now($userRecord->timezone)->toDateTimeString(),true).' ago' : null;
+        	$ticket->formatted_created_at = $ticket->created_at ? Carbon::parse($ticket->created_at)->diffForHumans(now($userRecord->timezone)->toDateTimeString(), CarbonInterface::DIFF_RELATIVE_TO_NOW) : null;
             
             if ($ticket->latestReply) {
-            	$ticket->latestReply->reply_by = $ticket->latestReply?->support_agent_id ? "Support" : $ticket->user?->name;
-            	$ticket->latestReply->created_at_human = Carbon::parse($ticket->latestReply->created_at)->diffForHumans(now($userRecord->timezone)->toDateTimeString(),true).' ago';
+            	$ticket->latestReply->reply_by = $ticket->latestReply?->support_agent_id ? __('Support') : $ticket->user?->name;
+            	$ticket->latestReply->created_at_human = Carbon::parse($ticket->latestReply->created_at)->diffForHumans(now($userRecord->timezone)->toDateTimeString(), CarbonInterface::DIFF_RELATIVE_TO_NOW);
             }
             return $ticket;
         });
@@ -165,7 +166,7 @@ class TicketRepository implements TicketRepositoryInterface
 		if ($ticket && $ticket->replies) {
             $ticket->replies = $ticket->replies->map(function ($reply) use ($user) {
                 $reply->attachment = $reply->attachment ? asset('storage/ticket/' . $reply->attachment) : null;
-                $reply->created_at_human = Carbon::parse($reply->created_at)->diffForHumans(now($user->timezone)->toDateTimeString(),true).' ago';
+                $reply->created_at_human = Carbon::parse($reply->created_at)->diffForHumans(now($user->timezone)->toDateTimeString(), CarbonInterface::DIFF_RELATIVE_TO_NOW);
                 return $reply;
             });
         }

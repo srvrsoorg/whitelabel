@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Configuration;
 
 use App\Services\ActivityLog;
+use App\Services\LogLine;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Collection;
@@ -637,10 +638,10 @@ class CloudProviderController extends Controller
      */
     public function getResponse($user, $provider)
     {
-        ActivityLog::administrator('Cloud Provider', 'Update', ActivityLog::cloud(new CloudProvider(['provider' => $provider])).' account connected.');
+        ActivityLog::administrator('Cloud Provider', 'Update', LogLine::of(':company account connected.', ['company' => ActivityLog::cloud(new CloudProvider(['provider' => $provider]))]));
 
         return response()->json([
-            'message' => ActivityLog::cloud(new CloudProvider(['provider' => $provider])).' is connected.',
+            'message' => __(':company is connected.', ['company' => ActivityLog::cloud(new CloudProvider(['provider' => $provider]))]),
         ], 200);
     }
 
@@ -673,10 +674,10 @@ class CloudProviderController extends Controller
             $cloudProvider->visible = $cloudProvider->visible?false:true;
             $cloudProvider->save();
 
-            ActivityLog::administrator('Cloud Provider', 'Update', ActivityLog::cloud($cloudProvider).' account switched '.($cloudProvider->visible ? 'on.' : 'off. Customers cannot create servers there.'));
+            ActivityLog::administrator('Cloud Provider', 'Update', LogLine::of($cloudProvider->visible ? ':company account switched on.' : ':company account switched off. Customers cannot create servers there.', ['company' => ActivityLog::cloud($cloudProvider)]));
 
             return response()->json([
-                'message' => ActivityLog::cloud($cloudProvider).($cloudProvider->visible ? ' is switched on.' : ' is switched off.')
+                'message' => __($cloudProvider->visible ? ':company is switched on.' : ':company is switched off.', ['company' => ActivityLog::cloud($cloudProvider)])
             ],200);
         } catch(Exception $e) {
             // Log and handle exceptions
@@ -708,10 +709,10 @@ class CloudProviderController extends Controller
 
             $cloudProvider->delete();
 
-            ActivityLog::administrator('Cloud Provider', 'Delete', ActivityLog::cloud($cloudProvider).' account removed.');
+            ActivityLog::administrator('Cloud Provider', 'Delete', LogLine::of(':company account removed.', ['company' => ActivityLog::cloud($cloudProvider)]));
 
             return response()->json([
-                'message' => ActivityLog::cloud($cloudProvider).' is removed.'
+                'message' => __(':company is removed.', ['company' => ActivityLog::cloud($cloudProvider)])
             ],200);
 
         } catch (Exception $e){

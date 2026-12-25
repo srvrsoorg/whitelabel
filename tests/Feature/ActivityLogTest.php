@@ -20,6 +20,7 @@ use App\Models\User;
 use App\Models\User\Activity;
 use App\Services\ActivityLog;
 use App\Services\Billing\Settlement;
+use App\Services\LogLine;
 use App\Services\Server\ServerCreation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -57,6 +58,27 @@ class ActivityLogTest extends TestCase
         $this->server = Server::factory()->create(['user_id' => $this->ann->id, 'name' => 'my-shop', 'ip' => '192.0.2.10', 'agent_status' => '1', 'sa_server_id' => 3000, 'sa_id_updated' => true]);
         Http::preventStrayRequests();
         Http::fake(['central.test/*login-link' => Http::response(['data' => ['url' => 'https://panel.test/SECRET-LINK']]), 'central.test/*' => Http::response([], 204)]);
+    }
+
+    /** Every line this test has made can be read in the other languages, to its last word. */
+    protected function tearDown(): void
+    {
+        $known = json_decode((string) file_get_contents(lang_path('de.json')), true);
+        $missing = [];
+        $look = function (array $line) use (&$look, &$missing, $known): void {
+            $missing = isset($known[$line[0]]) ? $missing : [...$missing, $line[0]];
+            foreach ($line[1] ?? [] as $value) {
+                array_map($look, is_array($value) ? $value['lines'] ?? [$value['line']] : []);
+            }
+        };
+        foreach ([Activity::all(), AdminActivity::all()] as $log) {
+            foreach ($log as $line) {
+                $this->assertSame($line->content, (string) LogLine::fromParts($line->parts));
+                array_map($look, [$line->parts, [$line->on], [$line->action]]);
+            }
+        }
+        parent::tearDown();
+        $this->assertSame([], array_values(array_unique($missing)), 'add these to every file in lang/');
     }
 
     private function as(User $user): static
@@ -393,7 +415,7 @@ class ActivityLogTest extends TestCase
     {
         $ghost = new User(['name' => 'Ghost']);
         $ghost->id = 999999;
-        ActivityLog::system($ghost, 'Account', 'Update', 'x');
+        ActivityLog::system($ghost, 'Account', 'Update', LogLine::of('x'));
         $this->assertSame(0, Activity::count());
     }
 }

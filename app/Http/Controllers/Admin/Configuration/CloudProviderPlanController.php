@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Configuration;
 
 use App\Services\ActivityLog;
+use App\Services\LogLine;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Admin\Configuration\{CloudProvider, Plan};
@@ -99,7 +100,7 @@ class CloudProviderPlanController extends Controller
 
             // Store Admin Activity
             $onSale = $cloudProvider->plans()->whereRegion($request->region)->onSale()->count();
-            ActivityLog::administrator('Cloud Provider Plan', 'Update', 'Plans of '.ActivityLog::cloud($cloudProvider)." in the location {$request->region} saved. On sale there now: {$onSale}.");
+            ActivityLog::administrator('Cloud Provider Plan', 'Update', LogLine::of('Plans of :company in the location :region saved. On sale there now: :count.', ['company' => ActivityLog::cloud($cloudProvider), 'region' => $request->region, 'count' => $onSale]));
 
             // Success response
             return response()->json([

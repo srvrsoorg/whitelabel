@@ -43,6 +43,7 @@ class User extends Authenticatable
         'google2fa_secret',
         'timezone',
         'theme',
+        'language',
         'two_fa_enable',
         'stripe_id',
         'reminder_minimum_credit',

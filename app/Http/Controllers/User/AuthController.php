@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\User;
 
 use App\Services\ActivityLog;
+use App\Services\LogLine;
 use App\Http\Controllers\Controller;
+use Illuminate\Validation\Rule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Mail\User\PasswordChanged;
@@ -64,8 +66,8 @@ class AuthController extends Controller
             $user->fill($validatedData)->save();
 
             $changes = ActivityLog::changes($before, $user->only(array_keys($validatedData)), ['name' => 'name|text', 'country_name' => 'country|text', 'region_name' => 'region|text', 'timezone' => 'time zone|text']);
-            if ($changes !== '') {
-                ActivityLog::customer($user, 'Account', 'Update', "Profile changed: {$changes}.");
+            if ($changes !== []) {
+                ActivityLog::customer($user, 'Account', 'Update', LogLine::of('Profile changed: :changes.', ['changes' => $changes]));
             }
 
             // ✅ Fire webhook directly here
@@ -131,7 +133,7 @@ class AuthController extends Controller
             rescue(fn () => Mail::to($user)->queue((new PasswordChanged($user, $request->ip()))->onQueue('default')));
             
             // Log activity
-            ActivityLog::customer($user, 'Account', 'Update', 'Password changed.');
+            ActivityLog::customer($user, 'Account', 'Update', LogLine::of('Password changed.'));
 
             // ✅ Success response: Password changed successfully
             return response()->json([
@@ -167,7 +169,7 @@ class AuthController extends Controller
 
                     // Check if the provided password matches the user's current password
                     if (!Hash::check($value, $user->password)) {
-                        $fail("The $attribute you entered is incorrect.");
+                        $fail('The password you entered is incorrect.');
                     }
                 },
             ],
@@ -193,7 +195,7 @@ class AuthController extends Controller
             }
 
             // Log activity
-            ActivityLog::customer($user, 'Account', 'Delete', 'Account deleted.');
+            ActivityLog::customer($user, 'Account', 'Delete', LogLine::of('Account deleted.'));
 
             // Attempt to delete the user account
             $user->delete();
@@ -257,7 +259,7 @@ class AuthController extends Controller
                 'confirmation_timer' => $request->confirmation_timer,
             ]);
 
-            ActivityLog::customer($user, 'Account', 'Update', 'Confirmation timer set to '.(int) $request->confirmation_timer.((int) $request->confirmation_timer === 1 ? ' second.' : ' seconds.'));
+            ActivityLog::customer($user, 'Account', 'Update', LogLine::of((int) $request->confirmation_timer === 1 ? 'Confirmation timer set to :count second.' : 'Confirmation timer set to :count seconds.', ['count' => (int) $request->confirmation_timer]));
 
             return response()->json([
                 "message" => "The confirmation timer is saved."
@@ -278,6 +280,17 @@ class AuthController extends Controller
         auth()->user()->update($data);
 
         return response()->json(['message' => 'The theme is saved.']);
+    }
+
+    /** The language of the pages, for every device of this user. */
+    public function updateLanguage(Request $request)
+    {
+        $data = $request->validate(['language' => ['required', Rule::in(config('app.languages'))]]);
+        auth()->user()->update($data);
+        // The answer is in the new one already.
+        app()->setLocale($data['language']);
+
+        return response()->json(['message' => 'The language is saved.']);
     }
 
     /**
@@ -322,7 +335,7 @@ class AuthController extends Controller
             $admin['switched_from_admin'] = false;
 
             // Store Activity
-            ActivityLog::administrator('User', 'Switch', 'Left the account of '.ActivityLog::who($currentUser).'.', $admin);
+            ActivityLog::administrator('User', 'Switch', LogLine::of('Left the account of :who.', ['who' => ActivityLog::who($currentUser)]), $admin);
 
             return response()->json([
                 'user' => $admin,

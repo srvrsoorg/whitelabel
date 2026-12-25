@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\User;
 
 use App\Services\ActivityLog;
+use App\Services\LogLine;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User\TwoFa;
@@ -31,11 +32,11 @@ class TwoFaController extends Controller
     }
 
     /** In both logs: the account is the customer's. */
-    private function log(User $user, string $action, string $what, string $done): void
+    private function log(User $user, string $action, string $ofSomebody, string $own): void
     {
-        ActivityLog::administrator('Account', $action, "{$what} of ".ActivityLog::who($user)." {$done}.");
+        ActivityLog::administrator('Account', $action, LogLine::of($ofSomebody, ['who' => ActivityLog::who($user)]));
         if (! $user->is(auth()->user())) {
-            ActivityLog::byAdministrator($user, 'Account', $action, "{$what} {$done}.");
+            ActivityLog::byAdministrator($user, 'Account', $action, LogLine::of($own));
         }
     }
 
@@ -49,7 +50,9 @@ class TwoFaController extends Controller
         try {
             $twoFa = $this->twoFaRepository->getTwoFa($user);
 
-            $this->log($user, $twoFa['two_fa'] ? 'Enable' : 'Disable', 'Two-factor login', 'switched '.($twoFa['two_fa'] ? 'on' : 'off'));
+            $twoFa['two_fa']
+                ? $this->log($user, 'Enable', 'Two-factor login of :who switched on.', 'Two-factor login switched on.')
+                : $this->log($user, 'Disable', 'Two-factor login of :who switched off.', 'Two-factor login switched off.');
 
             // Return the status of two-factor authentication for the user
             return response()->json($twoFa);
@@ -94,7 +97,7 @@ class TwoFaController extends Controller
         try {
 
             $codes = $this->twoFaRepository->getRegeneratedBackupCode($user);
-            $this->log($user, 'Update', 'New backup codes for the two-factor login', 'created');
+            $this->log($user, 'Update', 'New backup codes for the two-factor login of :who created.', 'New backup codes for the two-factor login created.');
 
             return response()->json($codes);
 
@@ -117,7 +120,7 @@ class TwoFaController extends Controller
         try {
 
             $sent = $this->twoFaRepository->sendBackupCode($user);
-            $this->log($user, 'Update', 'Backup codes for the two-factor login', 'sent by email');
+            $this->log($user, 'Update', 'Backup codes for the two-factor login of :who sent by email.', 'Backup codes for the two-factor login sent by email.');
 
             return response()->json($sent);
             

@@ -6,6 +6,7 @@ use App\Services\Branding\CentralBrand;
 use App\Services\Central\CentralException;
 use Illuminate\Http\JsonResponse;
 use App\Services\ActivityLog;
+use App\Services\LogLine;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Admin\{SiteSetting, BillingDetail, Smtp};
@@ -165,8 +166,8 @@ class SiteSettingController extends Controller
             \Artisan::call("queue:restart");
             
             $changes = ActivityLog::changes($before, $siteSetting->only(array_keys($names)), $names);
-            if ($changes !== '') {
-                ActivityLog::administrator('Whitelabel', 'Update', "Site settings changed: {$changes}.", $user);
+            if ($changes !== []) {
+                ActivityLog::administrator('Whitelabel', 'Update', LogLine::of('Site settings changed: :changes.', ['changes' => $changes]), $user);
             }
 
             // ✅ Success response
@@ -200,8 +201,8 @@ class SiteSettingController extends Controller
         // The emails are made by processes that know only the old brand.
         \Artisan::call('queue:restart');
         $changes = ActivityLog::changes($before, $settings->only(array_keys(self::BRAND)), self::BRAND);
-        if ($changes !== '') {
-            ActivityLog::administrator('Whitelabel', 'Update', "Whitelabel copied from ServerAvatar. Changed: {$changes}.");
+        if ($changes !== []) {
+            ActivityLog::administrator('Whitelabel', 'Update', LogLine::of('Whitelabel copied from ServerAvatar. Changed: :changes.', ['changes' => $changes]));
         }
 
         return response()->json([
@@ -298,7 +299,7 @@ class SiteSettingController extends Controller
             }
 
             $names = [
-                'billing_mode' => 'billing mode|text', 'new_registration_free_credits' => 'free credits for new customers|money', 'minimum_recharge_amount' => 'smallest payment|money', 'due_days' => 'days to pay|text', 'retention_period' => 'days until the deletion after that|text',
+                'billing_mode' => 'billing mode|word', 'new_registration_free_credits' => 'free credits for new customers|money', 'minimum_recharge_amount' => 'smallest payment|money', 'due_days' => 'days to pay|text', 'retention_period' => 'days until the deletion after that|text',
                 'name' => 'name|text', 'email' => 'email|text', 'address' => 'address', 'city' => 'city', 'postal_code' => 'postal code', 'region' => 'region', 'country' => 'country', 'tax_numbers' => 'tax numbers', 'currency_locale' => 'number format|text',
             ];
             $before = $billingDetail->only(array_keys($names));
@@ -325,8 +326,8 @@ class SiteSettingController extends Controller
             $billingDetail->save();
 
             $changes = ActivityLog::changes($before, $billingDetail->only(array_keys($names)), $names);
-            if ($changes !== '') {
-                ActivityLog::administrator('Billing', 'Update', "Billing settings changed: {$changes}.", $user);
+            if ($changes !== []) {
+                ActivityLog::administrator('Billing', 'Update', LogLine::of('Billing settings changed: :changes.', ['changes' => $changes]), $user);
             }
 
             // ✅ Success response: Return Billing Detail and a success message

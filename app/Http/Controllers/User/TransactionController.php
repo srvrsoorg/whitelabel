@@ -304,7 +304,7 @@ class TransactionController extends Controller
     {
         \Log::warning('A payment could not be started.', ['provider' => $transaction->payment_gateway, 'transaction' => $transaction->id, 'reason' => $reason]);
 
-        return response()->json(['message' => "Payments with {$transaction->payment_gateway} are not possible at the moment. Please choose another way."], 500);
+        return response()->json(['message' => __('Payments with :company are not possible at the moment. Please choose another way.', ['company' => $transaction->payment_gateway])], 500);
     }
 
     /**
@@ -333,7 +333,7 @@ class TransactionController extends Controller
         // Check if the payment provider is enabled
         if(!$paymentConfig = PaymentConfig::where('provider',$provider)->where('enabled', true)->first()){
             return response()->json([
-                'message' => "Payments with $provider are not possible at the moment. Please choose another way."
+                'message' => __('Payments with :company are not possible at the moment. Please choose another way.', ['company' => $provider])
             ],500);
         }
 
@@ -574,7 +574,7 @@ class TransactionController extends Controller
 
             $provider = $transaction->payment_gateway;
             if (! $paymentConfig = PaymentConfig::where('provider', $provider)->where('enabled', true)->first()) {
-                return response()->json(['message' => "Payments with $provider are not possible at the moment."], 500);
+                return response()->json(['message' => __('Payments with :company are not possible at the moment.', ['company' => $provider])], 500);
             }
 
             $paymentId = app(PaymentCheck::class)->paid($transaction, $paymentConfig, request()->all());

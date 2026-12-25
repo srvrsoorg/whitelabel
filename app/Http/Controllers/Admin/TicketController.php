@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Services\ActivityLog;
+use App\Services\LogLine;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\{User, Ticket};
@@ -89,10 +90,12 @@ class TicketController extends Controller
             }
 
             $answer = $this->ticketRepository->statusUpdate($ticket, $action);
-            $done = $action === 'closed' ? 'closed.' : 'opened again.';
-            ActivityLog::administrator('Ticket', 'Update', "Ticket #{$ticket->id}".($ticket->user ? ' of '.ActivityLog::who($ticket->user) : '')." {$done}");
+            $line = LogLine::of($action === 'closed' ? 'Ticket #:id closed.' : 'Ticket #:id opened again.', ['id' => $ticket->id]);
+            ActivityLog::administrator('Ticket', 'Update', $ticket->user
+                ? LogLine::of($action === 'closed' ? 'Ticket #:id of :who closed.' : 'Ticket #:id of :who opened again.', ['id' => $ticket->id, 'who' => ActivityLog::who($ticket->user)])
+                : $line);
             if ($ticket->user) {
-                ActivityLog::byAdministrator($ticket->user, 'Ticket', 'Update', "Ticket #{$ticket->id} {$done}");
+                ActivityLog::byAdministrator($ticket->user, 'Ticket', 'Update', $line);
             }
 
             return response($answer);

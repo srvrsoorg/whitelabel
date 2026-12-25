@@ -7,6 +7,7 @@ use App\Jobs\Server\AdvanceUpgrade;
 use App\Models\Admin\Configuration\Plan;
 use App\Models\Server\Server;
 use App\Services\ActivityLog;
+use App\Services\LogLine;
 use App\Services\Server\ServerPage;
 use App\Services\Server\ServerUpgrades;
 use App\Services\Server\UpgradeRefused;
@@ -57,7 +58,7 @@ class UpgradeController extends Controller
             return response()->json(['message' => $e->getMessage()], 409);
         }
         $plan = ServerPage::plan($upgrade->toPlan);
-        ActivityLog::customer(auth()->user(), 'Server', 'Upgrade', 'Upgrade of server '.ActivityLog::server($server)." started: {$plan['cores']} CPU, ".round($plan['ram_mb'] / 1024, 1)." GB RAM, {$plan['disk_gb']} GB disk.");
+        ActivityLog::customer(auth()->user(), 'Server', 'Upgrade', LogLine::of('Upgrade of server :server started: :cores CPU, :ram GB RAM, :disk GB disk.', ['server' => ActivityLog::server($server), 'cores' => $plan['cores'], 'ram' => round($plan['ram_mb'] / 1024, 1), 'disk' => $plan['disk_gb']]));
         AdvanceUpgrade::dispatch($upgrade)->onQueue('server');
 
         return response()->json(['message' => 'The upgrade has started. Your server is offline for some minutes.'], 202);

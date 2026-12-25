@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\User;
 
 use App\Services\ActivityLog;
+use App\Services\LogLine;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User\TwoFa;
@@ -46,7 +47,7 @@ class TwoFaController extends Controller
             $twoFa = $this->twoFaRepository->getTwoFa($user);
 
             // Create activity
-            ActivityLog::customer($user, 'Account', $twoFa['two_fa'] ? 'Enable' : 'Disable', 'Two-factor login switched '.($twoFa['two_fa'] ? 'on.' : 'off.'));
+            ActivityLog::customer($user, 'Account', $twoFa['two_fa'] ? 'Enable' : 'Disable', LogLine::of($twoFa['two_fa'] ? 'Two-factor login switched on.' : 'Two-factor login switched off.'));
 
             // Return the status of two-factor authentication for the user
             return response()->json($twoFa);
@@ -93,7 +94,7 @@ class TwoFaController extends Controller
             $user = auth()->user();
 
             $codes = $this->twoFaRepository->getRegeneratedBackupCode($user);
-            ActivityLog::customer($user, 'Account', 'Update', 'New backup codes for the two-factor login created.');
+            ActivityLog::customer($user, 'Account', 'Update', LogLine::of('New backup codes for the two-factor login created.'));
 
             return response()->json($codes);
 
@@ -118,7 +119,7 @@ class TwoFaController extends Controller
             $user = auth()->user();
 
             $sent = $this->twoFaRepository->sendBackupCode($user);
-            ActivityLog::customer($user, 'Account', 'Update', 'Backup codes for the two-factor login sent by email.');
+            ActivityLog::customer($user, 'Account', 'Update', LogLine::of('Backup codes for the two-factor login sent by email.'));
 
             return response()->json($sent);
             
@@ -201,7 +202,7 @@ class TwoFaController extends Controller
             // Create activity log for toggling Google two-factor authentication
             $action = $status === 'enabled' ? 'Enable' : 'Disable';
             $message = "The authenticator app is $status.";
-            ActivityLog::customer($user, 'Account', $action, 'Two-factor login with an authenticator app switched '.($status === 'enabled' ? 'on.' : 'off.'));
+            ActivityLog::customer($user, 'Account', $action, LogLine::of($status === 'enabled' ? 'Two-factor login with an authenticator app switched on.' : 'Two-factor login with an authenticator app switched off.'));
 
             // Success response
             return response()->json(["message" => $message], 200);

@@ -8,6 +8,7 @@ use App\Models\Admin\AdminActivity;
 use App\Models\User;
 use App\Http\Helper;
 use App\Interfaces\ActivityRepositoryInterface;
+use App\Services\ActivityLog;
 
 class ActivityController extends Controller
 {
@@ -62,6 +63,7 @@ class ActivityController extends Controller
                 'activities' => $activities,
                 'types' => $types,
                 'actions' => $actions,
+                'names' => ActivityLog::names($types->merge($actions)),
                 'users' => $users
             ];
 

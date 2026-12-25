@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Webhook;
 
 use App\Services\ActivityLog;
+use App\Services\LogLine;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Admin\Webhook\Webhook;
@@ -58,10 +59,10 @@ class WebhookController extends Controller
 
             $webhook->events()->sync($request->event_ids);
 
-            ActivityLog::administrator('Webhook', 'Create', "Webhook {$webhook->name} created.");
+            ActivityLog::administrator('Webhook', 'Create', LogLine::of('Webhook :name created.', ['name' => $webhook->name]));
 
             return response()->json([
-                "message" => "The webhook {$webhook->name} is created."
+                "message" => __('The webhook :name is created.', ['name' => $webhook->name])
             ], 200);
         } catch(\Exception $e) {
             report($e);
@@ -129,13 +130,13 @@ class WebhookController extends Controller
 
             $events = array_filter($webhook->events()->sync($request->event_ids));
 
-            $changes = implode(', ', array_filter([ActivityLog::changes($before, $webhook->only(array_keys($names)), $names), $events === [] ? '' : 'events']));
-            if ($changes !== '') {
-                ActivityLog::administrator('Webhook', 'Update', "Webhook {$webhook->name} changed: {$changes}.");
+            $changes = [...ActivityLog::changes($before, $webhook->only(array_keys($names)), $names), ...($events === [] ? [] : [LogLine::of('events')])];
+            if ($changes !== []) {
+                ActivityLog::administrator('Webhook', 'Update', LogLine::of('Webhook :name changed: :changes.', ['name' => $webhook->name, 'changes' => $changes]));
             }
 
             return response()->json([
-                "message" => "The webhook {$webhook->name} is saved."
+                "message" => __('The webhook :name is saved.', ['name' => $webhook->name])
             ], 200);
         } catch(\Exception $e) {
             report($e);
@@ -157,10 +158,10 @@ class WebhookController extends Controller
             $webhookName = $webhook->name;
             $webhook->delete();
             
-            ActivityLog::administrator('Webhook', 'Delete', "Webhook {$webhookName} deleted.");
+            ActivityLog::administrator('Webhook', 'Delete', LogLine::of('Webhook :name deleted.', ['name' => $webhookName]));
 
             return response()->json([
-                "message" => "The webhook {$webhookName} is deleted."
+                "message" => __('The webhook :name is deleted.', ['name' => $webhookName])
             ], 200);
         } catch(\Exception $e) {
             report($e);
@@ -182,13 +183,10 @@ class WebhookController extends Controller
             $webhook->status = !$webhook->status;
             $webhook->save();
 
-            // Determine status text for response
-            $status = $webhook->status ? 'enabled' : 'disabled';
-
-            ActivityLog::administrator('Webhook', 'Update', "Webhook {$webhook->name} switched ".($webhook->status ? 'on.' : 'off.'));
+            ActivityLog::administrator('Webhook', 'Update', LogLine::of($webhook->status ? 'Webhook :name switched on.' : 'Webhook :name switched off.', ['name' => $webhook->name]));
 
             return response()->json([
-                'message' => "The webhook {$webhook->name} is {$status}."
+                'message' => __($webhook->status ? 'The webhook :name is enabled.' : 'The webhook :name is disabled.', ['name' => $webhook->name])
             ], 200);
         } catch(\Exception $e) {
             report($e);
@@ -264,11 +262,11 @@ class WebhookController extends Controller
             $payload = $webhookService->test($webhook);
             if($payload == null) {
                 return response()->json([
-                    "message" => "The webhook {$webhook->name} is disabled. Please enable it to test it."
+                    "message" => __('The webhook :name is disabled. Please enable it to test it.', ['name' => $webhook->name])
                 ], 500);
             }
             return response()->json([
-                "message" => "The test for the webhook {$webhook->name} is sent."
+                "message" => __('The test for the webhook :name is sent.', ['name' => $webhook->name])
             ], 200);
         } catch(\Exception $e) {
             report($e);

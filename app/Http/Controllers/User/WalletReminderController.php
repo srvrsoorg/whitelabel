@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\User;
 
 use App\Services\ActivityLog;
+use App\Services\LogLine;
 use App\Helpers\MailText;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -33,7 +34,7 @@ class WalletReminderController extends Controller
             $user->update(['reminder_minimum_credit' => $newReminderCredit]);
 
             // Create an activity record
-            ActivityLog::customer($user, 'Billing', 'Update', $newReminderCredit === null ? 'Credit reminder switched off.' : 'Credit reminder set to '.MailText::money($newReminderCredit).'.');
+            ActivityLog::customer($user, 'Billing', 'Update', $newReminderCredit === null ? LogLine::of('Credit reminder switched off.') : LogLine::of('Credit reminder set to :amount.', ['amount' => MailText::money($newReminderCredit)]));
 
             // Success response
             return response()->json([
@@ -139,8 +140,8 @@ class WalletReminderController extends Controller
             ]);
 
             ActivityLog::customer($user, 'Billing', 'Update', $enabled
-                ? 'Auto-recharge '.($wasEnabled ? 'changed' : 'switched on').': '.MailText::money($user->auto_recharge_amount).' when the credits fall to '.MailText::money($user->auto_recharge_minimum_credit).'.'
-                : 'Auto-recharge switched off.');
+                ? LogLine::of($wasEnabled ? 'Auto-recharge changed: :amount when the credits fall to :limit.' : 'Auto-recharge switched on: :amount when the credits fall to :limit.', ['amount' => MailText::money($user->auto_recharge_amount), 'limit' => MailText::money($user->auto_recharge_minimum_credit)])
+                : LogLine::of('Auto-recharge switched off.'));
 
             return response()->json([
                 'message' => 'The auto-recharge settings are saved.',
@@ -241,7 +242,7 @@ class WalletReminderController extends Controller
 
             $user->updateDefaultPaymentMethod($paymentMethodId);
 
-            ActivityLog::customer($user, 'Billing', 'Update', 'New card for auto-recharge saved.');
+            ActivityLog::customer($user, 'Billing', 'Update', LogLine::of('New card for auto-recharge saved.'));
 
             return response()->json([
                 'message' => 'Your card is saved.',
@@ -338,7 +339,7 @@ class WalletReminderController extends Controller
 
             $user->deletePaymentMethod($paymentMethodId);
 
-            ActivityLog::customer($user, 'Billing', 'Update', 'Card'.$this->ending($paymentMethod).' removed.');
+            ActivityLog::customer($user, 'Billing', 'Update', $this->card($paymentMethod, 'Card ending in :digits removed.', 'Card removed.'));
 
             return response()->json([
                 'message' => 'The card is removed.',
@@ -379,7 +380,7 @@ class WalletReminderController extends Controller
 
             $user->updateDefaultPaymentMethod($request->payment_method_id);
 
-            ActivityLog::customer($user, 'Billing', 'Update', 'Card'.$this->ending($paymentMethod).' is now used for auto-recharge.');
+            ActivityLog::customer($user, 'Billing', 'Update', $this->card($paymentMethod, 'Card ending in :digits is now used for auto-recharge.', 'Card is now used for auto-recharge.'));
 
             return response()->json([
                 'message' => 'This card is now used for auto-recharge.',
@@ -393,10 +394,10 @@ class WalletReminderController extends Controller
     }
 
     /** " ending in 4242", when Stripe tells it. */
-    private function ending(object $paymentMethod): string
+    private function card(object $paymentMethod, string $line, string $withoutDigits): LogLine
     {
         $digits = $paymentMethod->card->last4 ?? null;
 
-        return $digits ? " ending in {$digits}" : '';
+        return $digits ? LogLine::of($line, ['digits' => $digits]) : LogLine::of($withoutDigits);
     }
 }

@@ -150,6 +150,20 @@ class EmailsTest extends TestCase
         $this->assertCount(count($files), array_unique($classes));
     }
 
+    /** Also when it is sent while somebody uses the pages in another language. */
+    public function test_every_email_is_english_in_every_language(): void
+    {
+        foreach ($this->all() as $name => [$mail, $subject]) {
+            $english = (clone $mail)->render();
+            foreach (config('app.languages') as $language) {
+                app()->setLocale($language);
+                $this->assertSame($english, (clone $mail)->render(), "{$name} in {$language}");
+                (clone $mail)->assertHasSubject($subject);
+            }
+            app()->setLocale('en');
+        }
+    }
+
     public function test_the_words_of_strangers_stay_text(): void
     {
         $admin = User::factory()->create(['role' => 'administrator']);

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\ActivityLog;
+use App\Services\LogLine;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Auth;
@@ -63,6 +64,7 @@ class PublicController extends Controller
                 'credits' => $freeCredits,
                 'region_name' => $request->region_name,
                 'region_code' => $request->region_code,
+                'language' => app()->getLocale(),
             ])->refresh();
 
             // Create a meta with verification token
@@ -82,7 +84,7 @@ class PublicController extends Controller
             // Create an authentication token for the user
             $token = $user->createToken('auth_token')->plainTextToken;
 
-            ActivityLog::customer($user, 'Account', 'Create', 'Account created.');
+            ActivityLog::customer($user, 'Account', 'Create', LogLine::of('Account created.'));
 
             // Store Login History
             $user->storeLogin();
@@ -324,7 +326,7 @@ class PublicController extends Controller
             $user->password = bcrypt($request->password);
             $user->save();
 
-            ActivityLog::customer($user, 'Account', 'Update', 'Password changed with the "Forgot password" link.');
+            ActivityLog::customer($user, 'Account', 'Update', LogLine::of('Password changed with the "Forgot password" link.'));
 
             $user->logoutEverywhere();
             rescue(fn () => Mail::to($user)->queue((new PasswordChanged($user, $request->ip()))->onQueue('default')));
@@ -369,7 +371,7 @@ class PublicController extends Controller
                 $user->save();
 
                 // Create activity
-                ActivityLog::customer($user, 'Account', 'Verify', 'Email address confirmed.');
+                ActivityLog::customer($user, 'Account', 'Verify', LogLine::of('Email address confirmed.'));
 
                 // Delete token
                 $verificationToken->delete();

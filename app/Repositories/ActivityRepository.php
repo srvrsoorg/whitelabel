@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Interfaces\ActivityRepositoryInterface;
+use App\Services\ActivityLog;
 
 class ActivityRepository implements ActivityRepositoryInterface 
 {
@@ -33,7 +34,8 @@ class ActivityRepository implements ActivityRepositoryInterface
         return [
             'activities' => $activities,
             'types' => $types,
-            'actions' => $actions
+            'actions' => $actions,
+            'names' => ActivityLog::names($types->merge($actions)),
         ];
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Configuration;
 
 use App\Services\ActivityLog;
+use App\Services\LogLine;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Admin\BasicDetail;
@@ -59,8 +60,8 @@ class OtherSettingController extends Controller
             }
             
             $changes = ActivityLog::changes($before, $policies, ['terms_condition' => 'terms and conditions', 'privacy_policy' => 'privacy policy', 'refund_policy' => 'refund policy']);
-            if ($changes !== '') {
-                ActivityLog::administrator('Link', 'Update', "Links changed: {$changes}.");
+            if ($changes !== []) {
+                ActivityLog::administrator('Link', 'Update', LogLine::of('Links changed: :changes.', ['changes' => $changes]));
             }
 
             return response()->json([

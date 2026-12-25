@@ -91,6 +91,9 @@ return [
 
     'locale' => 'en',
 
+    // What a user can choose for the pages; the same as in ServerAvatar. Emails are English only.
+    'languages' => ['en', 'de', 'es', 'fr', 'hi', 'ja', 'pt', 'ru'],
+
     /*
     |--------------------------------------------------------------------------
     | Application Fallback Locale

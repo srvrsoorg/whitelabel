@@ -7,6 +7,7 @@ use App\Mail\Transaction\TransactionSuccessful;
 use App\Models\Billing\PromoCode;
 use App\Models\Billing\Transaction;
 use App\Services\ActivityLog;
+use App\Services\LogLine;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -49,7 +50,7 @@ class Settlement
         if ($settled) {
             $transaction->refresh();
             Mail::to($transaction->user)->queue((new TransactionSuccessful($transaction))->onQueue('default'));
-            $text = 'Payment of '.MailText::money($transaction->final_amount).' received. '.MailText::money($transaction->base_amount + $transaction->discount_amount).' added to the credits.';
+            $text = LogLine::of('Payment of :paid received. :credits added to the credits.', ['paid' => MailText::money($transaction->final_amount), 'credits' => MailText::money($transaction->base_amount + $transaction->discount_amount)]);
             // The payment company may tell it before the customer comes back.
             Auth::id() === $transaction->user_id
                 ? ActivityLog::customer($transaction->user, 'Transaction', 'Create', $text)

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Server;
 
 use App\Services\ActivityLog;
+use App\Services\LogLine;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Server\{Server, Subscription};
@@ -44,10 +45,10 @@ class SubscriptionController extends Controller
             $subscription->update(["monthly_price" => $request->amount]);
 
             $change = ActivityLog::changes($before, $subscription->only('monthly_price'), ['monthly_price' => 'price per month|money']);
-            if ($change !== '') {
+            if ($change !== []) {
                 $name = ActivityLog::server($server);
-                ActivityLog::administrator('Subscription', 'Update', "Server {$name} of ".ActivityLog::who($user)." changed: {$change}.");
-                ActivityLog::byAdministrator($user, 'Server', 'Update', "Server {$name} changed: {$change}.");
+                ActivityLog::administrator('Subscription', 'Update', LogLine::of('Server :server of :who changed: :changes.', ['server' => $name, 'who' => ActivityLog::who($user), 'changes' => $change]));
+                ActivityLog::byAdministrator($user, 'Server', 'Update', LogLine::of('Server :server changed: :changes.', ['server' => $name, 'changes' => $change]));
             }
 
             // Return a success response: subscription updated successfully.

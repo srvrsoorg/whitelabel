@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\User;
 
 use App\Services\ActivityLog;
+use App\Services\LogLine;
 use App\Helpers\MailText;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -20,7 +21,7 @@ class TransactionController extends Controller
 
     /** What a change of a transaction names in the log. */
     private const LOGGED = [
-        'status' => 'status|text', 'service' => 'description|text', 'base_amount' => 'base amount|money', 'discount_amount' => 'discount|money', 'tax_amount' => 'tax|money', 'final_amount' => 'total|money',
+        'status' => 'status|word', 'service' => 'description|text', 'base_amount' => 'base amount|money', 'discount_amount' => 'discount|money', 'tax_amount' => 'tax|money', 'final_amount' => 'total|money',
         'payment_gateway' => 'payment company|text', 'transaction_id' => 'payment number|text', 'promo_code_id' => 'promo code', 'payment_link' => 'payment link', 'refund_id' => 'refund number|text', 'refund_reason' => 'refund reason|text',
     ];
 
@@ -164,7 +165,7 @@ class TransactionController extends Controller
             }
 
             // Store Activity
-            ActivityLog::administrator('Transaction', 'Create', "Transaction #{$transaction->id} of ".ActivityLog::who($user).' created: '.MailText::money($transaction->final_amount).', '.self::STATUSES[(int) $transaction->status].'.');
+            ActivityLog::administrator('Transaction', 'Create', LogLine::of('Transaction #:id of :who created: :amount, :status.', ['id' => $transaction->id, 'who' => ActivityLog::who($user), 'amount' => MailText::money($transaction->final_amount), 'status' => LogLine::of(self::STATUSES[(int) $transaction->status])]));
 
             // Success response: Transaction created
             return response()->json([
@@ -285,8 +286,8 @@ class TransactionController extends Controller
             $transaction->save();
 
             $changes = ActivityLog::changes($before, $logged(), self::LOGGED);
-            if ($changes !== '') {
-                ActivityLog::administrator('Transaction', 'Update', "Transaction #{$transaction->id} of ".ActivityLog::who($user)." changed: {$changes}.");
+            if ($changes !== []) {
+                ActivityLog::administrator('Transaction', 'Update', LogLine::of('Transaction #:id of :who changed: :changes.', ['id' => $transaction->id, 'who' => ActivityLog::who($user), 'changes' => $changes]));
             }
 
             // ✅ Success response: Transaction updated successfully
@@ -318,7 +319,7 @@ class TransactionController extends Controller
             $transaction->delete();
 
             // Store Activity
-            ActivityLog::administrator('Transaction', 'Delete', "Transaction #{$transaction->id} of ".ActivityLog::who($user).' deleted: '.MailText::money($transaction->final_amount).', '.(self::STATUSES[(int) $transaction->status] ?? '-').'.');
+            ActivityLog::administrator('Transaction', 'Delete', LogLine::of('Transaction #:id of :who deleted: :amount, :status.', ['id' => $transaction->id, 'who' => ActivityLog::who($user), 'amount' => MailText::money($transaction->final_amount), 'status' => LogLine::of(self::STATUSES[(int) $transaction->status] ?? '-')]));
 
               // ✅ Success response: Transaction deleted successfully
             return response()->json([

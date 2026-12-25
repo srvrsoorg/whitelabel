@@ -20,6 +20,12 @@ class TooManyAttempts extends RuntimeException
 
     public function render(): JsonResponse
     {
-        return response()->json(['message' => $this->getMessage()], 429, ['Retry-After' => $this->seconds]);
+        [$sentence, $count] = match (true) {
+            $this->seconds <= 90 => ['Too many wrong attempts! Please try again in :count seconds.', max(1, $this->seconds)],
+            $this->seconds <= 5400 => ['Too many wrong attempts! Please try again in :count minutes.', (int) ceil($this->seconds / 60)],
+            default => ['Too many wrong attempts! Please try again in :count hours.', (int) ceil($this->seconds / 3600)],
+        };
+
+        return response()->json(['message' => __($sentence, ['count' => $count])], 429, ['Retry-After' => $this->seconds]);
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\User;
 
 use App\Services\ActivityLog;
+use App\Services\LogLine;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Interfaces\TicketRepositoryInterface;
@@ -98,7 +99,7 @@ class ReplyController extends Controller
             }
 
             // Create activity
-            ActivityLog::customer(auth()->user(), 'Ticket', 'Create', "Reply to ticket #{$ticket->id} sent.");
+            ActivityLog::customer(auth()->user(), 'Ticket', 'Create', LogLine::of('Reply to ticket #:id sent.', ['id' => $ticket->id]));
 
             // Success response
             return response()->json([

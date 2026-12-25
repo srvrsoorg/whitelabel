@@ -3,6 +3,7 @@
 namespace App\Jobs\User;
 
 use App\Services\ActivityLog;
+use App\Services\LogLine;
 use App\Helpers\MailText;
 use App\Enums\PaymentGateway as PaymentGatewayEnum;
 use App\Http\Helper;
@@ -217,7 +218,7 @@ class AutoRechargeWallet implements ShouldQueue
                 'current_credits' => $user->credits,
             ]);
 
-            ActivityLog::system($user, 'Transaction', 'Create', 'Auto-recharge: payment of '.MailText::money($transaction->final_amount).' received. '.MailText::money($transaction->base_amount).' added to the credits.');
+            ActivityLog::system($user, 'Transaction', 'Create', LogLine::of('Auto-recharge: payment of :paid received. :credits added to the credits.', ['paid' => MailText::money($transaction->final_amount), 'credits' => MailText::money($transaction->base_amount)]));
             \Mail::to($transaction->user)->queue((new TransactionSuccessful($transaction))->onQueue('default'));
 
             Log::info('Auto recharge completed successfully.', [
@@ -243,8 +244,8 @@ class AutoRechargeWallet implements ShouldQueue
     protected function sendFailureEmail(User $user, string $reason): void
     {
         // It is tried every hour: one line a day says enough.
-        $line = 'Auto-recharge of '.MailText::money($user->auto_recharge_amount).' failed.';
-        if (! $user->activities()->where('content', $line)->where('created_at', '>', now()->subDay())->exists()) {
+        $line = LogLine::of('Auto-recharge of :amount failed.', ['amount' => MailText::money($user->auto_recharge_amount)]);
+        if (! $user->activities()->where('content', (string) $line)->where('created_at', '>', now()->subDay())->exists()) {
             ActivityLog::system($user, 'Transaction', 'Create', $line);
         }
         \Mail::to($user)->queue((new AutoRechargeFailed($user, $reason))->onQueue('default'));

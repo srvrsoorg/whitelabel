@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Installation;
 
 use App\Services\ActivityLog;
+use App\Services\LogLine;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Admin\{Smtp, SiteSetting};
@@ -49,7 +50,7 @@ class SmtpController extends Controller
 
             // Store Activity
             if(auth()->user()) {
-                ActivityLog::administrator('Smtp', 'Update', "Email settings saved: server {$request->host}, sender {$request->from_email}.");
+                ActivityLog::administrator('Smtp', 'Update', LogLine::of('Email settings saved: server :host, sender :email.', ['host' => $request->host, 'email' => $request->from_email]));
             }
 
             // ✅ Success response: SMTP configuration has been created/updated successfully

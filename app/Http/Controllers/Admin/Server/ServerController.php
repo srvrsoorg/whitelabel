@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Server;
 
 use App\Services\ActivityLog;
+use App\Services\LogLine;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Server\Server;
@@ -112,9 +113,10 @@ class ServerController extends Controller
 
             // Store Admin Activity
             $name = ActivityLog::server($server);
-            ActivityLog::administrator('Server', 'Delete', "Server {$name}".($server->user ? ' of '.ActivityLog::who($server->user) : '').' deleted.');
+            $line = LogLine::of('Server :server deleted.', ['server' => $name]);
+            ActivityLog::administrator('Server', 'Delete', $server->user ? LogLine::of('Server :server of :who deleted.', ['server' => $name, 'who' => ActivityLog::who($server->user)]) : $line);
             if ($server->user) {
-                ActivityLog::byAdministrator($server->user, 'Server', 'Delete', "Server {$name} deleted.");
+                ActivityLog::byAdministrator($server->user, 'Server', 'Delete', $line);
             }
 
             // Return a JSON response: Server deleted successfully.

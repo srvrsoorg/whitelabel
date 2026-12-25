@@ -232,7 +232,7 @@ class Helper
 	public static function checkPromoCodeValidate($user, PromoCode $promoCode)
 	{
     	if($promoCode->type == "discount" && $user->email_verified_at == null) {
-    		return "The email address ($user->email) needs to be verified before applying this promo code!";
+    		return __('The email address (:email) needs to be verified before applying this promo code!', ['email' => $user->email]);
     	} else if ($promoCode->expires_at && $promoCode->expires_at < now()) {
             return "This promo code has expired.";
         } else if ($promoCode->usable && $promoCode->usable <= $promoCode->usage) {

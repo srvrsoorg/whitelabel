@@ -5,10 +5,11 @@ namespace App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Traits\DateTime;
+use App\Traits\ReadInTheUsersLanguage;
 
 class Activity extends Model
 {
-    use HasFactory, DateTime;
+    use HasFactory, DateTime, ReadInTheUsersLanguage;
 
     protected $table = 'activities';
 

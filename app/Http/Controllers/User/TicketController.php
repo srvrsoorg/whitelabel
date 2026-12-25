@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\User;
 
 use App\Services\ActivityLog;
+use App\Services\LogLine;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -99,7 +100,7 @@ class TicketController extends Controller
             Mail::to($adminUser->email)->queue((new NotifyTicketCreated($adminUser, $ticket))->onQueue('default'));
 
             // Create activity
-            ActivityLog::customer($user, 'Ticket', 'Create', "Ticket #{$ticket->id} created: {$ticket->title}");
+            ActivityLog::customer($user, 'Ticket', 'Create', LogLine::of('Ticket #:id created: :title', ['id' => $ticket->id, 'title' => $ticket->title]));
 
             // Success response
             return response()->json([
@@ -176,7 +177,7 @@ class TicketController extends Controller
             }
 
             $answer = $this->ticketRepository->statusUpdate($ticket, $action);
-            ActivityLog::customer(auth()->user(), 'Ticket', 'Update', "Ticket #{$ticket->id} ".($action === 'closed' ? 'closed.' : 'opened again.'));
+            ActivityLog::customer(auth()->user(), 'Ticket', 'Update', LogLine::of($action === 'closed' ? 'Ticket #:id closed.' : 'Ticket #:id opened again.', ['id' => $ticket->id]));
 
             return response()->json($answer);
         } catch (\Exception $e) {

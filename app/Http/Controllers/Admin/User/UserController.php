@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\User;
 
 use App\Services\ActivityLog;
+use App\Services\LogLine;
 use App\Helpers\MailText;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -18,7 +19,7 @@ class UserController extends Controller
 {
     /** What a change of an account names in the logs. */
     private const LOGGED = [
-        'name' => 'name|text', 'email' => 'email|text', 'role' => 'role|text', 'credits' => 'credits|money', 'status' => 'status|text',
+        'name' => 'name|text', 'email' => 'email|text', 'role' => 'role|word', 'credits' => 'credits|money', 'status' => 'status|word',
         'country_name' => 'country|text', 'region_name' => 'region|text', 'timezone' => 'time zone|text',
     ];
 
@@ -100,8 +101,8 @@ class UserController extends Controller
             ]);
 
             // Store Activity
-            ActivityLog::administrator('User', 'Create', ucfirst(ActivityLog::who($user)).' created, with '.MailText::money($user->credits).' credits.');
-            ActivityLog::byAdministrator($user, 'Account', 'Create', 'Account created.');
+            ActivityLog::administrator('User', 'Create', LogLine::of(':who created, with :amount credits.', ['who' => ActivityLog::who($user, true), 'amount' => MailText::money($user->credits)]));
+            ActivityLog::byAdministrator($user, 'Account', 'Create', LogLine::of('Account created.'));
     
             // ✅ Success response: User created successfully
             return response()->json([
@@ -214,15 +215,15 @@ class UserController extends Controller
                 rescue(fn () => Mail::to($user)->queue((new PasswordChanged($user, $user->is(auth()->user()) ? $request->ip() : null))->onQueue('default')));
             }
 
-            $changes = implode(', ', array_filter([
-                ActivityLog::changes($before, $user->only(array_keys(self::LOGGED)), self::LOGGED),
-                $wasConfirmed === (bool) $user->email_verified_at ? '' : ($user->email_verified_at ? 'email address confirmed' : 'email address no longer confirmed'),
-                $request->password ? 'password' : '',
-            ]));
-            if ($changes !== '') {
-                ActivityLog::administrator('User', 'Update', ucfirst(ActivityLog::who($user))." changed: {$changes}.");
+            $changes = [
+                ...ActivityLog::changes($before, $user->only(array_keys(self::LOGGED)), self::LOGGED),
+                ...($wasConfirmed === (bool) $user->email_verified_at ? [] : [LogLine::of($user->email_verified_at ? 'email address confirmed' : 'email address no longer confirmed')]),
+                ...($request->password ? [LogLine::of('password')] : []),
+            ];
+            if ($changes !== []) {
+                ActivityLog::administrator('User', 'Update', LogLine::of(':who changed: :changes.', ['who' => ActivityLog::who($user, true), 'changes' => $changes]));
                 if (! $user->is(auth()->user())) {
-                    ActivityLog::byAdministrator($user, 'Account', 'Update', "Account changed: {$changes}.");
+                    ActivityLog::byAdministrator($user, 'Account', 'Update', LogLine::of('Account changed: :changes.', ['changes' => $changes]));
                 }
             }
 
@@ -319,9 +320,12 @@ class UserController extends Controller
             }
 
             if ($oldStatus !== $action) {
-                $reason = $action === UserStatusEnum::ACTIVE() ? '' : " Reason: {$request->reason}";
-                ActivityLog::administrator('User', 'Update', ucfirst(ActivityLog::who($user))." changed: status from {$oldStatus} to {$action}.{$reason}");
-                ActivityLog::byAdministrator($user, 'Account', 'Update', "Account changed: status from {$oldStatus} to {$action}.");
+                $changes = ActivityLog::changes(['status' => $oldStatus], ['status' => $action], ['status' => 'status|word']);
+                $line = ['who' => ActivityLog::who($user, true), 'changes' => $changes];
+                ActivityLog::administrator('User', 'Update', $action === UserStatusEnum::ACTIVE()
+                    ? LogLine::of(':who changed: :changes.', $line)
+                    : LogLine::of(':who changed: :changes. Reason: :reason', $line + ['reason' => (string) $request->reason]));
+                ActivityLog::byAdministrator($user, 'Account', 'Update', LogLine::of('Account changed: :changes.', ['changes' => $changes]));
             }
 
             // ✅ Success response: User updated successfully
@@ -366,7 +370,7 @@ class UserController extends Controller
             $user->delete();
 
             // Store Activity
-            ActivityLog::administrator('User', 'Delete', ucfirst(ActivityLog::who($user))." deleted. Email address: {$user->email}");
+            ActivityLog::administrator('User', 'Delete', LogLine::of(':who deleted. Email address: :email', ['who' => ActivityLog::who($user, true), 'email' => $user->email]));
 
             // ✅ Success response: User deleted successfully
             return response()->json([
@@ -416,13 +420,13 @@ class UserController extends Controller
             $user['switched_from_admin'] = true;
 
             // Store Activity
-            ActivityLog::administrator('User', 'Switch', 'Opened the account of '.ActivityLog::who($user).'.', $admin);
+            ActivityLog::administrator('User', 'Switch', LogLine::of('Opened the account of :who.', ['who' => ActivityLog::who($user)]), $admin);
 
             return response()->json([
                 'user' => $user,
                 'token' => $token,
                 'tokenType' => 'Bearer',
-                'message' => "You are in the account of {$user->email} now."
+                'message' => __('You are in the account of :email now.', ['email' => $user->email])
             ], 200);
         } catch (\Exception $e) {
             report($e);

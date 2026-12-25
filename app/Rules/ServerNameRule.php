@@ -17,7 +17,7 @@ class ServerNameRule implements ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (Server::query()->where('name', $value)->exists()) {
-            $fail('The :attribute already exists.');
+            $fail('The :attribute already exists.')->translate();
 
             return;
         }

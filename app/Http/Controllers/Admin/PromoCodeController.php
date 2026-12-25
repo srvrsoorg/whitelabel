@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Services\ActivityLog;
+use App\Services\LogLine;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Billing\PromoCode;
@@ -151,7 +152,7 @@ class PromoCodeController extends Controller
             ]);
 
             // Store Activity
-            ActivityLog::administrator('Promo Code', 'Create', "Promo code {$promoCode->code} created: {$promoCode->discount}% discount.");
+            ActivityLog::administrator('Promo Code', 'Create', LogLine::of('Promo code :code created: :discount% discount.', ['code' => $promoCode->code, 'discount' => $promoCode->discount]));
 
             // ✅ Success response: Promo Code Created Successfully.
             return response()->json([
@@ -203,8 +204,8 @@ class PromoCodeController extends Controller
             $promoCode->save();
 
             $changes = ActivityLog::changes($before, $promoCode->only(array_keys($names)), $names);
-            if ($changes !== '') {
-                ActivityLog::administrator('Promo Code', 'Update', "Promo code {$promoCode->code} changed: {$changes}.");
+            if ($changes !== []) {
+                ActivityLog::administrator('Promo Code', 'Update', LogLine::of('Promo code :code changed: :changes.', ['code' => $promoCode->code, 'changes' => $changes]));
             }
 
             // ✅ Success response: Promo Code Updated.
@@ -235,7 +236,7 @@ class PromoCodeController extends Controller
             $promoCode->delete();
 
             // Store Activity
-            ActivityLog::administrator('Promo Code', 'Delete', "Promo code {$promoCodeName} deleted.");
+            ActivityLog::administrator('Promo Code', 'Delete', LogLine::of('Promo code :code deleted.', ['code' => $promoCodeName]));
 
             // Success response
             return response()->json([
@@ -259,19 +260,19 @@ class PromoCodeController extends Controller
     public function getUsage($promoCode){
         // Check if the promo code has expired
         if ($promoCode->expires_at && $promoCode->expires_at < now()) {
-            return "Not Usable";
+            return __('Not Usable');
 
         // Check if the promo code's usage limit has been reached 
         } elseif (($promoCode->usable !== 0 && $promoCode->usable == $promoCode->usage)) {
-            return "Not Applicable";
+            return __('Not Applicable');
 
         // Check if the promo code can still be used and has remaining uses
         } elseif ($promoCode->usable !== 0 && $promoCode->usage < $promoCode->usable) {
-            return "Limited (". $promoCode->usable - $promoCode->usage . " uses)";
+            return __('Limited (:count uses)', ['count' => $promoCode->usable - $promoCode->usage]);
 
         // Check if the promo code is unlimited and has not expired
         } elseif ($promoCode->usable == 0 && $promoCode->expires_at >= now()) {
-            return "Unlimited";
+            return __('Unlimited');
         } else {
 
         // If none of the above conditions are met, return null

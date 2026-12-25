@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Configuration;
 
 use App\Services\ActivityLog;
+use App\Services\LogLine;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -56,11 +57,11 @@ class PaymentController extends Controller
             ]);
 
             //  Activity
-            ActivityLog::administrator('Payment', 'Update', "Settings of the payment company {$request->provider} saved. It is switched on.");
+            ActivityLog::administrator('Payment', 'Update', LogLine::of('Settings of the payment company :company saved. It is switched on.', ['company' => $request->provider]));
 
             // :white_check_mark: Success response
             return response()->json([
-                'message' => "The settings of {$request->provider} are saved."
+                'message' => __('The settings of :company are saved.', ['company' => $request->provider])
             ],200);
 
         } catch (\Exception $e) {
@@ -106,11 +107,11 @@ class PaymentController extends Controller
             $payment->save();
 
             //  Activity
-            ActivityLog::administrator('Payment', 'Update', "Payment company {$payment->provider} switched off.");
+            ActivityLog::administrator('Payment', 'Update', LogLine::of('Payment company :company switched off.', ['company' => $payment->provider]));
 
             // Success Response
             return response()->json([
-                'message' => "{$payment->provider} is switched off."
+                'message' => __(':company is switched off.', ['company' => $payment->provider])
             ],200);
 
         } catch (\Exception $e) {

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Server;
 use App\Http\Controllers\Controller;
 use App\Models\Server\Server;
 use App\Services\ActivityLog;
+use App\Services\LogLine;
 use App\Services\Central\CentralApi;
 use App\Services\Central\CentralException;
 use App\Services\Server\CentralServers;
@@ -29,7 +30,7 @@ class PanelController extends Controller
 
         try {
             $url = $api->loginLink($central->idOf($server));
-            ActivityLog::customer(auth()->user(), 'Server', 'Open', 'Panel of server '.ActivityLog::server($server).' opened.');
+            ActivityLog::customer(auth()->user(), 'Server', 'Open', LogLine::of('Panel of server :server opened.', ['server' => ActivityLog::server($server)]));
 
             return response()->json(['url' => $url])->header('Cache-Control', 'no-store, private');
         } catch (CentralException $e) {
