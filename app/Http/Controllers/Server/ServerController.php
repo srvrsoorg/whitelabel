@@ -14,6 +14,7 @@ use App\Enums\RemovalReason;
 use App\Jobs\Server\InstanceDetail;
 use App\Http\Utilities\Client;
 use App\Http\Helper;
+use App\Services\Cloud\UbuntuImages;
 use App\Helpers\MailText;
 use App\Rules\ServerNameRule;
 use App\Services\Central\CentralApi;
@@ -27,13 +28,6 @@ use Exception, Storage;
 
 class ServerController extends Controller
 {
-    // Server provider ubuntu version
-    private $lightsailUbuntuVersion = ["22" => 'ubuntu_22_04', "24" => 'ubuntu_24_04', "26" => 'ubuntu_26_04'];
-    private $digitalOceanUbuntuVersion = ["22" => 'ubuntu-22-04-x64',  "24" => 'ubuntu-24-04-x64', "26" => 'ubuntu-26-04-x64'];
-    private $vultrUbuntuVersion = ["22" => 1743, "24" => 2284, "26" => null];
-    private $linodeUbuntuVersion = ["22" => 'linode/ubuntu22.04', "24" => 'linode/ubuntu24.04', "26" => 'linode/ubuntu26.04'];
-    private $hetznerUbuntuVersion = ["22" => 'ubuntu-22.04', "24" => 'ubuntu-24.04', "26" => 'ubuntu-26.04'];
-
     private $serverRepository;
 
     /**
@@ -282,7 +276,7 @@ class ServerController extends Controller
             return ['success' => false, 'message' => 'You need '.MailText::money(ceil(round(($plan->price_per_month - $user->credits) * 100, 4)) / 100).' more credits for this plan.', 'status' => 500];
         }
 
-        $providerVersions = $this->getProviderVersions();
+        $providerVersions = UbuntuImages::AT;
 
         // Check if provider is valid
         if (!array_key_exists($request->provider, $providerVersions)) {
@@ -293,7 +287,7 @@ class ServerController extends Controller
         if (!array_key_exists($request->version, $providerVersions[$request->provider])) {
             return [
                 'success' => false,
-                'message' => "We support " . implode(', ', array_keys($providerVersions[$request->provider])) . " versions in " . ucfirst($request->provider) . "!",
+                'message' => "Ubuntu {$request->version}.04 is not available at this cloud provider. Please choose another version.",
                 'status' => 500
             ];
         }
@@ -302,22 +296,6 @@ class ServerController extends Controller
         $request->version = $providerVersions[$request->provider][$request->version];
 
         return ['success' => true];
-    }
-
-    /**
-     * Get provider versions.
-     *
-     * @return array
-     */
-    private function getProviderVersions()
-    {
-        return [
-            'lightsail' => $this->lightsailUbuntuVersion,
-            'digitalocean' => $this->digitalOceanUbuntuVersion,
-            'vultr' => $this->vultrUbuntuVersion,
-            'linode' => $this->linodeUbuntuVersion,
-            'hetzner' => $this->hetznerUbuntuVersion,
-        ];
     }
 
     /**

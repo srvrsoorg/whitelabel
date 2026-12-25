@@ -9,6 +9,7 @@ use App\Enums\CloudProvider as CloudProviderEnums;
 use App\Http\Utilities\Client;
 use Aws\Exception\AwsException;
 use App\Http\Helper;
+use App\Services\Cloud\UbuntuImages;
 
 class CloudProviderController extends Controller
 {
@@ -20,8 +21,9 @@ class CloudProviderController extends Controller
     public function index()
     {
         $cloudProviders = CloudProvider::select('id', 'provider', 'visible')->whereHas('plans', function($query){
-            $query->where('visible', true);
-        })->whereVisible(true)->get();
+            $query->onSale();
+        })->whereVisible(true)->get()
+            ->each(fn (CloudProvider $company) => $company->setAttribute('ubuntu_versions', UbuntuImages::versions($company->provider)));
 
         // Success response
         return response()->json([

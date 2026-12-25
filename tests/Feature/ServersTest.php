@@ -428,4 +428,23 @@ class ServersTest extends TestCase
             $this->assertSame("You need {$missing} more credits for this plan.", $answer->json('message'));
         }
     }
+
+    public function test_only_ubuntu_versions_the_company_has_can_be_chosen(): void
+    {
+        BillingDetail::create(['billing_mode' => 'prepaid', 'currency' => 'USD', 'currency_symbol' => '$']);
+        foreach (['lightsail', 'vultr', 'hetzner'] as $company) {
+            $cloud = CloudProvider::create(['provider' => $company, 'access_key' => 'x', 'access_secret' => 'x', 'key' => 'x', 'visible' => true]);
+            // The one at Hetzner is too small, so nothing is sold there.
+            (new Plan)->forceFill(['provider_id' => $cloud->id, 'region' => 'blr', 'ram' => $company === 'hetzner' ? '1024' : '2048', 'disk' => '1', 'size_slug' => 's', 'price_per_month' => 12, 'visible' => true])->save();
+        }
+        $this->central = ['GET servers/check' => [200, ['data' => ['available' => true]]]];
+        $this->ann->forceFill(['email_verified_at' => now()])->save();
+
+        $shown = $this->as($this->ann->fresh())->getJson('/api/cloud-providers')->assertOk()->json('cloud_providers');
+        $this->assertSame(['lightsail' => ['22', '24'], 'vultr' => ['22', '24', '26']], array_column($shown, 'ubuntu_versions', 'provider'));
+
+        $this->postJson('/api/servers', ['provider' => 'lightsail', 'version' => '26', 'name' => 'blog', 'web_server' => 'nginx', 'region' => 'blr', 'availabilityZone' => 'a', 'sizeSlug' => 's', 'price' => 12])
+            ->assertStatus(500)->assertJsonPath('message', 'Ubuntu 26.04 is not available at this cloud provider. Please choose another version.');
+        $this->assertSame(0, Server::query()->count());
+    }
 }
