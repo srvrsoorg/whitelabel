@@ -3,6 +3,11 @@ import { createApp, defineAsyncComponent } from "vue";
 import App from "@/App.vue";
 import Icon from "@/components/uiElements/Icon.vue";
 import BrandLogo from "@/components/uiElements/BrandLogo.vue";
+import PageLoading from "@/components/uiElements/PageLoading.vue";
+import Skeleton from "@/components/uiElements/Skeleton.vue";
+import Table from "@/components/uiElements/Table.vue";
+import TableSkeleton from "@/components/uiElements/TableSkeleton.vue";
+import ThemedLogo from "@/components/uiElements/ThemedLogo.vue";
 import GuestCard from "@/components/layout/GuestCard.vue";
 import { initTheme } from "@/theme";
 import VTooltip from "v-tooltip";
@@ -58,28 +63,16 @@ const Badge = defineAsyncComponent(() =>
 const UserAvatar = defineAsyncComponent(() =>
     import("@/components/uiElements/UserAvatar.vue")
 );
-const Skeleton = defineAsyncComponent(() =>
-    import("@/components/uiElements/Skeleton.vue")
-);
 const Confirmation = defineAsyncComponent(() =>
     import("@/components/uiElements/ConfirmationModal.vue")
 );
 const Modal = defineAsyncComponent(() =>
     import("@/components/uiElements/Modal.vue")
 );
-const Table = defineAsyncComponent(() =>
-    import("@/components/uiElements/Table.vue")
-);
-const TableSkeleton = defineAsyncComponent(() =>
-    import("@/components/uiElements/TableSkeleton.vue")
-);
 const Pagination = defineAsyncComponent(() =>
     import("@/components/uiElements/Pagination.vue")
 );
 
-const Perpage = defineAsyncComponent(() =>
-    import("@/components/uiElements/Perpage.vue")
-);
 const Breadcrumb = defineAsyncComponent(() =>
     import("@/components/uiElements/Breadcrumb.vue")
 );
@@ -124,6 +117,8 @@ import VueProgressBar from "@aacassandra/vue3-progressbar";
 app.component("Icon", Icon);
 app.component("BrandLogo", BrandLogo);
 app.component("GuestCard", GuestCard);
+app.component("PageLoading", PageLoading);
+app.component("ThemedLogo", ThemedLogo);
 app.component("Button", Button);
 app.component("SearchInput", SearchInput);
 app.component("RefreshButton", RefreshButton);
@@ -138,7 +133,6 @@ app.component("Confirmation", Confirmation);
 app.component("Table", Table);
 app.component("TableSkeleton", TableSkeleton);
 app.component("Pagination", Pagination);
-app.component("Perpage", Perpage);
 app.component('CustomScrollbar', CustomScrollbar);
 
 // Create Pinia store
@@ -183,15 +177,6 @@ import toast from "@/plugins/toast-notification";
 app.config.globalProperties.$toast = toast;
 app.use(Toast, {
     position: POSITION.TOP_RIGHT,
-});
-
-import { LoadingPlugin } from "vue-loading-overlay";
-import "vue-loading-overlay/dist/css/index.css";
-app.use(LoadingPlugin, {
-    color: "#ffffff",
-    zIndex: 99999,
-    opacity: 0.6,
-    backgroundColor: "#000000",
 });
 
 //Use VTooltip for tooltips

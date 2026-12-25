@@ -1,5 +1,6 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrum" />
+  <PageLoading v-if="loading" />
   <p class="text-2xl font-semibold tracking-tight pb-5">Installation Status</p>
 
   <div class="panel mx-auto h-full p-5">
@@ -14,7 +15,7 @@
             ><Icon name="cloud_done" :size="18" /></span>
           <div class="text-nowrap">
             <p class="font-medium">Provider</p>
-            <p class="text-sm text-muted-fg capitalize">
+            <p class="skel text-sm text-muted-fg capitalize">
               {{ server.provider_name || "-" }}
             </p>
           </div>
@@ -27,7 +28,7 @@
           ><Icon name="dns" :size="18" /></span>
         <div class="md:text-nowrap">
           <p class="font-medium">Name</p>
-          <p class="text-sm text-muted-fg max-w-56 truncate" v-tooltip="server.name">
+          <p class="skel text-sm text-muted-fg max-w-56 truncate" v-tooltip="server.name">
             {{ server.name || "-" }}
           </p>
         </div>
@@ -39,7 +40,7 @@
           ><Icon name="location_on" :size="18" /></span>
         <div class="text-nowrap">
           <p class="font-medium">IP</p>
-          <p class="text-sm text-muted-fg">
+          <p class="skel text-sm text-muted-fg">
             {{ server.ip && server.ip !== "8.8.8.8" ? server.ip : "-" }}
           </p>
         </div>
@@ -51,10 +52,10 @@
           ><Icon name="settings_b_roll" :size="18" /></span>
         <div class="md:text-nowrap">
           <p class="font-medium">Operating System</p>
-          <p class="text-sm text-muted-fg" v-if="server.version">
+          <p class="skel text-sm text-muted-fg" v-if="server.version">
             Ubuntu {{ server.version }}
           </p>
-          <p class="text-sm text-muted-fg" v-else>-</p>
+          <p class="skel text-sm text-muted-fg" v-else>-</p>
         </div>
       </div>
     </div>
@@ -107,7 +108,11 @@
         </div>
       </div>
     </template>
-    <Skeleton v-else :count="3" />
+    <div v-else class="space-y-3">
+      <Skeleton class="h-5 w-56" />
+      <Skeleton class="w-80 max-w-full" />
+      <Skeleton class="!mt-8 h-2 w-full" />
+    </div>
   </div>
   <DeleteServer
     :server="server"
@@ -146,6 +151,7 @@ export default {
         ip: "-",
         operating_system: "",
       },
+      loading: true,
       response: null,
       deleting: false,
     };
@@ -186,7 +192,7 @@ export default {
         .patch(`/servers/${this.$route.params.server}/update`)
         .then(({ data }) => {
           if (!data.response) {
-            this.serverShow();
+            return this.serverShow();
           } else {
             this.response = data.response;
             this.server = data.response.server;
@@ -211,10 +217,13 @@ export default {
             });
           }
           this.$toast.error(response.data.message);
+        })
+        .finally(() => {
+          this.loading = false;
         });
     },
     serverShow() {
-      this.$axios
+      return this.$axios
         .get(`/servers/${this.$route.params.server}`)
         .then(({ data }) => {
           this.server = data.server;

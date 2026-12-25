@@ -45,7 +45,7 @@
             v-if="CloudLogos"
             :src="CloudLogos[providerData.provider].logo"
             v-tooltip="CloudLogos[providerData.provider].title"
-            class="w-7 h-auto"
+            class="h-7 w-7"
           />
         </td>
         <td class="whitespace-nowrap py-3 px-4 text-center" v-if="$route.name === 'integrateCloudPlatForms'">
@@ -112,7 +112,7 @@
       </tr>
     </Table>
     <template v-else>
-      <TableSkeleton :heads="3" v-if="refreshing" />
+      <TableSkeleton :head="cloudPlatForms.thead" v-if="refreshing" />
       <Table :head="cloudPlatForms.thead" v-else>
         <tr>
           <td

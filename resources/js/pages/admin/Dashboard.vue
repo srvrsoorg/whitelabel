@@ -1,133 +1,137 @@
 <template>
-  <TableSkeleton v-if="processing" />
-  <template v-else>
-    <Breadcrumb :breadcrumb="breadcrumb" />
-    <h1 class="text-2xl font-semibold tracking-tight">Dashboard</h1>
+  <Breadcrumb :breadcrumb="breadcrumb" />
+  <h1 class="text-2xl font-semibold tracking-tight">Dashboard</h1>
 
-    <section v-if="setup && !isSetupComplete" class="panel mt-5">
-      <div class="panel-head">
-        <span class="icon-tile"><Icon name="rocket_launch" :size="18" /></span>
-        <div>
-          <h2 class="text-[15px] font-semibold tracking-tight">Getting Started</h2>
-          <p class="text-sm text-muted-fg">Complete these steps before your customers use the panel.</p>
+  <section v-if="setup && !isSetupComplete" class="panel mt-5">
+    <div class="panel-head">
+      <span class="icon-tile"><Icon name="rocket_launch" :size="18" /></span>
+      <div>
+        <h2 class="text-[15px] font-semibold tracking-tight">Getting Started</h2>
+        <p class="text-sm text-muted-fg">Complete these steps before your customers use the panel.</p>
+      </div>
+    </div>
+    <ol class="divide-y divide-line">
+      <li
+        v-for="step in steps"
+        :key="step.key"
+        class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4"
+      >
+        <div class="flex min-w-0 items-start gap-3">
+          <span class="icon-tile"><Icon :name="step.icon" :size="18" /></span>
+          <div class="min-w-0">
+            <p class="flex items-center gap-1.5 font-medium">
+              {{ step.title }}
+              <a
+                :href="`https://serveravatar.com/docs/add-on/self-hosted/${step.docs}`"
+                target="_blank"
+                rel="noopener"
+                :aria-label="`Help for ${step.title}`"
+                v-tooltip="'Help'"
+                class="text-muted-fg hover:text-foreground"
+              >
+                <Icon name="help" :size="15" />
+              </a>
+            </p>
+            <p class="text-sm text-muted-fg">{{ step.text }}</p>
+          </div>
+        </div>
+        <Badge v-if="setup[step.key]" badgeTitle="Done" variant="success" />
+        <router-link v-else :to="{ name: step.page }" class="btn btn-brand">{{ step.button }}</router-link>
+      </li>
+    </ol>
+  </section>
+
+  <template v-else>
+    <section v-for="section in sections" :key="section.key" class="mt-7 first-of-type:mt-5">
+      <h2 class="flex items-center gap-3 text-lg font-semibold tracking-tight">
+        <span class="icon-tile"><Icon :name="section.icon" :size="18" /></span>
+        {{ section.title }}
+      </h2>
+      <dl class="panel mt-3 grid grid-cols-2 gap-px overflow-hidden bg-line md:grid-cols-3 xl:grid-cols-5">
+        <div v-for="period in periods" :key="period.key" class="min-w-0 bg-card px-5 py-4 last:col-span-2 md:last:col-span-1">
+          <dt class="text-sm text-muted-fg">{{ period.title }}</dt>
+          <dd v-if="section.summary" class="mt-1 flex flex-wrap items-center justify-between gap-2">
+            <span class="min-w-0 truncate text-xl font-semibold tabular-nums tracking-tight">
+              {{ amount(section, section.summary[`${section.key}_${period.key}`]) }}
+            </span>
+            <Trend
+              v-if="section.trend && period.key !== 'total'"
+              :value="section.summary[`${section.key}_${period.key}_percentage`]"
+            />
+          </dd>
+          <Skeleton v-else class="mt-1 h-7 w-24" />
+        </div>
+      </dl>
+
+      <div :class="['mt-4 grid gap-4', { 'xl:grid-cols-3': section.aside }]">
+        <div :class="['panel p-5', { 'xl:col-span-2': section.aside }]">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="text-[15px] font-semibold tracking-tight">{{ section.chart }}</h3>
+            <div class="flex gap-1 rounded-lg bg-muted p-1" role="group" :aria-label="section.chart">
+              <button
+                v-for="range in ranges"
+                :key="range.key"
+                type="button"
+                :aria-pressed="tabs[section.key] === range.key"
+                :class="[
+                  'rounded-md px-2.5 py-1 text-sm font-medium transition-colors',
+                  tabs[section.key] === range.key
+                    ? 'bg-card text-foreground shadow-card'
+                    : 'text-muted-fg hover:text-foreground',
+                ]"
+                @click="showRange(section.key, range.key)"
+              >
+                {{ range.title }}
+              </button>
+            </div>
+          </div>
+          <OverviewChart
+            v-if="section.rows"
+            class="mt-3"
+            :title="section.title"
+            :rows="section.rows"
+            :money="section.money"
+          />
+          <Skeleton v-else class="mt-3 h-[220px] w-full" />
+        </div>
+
+        <div v-if="section.aside === 'countries'" class="panel p-5">
+          <h3 class="text-[15px] font-semibold tracking-tight">Users by Country</h3>
+          <div v-if="!userCountryCount" class="mt-4 space-y-5">
+            <div v-for="n in 5" :key="n" class="space-y-2">
+              <div class="flex justify-between"><Skeleton class="w-28" /><Skeleton class="w-8" /></div>
+              <Skeleton class="h-1.5 w-full" />
+            </div>
+          </div>
+          <p v-else-if="!userCountryCount.length" class="mt-4 text-sm text-muted-fg">No users yet</p>
+          <ul v-else class="mt-4 space-y-4">
+            <li v-for="country in userCountryCount.slice(0, 5)" :key="country.country_name" class="text-sm">
+              <p class="flex justify-between gap-3">
+                <span class="truncate" v-tooltip="country.country_name">{{ country.country_name }}</span>
+                <span class="tabular-nums text-muted-fg">{{ country.total }}</span>
+              </p>
+              <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted">
+                <div class="h-full rounded-full bg-brand" :style="{ width: country.percentage + '%' }"></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div v-else-if="section.aside === 'connections'" class="panel p-5">
+          <h3 class="text-[15px] font-semibold tracking-tight">Connection</h3>
+          <dl class="mt-2 divide-y divide-line">
+            <div v-for="item in connections" :key="item.title" class="flex items-center justify-between gap-3 py-3.5">
+              <dt class="flex items-center gap-2.5 text-sm">
+                <span :class="['h-2 w-2 flex-shrink-0', item.color]" aria-hidden="true"></span>
+                {{ item.title }}
+              </dt>
+              <dd v-if="serverCounts" class="text-xl font-semibold tabular-nums">{{ item.count }}</dd>
+              <Skeleton v-else class="h-7 w-10" />
+            </div>
+          </dl>
         </div>
       </div>
-      <ol class="divide-y divide-line">
-        <li
-          v-for="step in steps"
-          :key="step.key"
-          class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4"
-        >
-          <div class="flex min-w-0 items-start gap-3">
-            <span class="icon-tile"><Icon :name="step.icon" :size="18" /></span>
-            <div class="min-w-0">
-              <p class="flex items-center gap-1.5 font-medium">
-                {{ step.title }}
-                <a
-                  :href="`https://serveravatar.com/docs/add-on/self-hosted/${step.docs}`"
-                  target="_blank"
-                  rel="noopener"
-                  :aria-label="`Help for ${step.title}`"
-                  v-tooltip="'Help'"
-                  class="text-muted-fg hover:text-foreground"
-                >
-                  <Icon name="help" :size="15" />
-                </a>
-              </p>
-              <p class="text-sm text-muted-fg">{{ step.text }}</p>
-            </div>
-          </div>
-          <Badge v-if="setup[step.key]" badgeTitle="Done" variant="success" />
-          <router-link v-else :to="{ name: step.page }" class="btn btn-brand">{{ step.button }}</router-link>
-        </li>
-      </ol>
     </section>
-
-    <template v-else-if="setup">
-      <section v-for="section in sections" :key="section.key" class="mt-7 first-of-type:mt-5">
-        <h2 class="flex items-center gap-3 text-lg font-semibold tracking-tight">
-          <span class="icon-tile"><Icon :name="section.icon" :size="18" /></span>
-          {{ section.title }}
-        </h2>
-        <dl class="panel mt-3 grid grid-cols-2 gap-px overflow-hidden bg-line md:grid-cols-3 xl:grid-cols-5">
-          <div v-for="period in periods" :key="period.key" class="min-w-0 bg-card px-5 py-4 last:col-span-2 md:last:col-span-1">
-            <dt class="text-sm text-muted-fg">{{ period.title }}</dt>
-            <dd v-if="section.summary" class="mt-1 flex flex-wrap items-center justify-between gap-2">
-              <span class="min-w-0 truncate text-xl font-semibold tabular-nums tracking-tight">
-                {{ amount(section, section.summary[`${section.key}_${period.key}`]) }}
-              </span>
-              <Trend
-                v-if="section.trend && period.key !== 'total'"
-                :value="section.summary[`${section.key}_${period.key}_percentage`]"
-              />
-            </dd>
-            <Skeleton v-else :count="1" />
-          </div>
-        </dl>
-
-        <div :class="['mt-4 grid gap-4', { 'xl:grid-cols-3': section.aside }]">
-          <div :class="['panel p-5', { 'xl:col-span-2': section.aside }]">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <h3 class="text-[15px] font-semibold tracking-tight">{{ section.chart }}</h3>
-              <div class="flex gap-1 rounded-lg bg-muted p-1" role="group" :aria-label="section.chart">
-                <button
-                  v-for="range in ranges"
-                  :key="range.key"
-                  type="button"
-                  :aria-pressed="tabs[section.key] === range.key"
-                  :class="[
-                    'rounded-md px-2.5 py-1 text-sm font-medium transition-colors',
-                    tabs[section.key] === range.key
-                      ? 'bg-card text-foreground shadow-card'
-                      : 'text-muted-fg hover:text-foreground',
-                  ]"
-                  @click="showRange(section.key, range.key)"
-                >
-                  {{ range.title }}
-                </button>
-              </div>
-            </div>
-            <OverviewChart
-              v-if="section.rows"
-              class="mt-3"
-              :title="section.title"
-              :rows="section.rows"
-              :money="section.money"
-            />
-            <Skeleton v-else :count="1" height="h-[220px]" />
-          </div>
-
-          <div v-if="section.aside === 'countries'" class="panel p-5">
-            <h3 class="text-[15px] font-semibold tracking-tight">Users by Country</h3>
-            <p v-if="!userCountryCount.length" class="mt-4 text-sm text-muted-fg">No users yet</p>
-            <ul class="mt-4 space-y-4">
-              <li v-for="country in userCountryCount.slice(0, 5)" :key="country.country_name" class="text-sm">
-                <p class="flex justify-between gap-3">
-                  <span class="truncate" v-tooltip="country.country_name">{{ country.country_name }}</span>
-                  <span class="tabular-nums text-muted-fg">{{ country.total }}</span>
-                </p>
-                <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted">
-                  <div class="h-full rounded-full bg-brand" :style="{ width: country.percentage + '%' }"></div>
-                </div>
-              </li>
-            </ul>
-          </div>
-
-          <div v-else-if="section.aside === 'connections'" class="panel p-5">
-            <h3 class="text-[15px] font-semibold tracking-tight">Connection</h3>
-            <dl class="mt-2 divide-y divide-line">
-              <div v-for="item in connections" :key="item.title" class="flex items-center justify-between gap-3 py-3.5">
-                <dt class="flex items-center gap-2.5 text-sm">
-                  <span :class="['h-2 w-2 flex-shrink-0', item.color]" aria-hidden="true"></span>
-                  {{ item.title }}
-                </dt>
-                <dd class="text-xl font-semibold tabular-nums">{{ item.count }}</dd>
-              </div>
-            </dl>
-          </div>
-        </div>
-      </section>
-    </template>
   </template>
 </template>
 
@@ -155,7 +159,6 @@ export default {
         icon: "grid_view",
         pages: [{ name: "Dashboard" }],
       },
-      processing: false,
       setup: null,
       steps: [
         {
@@ -219,8 +222,8 @@ export default {
       tabs: Object.fromEntries(SECTIONS.map(({ key }) => [key, "sevenDay"])),
       summaries: {},
       charts: {},
-      userCountryCount: [],
-      serverCounts: {},
+      userCountryCount: null,
+      serverCounts: null,
     };
   },
   computed: {
@@ -235,7 +238,7 @@ export default {
       }));
     },
     connections() {
-      const { connected = 0, disconnected = 0, installing = 0 } = this.serverCounts;
+      const { connected = 0, disconnected = 0, installing = 0 } = this.serverCounts ?? {};
       return [
         { title: "Connected Servers", count: connected, color: "bg-success" },
         { title: "Disconnected Servers", count: disconnected, color: "bg-danger" },
@@ -268,12 +271,10 @@ export default {
           this.$toast.error(response.data.message);
         });
     },
-    async fetchSetup() {
-      this.processing = true;
-      await this.load("/admin/setup", (data) => {
+    fetchSetup() {
+      this.load("/admin/setup", (data) => {
         this.setup = data.setup;
       });
-      this.processing = false;
     },
     fetchSummary(key) {
       this.load(`/admin/dashboard/summary/${key}`, (data) => {

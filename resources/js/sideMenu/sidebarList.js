@@ -10,6 +10,7 @@ export default [
         name: "Billing",
         url: "/billing/wallet",
         icon: "lab_profile",
+        open: true,
         children: [
             {
                 id: 1,

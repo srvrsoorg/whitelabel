@@ -1,6 +1,17 @@
 <template>
-  <template v-if="processing && search == ''">
-    <TableSkeleton />
+  <template v-if="!ready || (refreshing && !servers.length && search == '')">
+    <Breadcrumb :breadcrumb="breadcrumb" />
+    <div role="status" aria-label="Loading servers">
+      <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <h1 class="text-2xl font-semibold tracking-tight">Servers</h1>
+        <div class="flex w-full items-center gap-2 sm:w-auto">
+          <Skeleton class="h-9 min-w-0 flex-1 sm:w-72" />
+          <Skeleton class="h-9 w-9" />
+          <Skeleton class="h-9 w-24" />
+        </div>
+      </div>
+      <ServerListSkeleton :head="thead" class="mt-5" />
+    </div>
   </template>
   <template v-else>
     <template v-if="(!providerList.length || !isSetBilling) && search == ''">
@@ -44,7 +55,7 @@
             aria-label="Refresh"
             v-tooltip="'Refresh'"
             class="btn btn-neutral btn-icon"
-            @click="getServers(pagination.current_page, true)"
+            @click="getServers(pagination.current_page)"
           >
             <Icon name="refresh" :class="{ 'animate-spin': refreshing }" />
           </button>
@@ -63,7 +74,7 @@
       </div>
       <div class="mt-5">
         <template v-if="servers.length > 0">
-          <Table :head="thead" margin="mt-0" class="hidden xl:block">
+          <Table :head="thead" margin="mt-0" class="hidden xl:block" :busy="refreshing">
             <tr v-for="server in servers" :key="server.id" class="transition-colors hover:bg-muted/50">
               <td class="card-title max-w-[260px] py-3 pl-5 pr-4 2xl:max-w-[360px]">
                 <ServerIdentity :server="server" />
@@ -100,54 +111,69 @@
                 />
               </td>
             </tr>
+            <template #pagination>
+              <Pagination
+                v-model:perPage="per_page"
+                :pagination="pagination"
+                :busy="refreshing"
+                @page-change="handlePageChange"
+                @per-page-change="handlePerPageChange"
+              />
+            </template>
           </Table>
 
-          <ul class="grid gap-4 md:grid-cols-2 xl:hidden">
-            <li v-for="server in servers" :key="server.id" class="panel flex flex-col p-4 text-sm">
-              <div class="flex items-start justify-between gap-3">
-                <ServerIdentity :server="server" />
-                <ServerStatus :value="server.agent_status" class="flex-shrink-0" />
-              </div>
-              <dl class="my-4 space-y-2.5 border-t border-line pt-4">
-                <div class="flex items-center justify-between gap-4">
-                  <dt class="text-muted-fg">Price</dt>
-                  <dd class="font-medium">{{ monthlyPrice(server) }}</dd>
+          <div class="scroll-mt-20 xl:hidden" data-list>
+            <ul :class="['grid gap-4 transition-opacity md:grid-cols-2', { 'opacity-50': refreshing }]">
+              <li v-for="server in servers" :key="server.id" class="panel flex flex-col p-4 text-sm">
+                <div class="flex items-start justify-between gap-3">
+                  <ServerIdentity :server="server" />
+                  <ServerStatus :value="server.agent_status" class="flex-shrink-0" />
                 </div>
-                <div class="flex items-center justify-between gap-4">
-                  <dt class="text-muted-fg">Resources</dt>
-                  <dd><ServerResources :plan="server.plan" /></dd>
-                </div>
-                <div class="flex items-center justify-between gap-4">
-                  <dt class="text-muted-fg">Web Server</dt>
-                  <dd>{{ webServers[server.web_server]?.title || "-" }}</dd>
-                </div>
-                <div class="flex items-center justify-between gap-4">
-                  <dt class="text-muted-fg">OS</dt>
-                  <dd>{{ server.version ? `Ubuntu ${server.version}` : "-" }}</dd>
-                </div>
-                <div class="flex items-center justify-between gap-4">
-                  <dt class="text-muted-fg">Created</dt>
-                  <dd>{{ server.created_at || "-" }}</dd>
-                </div>
-              </dl>
-              <ServerActions
-                class="mt-auto"
-                show-labels
-                :server="server"
-                :reconnecting="isProcessing"
-                @open="redirectToHostingPanel(server.id)"
-                @reconnect="reconnect(server.id)"
-                @remove="openDeleteServers(server)"
-              />
-            </li>
-          </ul>
+                <dl class="my-4 space-y-2.5 border-t border-line pt-4">
+                  <div class="flex items-center justify-between gap-4">
+                    <dt class="text-muted-fg">Price</dt>
+                    <dd class="font-medium">{{ monthlyPrice(server) }}</dd>
+                  </div>
+                  <div class="flex items-center justify-between gap-4">
+                    <dt class="text-muted-fg">Resources</dt>
+                    <dd><ServerResources :plan="server.plan" /></dd>
+                  </div>
+                  <div class="flex items-center justify-between gap-4">
+                    <dt class="text-muted-fg">Web Server</dt>
+                    <dd>{{ webServers[server.web_server]?.title || "-" }}</dd>
+                  </div>
+                  <div class="flex items-center justify-between gap-4">
+                    <dt class="text-muted-fg">OS</dt>
+                    <dd>{{ server.version ? `Ubuntu ${server.version}` : "-" }}</dd>
+                  </div>
+                  <div class="flex items-center justify-between gap-4">
+                    <dt class="text-muted-fg">Created</dt>
+                    <dd>{{ server.created_at || "-" }}</dd>
+                  </div>
+                </dl>
+                <ServerActions
+                  class="mt-auto"
+                  show-labels
+                  :server="server"
+                  :reconnecting="isProcessing"
+                  @open="redirectToHostingPanel(server.id)"
+                  @reconnect="reconnect(server.id)"
+                  @remove="openDeleteServers(server)"
+                />
+              </li>
+            </ul>
 
-          <div v-if="pagination.total > 10" class="flex flex-wrap items-center justify-between gap-3 py-5">
-            <Perpage v-model="per_page" :initialPerPage="pagination.per_page" @change="handlePerPageChange" />
-            <Pagination :pagination="pagination" @page-change="handlePageChange" />
+            <Pagination
+              v-model:perPage="per_page"
+              class="mt-4"
+              :pagination="pagination"
+              :busy="refreshing"
+              @page-change="handlePageChange"
+              @per-page-change="handlePerPageChange"
+            />
           </div>
         </template>
-        <TableSkeleton v-else-if="refreshing" :heads="3" />
+        <ServerListSkeleton v-else-if="refreshing" :head="thead" />
         <p v-else class="panel px-6 py-8 text-center text-sm text-muted-fg">No Servers Found</p>
         <DeleteServer
           :server="serverData"
@@ -165,6 +191,7 @@ import CloudPlatformInfo from "@/components/CloudPlatformInfo.vue";
 import ConnectServer from "@/components/user/ConnectServer.vue";
 import DeleteServer from "@/components/user/servers/DeleteServer.vue";
 import ServerActions from "@/components/user/servers/ServerActions.vue";
+import ServerListSkeleton from "@/components/user/servers/ServerListSkeleton.vue";
 import ServerIdentity from "@/components/user/servers/ServerIdentity.vue";
 import ServerResources from "@/components/user/servers/ServerResources.vue";
 import ServerStatus from "@/components/user/servers/ServerStatus.vue";
@@ -179,6 +206,7 @@ export default {
     DeleteServer,
     ServerActions,
     ServerIdentity,
+    ServerListSkeleton,
     ServerResources,
     ServerStatus,
   },
@@ -203,14 +231,14 @@ export default {
       refreshing: false,
       openConfirmation: false,
       serverData: null,
-      processing: false,
+      ready: false,
       isSearching:false,
       servers: [],
       webServers: {
         nginx: { title: "Nginx", logo: "/logo/nginx.svg" },
         apache2: { title: "Apache", logo: "/service/apache.svg" },
         openlitespeed: { title: "OpenLiteSpeed", logo: "/logo/ols.svg" },
-        mern: { title: "Node.js", logo: "/logo/node.svg" },
+        mern: { title: "Node.js", logo: "/svg/node.svg" },
       },
       search: "",
       thead: [
@@ -252,7 +280,6 @@ export default {
       this.serverData = server;
     },
     async getProviders() {
-      this.processing = true;
       await this.$axios
         .get("/cloud-providers")
         .then(({ data }) => {
@@ -260,13 +287,9 @@ export default {
         })
         .catch(({ response }) => {
           this.$toast.error(response.data.message);
-        })
-        .finally(() => {
-          this.processing = false;
         });
     },
     async getEnabledProviders() {
-      this.processing = true;
       await this.$axios
         .get("/enable-providers")
         .then(({ data }) => {
@@ -274,9 +297,6 @@ export default {
         })
         .catch((error) => {
           this.$toast.error(error.response.data.message);
-        })
-        .finally(() => {
-          this.processing = false;
         });
     },
     async reconnect(id) {
@@ -306,11 +326,8 @@ export default {
         });
     },
 
-    async getServers(page = "", isClickRefresh = false) {
+    async getServers(page = "") {
       this.refreshing = true;
-      if (!isClickRefresh) {
-        this.processing = true;
-      }
       let url = `/servers?page=${page}&per_page=${this.per_page}&search=${this.search}`;
       await this.$axios
         .get(url)
@@ -330,14 +347,13 @@ export default {
         })
         .finally(() => {
           this.refreshing = false;
-          this.processing = false;
         });
     },
     handlePerPageChange() {
-      this.getServers(1, true);
+      this.getServers(1);
     },
     handlePageChange(newPage) {
-      this.getServers(newPage, true);
+      this.getServers(newPage);
     },
     handleSearch() {
       if (this.search === "") {
@@ -353,9 +369,8 @@ export default {
   },
   async mounted() {
     this.debouncedGetServers = this.$debounce(this.getServers, 500);
-    await this.getServers();
-    await this.getProviders();
-    await this.getEnabledProviders();
+    await Promise.all([this.getServers(), this.getProviders(), this.getEnabledProviders()]);
+    this.ready = true;
   },
 };
 </script>

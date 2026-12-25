@@ -1,5 +1,6 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
+  <PageLoading v-if="loading" />
   <p class="text-2xl flex gap-3 justify-between font-semibold tracking-tight text-foreground">
     Settings
   </p>
@@ -683,6 +684,7 @@ export default {
       currencies: [],
       localeOptions: [],
       countries: [],
+      loading: true,
       processing: false,
       showLoader: false,
       openConfirmation: false,
@@ -768,11 +770,14 @@ export default {
       }
     },
   },
-  mounted() {
-    this.fetchBillingManagement();
-    this.fetchCurrency();
-    this.fetchLocales();
-    this.getCountries();
+  async mounted() {
+    await Promise.all([
+      this.fetchBillingManagement(),
+      this.fetchCurrency(),
+      this.fetchLocales(),
+      this.getCountries(),
+    ]);
+    this.loading = false;
   },
   methods: {
     addTax() {
@@ -826,7 +831,6 @@ export default {
       this.billingDetails.region =  region_data ? region_data.state_name : ''
     },
     async fetchCurrency() {
-      const loader = this.$loading.show()
       await this.$axios
         .get(`/currencies`)
         .then(({ data }) => {
@@ -837,10 +841,6 @@ export default {
         })
         .catch((error) => {
           this.$toast.error(error.response.data.message);
-        }).finally(()=>{
-          if (loader) {
-              loader.hide()
-          }
         });
     },
     async fetchBillingManagement() {

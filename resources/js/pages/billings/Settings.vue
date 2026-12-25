@@ -1,5 +1,6 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
+  <PageLoading v-if="loading" />
   <h1 class="text-2xl font-semibold tracking-tight">Settings</h1>
   <div class="panel mt-5">
     <div class="panel-head">
@@ -337,6 +338,7 @@ export default {
       },
       countries: [],
       processing: false,
+      loading: true,
       billingConfirmation: false,
       showLoader: false,
       billingDetails: {
@@ -374,7 +376,6 @@ export default {
       this.billingDetails.tax_numbers.splice(index, 1);
     },
     async getCountries() {
-       const loader = this.$loading.show()
       await this.$axios
         .get(`/countries`)
         .then(({ data }) => {
@@ -382,10 +383,6 @@ export default {
         })
         .catch(({ response }) => {
           this.$toast.error(response.data.message);
-        }).finally(()=>{
-          if (loader) {
-            loader.hide()
-          }
         });
     },
     updateCountryName() {
@@ -481,10 +478,9 @@ export default {
         });
     },
   },
-  created() {
-    this.fetchBillingDetails();
-    this.getCountries();
-
+  async created() {
+    await Promise.all([this.fetchBillingDetails(), this.getCountries()]);
+    this.loading = false;
   },
 };
 </script>

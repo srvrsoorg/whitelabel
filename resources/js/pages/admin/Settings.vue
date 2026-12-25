@@ -1,9 +1,10 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
+  <PageLoading v-if="loading" />
   <div class="flex flex-wrap items-center justify-between gap-3">
     <h1 class="text-2xl font-semibold tracking-tight">Site Settings</h1>
-    <Button type="button" variant="neutral" @click="askCopyBrand = true">
-      <Icon name="cloud_download" /> Use my Whitelabel from Central
+    <Button type="button" variant="neutral" class="max-[359px]:!px-2 max-[359px]:!text-[13px]" @click="askCopyBrand = true">
+      <Icon name="cloud_download" /> Use my Whitelabel from ServerAvatar
     </Button>
   </div>
 
@@ -26,7 +27,7 @@
         </div>
         <div class="space-y-1.5">
           <span class="required text-sm font-medium">Brand Color</span>
-          <div class="flex h-9 items-center gap-2 rounded-lg border border-field px-2 text-sm">
+          <div class="skel flex h-9 items-center gap-2 rounded-lg border border-field px-2 text-sm">
             <ColorPicker v-model:pureColor="payload.color_code" format="hex" pickerType="Chrome" />
             <span class="font-mono">{{ payload.color_code }}</span>
           </div>
@@ -39,10 +40,11 @@
           <div
             :class="[
               'flex h-24 items-center justify-center rounded-t-2xl border-b border-line p-3',
-              image.dark ? 'bg-[#17191b]' : 'bg-white',
+              image.dark ? 'bg-[#17191b]' : 'bg-white dark:bg-neutral-300',
             ]"
           >
             <img v-if="pictures[image.key]" :src="pictures[image.key]" :alt="image.title" class="max-h-full max-w-full object-contain" />
+            <Skeleton v-else-if="loading" class="h-8 w-28" />
             <span v-else class="text-sm text-neutral-500">No picture</span>
           </div>
           <div class="flex flex-1 flex-col p-3">
@@ -143,7 +145,7 @@
   <Confirmation
     :show="askCopyBrand"
     :showLoader="copyingBrand"
-    confirmationTitle="Use my Whitelabel from Central"
+    confirmationTitle="Use my Whitelabel from ServerAvatar"
     btnBgColor="bg-warning"
     submitBtnTitle="Continue"
     @confirm="copyBrand"
@@ -202,6 +204,7 @@ export default {
         { key: "icon_dark", title: "Dark Icon", hint: "For the dark theme.", dark: true },
         { key: "favicon", title: "Favicon", hint: "In the browser tab." },
       ],
+      loading: true,
       processing: false,
       showLoader: false,
       organizationId: "",
@@ -212,9 +215,9 @@ export default {
       return this.organization.find((org) => org.id == this.organizationId);
     }
   },
-  mounted() {
-    this.fetchSiteSetting();
-    this.fetchOrganization();
+  async mounted() {
+    await Promise.all([this.fetchSiteSetting(), this.fetchOrganization()]);
+    this.loading = false;
   },
   methods: {
     async fetchSiteSetting() {

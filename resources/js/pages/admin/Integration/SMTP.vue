@@ -1,5 +1,6 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
+  <PageLoading v-if="loading" />
   <p class="text-2xl font-semibold tracking-tight text-foreground">SMTP</p>
 
   <div class="panel mt-5 pb-4">
@@ -279,6 +280,7 @@ export default {
           },
           { name: "SMTP" }],
       },
+      loading: true,
       processing: false,
       openConfirmation: false,
       showLoader: false,
@@ -349,8 +351,9 @@ export default {
         });
     },
   },
-  mounted() {
-    this.fetchSMTP();
+  async mounted() {
+    await this.fetchSMTP();
+    this.loading = false;
   },
 };
 </script>

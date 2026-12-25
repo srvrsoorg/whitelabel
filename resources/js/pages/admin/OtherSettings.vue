@@ -1,5 +1,6 @@
 <template>
     <Breadcrumb :breadcrumb="breadcrumb" />
+    <PageLoading v-if="loading" />
     <div class="text-2xl whitespace-nowrap text-foreground font-semibold tracking-tight my-2.5">
         Other Settings
     </div>
@@ -133,11 +134,13 @@ export default {
                 privacy_policy: '',
                 refund_policy: ''
             },
+            loading: true,
             processing: false
         }
     },
-    mounted(){
-        this.fetchData()
+    async mounted(){
+        await this.fetchData()
+        this.loading = false
     },
     methods: {
         async fetchData(){

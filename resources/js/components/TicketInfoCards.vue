@@ -1,5 +1,11 @@
 <template>
   <div class="space-y-4">
+    <section v-if="loading" class="panel">
+      <div class="panel-head !px-4 !py-3"><Skeleton class="h-5 w-28" /></div>
+      <div class="space-y-3.5 p-4">
+        <div v-for="n in 2" :key="n" class="flex justify-between gap-4"><Skeleton class="w-20" /><Skeleton class="w-28" /></div>
+      </div>
+    </section>
     <section v-for="card in cards" :key="card.title" class="panel">
       <div class="panel-head !px-4 !py-3">
         <Icon :name="card.icon" :size="18" class="text-brand-text" />
@@ -22,6 +28,6 @@ import ServerStatus from "@/components/user/servers/ServerStatus.vue";
 export default {
   name: "TicketInfoCards",
   components: { ServerStatus },
-  props: { cards: { type: Array, required: true } },
+  props: { cards: { type: Array, required: true }, loading: Boolean },
 };
 </script>

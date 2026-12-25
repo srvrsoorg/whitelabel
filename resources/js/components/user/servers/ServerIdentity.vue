@@ -1,8 +1,8 @@
 <template>
   <div class="flex min-w-0 items-center gap-3">
-    <span class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-sm border border-line bg-white" v-tooltip="provider?.title">
-      <img v-if="provider" :src="provider.logo" :alt="provider.title" class="h-auto w-5" />
-      <Icon v-else name="server" :size="18" class="text-neutral-500" />
+    <span class="flex h-9 w-9 flex-shrink-0 items-center justify-center" v-tooltip="provider?.title">
+      <img v-if="provider" :src="provider.logo" :alt="provider.title" class="h-7 w-7" />
+      <Icon v-else name="server" :size="20" class="text-muted-fg" />
     </span>
     <div class="min-w-0 space-y-0.5">
       <router-link

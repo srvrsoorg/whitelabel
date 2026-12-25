@@ -29,6 +29,8 @@
     --sidebar-foreground: oklch(0.3 0.008 135);
     --sidebar-accent: oklch(0.935 0.004 135);
     --brand-text: var(--brand-700);
+    --skeleton: color-mix(in oklch, var(--foreground) 7%, transparent);
+    --skeleton-shine: color-mix(in oklch, var(--card) 60%, transparent);
 }
 .dark {
     color-scheme: dark;
@@ -49,6 +51,8 @@
     --sidebar-foreground: oklch(0.9 0.01 255);
     --sidebar-accent: oklch(0.235 0.005 255);
     --brand-text: var(--brand-light);
+    --skeleton: color-mix(in oklch, var(--foreground) 8%, transparent);
+    --skeleton-shine: color-mix(in oklch, var(--foreground) 8%, transparent);
 }
 
 @layer components {
@@ -261,7 +265,8 @@ input[type="number"] {
     margin: 0;
 }
 
-[type="checkbox"]:not(:checked) {
+[type="checkbox"]:not(:checked),
+[type="radio"]:not(:checked) {
     background-color: var(--card);
 }
 
@@ -271,6 +276,62 @@ input[type="number"] {
 
 .error-bar {
     background: red;
+}
+
+.table-footer {
+    @apply border-t border-line px-4 py-3;
+}
+.table-cards .table-footer {
+    margin-top: 16px;
+    padding: 0;
+    border: 0;
+}
+
+/* Grey bars while something loads */
+@layer components {
+    .skeleton {
+        @apply h-4 rounded-md;
+    }
+}
+.skeleton,
+.skeleton-field,
+.page-loading .field,
+.page-loading .multiselect__tags,
+.page-loading .skel {
+    background: linear-gradient(90deg, transparent, var(--skeleton-shine) 50%, transparent) 150% 0 / 200% 100% no-repeat var(--skeleton) !important;
+    animation: skeleton 1.4s ease-in-out infinite;
+}
+.skeleton-field,
+.page-loading .field,
+.page-loading .multiselect__tags,
+.page-loading .skel {
+    border-color: transparent !important;
+    color: transparent !important;
+    opacity: 1;
+}
+.page-loading .skel {
+    display: inline-block;
+    min-width: 5rem;
+    border-radius: 3px;
+}
+.page-loading button.skel {
+    min-width: 0;
+}
+.page-loading .skel > *,
+.page-loading .multiselect__tags > * {
+    visibility: hidden;
+}
+.page-loading .field::placeholder {
+    color: transparent;
+}
+.page-loading .btn {
+    opacity: 0.5;
+}
+@keyframes skeleton {
+    to { background-position: -50% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .skeleton, .skeleton-field, .page-loading * { animation: none !important; }
 }
 
 .table-compact th,

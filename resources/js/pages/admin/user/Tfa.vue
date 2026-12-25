@@ -1,4 +1,5 @@
 <template>
+  <PageLoading v-if="loading" />
   <section class="panel mt-5">
     <div :class="['flex items-start gap-4 p-5', { 'border-b border-line': tfa }]">
       <span class="icon-tile"><Icon name="verified_user" :size="18" /></span>
@@ -6,7 +7,7 @@
         <h2 class="text-[15px] font-semibold tracking-tight">Two Factor Authentication</h2>
         <p class="text-sm text-muted-fg">
           Two-Factor Authentication is
-          <span :class="['font-medium', tfa ? 'text-success' : 'text-danger']">{{ tfa ? "Enabled." : "Disabled." }}</span>
+          <span :class="['skel font-medium', tfa ? 'text-success' : 'text-danger']">{{ tfa ? "Enabled." : "Disabled." }}</span>
         </p>
       </div>
       <Switch
@@ -15,7 +16,7 @@
         @click="toggleTwoFa"
         :class="[
           tfa ? 'bg-brand' : 'bg-field',
-          'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand',
+          'skel relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand',
         ]"
       >
         <span
@@ -80,7 +81,7 @@
 import { Switch } from "@headlessui/vue";
 
 export default {
-  props: ["userData"],
+  props: ["userData", "loading"],
   data() {
     return {
       breadcrumb: {

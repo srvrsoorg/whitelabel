@@ -73,6 +73,7 @@ export default [
         id: 6,
         name: "Billing",
         icon: "lab_profile",
+        open: true,
         url: "/admin/billing/plan",
         children: [
             {

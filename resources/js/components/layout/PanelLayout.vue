@@ -65,7 +65,10 @@
       :class="[
         'min-w-0 flex-1 px-4 pb-8 sm:px-6 lg:ml-64 xl:px-8',
         unverified ? 'pt-[9.5rem] sm:pt-32' : 'pt-[5.5rem]',
+        { 'page-loading': loading },
       ]"
+      :aria-busy="loading"
+      :inert="loading"
     >
       <slot />
     </main>
@@ -76,6 +79,7 @@
 import { mapState } from "pinia";
 import { Dialog, DialogPanel, TransitionChild, TransitionRoot } from "@headlessui/vue";
 import { useAuthStore } from "@/store/auth";
+import { pageLoading } from "@/pageLoading";
 import SideMenuItems from "@/components/layout/SideMenuItems.vue";
 import ThemeToggle from "@/components/layout/ThemeToggle.vue";
 import UserMenu from "@/components/layout/UserMenu.vue";
@@ -104,6 +108,9 @@ export default {
   },
   computed: {
     ...mapState(useAuthStore, ["user"]),
+    loading() {
+      return pageLoading.count > 0;
+    },
     unverified() {
       return !this.admin && Boolean(this.user) && this.user.email_verified_at === null;
     },

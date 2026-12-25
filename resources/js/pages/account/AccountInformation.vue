@@ -1,5 +1,6 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
+  <PageLoading v-if="loading" />
   <h1 class="text-2xl text-foreground font-semibold tracking-tight">Profile</h1>
   <div class="panel mt-5">
     <div class="panel-head">
@@ -275,6 +276,7 @@ export default {
         icon: "account_box",
         pages: [{ name: "Account" },{ name: "Profile" }],
       },
+      loading: true,
       processing: false,
       id: "",
       openConfirmation: false,
@@ -306,18 +308,17 @@ export default {
   },
   async created() {
     this.userInfo = { ...this.user };
-    await this.getCountries();
-    await this.fetchTimezones();
+    await Promise.all([this.getCountries(), this.fetchTimezones()]);
     if (this.userInfo.timezone) {
       this.timezone = this.timezones.find(
         (timezone) => timezone.value === this.userInfo.timezone
       );
     }
+    this.loading = false;
   },
   methods: {
     ...mapActions(useAuthStore, ["getUser", "authLogout"]),
     async getCountries() {
-      const loader = this.$loading.show();
       await this.$axios
         .get(`/countries`)
         .then(({ data }) => {
@@ -325,12 +326,6 @@ export default {
         })
         .catch(({ response }) => {
           this.$toast.error(response.data.message);
-        }).finally(()=>{
-          setTimeout(() => {  
-            if (loader) {
-              loader.hide()
-            }
-          }, 500);
         });
     },
     async fetchTimezones() {

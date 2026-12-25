@@ -42,24 +42,24 @@
 
         <template v-if="fetchingProviders">
           <div class="rounded-lg border border-line bg-muted p-3 sm:p-4 mb-4">
-            <Skeleton :count="1" class="!h-5 !w-40 !rounded-md" />
-            <Skeleton :count="1" class="!h-4 !w-64 !rounded-md !mt-2" />
+            <Skeleton class="h-5 w-40" />
+            <Skeleton class="h-4 w-64 mt-2" />
           </div>
           <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
             <div>
-              <Skeleton :count="1" class="!h-4 !w-32 !rounded-md !mb-1.5" />
-              <Skeleton :count="1" class="!!rounded-md" />
+              <Skeleton class="h-4 w-32 mb-1.5" />
+              <Skeleton class="h-9" />
             </div>
             <div>
-              <Skeleton :count="1" class="!h-4 !w-32 !rounded-md !mb-1.5" />
-              <Skeleton :count="1" class="!!rounded-md" />
+              <Skeleton class="h-4 w-32 mb-1.5" />
+              <Skeleton class="h-9" />
             </div>
             <div class="xl:col-span-2">
-              <Skeleton :count="1" class="!h-4 !w-32 !rounded-md !mb-1.5" />
-              <Skeleton :count="1" class="!!rounded-md" />
+              <Skeleton class="h-4 w-32 mb-1.5" />
+              <Skeleton class="h-9" />
             </div>
           </div>
-          <Skeleton :count="1" class="!h-10 !w-36 !rounded-md !mt-5" />
+          <Skeleton class="h-10 w-36 mt-5" />
         </template>
 
         <template v-else>
@@ -156,14 +156,14 @@
 
         <div v-if="fetchingPaymentMethodStatus" class="space-y-3">
           <div class="rounded-lg border border-line p-3">
-            <Skeleton :count="1" class="!h-4 !w-1/2 !rounded-md !mb-2" />
-            <Skeleton :count="1" class="!h-4 !w-4/5 !rounded-md" />
+            <Skeleton class="h-4 w-1/2 mb-2" />
+            <Skeleton class="h-4 w-4/5" />
           </div>
           <div class="rounded-lg border border-line p-3">
-            <Skeleton :count="1" class="!h-4 !w-1/2 !rounded-md !mb-2" />
-            <Skeleton :count="1" class="!h-4 !w-3/4 !rounded-md" />
+            <Skeleton class="h-4 w-1/2 mb-2" />
+            <Skeleton class="h-4 w-3/4" />
           </div>
-          <Skeleton :count="1" class="!h-10 !rounded-md" />
+          <Skeleton class="h-10" />
         </div>
         <div v-else>
           <div

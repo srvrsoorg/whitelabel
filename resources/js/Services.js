@@ -17,11 +17,11 @@ export default {
     nodejs: {
         id: 4,
         title: "NodeJs",
-        logo: "/logo/node.svg",
+        logo: "/svg/node.svg",
     },
     mern: {
         id: 4,
         title: "NodeJs",
-        logo: "/logo/node.svg",
+        logo: "/svg/node.svg",
     },
 };

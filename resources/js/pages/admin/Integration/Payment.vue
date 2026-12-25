@@ -1,5 +1,6 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
+  <PageLoading v-if="loading" />
   <div class="">
     <span class="text-foreground text-2xl font-semibold tracking-tight">Payment Integration</span>
   </div>
@@ -32,6 +33,7 @@ export default {
   name: "Payment",
   data() {
     return {
+      loading: true,
       breadcrumb: {
         // title: "Integrations",
         icon: "rule_settings",
@@ -122,8 +124,9 @@ export default {
     },
   },
 
-  mounted() {
-    this.fetchData();
+  async mounted() {
+    await this.fetchData();
+    this.loading = false;
   },
 };
 </script>

@@ -1,41 +1,114 @@
-
 <template>
-  <TailwindPagination
-    class="flex flex-wrap"
-    :active-classes="[
-      '!bg-brand/10 !border-line !px-3 !py-2 !text-sm !text-brand-text font-medium',
-    ]"
-    :item-classes="[
-      '!bg-card !text-muted-fg !text-sm !border-line hover:!bg-muted first:rounded-l-lg last:rounded-r-lg !px-3 !py-2',
-    ]"
-    :limit="1"
-    :data="pagination"
-    @pagination-change-page="changePage"
+  <div
+    v-if="pagination.total > SIZES[0]"
+    class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-sm text-muted-fg"
   >
-    <template #prev-nav>
-      <div class="flex items-center gap-2">
-        <Icon name="chevron-left" />
-        <span>Previous</span>
-      </div>
-    </template>
-    <template #next-nav>
-      <div class="flex items-center gap-2">
-        <span>Next</span>
-        <Icon name="chevron-right" />
-      </div>
-    </template>
-  </TailwindPagination>
+    <span role="status">Showing {{ first }}–{{ last }} of {{ pagination.total }}</span>
+    <div class="contents flex-wrap items-center gap-x-6 gap-y-3 sm:flex">
+      <label class="flex items-center gap-2">
+        Rows per page
+        <select class="field !w-20" :value="perPage" :disabled="busy" @change="changeSize(Number($event.target.value))">
+          <option v-for="size in SIZES" :key="size" :value="size">{{ size }}</option>
+        </select>
+      </label>
+      <!-- Phones show fewer page numbers, so the buttons stay on one line. -->
+      <nav
+        v-for="view in pages > 1 ? VIEWS : []"
+        :key="view.near"
+        :class="['items-center gap-1', view.classes]"
+        aria-label="Pagination"
+      >
+        <button
+          type="button"
+          class="btn btn-neutral btn-icon"
+          aria-label="Previous page"
+          :disabled="busy || page <= 1"
+          @click="goTo(page - 1)"
+        >
+          <Icon name="chevron-left" />
+        </button>
+        <template v-for="item in items(view.near)" :key="item">
+          <span v-if="typeof item === 'string'" class="flex h-9 w-6 items-center justify-center sm:w-9" aria-hidden="true">…</span>
+          <button
+            v-else
+            type="button"
+            :class="['btn min-w-9 !px-2 tabular-nums', item === page ? 'btn-brand pointer-events-none' : 'btn-neutral']"
+            :aria-label="`Page ${item}`"
+            :aria-current="item === page ? 'page' : null"
+            :disabled="busy && item !== page"
+            @click="goTo(item)"
+          >
+            {{ item }}
+          </button>
+        </template>
+        <button
+          type="button"
+          class="btn btn-neutral btn-icon"
+          aria-label="Next page"
+          :disabled="busy || page >= pages"
+          @click="goTo(page + 1)"
+        >
+          <Icon name="chevron-right" />
+        </button>
+      </nav>
+    </div>
+  </div>
 </template>
 
 <script>
-import { TailwindPagination } from "laravel-vue-pagination";
+const SIZES = [10, 20, 50, 100];
+const VIEWS = [
+  { near: 1, classes: "hidden sm:flex" },
+  { near: 0, classes: "flex w-full justify-center sm:hidden" },
+];
 
 export default {
-  props: ["pagination"],
-  components: { TailwindPagination },
+  name: "Pagination",
+  props: {
+    pagination: { type: Object, required: true },
+    perPage: { type: [Number, String], default: SIZES[0] },
+    busy: Boolean,
+  },
+  emits: ["update:perPage", "page-change", "per-page-change"],
+  data() {
+    return { SIZES, VIEWS };
+  },
+  computed: {
+    page() {
+      return this.pagination.current_page;
+    },
+    pages() {
+      return this.pagination.last_page;
+    },
+    first() {
+      return (this.page - 1) * this.pagination.per_page + 1;
+    },
+    last() {
+      return Math.min(this.page * this.pagination.per_page, this.pagination.total);
+    },
+  },
   methods: {
-    changePage(value) {
-      this.$emit("page-change", value);
+    items(near) {
+      const { page, pages } = this;
+      const shown = new Set([1, pages]);
+      for (let n = page - near; n <= page + near; n++) shown.add(n);
+      if (near && page <= 3) [2, 3, 4].forEach((n) => shown.add(n));
+      if (near && page >= pages - 2) [pages - 3, pages - 2, pages - 1].forEach((n) => shown.add(n));
+      const sorted = [...shown].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
+      return sorted.flatMap((n, i) => (i && n - sorted[i - 1] > 1 ? [`gap-${n}`, n] : [n]));
+    },
+    goTo(page) {
+      this.$emit("page-change", page);
+      this.showListTop();
+    },
+    changeSize(size) {
+      this.$emit("update:perPage", size);
+      this.$emit("per-page-change", size);
+      this.showListTop();
+    },
+    showListTop() {
+      const list = this.$el.closest("[data-list]");
+      if (list?.getBoundingClientRect().top < 64) list.scrollIntoView();
     },
   },
 };

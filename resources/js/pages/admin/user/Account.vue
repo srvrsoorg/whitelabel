@@ -1,4 +1,5 @@
 <template>
+  <PageLoading v-if="loading" />
   <div class="panel mt-5">
     <div class="panel-head">
       <span class="icon-tile"><Icon name="account_circle" :size="18" /></span>
@@ -376,6 +377,7 @@ export default {
         icon: "groups",
         pages: [{ name: "Profile" }],
       },
+      loading: true,
       processing: false,
       userInfo: {
         email_verified_at: false,
@@ -431,15 +433,14 @@ export default {
       return country ? country.states : [];
     },
   },
-  created() {
-    this.getCountries();
-    this.fetchTimezones();
+  async created() {
     this.$emit("pass-breadcrumb", this.breadcrumb);
-    this.fetchUser();
+    await Promise.all([this.getCountries(), this.fetchTimezones(), this.fetchUser()]);
+    this.timezone = this.timezones.find(({ value }) => value === this.userInfo.timezone);
+    this.loading = false;
   },
   methods: {
     async getCountries() {
-      const loader = this.$loading.show();
       await this.$axios
         .get(`/countries`)
         .then(({ data }) => {
@@ -447,10 +448,6 @@ export default {
         })
         .catch(({ response }) => {
           this.$toast.error(response.data.message);
-        }).finally(()=>{
-          if (loader) {
-              loader.hide()
-          }
         });
     },
     updateCountryName() {

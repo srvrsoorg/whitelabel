@@ -132,11 +132,12 @@
             <p class="text-sm text-muted-fg">Credits you have used this month.</p>
           </div>
         </div>
-        <p class="text-xl font-semibold tabular-nums">{{ formatCurrency(monthlyAmount) }}</p>
+        <Skeleton v-if="refreshing" class="h-7 w-24" />
+        <p v-else class="text-xl font-semibold tabular-nums">{{ formatCurrency(monthlyAmount) }}</p>
       </div>
 
-      <TableSkeleton v-if="refreshing && !summary.length" :heads="6" />
-      <Table v-else :head="thead" margin="mt-4">
+      <TableSkeleton v-if="refreshing && !summary.length" :head="thead" />
+      <Table v-else :head="thead" margin="mt-4" :busy="refreshing">
         <tr v-for="(item, index) in summary" :key="index" class="transition-colors hover:bg-muted/50">
           <td class="py-3 pl-5 pr-4 text-muted-fg">#{{ item.id }}</td>
           <td class="px-4 py-3">
@@ -154,11 +155,14 @@
           <td colspan="6" class="px-6 py-3 text-center text-muted-fg">No usage yet</td>
         </tr>
         <template #pagination>
-          <div v-if="pagination.total > 10" class="flex flex-wrap items-center justify-between gap-3 py-5">
-            <Perpage v-model="per_page" :initialPerPage="pagination.per_page" @changePage="handlePerPageChange" />
-            <Pagination :pagination="pagination" @page-change="handlePageChange" />
-          </div>
-        </template>
+        <Pagination
+          v-model:perPage="per_page"
+          :pagination="pagination"
+          :busy="refreshing"
+          @page-change="handlePageChange"
+          @per-page-change="handlePerPageChange"
+        />
+      </template>
       </Table>
     </section>
   </div>

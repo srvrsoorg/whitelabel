@@ -1,5 +1,6 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
+  <PageLoading v-if="loading" />
   <p class="text-2xl font-semibold tracking-tight pt-3 pb-5 text-foreground">Set Plans</p>
   <div class="w-fit">
     <div
@@ -15,9 +16,13 @@
       <img
         v-if="CloudLogos"
         :src="CloudLogos[cloudProvider.provider].logo"
-        class="w-14 h-auto"
+        class="h-10 w-10"
         alt=""
       />
+    </div>
+    <div v-else-if="loading" class="panel flex items-center gap-7 px-5 py-3">
+      <div class="space-y-2"><Skeleton class="w-24" /><Skeleton class="h-6 w-32" /></div>
+      <Skeleton class="h-10 w-10" />
     </div>
   </div>
   <div class="flex justify-end md:mt-0 mt-4" v-if="plans.region">
@@ -35,7 +40,7 @@
   </div>
   <div
     class="grid md:grid-cols-2 grid-cols-1 my-5 mb-2 xl:gap-x-32 md:gap-x-20 gap-4"
-    v-if="regions.length > 0"
+    v-if="loading || regions.length > 0"
   >
     <div class="space-y-1.5">
       <div>
@@ -184,7 +189,7 @@
       </tr>
   </Table>
   <div v-else class="mt-5">
-    <TableSkeleton :heads="7" v-if="refreshing" />
+    <TableSkeleton :head="thead" v-if="refreshing" />
   </div>
   <div class="mt-5 text-end" v-if="plans.region && sizes.length > 0">
     <Button @click="save" :disabled="processing">
@@ -230,8 +235,9 @@ export default {
       plans: { region: "" },
       serverPlans: [],
       currentTab: "",
+      loading: true,
       processing: false,
-      refreshing:false,
+      refreshing: false,
       currency: 'USD',
       currencySymbol:'$'
     };
@@ -327,7 +333,6 @@ export default {
         })
     },
     fetchRegions() {
-      const loader = this.$loading.show();
       this.$axios
         .get(`/admin/cloud-providers/${this.cloudProviderId}/regions`)
         .then(({ data }) => {
@@ -335,8 +340,8 @@ export default {
         })
         .catch(({ response }) => {
           this.$toast.error(response.data.message);
-        }).finally(()=>{
-          loader.hide()
+        }).finally(() => {
+          this.loading = false;
         });
     },
     async fetchSizes() {

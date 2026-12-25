@@ -23,7 +23,7 @@
   </div>
 
   <div class="h-full mt-5">
-    <Table :head="thead" v-if="AdminTransaction.length > 0">
+    <Table :head="thead" v-if="AdminTransaction.length > 0" :busy="refreshing">
       <tr
         class="hover:bg-muted/50"
         v-for="admin_transaction in AdminTransaction"
@@ -120,27 +120,17 @@
         </td>
       </tr>
       <template #pagination>
-        <div
-          v-if="pagination.total > 10"
-          :class="[
-            pagination.total > 10 ? 'justify-between' : 'justify-end',
-            'sm:flex gap-3  py-5 px-4',
-          ]"
-        >
-          <div v-if="pagination.total > 10">
-            <Perpage v-model="per_page" :initialPerPage="pagination.per_page" @changePage="handlePerPageChange" />
-          </div>
-          <div v-if="AdminTransaction.length > 0" class="mt-5 sm:mt-0">
-            <Pagination
-              :pagination="pagination"
-              @page-change="handlePageChange"
-            />
-          </div>
-        </div>
+        <Pagination
+          v-model:perPage="per_page"
+          :pagination="pagination"
+          :busy="refreshing"
+          @page-change="handlePageChange"
+          @per-page-change="handlePerPageChange"
+        />
       </template>
     </Table>
     <template v-else>
-      <TableSkeleton :heads="8" v-if="refreshing" />
+      <TableSkeleton :head="thead" v-if="refreshing" />
       <Table :head="thead" v-else>
         <tr>
           <td colspan="8" class="px-6 py-8 text-center text-muted-fg">

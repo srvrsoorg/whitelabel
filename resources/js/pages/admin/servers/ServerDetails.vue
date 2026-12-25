@@ -1,11 +1,12 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
+  <PageLoading v-if="loading" />
   <div v-if="serverDetails" class="space-y-5">
     <div class="flex flex-wrap items-center gap-3">
       <h1 class="min-w-0 truncate text-2xl font-semibold tracking-tight" v-tooltip="serverDetails.name">
-        {{ serverDetails.name || "Server Details" }}
+        <span class="skel">{{ serverDetails.name || "Server Details" }}</span>
       </h1>
-      <ServerStatus :value="String(serverDetails.agent_status)" />
+      <ServerStatus v-if="!loading" :value="String(serverDetails.agent_status)" />
     </div>
 
     <section class="panel p-5">
@@ -15,7 +16,7 @@
           <dt class="text-muted-fg">{{ item.label }}</dt>
           <dd class="mt-1 flex h-6 items-center gap-2 font-medium">
             <img v-if="item.logo" :src="item.logo" alt="" class="h-5 w-auto flex-shrink-0" />
-            <span class="truncate" v-tooltip="item.value">{{ item.value || "-" }}</span>
+            <span class="skel truncate" v-tooltip="item.value">{{ item.value || "-" }}</span>
             <button
               v-if="item.copy && item.value"
               type="button"
@@ -40,7 +41,7 @@
       <dl class="divide-y divide-line px-5 text-sm">
         <div v-for="item in usage" :key="item.label" class="flex justify-between gap-4 py-3.5">
           <dt class="text-muted-fg">{{ item.label }}</dt>
-          <dd class="font-medium tabular-nums">{{ item.value }}</dd>
+          <dd class="skel font-medium tabular-nums">{{ item.value }}</dd>
         </div>
       </dl>
     </section>
@@ -114,6 +115,7 @@ export default {
           },
         ],
       },
+      loading: true,
       serverDetails: {},
       cloudProviders: CloudProviders,
       services: CloudServices,
@@ -159,8 +161,9 @@ export default {
       return name.includes(version) ? name : `${name} ${version}`;
     },
   },
-  mounted() {
-    this.fetchServerDetails();
+  async mounted() {
+    await this.fetchServerDetails();
+    this.loading = false;
   },
   methods: {
     openUpdatePlanModal() {

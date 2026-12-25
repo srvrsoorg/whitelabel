@@ -13,15 +13,15 @@ export default {
     },
     hetzner: {
         title: "Hetzner",
-        logo: "/logo/hetzner.png"
+        logo: "/svg/hetzner.svg"
     },
     digitalocean: {
         title: "DigitalOcean",
-        logo: "/service/digitalocean.svg"
+        logo: "/svg/digitalocean.svg"
     },
     custom: {
         title: "Custom",
-        logo: "/logo/cloud.png"
+        logo: "/svg/cloud.svg"
     }
 
 }

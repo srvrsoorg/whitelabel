@@ -1,5 +1,17 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
+  <div v-if="fetchingProviders" role="status" aria-label="Loading">
+    <h1 class="text-2xl font-semibold tracking-tight">Create a Server</h1>
+    <div v-for="count in [5, 4, 4]" :key="count" class="panel mt-5 p-5">
+      <Skeleton class="mb-4 h-5 w-36" />
+      <div :class="['grid gap-4 sm:grid-cols-3', count === 5 ? '2xl:grid-cols-5' : 'xl:grid-cols-4']">
+        <div v-for="n in count" :key="n" class="flex items-center gap-3 rounded-2xl border border-line p-4">
+          <Skeleton class="h-8 w-8 flex-shrink-0" />
+          <Skeleton class="w-24" />
+        </div>
+      </div>
+    </div>
+  </div>
   <div v-if="providerList.length > 0">
     <h1 class="text-2xl text-foreground mb-5 font-semibold tracking-tight">Create a Server</h1>
     <div
@@ -19,9 +31,8 @@
         <RadioGroup
           v-model="server.provider"
           :disabled="user.email_verified_at === null"
-          @update:modelValue="onProviderChange"
         >
-          <div class="grid gap-4 sm:grid-cols-3 xl:grid-cols-5">
+          <div class="grid gap-4 sm:grid-cols-3 2xl:grid-cols-5">
             <RadioGroupOption
               as="template"
               v-for="provider in providerList"
@@ -43,8 +54,8 @@
                   :class="['absolute right-3 top-3', checked ? 'text-brand-text' : 'text-muted-fg']"
                 />
                 <RadioGroupLabel as="div" class="flex items-center gap-3 pr-6">
-                  <span class="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-white">
-                    <img v-if="cloudLogos" :src="cloudLogos[provider.provider].logo" alt="" class="h-auto max-h-7 w-7 object-contain" />
+                  <span class="flex h-8 w-8 flex-shrink-0 items-center justify-center">
+                    <img v-if="cloudLogos" :src="cloudLogos[provider.provider].logo" alt="" class="h-8 w-8 object-contain" />
                   </span>
                   <span class="text-sm font-medium capitalize">{{ cloudLogos[provider.provider].title }}</span>
                 </RadioGroupLabel>
@@ -84,8 +95,8 @@
                   :class="['absolute right-3 top-3', checked ? 'text-brand-text' : 'text-muted-fg']"
                 />
                 <RadioGroupLabel as="div" class="flex items-center gap-3">
-                  <span class="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-white">
-                    <img :src="service.img" alt="" class="h-auto max-h-6 w-6 object-contain" />
+                  <span class="flex h-8 w-8 flex-shrink-0 items-center justify-center">
+                    <img :src="service.img" alt="" class="h-7 w-7 object-contain" />
                   </span>
                   <span class="font-medium">{{ service.title }}</span>
                   <Badge v-if="service.beta" badgeTitle="BETA" />
@@ -114,7 +125,7 @@
           <div class="grid gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
             <RadioGroupOption
               as="template"
-              v-for="version in selectVersion"
+              v-for="version in offeredVersions"
               :key="version.id"
               :value="version.value"
               v-slot="{ checked }"
@@ -166,7 +177,8 @@
                     v-model="server.region"
                     id="region"
                     name="region"
-                    class="field"
+                    :class="['field', { 'skeleton-field': fetchingRegions }]"
+                    :disabled="fetchingRegions"
                   >
                     <option :value="null" selected>
                       Select a Server Location
@@ -259,7 +271,9 @@
                 </RadioGroupOption>
               </RadioGroup>
             </perfectScrollbar>
-            <Skeleton v-else-if="refreshing" :count="6" />
+            <div v-else-if="refreshing" class="space-y-1.5 xl:pr-3">
+              <Skeleton v-for="n in 6" :key="n" class="h-10" />
+            </div>
             <small id="plan_message" class="error_message text-xs text-danger"></small>
           </div>
           <div class="mt-5 xl:mt-0">
@@ -335,7 +349,7 @@
               ></small>
             </div>
             <template v-else>
-              <TableSkeleton class="!mt-0" :heads="6" v-if="refreshing" />
+              <TableSkeleton class="!mt-0" :head="thead" v-if="refreshing" />
               <Table :head="thead" :customClass="['!mt-0']" v-else>
                 <tr>
                   <td
@@ -483,6 +497,10 @@ export default {
     CloudPlatformInfo,
   },
   computed: {
+    offeredVersions() {
+      const offered = this.providerList.find(({ provider }) => provider === this.server.provider)?.ubuntu_versions;
+      return offered ? this.selectVersion.filter(({ value }) => offered.includes(value)) : this.selectVersion;
+    },
     ...mapState(useAuthStore, ["user"]),
     credits() {
       if (this.user) {
@@ -511,7 +529,8 @@ export default {
         ssh_key: 0,
         add_public_key: "",
       },
-      fetchingProviders: false,
+      fetchingProviders: true,
+      fetchingRegions: false,
       processing: false,
       showPassword: false,
       cloudLogos: CloudLogo,
@@ -581,7 +600,7 @@ export default {
           title: "Node Stack",
           features: ["Nginx", "MongoDB", "Redis"],
           beta: true,
-          img: "/logo/node.svg",
+          img: "/svg/node.svg",
           value: "mern",
         },
       ],
@@ -620,6 +639,7 @@ export default {
         });
         
         this.setTableHeader();
+        this.fetchRegion();
   },
 
     "server.region"(Val) {
@@ -671,9 +691,6 @@ export default {
       if (list.price > this.credits) return;
       this.server.sizeSlug = list.slug;
     },
-    onProviderChange(){
-      this.fetchRegion()
-    },
     async getProviders() {
       this.fetchingProviders = true;
       await this.$axios
@@ -682,8 +699,6 @@ export default {
           this.providerList = data.cloud_providers;
           if(this.providerList.length === 1) {
             this.server.provider = this.providerList[0].provider;
-            this.providerId = this.providerList[0].id;
-            this.fetchRegion();
           }
         })
         .catch(({ response }) => {
@@ -697,19 +712,19 @@ export default {
       if (this.user.email_verified_at === null) {
         return;
       }
-      const loader = this.$loading.show();
+      const id = this.providerId;
+      this.fetchingRegions = true;
       await this.$axios
-        .get(`/cloud-providers/${this.providerId}/regions`)
+        .get(`/cloud-providers/${id}/regions`)
         .then(({ data }) => {
-          this.selectRegion = data;
+          // A slow answer for a provider that was left must not replace the new one.
+          if (id === this.providerId) this.selectRegion = data;
         })
         .catch(({ response }) => {
           this.$toast.error(response.data.message);
         })
         .finally(() => {
-          if (loader) {
-            loader.hide();
-          }
+          if (id === this.providerId) this.fetchingRegions = false;
         });
     },
 

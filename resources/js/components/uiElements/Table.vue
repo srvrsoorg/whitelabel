@@ -1,5 +1,5 @@
 <template>
-  <div :class="[...customClass, margin || 'mt-5']">
+  <div :class="['scroll-mt-20', ...customClass, margin || 'mt-5']" data-list>
     <div :class="mode === 'cards' ? 'table-cards' : ['panel overflow-hidden', { 'table-compact': mode === 'compact' }]">
       <div ref="box" :class="['custom-scrollbar overflow-x-auto', bodyHeight]">
         <table ref="table" class="min-w-full text-sm">
@@ -11,18 +11,17 @@
                 scope="col"
                 :class="['h-11 px-4 text-left align-middle font-medium text-muted-fg', header?.classes]"
               >
-                <Skeleton v-if="header === null" :count="1" />
-                <slot v-else name="head" :title="header.title ?? header">{{ header.title ?? header }}</slot>
+                <slot name="head" :title="header.title ?? header">{{ header.title ?? header }}</slot>
               </th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-line">
+          <tbody :class="['divide-y divide-line transition-opacity', { 'opacity-50': busy }]" :aria-busy="busy">
             <slot />
           </tbody>
         </table>
       </div>
+      <div v-if="$slots.pagination" class="table-footer"><slot name="pagination" /></div>
     </div>
-    <slot name="pagination"></slot>
   </div>
 </template>
 
@@ -42,7 +41,8 @@ export default {
     },
     bodyHeight: {
       type: String
-    }
+    },
+    busy: Boolean
   },
   data() {
     return { mode: "full" };
@@ -63,9 +63,10 @@ export default {
   methods: {
     // Nothing may hide to the right: a wide screen gets tighter columns first, then rows become cards.
     fit() {
-      const { box, table } = this.$refs;
-      const space = box?.clientWidth;
-      if (!space) return;
+      const { table } = this.$refs;
+      // Measured outside the panel: its border is missing in cards mode, and a different width there would switch forever.
+      const space = this.$el.clientWidth - 2;
+      if (space <= 0) return;
       if (this.mode === "cards") {
         const wideNow = space >= 900 && this.cardsAt < 900;
         if (space >= this.cardsBelow || wideNow) this.mode = "full";

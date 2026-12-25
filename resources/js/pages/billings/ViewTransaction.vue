@@ -2,29 +2,41 @@
   <Breadcrumb :breadcrumb="breadcrumb" />
   <div class="container-fluid mx-auto">
     <div class="flex justify-between items-center mb-5">
-      <div class="text-foreground font-semibold tracking-tight text-2xl">{{ title }}</div>
+      <Skeleton v-if="loading" class="h-7 w-40" />
+      <div v-else class="text-foreground font-semibold tracking-tight text-2xl">{{ title }}</div>
       <Button
+        :disabled="!transaction"
         @click="print()">
         <span class="inline-flex"><Icon name="print" :size="18" /></span>
         Print
       </Button>
     </div>
 
+    <div v-if="loading" role="status" aria-label="Loading payment" class="panel px-4 py-8 sm:px-6 lg:px-8">
+      <div class="flex justify-between gap-4"><Skeleton class="h-8 w-40" /><Skeleton class="h-7 w-32" /></div>
+      <div class="mt-6 space-y-2"><Skeleton class="h-5 w-36" /><Skeleton class="w-64" /></div>
+      <div class="my-6 flex flex-wrap justify-between gap-8 rounded-md bg-muted p-4 xl:p-6">
+        <div v-for="n in 2" :key="n" class="space-y-3">
+          <Skeleton class="h-5 w-32" />
+          <Skeleton v-for="row in 3" :key="row" class="w-60" />
+        </div>
+      </div>
+      <div class="flex flex-wrap justify-between gap-8 border-t border-line pt-6">
+        <div class="space-y-3"><Skeleton class="h-5 w-28" /><Skeleton class="w-56" /></div>
+        <div class="w-full space-y-4 sm:w-72">
+          <div v-for="n in 4" :key="n" class="flex justify-between"><Skeleton class="w-24" /><Skeleton class="w-20" /></div>
+        </div>
+      </div>
+    </div>
     <div
       class="panel px-4 py-8 sm:px-6 lg:px-8"
       id="printableArea"
-      v-if="transaction"
+      v-else-if="transaction"
     >
       <div
         class="xs:flex justify-between items-center gap-2 font-semibold tracking-tight text-lg"
       >
-        <img class="h-8 w-auto dark:rounded dark:bg-white dark:px-2 dark:py-1" v-if="logo" :src="logo" :alt="app_name" />
-        <img
-          v-else
-          class="h-8 w-auto"
-          src="/logo/whitelabel-logo.png"
-          :alt="app_name"
-        />
+        <BrandLogo />
         <p class="text-xl font-semibold mt-4 xs:mt-0 uppercase">{{ title }}</p>
       </div>
       <div class="justify-between mt-5 gap-5 sm:flex">
@@ -255,6 +267,7 @@ export default {
         pages: [{ name: "Transactions",  path: { name: "transactions" } }, { name: "Details" }],
       },
       transaction: null,
+      loading: true,
       thead: [
         "#",
         "Description",
@@ -301,6 +314,9 @@ export default {
           if (error.response) {
             this.$toast.error(error.response.data.message);
           }
+        })
+        .finally(() => {
+          this.loading = false;
         });
     },
     print() {

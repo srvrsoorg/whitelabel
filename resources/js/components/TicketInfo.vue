@@ -12,13 +12,13 @@
           >
             <Icon name="close" :size="18" />
           </button>
-          <TicketInfoCards :cards="cards" />
+          <TicketInfoCards :cards="cards" :loading="loading" />
         </DialogPanel>
       </div>
     </Dialog>
   </TransitionRoot>
   <aside class="hidden w-80 flex-shrink-0 xl:block">
-    <TicketInfoCards :cards="cards" />
+    <TicketInfoCards :cards="cards" :loading="loading" />
   </aside>
 </template>
 
@@ -31,6 +31,7 @@ export default {
   components: { Dialog, DialogPanel, TicketInfoCards, TransitionRoot },
   props: {
     ticket: { type: Object, default: null },
+    loading: Boolean,
     showUser: Boolean,
     showData: Boolean,
   },

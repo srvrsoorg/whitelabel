@@ -6,8 +6,8 @@
     modelIcon="rocket_launch"
     @closeModal="$emit('close')"
   >
-    <div v-if="loading" role="status" aria-label="Loading plans">
-      <Skeleton :count="4" height="h-12" />
+    <div v-if="loading" role="status" aria-label="Loading plans" class="space-y-3">
+      <Skeleton v-for="n in 4" :key="n" class="h-12" />
     </div>
     <div v-else-if="message" class="py-4 text-center">
       <p class="text-sm text-muted-fg">{{ message }}</p>

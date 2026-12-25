@@ -30,6 +30,7 @@
   <div class="flex xl:gap-5">
     <div class="element flex min-w-0 flex-1 flex-col">
       <div class="panel flex min-h-80 flex-1 flex-col overflow-hidden">
+        <div v-if="loadingTicket" class="panel-head"><Skeleton class="w-10" /><Skeleton class="h-5 w-48" /></div>
         <div v-if="tickets" class="panel-head">
           <span class="font-mono text-sm text-muted-fg">#{{ tickets.id }}</span>
           <h1 class="min-w-0 flex-1 truncate font-semibold" v-tooltip="tickets.title">{{ tickets.title }}</h1>
@@ -125,6 +126,7 @@
               </div>
             </div>
           </template>
+          <TicketSkeleton v-else-if="loadingReplies" />
           <div v-else class="flex justify-center">
             <p class="text-muted-fg text-sm">No replies yet</p>
           </div>
@@ -213,7 +215,7 @@
         ></small>
       </div>
     </div>
-    <TicketInfo :ticket="tickets" showUser :showData="open" @toggleMenu="open = false" />
+    <TicketInfo :ticket="tickets" :loading="loadingTicket" showUser :showData="open" @toggleMenu="open = false" />
   </div>
   <Confirmation
     :show="openConfirmModal"
@@ -254,10 +256,12 @@
   
   <script>
 import TicketInfo from "@/components/TicketInfo.vue";
+import TicketSkeleton from "@/components/TicketSkeleton.vue";
 export default {
   name: "TicketShow",
   components: {
     TicketInfo,
+    TicketSkeleton,
   },
   data() {
     return {
@@ -295,6 +299,8 @@ export default {
       interval: null,
       user: "",
       refreshing: false,
+      loadingTicket: true,
+      loadingReplies: true,
     };
   },
   computed: {
@@ -315,6 +321,9 @@ export default {
         })
         .catch(({ response }) => {
           this.$toast.error(response.data.message);
+        })
+        .finally(() => {
+          this.loadingTicket = false;
         });
     },
     async fetchMessage() {
@@ -330,6 +339,7 @@ export default {
         })
         .finally(() => {
           this.refreshing = false;
+          this.loadingReplies = false;
         });
     },
     async sendMessage() {

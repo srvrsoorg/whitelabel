@@ -1,5 +1,6 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
+  <PageLoading v-if="loading" />
   <h1 class="text-2xl font-semibold tracking-tight">Taxes</h1>
   <div class="panel mt-5 pb-4">
     <div class="panel-head">
@@ -319,6 +320,7 @@ export default {
   name: "Taxes",
   data() {
     return {
+      loading: true,
       open: false,
       processing: false,
       breadcrumb: {
@@ -358,9 +360,9 @@ export default {
       return this.tax.country.map((country) => country.country_code);
     },
   },
-  created() {
-    this.getCountries();
-    this.getTaxes();
+  async created() {
+    await Promise.all([this.getCountries(), this.getTaxes()]);
+    this.loading = false;
   },
   methods: {
     openModal() {

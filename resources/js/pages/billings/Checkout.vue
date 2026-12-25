@@ -1,5 +1,6 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
+  <PageLoading v-if="loading" />
   <div class="container-fluid mx-auto">
     <div class="mx-auto w-full max-w-xl">
       <div>
@@ -12,7 +13,7 @@
           <hr class="my-4 border-dashed" />
           <div class="flex justify-between pb-1">
             <p class="text-muted-fg font-medium text-sm">Sub Total</p>
-            <p class="text-foreground font-medium">
+            <p class="skel text-foreground font-medium">
               {{ formatCurrency(checkout.sub_total) }}
             </p>
           </div>
@@ -59,7 +60,7 @@
             <p class="text-foreground text-[18px] font-medium">Total</p>
             <p
               :class="[
-                'text-brand-text',
+                'skel text-brand-text',
                 'text-[18px] font-semibold',
               ]"
             >
@@ -106,7 +107,10 @@
             Select Payment Method
           </span>
           <div class="w-full cursor-pointer rounded-md">
-            <div v-if="payment">
+            <div v-if="loading" class="mt-2 space-y-2">
+              <Skeleton v-for="n in 2" :key="n" class="h-11" />
+            </div>
+            <div v-else-if="payment">
               <RadioGroup v-model="payload.gateway" class="w-full">
                 <RadioGroupOption
                   v-for="gateway in enabledPaymentProviders"
@@ -122,8 +126,7 @@
                 >
                   <div
                     :class="[
-                      'justify-between items-center px-5 flex',
-                      gateway == 'Paypal' || gateway=='Cashfree' ? 'py-2.5' : gateway == 'Lemonsqueezy' ? 'py-2' : 'py-1',
+                      'justify-between items-center px-5 py-2.5 flex',
                     ]"
                   >
                     <div class="flex items-center">
@@ -140,14 +143,10 @@
                       >
                     </div>
                     <div>
-                      <img
-                        :src="getGatewayLogo(gateway).src"
-                        :width="getGatewayLogo(gateway).width"
-                        :height="getGatewayLogo(gateway).height"
-                        :style="{
-                          padding: getGatewayLogo(gateway).padding,
-                        }"
-                        class="mx-auto justify-self-end dark:rounded dark:bg-white dark:px-1.5"
+                      <ThemedLogo
+                        v-if="gatewayLogos[gateway]"
+                        :src="gatewayLogos[gateway]"
+                        class="h-6 w-28 object-contain object-right"
                       />
                     </div>
                   </div>
@@ -185,6 +184,7 @@ import { useAuthStore } from "@/store/auth";
 import { mapState, mapActions } from "pinia";
 import { RadioGroup, RadioGroupLabel, RadioGroupOption } from "@headlessui/vue";
 import executePayment from "@/mixins/executePayment";
+import gatewayLogos from "@/PaymentGateways";
 
 export default {
   mixins: [executePayment],
@@ -224,6 +224,8 @@ export default {
       showMinTranRequired: false,
       processing: false,
       paying: false,
+      loading: true,
+      gatewayLogos,
       minimumAmount: 1,
     };
   },
@@ -275,15 +277,16 @@ export default {
     },
   },
 
-  created() {
-    this.fetchPaymentGateway();
+  async created() {
+    const gateways = this.fetchPaymentGateway();
     if (
       this.$route.query.action == "add-credits" &&
       parseFloat(this.$route.query.credits)
     ) {
       this.payload.credits = parseFloat(this.$route.query.credits);
     }
-    this.getPaymentDetail();
+    await Promise.all([gateways, this.getPaymentDetail()]);
+    this.loading = false;
   },
   methods: {
     removePromoCode() {
@@ -293,7 +296,7 @@ export default {
     },
     async getPaymentDetail() {
       this.hideError();
-      this.$axios
+      await this.$axios
         .post("/user/transactions/checkout", {
           credits: this.payload.credits,
           promo_code: this.payload.promo_code,
@@ -326,7 +329,7 @@ export default {
         });
     },
     async fetchPaymentGateway() {
-      this.$axios
+      await this.$axios
         .get("/enable-providers")
         .then(({ data }) => {
           this.enabledPaymentProviders = data.payment;
@@ -339,44 +342,6 @@ export default {
         .catch((error) => {
           this.$toast.error(error.response.data.message);
         });
-    },
-    getGatewayLogo(gateway) {
-      const logos = {
-        Razorpay: {
-          src: "/logo/Razorpay.png",
-          width: "100px",
-          height: "50px",
-          padding: "8px",
-        },
-        Paypal: {
-          src: "/logo/paypal.png",
-          width: "70px",
-          height: "20px",
-        },
-        Stripe: {
-          src: "/logo/stripe-logo.png",
-          width: "70px",
-          height: "25px",
-        },
-        Cashfree: {
-          src: "/logo/cashfree.svg",
-          width: "70px",
-          height: "30px",
-        },
-        Lemonsqueezy: {
-          src: "/logo/lemon-squeezy.png",
-          width: "120px",
-          height: "50px",
-        },
-      };
-      return (
-        logos[gateway] || {
-          src: "",
-          width: "auto",
-          height: "auto",
-          padding: "0",
-        }
-      );
     },
     async applyCode() {
       this.processing = true;

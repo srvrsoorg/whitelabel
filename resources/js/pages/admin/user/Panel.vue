@@ -41,8 +41,18 @@
       </div>
     </section>
   </template>
+  <section v-else-if="loading" role="status" aria-label="Loading user" class="panel flex items-center gap-4 p-5">
+    <Skeleton class="h-11 w-11 flex-shrink-0 !rounded-full" />
+    <div class="min-w-0 flex-1 space-y-2">
+      <Skeleton class="h-5 w-40" />
+      <Skeleton class="w-52" />
+    </div>
+    <Skeleton class="h-9 w-24 max-sm:hidden" />
+    <Skeleton class="h-9 w-36 max-sm:hidden" />
+  </section>
   <router-view
     :userData="user"
+    :loading="loading"
     @refresh-user="fetchUser()"
     @pass-breadcrumb="handleObj"
   >
@@ -91,6 +101,7 @@ export default {
       openConfirmation: false,
       showLoader: false,
       user: null,
+      loading: true,
       breadcrumbUpdated: false,
       switchingAccount: false,
     };
@@ -153,6 +164,9 @@ export default {
         })
         .catch(({ response: { data } }) => {
           this.$toast.error(data.message);
+        })
+        .finally(() => {
+          this.loading = false;
         });
     },
     async switchAccount() {

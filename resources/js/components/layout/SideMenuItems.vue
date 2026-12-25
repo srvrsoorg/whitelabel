@@ -79,7 +79,7 @@ export default {
   },
   methods: {
     isOpen(link) {
-      return this.toggled[link.name] ?? link.children.some((child) => child.url === this.activeUrl);
+      return this.toggled[link.name] ?? (link.open || link.children.some((child) => child.url === this.activeUrl));
     },
   },
 };

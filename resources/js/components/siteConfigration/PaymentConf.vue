@@ -2,35 +2,10 @@
   <div class="panel p-5" v-if="payment">
     <div class="xl:grid-cols-12">
       <div class="mb-2.5">
-        <img
-          v-if="payment.provider == 'Razorpay'"
-          src="/logo/Razorpay.png"
-          :alt="app_name"
-          class="dark:rounded-md dark:bg-white dark:px-2 dark:py-1 w-32 h-auto"
-        />
-        <img
-          v-if="payment.provider == 'Paypal'"
-          src="/logo/paypal.png"
-          :alt="app_name"
-          class="dark:rounded-md dark:bg-white dark:px-2 dark:py-1 w-28 h-auto"
-        />
-        <img
-        v-if="payment.provider == 'Stripe'"
-        src="/logo/stripe-logo.png"
-        :alt="app_name"
-        class="dark:rounded-md dark:bg-white dark:px-2 dark:py-1 w-auto h-10"
-        />
-        <img
-          v-if="payment.provider == 'Cashfree'"
-          src="/logo/cashfree.svg"
-          :alt="app_name"
-          class="dark:rounded-md dark:bg-white dark:px-2 dark:py-1 w-28 h-auto"
-        />
-        <img
-          v-if="payment.provider == 'Lemonsqueezy'"
-          src="/logo/lemon-squeezy.png"
-          :alt="app_name"
-          class="dark:rounded-md dark:bg-white dark:px-2 dark:py-1 w-auto h-10"
+        <ThemedLogo
+          :src="gatewayLogos[payment.provider]"
+          :alt="payment.provider"
+          class="h-8 w-36 object-contain object-left"
         />
       </div>
     </div>
@@ -52,7 +27,7 @@
                 payment.enabled
                   ? 'bg-brand'
                   : 'bg-field',
-                'relative inline-flex h-6 w-11 my-1 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-0',
+                'skel relative inline-flex h-6 w-11 my-1 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-0',
               ]"
             >
               <span class="sr-only">Active</span>
@@ -286,6 +261,7 @@
 </template>
 <script>
 import { Switch } from "@headlessui/vue";
+import gatewayLogos from "@/PaymentGateways";
 export default {
   name: "PaymentConf",
   components: {
@@ -295,6 +271,7 @@ export default {
   data() {
     return {
       payment: null,
+      gatewayLogos,
       openConfirmation: false,
       showLoader: false,
     };

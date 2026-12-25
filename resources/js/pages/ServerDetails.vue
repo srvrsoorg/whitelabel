@@ -1,12 +1,28 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
 
-  <div v-if="!server && loading" role="status" aria-label="Loading server">
-    <Skeleton :count="1" height="h-24" />
-    <div class="grid md:grid-cols-2 gap-x-5 mt-3">
-      <Skeleton :count="2" height="h-36" />
+  <div v-if="!server && loading" role="status" aria-label="Loading server" class="space-y-5">
+    <div :class="[cardClass, 'flex flex-wrap items-center justify-between gap-5']">
+      <div class="flex items-center gap-4">
+        <Skeleton class="h-12 w-12 flex-shrink-0" />
+        <div class="space-y-2"><Skeleton class="h-5 w-40" /><Skeleton class="w-28" /></div>
+      </div>
+      <div class="flex gap-3"><Skeleton class="h-9 w-28" /><Skeleton class="h-9 w-32" /></div>
     </div>
-    <Skeleton :count="1" height="h-36" />
+    <div class="grid gap-5 md:grid-cols-2">
+      <div v-for="card in 2" :key="card" :class="cardClass">
+        <Skeleton class="my-2 h-5 w-28" />
+        <div class="mt-4 grid grid-cols-3 gap-4">
+          <div v-for="n in 3" :key="n" class="space-y-2.5"><Skeleton class="w-14" /><Skeleton class="h-5 w-20" /></div>
+        </div>
+      </div>
+    </div>
+    <div :class="cardClass">
+      <Skeleton class="h-5 w-20" />
+      <div class="mt-4 grid min-[360px]:grid-cols-2 xl:grid-cols-4 gap-x-4 gap-y-5">
+        <div v-for="n in 8" :key="n" class="space-y-2.5"><Skeleton class="w-20" /><Skeleton class="w-28" /></div>
+      </div>
+    </div>
   </div>
 
   <div
@@ -23,10 +39,10 @@
     >
       <div class="flex items-center gap-4 min-w-0">
         <span
-          class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg border border-line bg-muted"
+          class="flex h-12 w-12 flex-shrink-0 items-center justify-center"
           v-tooltip="provider?.title"
         >
-          <img v-if="provider" :src="provider.logo" :alt="provider.title" class="h-auto w-7" />
+          <img v-if="provider" :src="provider.logo" :alt="provider.title" class="h-9 w-9" />
           <span v-else class="inline-flex text-muted-fg"><Icon name="dns" :size="20" /></span>
         </span>
         <div class="min-w-0">
@@ -148,7 +164,7 @@
           <dt class="text-sm text-muted-fg">{{ item.label }}</dt>
           <dd class="mt-1 flex h-6 items-center gap-2 text-sm font-medium text-foreground">
             <img v-if="item.logo" :src="item.logo" alt="" class="h-5 w-auto flex-shrink-0" />
-            <span v-if="item.loading" class="h-4 w-20 animate-pulse rounded bg-muted"></span>
+            <Skeleton v-if="item.loading" class="w-20" />
             <span v-else class="truncate" v-tooltip="item.value">{{ item.value }}</span>
           </dd>
         </div>
