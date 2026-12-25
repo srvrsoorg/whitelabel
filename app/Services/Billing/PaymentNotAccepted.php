@@ -15,7 +15,13 @@ class PaymentNotAccepted extends RuntimeException
 
     public static function unpaid(): self
     {
-        return new self('Payment failed! If the amount is already deducted from your account, It will be refunded within 7 business days!', true, 500);
+        return new self('The payment was not completed. You can try again.', true, 500);
+    }
+
+    /** The bank may have reserved the money already. */
+    public static function notCaptured(): self
+    {
+        return new self('The payment failed. If your bank already took the money, it will be refunded within 7 business days.', true, 500);
     }
 
     public static function pending(): self

@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Mail;
 use App\Models\User;
 use App\Enums\UserStatus as UserStatusEnum;
 use DB;
+use App\Rules\NameRule;
 
 class AuthController extends Controller
 {
@@ -47,7 +48,7 @@ class AuthController extends Controller
     {
         // Validate the request
         $validatedData = $request->validate([
-            'name' => ['required', 'string', 'regex:/^[\p{L}\s]+$/u', 'min:3', 'max:255'],
+            'name' => ['required', 'string', new NameRule, 'min:3', 'max:255'],
             'country_name' => 'required|string',
             'country_code' => 'required|string',
             'region_name' => 'required|string',

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\User;
 use App\Services\ActivityLog;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Rules\NameRule;
 
 class BillingDetailController extends Controller
 {
@@ -45,7 +46,7 @@ class BillingDetailController extends Controller
     {
         // Validation rules
         $validationArray = [
-            'name' => ['required', 'string', 'regex:/^[\p{L}\s]+$/u', 'min:3', 'max:255'],
+            'name' => ['required', 'string', new NameRule, 'min:3', 'max:255'],
             'email' => 'required|email|max:255',
             'address' => 'required|string',
             'city' => 'required|string|max:255',

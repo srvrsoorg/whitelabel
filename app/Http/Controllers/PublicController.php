@@ -21,6 +21,7 @@ use DateTimeZone;
 use DateTime;
 use Mail;
 use Carbon\Carbon;
+use App\Rules\NameRule;
 
 class PublicController extends Controller
 {
@@ -35,7 +36,7 @@ class PublicController extends Controller
     {
         // Validate the incoming request data
         $request->validate([
-            'name' => ['required', 'string', 'regex:/^[\p{L}\s]+$/u', 'min:3', 'max:255'],
+            'name' => ['required', 'string', new NameRule, 'min:3', 'max:255'],
             'email' => 'required|email|max:255|unique:users,email,NULL,id,deleted_at,NULL',
             'country_name' => 'required|string',
             'country_code' => 'required|string',
@@ -128,7 +129,7 @@ class PublicController extends Controller
             $attempts->passwordWasRight($request->email, $request->ip());
             $user = auth()->user();
             if ($user->isBlocked()) {
-                return response()->json(['message' => "Your account is suspended."], 500);
+                return response()->json(['message' => "Your account is suspended."], 403);
             }
 
             $user['is_admin'] = $user->isSuperAdmin();

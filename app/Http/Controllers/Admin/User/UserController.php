@@ -12,6 +12,7 @@ use App\Mail\User\PasswordChanged;
 use Illuminate\Support\Facades\Mail;
 use App\Enums\UserStatus as UserStatusEnum;
 use DB;
+use App\Rules\NameRule;
 
 class UserController extends Controller
 {
@@ -68,7 +69,7 @@ class UserController extends Controller
     {
         // Validate the incoming request data
         $request->validate([
-            'name' => ['required', 'string', 'regex:/^[\p{L}\s]+$/u', 'min:3', 'max:255'],
+            'name' => ['required', 'string', new NameRule, 'min:3', 'max:255'],
             'email' => 'required|email|max:255|unique:users,email,NULL,id,deleted_at,NULL',
             'country_name' => 'required|string',
             'country_code' => 'required|string',
@@ -152,7 +153,7 @@ class UserController extends Controller
     {
         // Validate incoming request data
         $request->validate([
-            'name' => ['required', 'string', 'regex:/^[\p{L}\s]+$/u', 'min:3', 'max:255'],
+            'name' => ['required', 'string', new NameRule, 'min:3', 'max:255'],
             'email' => 'required|email|max:255|unique:users,email,' . $user->id . 'NULL,id,deleted_at,NULL',
             'email_verified_at' => 'nullable|boolean',
             'credits' => 'required|numeric|regex:/^-?\d{1,7}(\.\d{0,3})?$/',

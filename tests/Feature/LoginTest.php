@@ -69,7 +69,7 @@ class LoginTest extends TestCase
     public function test_a_banned_customer_cannot_log_in(): void
     {
         $this->user->update(['status' => 'banned']);
-        $this->login()->assertStatus(500)->assertJsonMissingPath('token');
+        $this->login()->assertForbidden()->assertJsonPath('message', 'Your account is suspended.')->assertJsonMissingPath('token');
     }
 
     public function test_password_reset_ends_every_session(): void
@@ -239,7 +239,7 @@ class LoginTest extends TestCase
         foreach (['banned', 'locked'] as $status) {
             $this->user->update(['status' => $status]);
             $this->verify($pass, $code)->assertUnauthorized();
-            $this->login()->assertStatus(500)->assertJsonMissingPath('login_token');
+            $this->login()->assertForbidden()->assertJsonMissingPath('login_token');
             $this->newBrowser();
             $this->withToken($token)->getJson('/api/me')->assertUnauthorized();
             $this->withoutToken();

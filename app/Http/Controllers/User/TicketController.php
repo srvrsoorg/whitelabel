@@ -54,7 +54,7 @@ class TicketController extends Controller
     public function store(Request $request){
         // Validate the request data
         $request->validate([
-            'title' => 'required|string|max:255|regex:/^[a-zA-Z0-9\s]*$/',
+            'title' => ['required', 'string', 'max:255', 'not_regex:/\p{Cc}/u'],
             'server_id' => ['nullable', 'integer', Rule::exists('servers', 'id')->where('user_id', auth()->id())->whereNull('deleted_at')],
             'department' => 'required|string|max:255',
             'description' => 'required|string',

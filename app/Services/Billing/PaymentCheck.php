@@ -134,7 +134,7 @@ class PaymentCheck
         $order = $api->order->fetch($payment['order_id']);
         $this->belongs($transaction, $order['notes']['transaction_key'] ?? null, (int) ($order['amount'] ?? -1) === self::units($transaction), $order['currency'] ?? null);
         if ($payment['status'] !== 'captured' || (int) $payment['amount'] < self::units($transaction)) {
-            throw PaymentNotAccepted::unpaid();
+            throw PaymentNotAccepted::notCaptured();
         }
 
         return $payment['id'];

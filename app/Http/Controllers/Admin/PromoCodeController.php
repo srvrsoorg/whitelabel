@@ -267,7 +267,7 @@ class PromoCodeController extends Controller
 
         // Check if the promo code can still be used and has remaining uses
         } elseif ($promoCode->usable !== 0 && $promoCode->usage < $promoCode->usable) {
-            return "Limited(". $promoCode->usable - $promoCode->usage . " uses)";
+            return "Limited (". $promoCode->usable - $promoCode->usage . " uses)";
 
         // Check if the promo code is unlimited and has not expired
         } elseif ($promoCode->usable == 0 && $promoCode->expires_at >= now()) {

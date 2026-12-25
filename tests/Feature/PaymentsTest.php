@@ -378,7 +378,7 @@ class PaymentsTest extends TestCase
         $this->verifyPaypal($transaction)->assertStatus(500);
         $this->assertNothingAdded($transaction);
         // Back without paying.
-        $this->postJson("/api/user/transactions/verify/{$transaction->key}")->assertStatus(500);
+        $this->postJson("/api/user/transactions/verify/{$transaction->key}")->assertStatus(500)->assertJsonPath('message', 'The payment was not completed. You can try again.');
         $this->assertNothingAdded($transaction, 0);
     }
 

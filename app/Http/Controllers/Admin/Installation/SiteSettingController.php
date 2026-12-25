@@ -14,6 +14,7 @@ use App\Http\Helper;
 use App\Services\Central\CentralApi;
 use App\Services\Branding\ColorPalette;
 use Storage;
+use App\Rules\NameRule;
 
 class SiteSettingController extends Controller
 {
@@ -48,7 +49,7 @@ class SiteSettingController extends Controller
         // Validate the incoming request data
         $request->validate([
             'sa_org_id' => 'required|integer',
-            'app_name' => 'required|alpha|max:255',
+            'app_name' => ['required', 'string', 'max:255', 'not_regex:/[<>\p{Cc}]/u'],
             'logo' => 'nullable|image|mimes:jpeg,jpg,png,ico',
             'icon' => 'nullable|image|mimes:jpeg,jpg,png,ico',
             'logo_dark' => 'nullable|image|mimes:jpeg,jpg,png,ico',
@@ -235,10 +236,10 @@ class SiteSettingController extends Controller
     {
         // Create Incoming request array
         $validationArray = [
-            'name' => ['required', 'string', 'regex:/^[\p{L}\s]+$/u', 'min:3', 'max:255'],
+            'name' => ['required', 'string', new NameRule, 'min:3', 'max:255'],
             'email' => 'required|email|max:255',
             'address' => 'required|string',
-            'city' => ['required', 'string', 'regex:/^[\p{L}\s]+$/u', 'max:255'],
+            'city' => ['required', 'string', new NameRule, 'max:255'],
             'postal_code' => 'required|regex:/^[A-Z0-9\s\-]+$/i|min:3|max:15',
             'country' => 'required|string',
             'country_code' => 'required|string',

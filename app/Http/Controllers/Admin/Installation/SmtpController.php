@@ -23,7 +23,7 @@ class SmtpController extends Controller
             'port' => 'required|integer|digits_between:1,6',
             'username' => 'required|string|max:255',
             'password' => 'required|string|max:255',
-            'from_name' => 'required|string|max:255|regex:/^[\p{L}\s]+$/u',
+            'from_name' => ['required', 'string', 'max:255', 'not_regex:/[<>\p{Cc}]/u'],
             'from_email' => 'required|email|max:255',
             'encryption' => 'required|string|max:255'
         ]);
