@@ -244,7 +244,7 @@
           {{ $t("The total, including taxes.") }}
         </span>
         <hr class="my-2"/>
-        <div class="flex justify-between gap-5">
+        <div v-if="hasParts(transaction)" class="flex justify-between gap-5">
           <span class="text-sm text-muted-fg font-medium">{{ $t("Sub Total") }}</span>
           <span class="text-sm font-medium">{{ formatSubTotal(transaction) }}</span>
         </div>
@@ -258,7 +258,7 @@
             <span class="text-sm font-medium">{{ formatCurrency(tax.tax_amount) }}</span>
           </div>
         </template>
-        <hr class="my-2" />
+        <hr v-if="hasParts(transaction)" class="my-2" />
         <div class="flex justify-between gap-5">
           <span class="text-sm text-muted-fg font-medium">{{ $t("Total") }}</span>
           <span class="text-brand-text font-medium">{{ formatCurrency(transaction.final_amount) }}</span>
@@ -475,7 +475,7 @@
       <div class="border border-line rounded-md px-3 py-2.5 mt-5">
         <span class="text-sm font-medium">{{ $t("Amount Overview") }}</span>
         <hr class="my-2" />
-        <div class="flex justify-between items-center gap-5 text-sm mt-2">
+        <div v-if="hasParts(viewTransaction)" class="flex justify-between items-center gap-5 text-sm mt-2">
           <span class="text-muted-fg min-w-fit">{{ $t("Sub Total") }}</span>
           <span class="truncate font-medium">
             {{ formatSubTotal(viewTransaction) }}
@@ -495,7 +495,7 @@
             </span>
           </div>
         </template>
-        <hr class="my-2" />
+        <hr v-if="hasParts(viewTransaction)" class="my-2" />
         <div class="flex justify-between items-center gap-5 text-sm mt-2">
           <span class="font-medium">{{ $t("Total") }}</span>
           <span

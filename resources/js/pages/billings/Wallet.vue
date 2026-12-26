@@ -49,10 +49,7 @@
       <section class="panel flex flex-col">
         <div class="panel-head">
           <span class="icon-tile"><Icon name="reminder" :size="18" /></span>
-          <div class="min-w-0">
-            <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Minimum Credit Reminder") }}</h2>
-            <p class="text-sm text-muted-fg">{{ $t("Get an email when your credits are low.") }}</p>
-          </div>
+          <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Minimum Credit Reminder") }}</h2>
         </div>
         <form class="flex flex-1 flex-col gap-4 p-5" @submit.prevent="updateReminderMinCredit()">
           <div>
@@ -124,10 +121,7 @@
       <div class="panel mt-4 flex items-center justify-between gap-4 px-5 py-4">
         <div class="flex min-w-0 items-center gap-3">
           <span class="icon-tile"><Icon name="calendar" :size="18" /></span>
-          <div class="min-w-0">
-            <p class="font-medium">{{ $t("Current Month Usage") }}</p>
-            <p class="text-sm text-muted-fg">{{ $t("Credits you have used this month.") }}</p>
-          </div>
+          <p class="min-w-0 font-medium">{{ $t("Current Month Usage") }}</p>
         </div>
         <Skeleton v-if="refreshing" class="h-7 w-24" />
         <p v-else class="text-xl font-semibold tabular-nums">{{ formatCurrency(monthlyAmount) }}</p>

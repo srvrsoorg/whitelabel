@@ -222,11 +222,11 @@
         ><Icon name="confirmation_number" :size="18" /></span>
     </template>
     <template #content>
-      <p class="text-sm text-muted-fg">
-        {{ tickets && tickets.status !== "closed" ? $t("Would you like to close your ticket?") : $t("Would you like to open your ticket?") }}
+      <p v-if="!tickets || tickets.status === 'closed'" class="text-sm text-muted-fg">
+        {{ $t("Would you like to open your ticket?") }}
       </p>
       <p
-        class="my-5 text-sm font-medium"
+        class="mb-5 text-sm font-medium"
         v-if="tickets && tickets.status !== 'closed'"
       >
         {{ $t("If your question is answered, you can close the ticket. You can open it again later.") }}

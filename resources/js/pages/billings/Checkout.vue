@@ -11,7 +11,7 @@
           >
 
           <hr class="my-4 border-dashed" />
-          <div class="flex justify-between pb-1">
+          <div v-if="hasParts(checkout) || minimumAmount > payload.credits" class="flex justify-between pb-1">
             <p class="text-muted-fg font-medium text-sm">{{ $t("Sub Total") }}</p>
             <p class="skel text-foreground font-medium">
               {{ formatCurrency(checkout.sub_total) }}
@@ -55,7 +55,7 @@
               </p>
             </div>
           </template>
-          <hr class="my-4 border-dashed" />
+          <hr v-if="hasParts(checkout) || minimumAmount > payload.credits" class="my-4 border-dashed" />
           <div class="flex justify-between items-center">
             <p class="text-foreground text-[18px] font-medium">{{ $t("Total") }}</p>
             <p
@@ -129,26 +129,21 @@
                       'justify-between items-center px-5 py-2.5 flex',
                     ]"
                   >
-                    <div class="flex items-center">
+                    <label class="flex cursor-pointer items-center gap-3 text-sm font-medium">
                       <input
                         type="radio"
                         v-model="payload.gateway"
                         :value="gateway"
                         class="form-radio rounded-full focus:ring-0 focus:outline-none"
                       />
-                      <label
-                        :for="gateway"
-                        class="ml-2 text-sm font-medium"
-                        >{{ gateway }}</label
-                      >
-                    </div>
-                    <div>
                       <ThemedLogo
                         v-if="gatewayLogos[gateway]"
                         :src="gatewayLogos[gateway]"
-                        class="h-6 w-28 object-contain object-right"
+                        :alt="gateway"
+                        class="h-6 w-28 object-contain object-left"
                       />
-                    </div>
+                      <template v-else>{{ gateway }}</template>
+                    </label>
                   </div>
                 </RadioGroupOption>
               </RadioGroup>

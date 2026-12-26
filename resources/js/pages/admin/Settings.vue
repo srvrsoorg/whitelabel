@@ -134,8 +134,7 @@
   >
     <template #icon><Icon name="settings" :size="18" /></template>
     <template #content>
-      <p class="text-sm">{{ $t("Are you sure you want to update the site settings?") }}</p>
-      <p class="mt-3 text-sm text-muted-fg">
+      <p class="text-sm">
         {{ $t("These changes are visible to all your customers. Please check them before you continue.") }}
       </p>
     </template>

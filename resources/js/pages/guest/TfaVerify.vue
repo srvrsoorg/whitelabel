@@ -4,12 +4,11 @@
         <span class="icon-tile"><Icon name="verified_user" :size="18" /></span>
         <h2 class="text-xl font-semibold tracking-tight">{{ $t("Two Factor Authentication") }}</h2>
       </div>
-      <p class="text-muted-fg text-sm mt-3 font-normal" v-if="user">
-        {{ $t("You're logging in as") }}
-      </p>
-      <p class="text-muted-fg text-sm font-bold mt-0.5">
-        {{ user ? user.email : "" }}
-      </p>
+      <!-- With a code by email, the address is in the text below the code. -->
+      <template v-if="user && (useBackupcode || user.google2fa_enable)">
+        <p class="mt-3 text-sm text-muted-fg">{{ $t("You're logging in as") }}</p>
+        <p class="mt-0.5 text-sm font-bold text-muted-fg">{{ user.email }}</p>
+      </template>
       <form class="mt-5" action="javascript:void(0)" @submit="verifyCode()">
         <div>
           <div class="flex justify-between">
@@ -67,9 +66,6 @@
           v-else-if="!useBackupcode && user && user.google2fa_enable"
         >
           {{ $t("Enter the 6-digit code from your authenticator app.") }}
-        </p>
-        <p class="text-xs text-muted-fg mt-2" v-else>
-          {{ $t("Enter one of the backup codes") }}
         </p>
         <Button :disabled="processing || code == ''" class="w-full mt-3">
           <Icon v-if="processing" name="spinner" class="animate-spin" />

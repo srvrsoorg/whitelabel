@@ -269,10 +269,10 @@
         ><Icon name="confirmation_number" :size="18" /></span>
     </template>
     <template #content>
-      <p class="text-sm text-muted-fg">
-        {{ ticketStatus == "closed" ? $t("Would you like to close your ticket?") : $t("Would you like to open your ticket?") }}
+      <p v-if="ticketStatus != 'closed'" class="text-sm text-muted-fg">
+        {{ $t("Would you like to open your ticket?") }}
       </p>
-      <div class="my-5" v-if="ticketStatus == 'closed'">
+      <div class="mb-5" v-if="ticketStatus == 'closed'">
         <p class="text-sm font-medium">
           {{ $t("If your question is answered, you can close the ticket. You can open it again later.") }}
         </p>

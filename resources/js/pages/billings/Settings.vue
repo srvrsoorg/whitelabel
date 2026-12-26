@@ -54,7 +54,7 @@
               name="city"
               id="city"
               class="field"
-              :placeholder="$t('City')"
+              :placeholder="$t('Enter City')"
             />
           </div>
         </div>
@@ -308,10 +308,7 @@
       <span class="inline-flex text-warning"><Icon name="lab_profile" :size="20" /></span>
     </template>
     <template #content>
-      <p class="text-sm text-muted-fg">
-        {{ $t("Do you want to update your billing details?") }}
-      </p>
-      <div class="my-5 text-sm font-medium flex gap-3">
+      <div class="mb-5 text-sm font-medium flex gap-3">
         <div>
           <span
             class="inline-flex bg-warning/10 text-warning rounded-full p-0.5 flex items-center"

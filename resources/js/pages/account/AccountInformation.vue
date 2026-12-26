@@ -3,11 +3,7 @@
   <PageLoading v-if="loading" />
   <h1 class="text-2xl text-foreground font-semibold tracking-tight">{{ $t("Profile") }}</h1>
   <div class="panel mt-5">
-    <div class="panel-head">
-      <span class="icon-tile"><Icon name="account_circle" :size="18" /></span>
-      <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Update Profile") }}</h2>
-    </div>
-    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
+    <div class="grid gap-x-6 gap-y-4 p-5 sm:grid-cols-2">
       <div>
         <div class="space-y-1.5">
           <div>
@@ -249,10 +245,8 @@
       </div>
 
       <div class="my-5">
-        <p v-if="user" class="font-medium text-sm">
-          {{
-            $t("The account {email} and its credits will be lost. This can't be undone.", { email: user.email })
-          }}
+        <p class="font-medium text-sm">
+          {{ $t("The account and its credits will be lost. This can't be undone.") }}
         </p>
       </div>
     </template>

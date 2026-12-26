@@ -229,11 +229,11 @@
         ><Icon name="confirmation_number" :size="18" /></span>
     </template>
     <template #content>
-      <p class="text-sm text-muted-fg">
-        {{ tickets && tickets.status !== "closed" ? $t("Would you like to close the ticket?") : $t("Would you like to open the ticket?") }}
+      <p v-if="!tickets || tickets.status === 'closed'" class="text-sm text-muted-fg">
+        {{ $t("Would you like to open the ticket?") }}
       </p>
       <p
-        class="my-5 text-sm font-medium"
+        class="mb-5 text-sm font-medium"
         v-if="tickets && tickets.status !== 'closed'"
       >
         {{ $t("Once closed, the ticket will be marked as resolved.") }}

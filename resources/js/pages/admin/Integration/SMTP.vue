@@ -4,12 +4,7 @@
   <p class="text-2xl font-semibold tracking-tight text-foreground">{{ $t("SMTP") }}</p>
 
   <div class="panel mt-5">
-    <div class="panel-head">
-      <span class="icon-tile"><Icon name="mail" :size="18" /></span>
-      <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("SMTP") }}</h2>
-    </div>
-
-    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
+    <div class="grid gap-x-6 gap-y-4 p-5 sm:grid-cols-2">
       <div>
         <div class="space-y-1.5">
           <div>
@@ -239,10 +234,7 @@
       <span class="inline-flex text-warning"><Icon name="mail" :size="18" /></span>
     </template>
     <template #content>
-      <span class="text-muted-fg text-sm"
-        >{{ $t("Are you sure you want to update the SMTP settings?") }}
-      </span>
-      <div class="my-5 text-sm font-medium flex gap-3">
+      <div class="mb-5 text-sm font-medium flex gap-3">
         <div>
           <span
             class="inline-flex bg-warning/10 text-warning rounded-full p-0.5 flex items-center"

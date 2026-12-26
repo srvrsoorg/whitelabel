@@ -76,7 +76,7 @@
       }}</span>
       <p class="my-5 font-medium text-sm">
         {{
-          $t("This action is permanent and it will remove all data associated with the account {email} and you will not be able to recover it again.", { email: user && user.email })
+          $t("All data of this account will be deleted. This can't be undone.")
         }}
       </p>
     </template>

@@ -55,10 +55,7 @@ const reloadPage = async () => {
             </div>
             <div class="ml-2.5 flex-1 mt-0.5">
                 <div class="mb-1.5">
-                    <p class="text-md text-foreground">
-                        {{ $t("Update Available") }}
-                    </p>
-                    <p class="mt-1 text-sm text-muted-fg">
+                    <p class="text-sm text-foreground">
                         {{ $t("A new update is available. Please click the reload button to update.") }}
                     </p>
                 </div>

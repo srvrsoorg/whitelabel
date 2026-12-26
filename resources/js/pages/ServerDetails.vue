@@ -317,24 +317,6 @@ export default {
           text: this.$t("Please add credits to use this server again."),
           link: { label: "Add Credits", to: { name: "wallet" } },
         });
-      } else if (status === "installing") {
-        notices.push({
-          color: BLUE,
-          busy: true,
-          text: this.$t("Your server is still being created."),
-        });
-      } else if (status === "failed") {
-        notices.push({
-          color: RED,
-          icon: "error",
-          text: this.$t("Your server could not be created."),
-        });
-      } else if (status === "offline" && !restarting) {
-        notices.push({
-          color: RED,
-          icon: "link_off",
-          text: this.$t("Your server is not connected. Please click Reconnect to try again."),
-        });
       }
       return notices;
     },

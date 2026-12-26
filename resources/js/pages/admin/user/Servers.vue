@@ -132,10 +132,8 @@
         ><Icon name="dns" :size="18" /></span>
     </template>
     <template v-slot:content
-      ><span class="text-sm text-muted-fg"
-        >{{ $t("Do you want to delete this server?") }}
-      </span>
-      <div class="pt-1 xs:flex items-center gap-2 my-5">
+      >
+      <div class="xs:flex items-center gap-2 mb-5">
         <p class="text-sm font-medium text-foreground min-w-52">{{ $t("Server Name") }}</p>
         <p class="text-muted-fg text-sm truncate">
           {{ serverData ? serverData.name : "-" }}

@@ -22,14 +22,13 @@
           <div role="alert" class="flex gap-3 rounded-lg border border-danger/25 bg-danger/5 p-4">
             <Icon name="error" :size="18" class="mt-0.5 text-danger" />
             <div class="min-w-0 text-sm">
-              <p class="font-medium">{{ $t("The installation has failed") }}</p>
-              <p class="mt-0.5 break-words text-danger">{{ label }}</p>
+              <p class="break-words font-medium">{{ label }}</p>
+              <p class="mt-1 text-muted-fg">
+                <i18n-t keypath="Please delete this server and create a new one. If it fails again, please {link}." tag="span" scope="global"><template #link><router-link :to="{ name: 'tickets' }" class="font-medium text-brand-text underline underline-offset-4">{{ $t("open a support ticket") }}</router-link></template></i18n-t>
+              </p>
             </div>
           </div>
-          <InstallationSteps :steps="response.steps" class="my-5" />
-          <p class="text-sm text-muted-fg">
-            <i18n-t keypath="Please delete this server and create a new one. If it fails again, please {link}." tag="span" scope="global"><template #link><router-link :to="{ name: 'tickets' }" class="font-medium text-brand-text underline underline-offset-4">{{ $t("open a support ticket") }}</router-link></template></i18n-t>
-          </p>
+          <InstallationSteps :steps="response.steps" class="mt-5" />
         </div>
         <div class="panel-foot">
           <button type="button" class="btn btn-danger" @click="deleting = true"><Icon name="delete" /> {{ $t("Delete Server") }}</button>
@@ -39,13 +38,13 @@
       <template v-else>
         <div class="p-5">
           <div class="flex items-baseline justify-between gap-4">
-            <p class="min-w-0 text-sm font-medium" aria-live="polite">{{ label }}</p>
-            <p class="text-sm font-semibold tabular-nums">{{ percentage }}%</p>
+            <p v-if="started" class="min-w-0 text-sm text-muted-fg">{{ $t("Started {time}", { time: started }) }}</p>
+            <p class="sr-only" aria-live="polite">{{ label }}</p>
+            <p class="ml-auto text-sm font-semibold tabular-nums">{{ percentage }}%</p>
           </div>
           <div class="mt-2.5 overflow-hidden rounded-full bg-muted" role="progressbar" :aria-label="$t('Installation Status')" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="percentage">
             <div class="h-2 rounded-full bg-brand transition-[width] duration-700" :style="{ width: percentage + '%' }"></div>
           </div>
-          <p v-if="started" class="mt-2 text-xs text-muted-fg">{{ $t("Started {time}", { time: started }) }}</p>
           <InstallationSteps :steps="response.steps" class="mt-5" />
         </div>
         <div class="panel-foot">

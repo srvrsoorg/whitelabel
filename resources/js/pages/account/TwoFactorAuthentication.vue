@@ -9,9 +9,6 @@
         <p class="max-w-3xl text-sm text-muted-fg">
           {{ $t("When this is on, you get a code by email each time you log in. To use an app instead, turn it on and open the \"Authenticator App\" tab.") }}
         </p>
-        <p class="text-sm text-muted-fg">
-          <i18n-t keypath="Two-Factor Authentication is {status}" tag="span" scope="global"><template #status><span :class="['font-medium', tfa ? 'text-success' : 'text-danger']">{{ tfa ? $t("Enabled.") : $t("Disabled.") }}</span></template></i18n-t>
-        </p>
       </div>
       <Switch
         v-model="tfa"
@@ -190,7 +187,7 @@
             v-model="ChangePassword.current_password"
             name="current_password"
             :type="oldPassword ? 'text' : 'password'"
-            :placeholder="$t('Current Password')"
+            :placeholder="$t('Enter Current Password')"
             :class="{ 'tracking-widest': !oldPassword }"
             class="field pr-10 placeholder:tracking-normal"
           />

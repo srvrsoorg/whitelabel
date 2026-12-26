@@ -225,7 +225,7 @@
           {{ $t("The total, including taxes.") }}
         </span>
         <hr class="my-2" />
-        <div class="flex justify-between gap-5">
+        <div v-if="hasParts(payload)" class="flex justify-between gap-5">
           <span class="text-sm text-muted-fg font-medium">{{ $t("Sub Total") }}</span>
           <span class="text-sm font-medium">{{
             formatSubTotal(payload)
@@ -254,7 +254,7 @@
             }}</span>
           </div>
         </template>
-        <hr class="my-2" />
+        <hr v-if="hasParts(payload)" class="my-2" />
         <div class="flex justify-between gap-5">
           <span class="text-sm text-muted-fg font-medium">{{ $t("Total") }}</span>
           <span

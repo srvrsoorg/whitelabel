@@ -101,7 +101,7 @@
           name="code"
           id="code"
           class="field mt-2"
-          :placeholder="$t('Promo Code')"
+          :placeholder="$t('Enter Promo Code')"
         />
         <small
           class="text-danger text-xs error_message"

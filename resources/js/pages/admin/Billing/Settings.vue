@@ -53,7 +53,7 @@
               name="city"
               id="city"
               class="field"
-              :placeholder="$t('City')"
+              :placeholder="$t('Enter City')"
             />
           </div>
         </div>
@@ -238,26 +238,6 @@
       <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Billing Settings") }}</h2>
     </div>
     <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
-    <div>
-     <div class="space-y-1.5">
-          <div>
-            <div class="bg-warning/10 text-warning text-xs px-3 py-2 rounded-md md:mb-2">
-              <b class="font-medium">{{ $t("Note:") }}</b> {{ $t("Once you set the currency, you can't update it.") }}
-            </div>
-          </div>
-      </div>
-      </div>
-      <div>
-         <div class="space-y-1.5">
-          <div>
-            <div class="bg-brand/10 text-brand-text text-xs px-3 py-2 rounded-md md:mb-2">
-              <b class="font-medium">{{ $t("Note:") }}</b> {{ $t("Select a currency format, or use billing country format by default.") }}
-            </div>
-          </div>
-          </div>
-      </div>
-  </div>
-    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
       <div>
         <div class="space-y-1.5">
           <div class="items-center flex gap-1">
@@ -296,6 +276,7 @@
         <div class="space-y-1.5">
           <div class="items-center"></div>
           <div>
+            <small class="block text-xs text-muted-fg">{{ $t("Once you set the currency, you can't update it.") }}</small>
             <small
               id="currency_message"
               class="text-danger error_message text-xs"
@@ -649,10 +630,8 @@
     </template>
 
     <template v-slot:content
-      ><span class="text-sm text-muted-fg"
-        >{{ $t("Are you sure you want to update your billing details?") }}
-      </span>
-      <div class="my-5 text-sm font-medium flex gap-3">
+      >
+      <div class="mb-5 text-sm font-medium flex gap-3">
         <div>
           <span
             class="inline-flex bg-warning/10 text-warning rounded-full p-0.5 flex items-center"

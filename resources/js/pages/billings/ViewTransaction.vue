@@ -1,9 +1,7 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
   <div class="container-fluid mx-auto">
-    <div class="flex justify-between items-center mb-5">
-      <Skeleton v-if="loading" class="h-7 w-40" />
-      <div v-else class="text-foreground font-semibold tracking-tight text-2xl">{{ title }}</div>
+    <div class="mb-5 flex justify-end">
       <Button
         :disabled="!transaction"
         @click="print()">
@@ -37,7 +35,7 @@
         class="xs:flex justify-between items-center gap-2 font-semibold tracking-tight text-lg"
       >
         <BrandLogo />
-        <p class="text-xl font-semibold mt-4 xs:mt-0 uppercase">{{ title }}</p>
+        <h1 class="text-xl font-semibold mt-4 xs:mt-0 uppercase">{{ title }}</h1>
       </div>
       <div class="justify-between mt-5 gap-5 sm:flex">
         <div class="">
@@ -196,7 +194,7 @@
               </div>
             </div>
           </div>
-          <div class="border-dashed border-y-2 sm:pl-5 pb-3 w-full">
+          <div v-if="hasParts(transaction)" class="border-dashed border-y-2 sm:pl-5 pb-3 w-full">
             <div class="pt-3 flex gap-5 justify-between text-sm">
               <p class="text-muted-fg truncate font-medium">{{ $t("Sub Total") }}</p>
               <div class="text-foreground font-medium text-end">

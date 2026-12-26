@@ -130,9 +130,6 @@
     @closeModal="closeModal"
   >
     <div v-if="modalType === 'update'">
-      <span class="my-3 text-sm text-muted-fg">
-        {{ $t("Are you sure you want to update the cloud platform integration?") }}
-      </span>
       <p class="my-3 text-sm font-medium">
         {{ $t("Kindly verify that the provided key is for the same account. This update will affect all related services.") }}
       </p>

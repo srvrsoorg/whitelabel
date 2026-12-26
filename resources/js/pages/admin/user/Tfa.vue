@@ -1,13 +1,10 @@
 <template>
   <PageLoading v-if="loading" />
   <section class="panel mt-5">
-    <div :class="['flex items-start gap-4 p-5', { 'border-b border-line': tfa }]">
+    <div :class="['flex items-center gap-4 p-5', { 'border-b border-line': tfa }]">
       <span class="icon-tile"><Icon name="verified_user" :size="18" /></span>
-      <div class="min-w-0 flex-1 space-y-1">
+      <div class="min-w-0 flex-1">
         <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Two Factor Authentication") }}</h2>
-        <p class="text-sm text-muted-fg">
-          <i18n-t keypath="Two-Factor Authentication is {status}" tag="span" scope="global"><template #status><span :class="['skel font-medium', tfa ? 'text-success' : 'text-danger']">{{ tfa ? $t("Enabled.") : $t("Disabled.") }}</span></template></i18n-t>
-        </p>
       </div>
       <Switch
         v-model="tfa"

@@ -156,28 +156,6 @@
             <div class="bg-muted rounded-lg px-4 py-3 my-1.5 space-y-3">
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-x-14">
                   <label class="text-muted-fg text-sm font-medium md:col-span-2">
-                    {{ $t("Name") }}
-                  </label>
-                  <div class="sm:col-span-9 text-sm font-medium break-words">
-                    <span v-tooltip="webhook.name">
-                      {{ webhook.name }}
-                    </span>
-                  </div>
-                </div>
-              
-                <div class="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-x-14">
-                  <label class="text-muted-fg text-sm font-medium md:col-span-2">
-                    {{ $t("URL") }}
-                  </label>
-                  <div class="md:col-span-9 text-sm font-medium break-all">
-                    <span v-tooltip="webhook.url">
-                      {{ webhook.url }}
-                    </span>
-                  </div>
-                </div>
-              
-                <div class="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-x-14">
-                  <label class="text-muted-fg text-sm font-medium md:col-span-2">
                     {{ $t("Event") }}
                   </label>
                   <div class="md:col-span-9 text-sm font-medium break-all">

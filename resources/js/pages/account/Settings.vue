@@ -8,17 +8,14 @@
     </div>
         <div class="p-5">
             <div class="">
-                    <p class="text-muted-fg text-sm mt-1 mb-4">
-                       {{ $t("Customize the countdown timer for confirmation popups by setting a delay between 0-5 seconds. This setting applies only to popups that include a timer, allowing you to control how long you must wait before confirming an action.") }}
-                    </p>
                         <div class="w-full">
                             <div>
                                 <div class="space-y-1.5">
                                     <div>
                                         <label
                                             for="secs"
-                                            class="font-medium sm:text-nowrap text-sm"
-                                            >{{ $t("Confirmation Timer (Seconds)") }}</label
+                                            class="text-sm text-muted-fg"
+                                            >{{ $t("How long you must wait before you can confirm an action in a popup.") }}</label
                                         >
                                     </div>
 

@@ -129,7 +129,7 @@ export default {
       const service = this.services[server.web_server];
       return [
         { label: "IP Address", value: server.ip, copy: true },
-        { label: "Hostname", value: server.hostname },
+        ...(server.hostname && server.hostname === server.name ? [] : [{ label: "Hostname", value: server.hostname }]),
         { label: "User", value: server.user?.name },
         { label: "Email", value: server.user?.email, copy: true },
         { label: "Cloud Provider", value: provider?.title, logo: provider?.logo },

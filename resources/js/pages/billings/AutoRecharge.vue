@@ -3,9 +3,6 @@
   <div class="container-fluid mx-auto pb-6 sm:pb-8">
     <div class="mb-6 sm:mb-7">
       <h1 class="text-foreground font-semibold tracking-tight text-2xl tracking-tight">{{ $t("Auto Recharge") }}</h1>
-      <p class="text-muted-fg text-sm mt-1">
-        {{ $t("Add credits automatically when your balance is low.") }}
-      </p>
     </div>
 
     <div
@@ -29,19 +26,30 @@
           <div class="w-10 h-10 min-w-[40px] rounded-lg bg-muted border border-line flex items-center justify-center text-brand-text">
             <span class="inline-flex"><Icon name="autorenew" :size="18" /></span>
           </div>
-          <div>
-            <p class="font-medium text-base text-foreground">{{ $t("Auto Recharge Settings") }}</p>
+          <div class="min-w-0 flex-1">
+            <p id="auto_recharge_label" class="font-medium text-base text-foreground">{{ $t("Enable Auto Recharge") }}</p>
             <p class="text-xs sm:text-sm text-muted-fg mt-1">
               {{ $t("Your wallet is recharged when your credits fall below the amount you set.") }}
             </p>
+            <small id="auto_recharge_enabled_message" class="text-danger error_message text-xs mt-2 block"></small>
           </div>
+          <button
+            v-if="!fetchingProviders"
+            type="button"
+            aria-labelledby="auto_recharge_label"
+            class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+            :class="form.auto_recharge_enabled ? 'bg-brand' : 'bg-field'"
+            @click="handleAutoRechargeToggle"
+            :aria-pressed="form.auto_recharge_enabled ? 'true' : 'false'"
+          >
+            <span
+              class="absolute left-0.5 top-0.5 block h-5 w-5 transform rounded-full bg-white shadow transition-transform duration-200"
+              :class="form.auto_recharge_enabled ? 'translate-x-5' : 'translate-x-0'"
+            ></span>
+          </button>
         </div>
 
         <template v-if="fetchingProviders">
-          <div class="rounded-lg border border-line bg-muted p-3 sm:p-4 mb-4">
-            <Skeleton class="h-5 w-40" />
-            <Skeleton class="h-4 w-64 mt-2" />
-          </div>
           <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
             <div>
               <Skeleton class="h-4 w-32 mb-1.5" />
@@ -60,28 +68,6 @@
         </template>
 
         <template v-else>
-          <div class="rounded-lg border border-line bg-muted p-3 sm:p-4 mb-5">
-            <div class="flex items-center justify-between gap-3">
-              <div>
-                <p class="text-sm font-medium text-foreground">{{ $t("Enable Auto Recharge") }}</p>
-                <p class="text-xs text-muted-fg mt-1">{{ $t("Turn on automatic recharge checks for your wallet.") }}</p>
-              </div>
-              <button
-                type="button"
-                class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
-                :class="form.auto_recharge_enabled ? 'bg-brand' : 'bg-field'"
-                @click="handleAutoRechargeToggle"
-                :aria-pressed="form.auto_recharge_enabled ? 'true' : 'false'"
-              >
-                <span
-                  class="absolute left-0.5 top-0.5 block h-5 w-5 transform rounded-full bg-white shadow transition-transform duration-200"
-                  :class="form.auto_recharge_enabled ? 'translate-x-5' : 'translate-x-0'"
-                ></span>
-              </button>
-            </div>
-            <small id="auto_recharge_enabled_message" class="text-danger error_message text-xs mt-2 block"></small>
-          </div>
-
           <div v-if="form.auto_recharge_enabled" class="grid grid-cols-1 xl:grid-cols-2 gap-4">
           <div>
             <label class="text-xs font-medium text-muted-fg block mb-1.5">{{ $t("Minimum Threshold") }}</label>
@@ -125,10 +111,6 @@
             >
             <small id="auto_recharge_payment_gateway_message" class="text-danger error_message text-xs mt-1.5 block"></small>
           </div>
-          </div>
-
-          <div v-else class="rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs sm:text-sm text-warning">
-            {{ $t("Auto recharge is off. Turn it on to choose the amounts and the payment method.") }}
           </div>
 
           <div class="panel-foot -mx-4 -mb-4 mt-5 sm:-mx-6 sm:-mb-6 sm:px-6">

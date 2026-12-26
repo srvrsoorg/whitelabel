@@ -1,42 +1,33 @@
 <template>
   <div class="panel p-5" v-if="payment">
-    <div class="xl:grid-cols-12">
-      <div class="mb-2.5">
-        <ThemedLogo
-          :src="gatewayLogos[payment.provider]"
-          :alt="payment.provider"
-          class="h-8 w-36 object-contain object-left"
+    <div class="flex items-center justify-between gap-4">
+      <ThemedLogo
+        :src="gatewayLogos[payment.provider]"
+        :alt="payment.provider"
+        class="h-8 w-36 object-contain object-left"
+      />
+      <Switch
+        @update:modelValue="toggle()"
+        v-model="payment.enabled"
+        :class="[
+          payment.enabled
+            ? 'bg-brand'
+            : 'bg-field',
+          'skel relative inline-flex h-6 w-11 my-1 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-0',
+        ]"
+      >
+        <span class="sr-only">{{ $t("Enable {name} Payment Gateway", { name: payment.provider }) }}</span>
+        <span
+          aria-hidden="true"
+          :class="[
+            payment.enabled ? 'translate-x-5' : 'translate-x-0',
+            'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out',
+          ]"
         />
-      </div>
+      </Switch>
     </div>
     <div class="xl:col-span-10">
       <div class="">
-        <div>
-          <div
-            class="bg-card-head border border-line rounded-md flex items-center justify-between gap-4 py-2 px-3"
-          >
-            <span class="text-sm">{{ $t("Enable {name} Payment Gateway", { name: payment.provider }) }}</span>
-            <Switch
-              @update:modelValue="toggle()"
-              v-model="payment.enabled"
-              :class="[
-                payment.enabled
-                  ? 'bg-brand'
-                  : 'bg-field',
-                'skel relative inline-flex h-6 w-11 my-1 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-0',
-              ]"
-            >
-              <span class="sr-only">{{ $t("Active") }}</span>
-              <span
-                aria-hidden="true"
-                :class="[
-                  payment.enabled ? 'translate-x-5' : 'translate-x-0',
-                  'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out',
-                ]"
-              />
-            </Switch>
-          </div>
-        </div>
         <template v-if="payment.enabled">
           <div
             class="text-sm p-3 rounded-md my-5 text-brand-text bg-brand/10"
@@ -244,10 +235,7 @@
       <span class="inline-flex text-warning"><Icon name="rule_settings" :size="18" /></span>
     </template>
     <template #content>
-      <span class="text-sm text-muted-fg">
-        {{ $t("Are you sure you want to update the integrated payment details?") }}
-      </span>
-      <div class="my-5 text-sm font-medium flex gap-3">
+      <div class="mb-5 text-sm font-medium flex gap-3">
         <div>
           <span
             class="inline-flex bg-warning/10 text-warning rounded-full p-0.5 flex items-center"

@@ -165,7 +165,7 @@
             <p class="text-xs text-muted-fg xl:text-sm">{{ $t("Price per Month") }}</p>
             <p class="text-lg font-semibold tabular-nums tracking-tight xl:text-xl">{{ formatMonthlyPrice(size.price) }}</p>
           </div>
-          <p v-else class="text-sm text-muted-fg">{{ server.region === null ? $t("Select a Server Location") : $t("Select a Plan") }}</p>
+          <p v-else class="text-sm text-muted-fg xl:hidden">{{ server.region === null ? $t("Select a Server Location") : $t("Select a Plan") }}</p>
           <Button type="button" class="xl:mt-3.5 xl:w-full" :disabled="processing || unverified || !size" @click="createServer">
             <Icon v-if="processing" name="spinner" class="animate-spin" />
             {{ processing ? $t("Please wait...") : $t("Create Server") }}
