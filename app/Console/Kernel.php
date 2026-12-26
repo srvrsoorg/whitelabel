@@ -25,6 +25,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('execute-credit-reminder')->daily();
 
         $schedule->command('servers:continue-upgrades')->everyMinute();
+        $schedule->command('servers:settle-creations')->everyFiveMinutes()->withoutOverlapping(10);
 
         // User Wallet Reminder
         $schedule->command('execute:wallet-reminder')->daily();

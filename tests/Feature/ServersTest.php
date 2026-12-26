@@ -283,6 +283,102 @@ class ServersTest extends TestCase
         Mail::assertQueued(ServerCreationFailed::class, 1);
     }
 
+    private function assertGaveUp(Server $server): void
+    {
+        $this->assertSame('failed', $server->fresh()->agent_status);
+        $this->assertSame('The installation did not start on the new server. Please try again.', $server->metas()->where('name', 'error_message')->value('value'));
+        $this->assertNotNull(DB::table('server_instances')->where('id', $server->getOriginal('server_instance_id'))->value('deleted_at'), 'the machine is given back');
+        $this->assertSame(0, Subscription::query()->where('server_id', $server->id)->count());
+        Mail::assertQueued(ServerCreationFailed::class, 1);
+    }
+
+    public function test_a_crashed_job_fails_the_server_once(): void
+    {
+        $server = $this->newServer(['agent_status' => 'inspecting', 'sa_server_id' => null, 'sa_id_updated' => false]);
+        $job = new InstanceDetail($server);
+        $job->failed(new RuntimeException('killed'));
+        $job->failed(null);
+        $this->artisan('servers:settle-creations')->assertSuccessful();
+
+        $this->assertGaveUp($server);
+        // The lost job comes back: nothing is made.
+        app()->call([$job, 'handle']);
+        $this->assertSame([], $this->asked);
+        Queue::assertNotPushed(InstanceInstall::class);
+    }
+
+    public function test_a_crashed_job_leaves_a_server_alone_that_is_in_serveravatar_ready_or_deleted(): void
+    {
+        $linked = $this->newServer();
+        $ready = $this->newServer(['name' => 'ready', 'agent_status' => '1', 'sa_server_id' => null, 'sa_id_updated' => false]);
+        $deleted = $this->newServer(['name' => 'gone', 'sa_id_updated' => false]);
+        $job = new InstanceDetail($deleted);
+        $deleted->fresh()->forceDelete();
+        foreach ([new InstanceDetail($linked), new InstanceDetail($ready), $job] as $each) {
+            $each->failed(null);
+        }
+
+        $this->assertSame(['installing', '1'], [$linked->fresh()->agent_status, $ready->fresh()->agent_status]);
+        $this->assertSame(3, DB::table('server_instances')->whereNull('deleted_at')->count());
+        $this->assertSame([], $this->asked);
+        Mail::assertNothingQueued();
+    }
+
+    public function test_a_lost_job_is_noticed_without_an_open_page(): void
+    {
+        $server = $this->newServer(['agent_status' => 'inspecting', 'sa_server_id' => null, 'sa_id_updated' => false]);
+        $this->travel(44)->minutes();
+        $this->artisan('servers:settle-creations');
+        $this->assertSame('inspecting', $server->fresh()->agent_status, 'a slow one goes on');
+
+        $this->travel(2)->minutes();
+        $this->artisan('servers:settle-creations');
+        $this->artisan('servers:settle-creations');
+        $this->assertGaveUp($server);
+    }
+
+    public function test_the_page_notices_a_lost_job_too(): void
+    {
+        $server = $this->newServer(['agent_status' => 'inspecting', 'sa_server_id' => null, 'sa_id_updated' => false]);
+        $this->travel(46)->minutes();
+        $this->as($this->ann)->patchJson("/api/servers/{$server->id}/update")->assertOk()->assertJsonPath('response.status', 'failed')
+            ->assertJsonPath('response.label', 'The installation did not start on the new server. Please try again.');
+        $this->assertGaveUp($server);
+    }
+
+    public function test_the_check_settles_every_server_by_its_own_state(): void
+    {
+        [$down, $slow, $ready] = [$this->newServer(['name' => 'a']), $this->newServer(['name' => 'b', 'sa_server_id' => 3001]), $this->newServer(['name' => 'c', 'sa_server_id' => 3002])];
+        $this->central = [
+            'GET servers/3000' => 'down',
+            'GET servers/3001' => [200, ['data' => ['status' => 'installing', 'installation' => ['step' => 2, 'total' => 8, 'title' => 'x']]]],
+            'GET servers/3002' => [200, ['data' => ['status' => 'ready']]],
+        ];
+        $this->travel(46)->minutes();
+        $this->artisan('servers:settle-creations')->assertSuccessful();
+        $this->artisan('servers:settle-creations');
+
+        $this->assertSame(['installing', 'installing', '1'], [$down->fresh()->agent_status, $slow->fresh()->agent_status, $ready->fresh()->agent_status]);
+        $this->assertSame($ready->id, (int) Subscription::query()->sole()->server_id, 'the ready one is charged, once');
+        $this->assertSame(3, DB::table('server_instances')->whereNull('deleted_at')->count());
+        Mail::assertQueued(ServerCreated::class, 1);
+        Mail::assertNotQueued(ServerCreationFailed::class);
+    }
+
+    public function test_an_old_server_is_never_given_back(): void
+    {
+        $server = $this->newServer(['agent_status' => 'inspecting', 'sa_server_id' => null, 'sa_id_updated' => false]);
+        $finished = $this->newServer(['name' => 'z', 'agent_status' => '0', 'sa_server_id' => null, 'sa_id_updated' => false]);
+        $this->travel(2)->hours();
+        $server->forceFill(['created_at' => now()->subDays(3)->subMinute()])->save();
+        $this->artisan('servers:settle-creations');
+        $this->as($this->ann)->patchJson("/api/servers/{$server->id}/update")->assertOk()->assertJsonPath('response.status', 'installing');
+
+        $this->assertSame(['inspecting', '0'], [$server->fresh()->agent_status, $finished->fresh()->agent_status]);
+        $this->assertSame(2, DB::table('server_instances')->whereNull('deleted_at')->count());
+        Mail::assertNothingQueued();
+    }
+
     public function test_the_stacks_that_can_be_chosen(): void
     {
         BillingDetail::create(['billing_mode' => 'prepaid', 'currency' => 'USD', 'currency_symbol' => '$']);

@@ -165,4 +165,10 @@ class InstanceDetail implements ShouldQueue
             $creation->failed($server, $e->getMessage());
         }
     }
+
+    /** Killed or crashed too often: without this the server stays "Creating" and its machine runs on. */
+    public function failed(?\Throwable $e): void
+    {
+        app(ServerCreation::class)->jobEnded($this->server);
+    }
 }

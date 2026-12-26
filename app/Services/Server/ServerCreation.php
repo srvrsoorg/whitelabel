@@ -10,6 +10,7 @@ use App\Services\ActivityLog;
 use App\Services\LogLine;
 use App\Services\Central\CentralApi;
 use App\Services\Central\CentralException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use RuntimeException;
@@ -24,6 +25,11 @@ class ServerCreation
     /** The installer reports its first step in the first minutes. After so many without one it never ran. */
     private const STARTS = 45;
 
+    /** Days a server is looked after while it is made. An older one is nobody's creation any more: its machine is never deleted here. */
+    private const FOLLOWED = 3;
+
+    private const NEVER_STARTED = 'The installation did not start on the new server. Please try again.';
+
     public function __construct(private readonly CentralApi $api, private readonly CentralServers $central, private readonly InstallSteps $steps) {}
 
     /** Connected ('1') or once connected ('0'); everything else is a server being made, or failed. */
@@ -37,6 +43,22 @@ class ServerCreation
         return $server->agent_status === 'failed';
     }
 
+    /** Servers that should be ready or failed by now. Their job may be lost, so nobody would settle them. */
+    public static function overdue(): Builder
+    {
+        return Server::query()->whereNotIn('agent_status', ['1', '0', 'failed'])
+            ->whereBetween('created_at', [now()->subDays(self::FOLLOWED), now()->subMinutes(self::STARTS)]);
+    }
+
+    /** The job that makes the server ended for good. One ServerAvatar already has is settled by its own state. */
+    public function jobEnded(Server $server): void
+    {
+        $fresh = $server->fresh();
+        if ($fresh !== null && ! $fresh->sa_id_updated) {
+            $this->failed($fresh, self::NEVER_STARTED);
+        }
+    }
+
     /**
      * Asks ServerAvatar how far the server is and settles it when it is done.
      *
@@ -48,6 +70,11 @@ class ServerCreation
     {
         if (self::isFinished($server)) {
             return ['label' => 'Ready', 'percentage' => 100];
+        }
+        if (! $server->sa_id_updated && self::overdue()->whereKey($server->id)->exists()) {
+            $this->failed($server, self::NEVER_STARTED);
+
+            return ['label' => 'Failed', 'percentage' => 100];
         }
         if (self::hasFailed($server) || ! $server->sa_id_updated) {
             return ['label' => 'Creating Server', 'percentage' => 3];
@@ -75,7 +102,7 @@ class ServerCreation
 
         $step = (int) ($state['installation']['step'] ?? 0);
         if ($step === 0 && now()->parse($server->getRawOriginal('created_at'))->lte(now()->subMinutes(self::STARTS))) {
-            $this->failed($server, 'The installation did not start on the new server. Please try again.');
+            $this->failed($server, self::NEVER_STARTED);
 
             return ['label' => 'Failed', 'percentage' => 100];
         }
