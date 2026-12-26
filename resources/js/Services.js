@@ -24,4 +24,9 @@ export default {
         title: "NodeJs",
         logo: "/svg/node.svg",
     },
+    docker: {
+        id: 5,
+        title: "Docker",
+        logo: "/svg/docker.svg",
+    },
 };

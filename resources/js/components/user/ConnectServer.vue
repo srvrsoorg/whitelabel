@@ -1,485 +1,185 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
-  <div v-if="fetchingProviders" role="status" :aria-label="$t('Loading')">
-    <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Create a Server") }}</h1>
-    <div v-for="count in [5, 4, 4]" :key="count" class="panel mt-5 p-5">
-      <Skeleton class="mb-4 h-5 w-36" />
-      <div :class="['grid gap-4 sm:grid-cols-3', count === 5 ? '2xl:grid-cols-5' : 'xl:grid-cols-4']">
-        <div v-for="n in count" :key="n" class="flex items-center gap-3 rounded-2xl border border-line p-4">
-          <Skeleton class="h-8 w-8 flex-shrink-0" />
-          <Skeleton class="w-24" />
-        </div>
+  <h1 v-if="fetchingProviders || providerList.length" class="text-2xl font-semibold tracking-tight">{{ $t("Create a Server") }}</h1>
+  <div v-if="fetchingProviders" role="status" :aria-label="$t('Loading')" class="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_19rem]">
+    <div class="panel divide-y divide-line">
+      <div v-for="count in [5, 4, 3, 4]" :key="count" class="p-5">
+        <Skeleton class="mb-3 w-28" />
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"><Skeleton v-for="n in count" :key="n" class="h-11" /></div>
       </div>
     </div>
+    <div class="panel hidden space-y-4 p-5 xl:block"><Skeleton v-for="n in 6" :key="n" /><Skeleton class="h-9" /></div>
   </div>
-  <div v-if="providerList.length > 0">
-    <h1 class="text-2xl text-foreground mb-5 font-semibold tracking-tight">{{ $t("Create a Server") }}</h1>
-    <div
-      v-if="user"
-      :class="[user.email_verified_at === null ? 'mb-8 ' : 'mb-0']"
-    >
-      <span
-        v-if="user.email_verified_at === null"
-        class="inline-block rounded-lg border border-warning/25 bg-warning/5 px-4 py-2.5 text-sm"
-      >
-        {{ $t("Please verify your email address to create a server.") }}
-      </span>
-    </div>
-    <div class="panel mt-5 p-5" v-if="providerList.length > 1">
-      <div v-if="user">
-        <h2 class="mb-4 text-[15px] font-semibold tracking-tight">{{ $t("Provider Selection") }}</h2>
-        <RadioGroup
-          v-model="server.provider"
-          :disabled="user.email_verified_at === null"
-        >
-          <div class="grid gap-4 sm:grid-cols-3 2xl:grid-cols-5">
-            <RadioGroupOption
-              as="template"
-              v-for="provider in providerList"
-              :key="provider.id"
-              :value="provider.provider"
-              v-slot="{ checked }"
-              :disabled="user.email_verified_at === null"
-            >
-              <div
-                :class="[
-                  'relative cursor-pointer rounded-2xl border p-4 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand',
-                  checked ? 'border-brand bg-brand/5' : 'border-line hover:border-muted-fg/50',
-                  { 'cursor-not-allowed opacity-50': user.email_verified_at === null },
-                ]"
-              >
-                <Icon
-                  :name="checked ? 'radio_button_checked' : 'radio_button_unchecked'"
-                  :size="18"
-                  :class="['absolute right-3 top-3', checked ? 'text-brand-text' : 'text-muted-fg']"
-                />
-                <RadioGroupLabel as="div" class="flex items-center gap-3 pr-6">
-                  <span class="flex h-8 w-8 flex-shrink-0 items-center justify-center">
-                    <img v-if="cloudLogos" :src="cloudLogos[provider.provider].logo" alt="" class="h-8 w-8 object-contain" />
-                  </span>
-                  <span class="text-sm font-medium capitalize">{{ cloudLogos[provider.provider].title }}</span>
-                </RadioGroupLabel>
-              </div>
-            </RadioGroupOption>
-          </div>
-        </RadioGroup>
-        <small
-          id="provider_message"
-          class="error_message text-danger text-xs"
-        ></small>
-      </div>
-    </div>
-    
-    <div class="panel mt-5 p-5" v-if="server.provider && providerList.length > 0"
-    >
-      <div v-if="server.provider && providerList.length > 0">
-        <h2 class="mb-4 text-[15px] font-semibold tracking-tight">{{ $t("Tech Stack") }}</h2>
-        <RadioGroup v-model="server.web_server">
-          <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <RadioGroupOption
-              as="template"
-              v-for="service in services"
-              :key="service.id"
-              :value="service.value"
-              v-slot="{ checked }"
-            >
-              <div
-                :class="[
-                  'relative cursor-pointer rounded-2xl border p-4 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand',
-                  checked ? 'border-brand bg-brand/5' : 'border-line hover:border-muted-fg/50',
-                ]"
-              >
-                <Icon
-                  :name="checked ? 'radio_button_checked' : 'radio_button_unchecked'"
-                  :size="18"
-                  :class="['absolute right-3 top-3', checked ? 'text-brand-text' : 'text-muted-fg']"
-                />
-                <RadioGroupLabel as="div" class="flex items-center gap-3">
-                  <span class="flex h-8 w-8 flex-shrink-0 items-center justify-center">
-                    <img :src="service.img" alt="" class="h-7 w-7 object-contain" />
-                  </span>
-                  <span class="font-medium">{{ $label(service.title) }}</span>
-                  <Badge v-if="service.beta" :badgeTitle="$t('BETA')" />
-                </RadioGroupLabel>
-                <ul class="mt-3 space-y-1.5 text-sm text-muted-fg">
-                  <li v-for="feature in service.features" :key="feature" class="flex items-center gap-2">
-                    <Icon name="check" :size="14" class="text-brand-text" /> {{ $label(feature) }}
-                  </li>
-                </ul>
-              </div>
-            </RadioGroupOption>
-          </div>
-        </RadioGroup>
-        <small
-          id="web_server_message"
-          class="error_message text-danger text-xs"
-        ></small>
+  <template v-else-if="providerList.length">
+    <p v-if="unverified" class="mt-5 rounded-lg border border-warning/25 bg-warning/5 px-4 py-2.5 text-sm">
+      {{ $t("Please verify your email address to create a server.") }}
+    </p>
+    <div class="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_19rem]">
+      <div class="panel divide-y divide-line">
+        <section v-if="providerList.length > 1" class="p-5">
+          <RadioGroup v-model="server.provider" :disabled="unverified">
+            <RadioGroupLabel as="h2" :class="titleClass">{{ $t("Provider") }}</RadioGroupLabel>
+            <div class="mt-3 grid grid-cols-2 gap-3 max-[359px]:grid-cols-1 md:grid-cols-3">
+              <RadioGroupOption v-for="provider in providerList" :key="provider.id" v-slot="{ checked }" as="template" :value="provider.provider">
+                <div :class="[tileClass, 'flex h-12 items-center gap-2.5 px-3', checked ? chosenClass : idleClass]">
+                  <img :src="cloudLogos[provider.provider].logo" alt="" class="h-6 w-6 flex-shrink-0 object-contain" />
+                  <span class="min-w-0 text-sm font-medium leading-tight">{{ cloudLogos[provider.provider].title }}</span>
+                </div>
+              </RadioGroupOption>
+            </div>
+          </RadioGroup>
+          <small id="provider_message" class="error_message text-xs text-danger"></small>
+        </section>
 
-      </div>
-    </div>
-    <div class="panel mt-5 p-5" v-if="server.provider && providerList.length > 0"
-    >
-      <div>
-        <h2 class="mb-4 text-[15px] font-semibold tracking-tight">{{ $t("OS Version") }}</h2>
-        <RadioGroup v-model="server.version">
-          <div class="grid gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
-            <RadioGroupOption
-              as="template"
-              v-for="version in offeredVersions"
-              :key="version.id"
-              :value="version.value"
-              v-slot="{ checked }"
-            >
-              <div
-                :class="[
-                  'relative cursor-pointer rounded-2xl border p-4 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand',
-                  checked ? 'border-brand bg-brand/5' : 'border-line hover:border-muted-fg/50',
-                ]"
-              >
-                <Icon
-                  :name="checked ? 'radio_button_checked' : 'radio_button_unchecked'"
-                  :size="18"
-                  :class="['absolute right-3 top-3', checked ? 'text-brand-text' : 'text-muted-fg']"
-                />
-                <RadioGroupLabel as="div" class="flex items-center gap-3 pr-6">
-                  <img src="/logo/ubuntu.svg" alt="" class="h-7 w-7" />
-                  <span class="text-sm font-medium">{{ version.title }}</span>
-                </RadioGroupLabel>
-              </div>
-            </RadioGroupOption>
-          </div>
-        </RadioGroup>
-        <small
-          id="version_message"
-          class="text-danger error_message text-xs"
-        ></small>
-      </div>
-    </div>
-    <div class="panel mt-5 p-5" v-if="server.provider && providerList.length > 0"
-    >
-      <div>
-        <h2 class="mb-4 text-[15px] font-semibold tracking-tight">{{ $t("Location") }}</h2>
-        <div
-          v-if="server.provider && providerList.length > 0"
-          class="grid gap-x-6 gap-y-4 sm:grid-cols-2"
-        >
-          <div>
-            <div class="space-y-1.5">
-              <div>
-                <label
-                  class="font-medium sm:text-nowrap text-sm required"
-                  >{{ $t("Location") }}</label
-                >
-              </div>
-              <div>
-                <div v-if="server.provider">
-                  <select
-                    v-model="server.region"
-                    id="region"
-                    name="region"
-                    :class="['field', { 'skeleton-field': fetchingRegions }]"
-                    :disabled="fetchingRegions"
-                  >
-                    <option :value="null" selected>
-                      {{ $t("Select a Server Location") }}
-                    </option>
-                    <option
-                      v-for="region in selectRegion"
-                      :key="region"
-                      :value="region.value"
-                    >
-                      {{ region.name }}
-                    </option>
-                  </select>
-                  <small
-                    id="region_message"
-                    class="error_message text-danger text-xs"
-                  ></small>
+        <section class="p-5">
+          <RadioGroup v-model="server.web_server">
+            <RadioGroupLabel as="h2" :class="titleClass">{{ $t("Tech Stack") }}</RadioGroupLabel>
+            <div class="mt-3 grid gap-3 sm:grid-cols-2">
+              <RadioGroupOption v-for="service in services" :key="service.id" v-slot="{ checked }" as="template" :value="service.value">
+                <div :class="[tileClass, 'flex items-start gap-3 p-3', checked ? chosenClass : idleClass]">
+                  <img :src="service.img" alt="" class="mt-0.5 h-6 w-6 flex-shrink-0 object-contain" />
+                  <div class="min-w-0">
+                    <p class="flex items-center gap-2 text-sm font-medium">{{ $label(service.title) }} <Badge v-if="service.beta" :badgeTitle="$t('BETA')" /></p>
+                    <p class="mt-0.5 text-xs leading-relaxed text-muted-fg">{{ service.features.map((feature) => $label(feature)).join(" · ") }}</p>
+                  </div>
                 </div>
-              </div>
+              </RadioGroupOption>
             </div>
-          </div>
-          <div>
-            <div
-              v-if="selectPlan.length > 0 && server.provider === 'lightsail'"
-              class="space-y-1.5"
-            >
-              <div>
-                <label
-                  class="font-medium sm:text-nowrap text-sm required"
-                  >{{ $t("Availability Zone") }}</label
-                >
-              </div>
-              <div>
-                <div v-if="server.provider">
-                  <select
-                    v-model="server.availabilityZone"
-                    id="availabilityZone"
-                    name="location"
-                    class="field"
-                  >
-                    <option :value="null" selected>
-                      {{ $t("Select an availability zone") }}
-                    </option>
-                    <option
-                      v-for="zone in selectAvailability"
-                      :key="zone"
-                      :value="zone.zoneName"
-                    >
-                      {{ zone.zoneName }}
-                    </option>
-                  </select>
-                  <small
-                    id="availabilityZone_message"
-                    class="error_message text-danger text-xs"
-                  ></small>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="panel mt-5 p-5" v-if="server.region !== null "
-    >
-      <div>
-        <h2 class="mb-4 text-[15px] font-semibold tracking-tight">{{ $t("Plan Selection") }}</h2>
-        <div class="gap-5 xl:grid xl:grid-cols-[14rem_minmax(0,1fr)]">
-          <div>
-            <perfectScrollbar
-              v-if="server.region !== null && selectPlan.length > 0"
-              class="max-h-[30rem]"
-            >
-              <RadioGroup v-model="server.plan" class="flex flex-wrap gap-1.5 xl:flex-col xl:pr-3">
-                <RadioGroupLabel class="sr-only">{{ $t("Select a Plan") }}</RadioGroupLabel>
-                <RadioGroupOption
-                  as="template"
-                  v-for="plan in selectPlan"
-                  :key="plan"
-                  :value="plan.name"
-                  v-slot="{ checked }"
-                >
+          </RadioGroup>
+          <small id="web_server_message" class="error_message text-xs text-danger"></small>
+        </section>
+
+        <section class="grid gap-5 p-5 md:grid-cols-2">
+          <div class="min-w-0">
+            <RadioGroup v-model="server.version">
+              <RadioGroupLabel as="h2" :class="titleClass">{{ $t("Operating System") }}</RadioGroupLabel>
+              <div class="mt-3 flex rounded-lg bg-muted p-1 sm:gap-1">
+                <RadioGroupOption v-for="version in offeredVersions" :key="version.value" v-slot="{ checked }" as="template" :value="version.value">
                   <div
                     :class="[
-                      'flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-brand',
-                      checked ? 'border-brand bg-brand/5 text-brand-text' : 'border-line hover:bg-muted/60',
+                      'flex h-7 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-md text-xs font-medium outline-none sm:px-1 sm:text-[13px] transition-colors focus-visible:ring-2 focus-visible:ring-brand',
+                      checked ? 'bg-card text-foreground shadow-card' : 'text-muted-fg hover:text-foreground',
                     ]"
                   >
-                    <Icon :name="checked ? 'radio_button_checked' : 'radio_button_unchecked'" />
-                    {{ plan.name }}
+                    {{ version.title }}
                   </div>
                 </RadioGroupOption>
-              </RadioGroup>
-            </perfectScrollbar>
-            <div v-else-if="refreshing" class="space-y-1.5 xl:pr-3">
-              <Skeleton v-for="n in 6" :key="n" class="h-10" />
-            </div>
-            <small id="plan_message" class="error_message text-xs text-danger"></small>
-          </div>
-          <div class="mt-5 xl:mt-0">
-            <div v-if="newPlanList.length > 0">
-              <Table
-                :bodyHeight="'max-h-[30rem]'"
-                :head="thead"
-                :customClass="['!mt-0']"
-                v-if="newPlanList[0] && newPlanList[0].list.length > 0"
-              >
-                <tr
-                  :class="[
-                    'text-foreground text-sm',
-                    index !== 0 ? 'border-t' : '',
-                    list.price > credits ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer',
-                    server.sizeSlug === list.slug ? 'bg-brand/10' : ''
-                    ]"
-                    v-for="(list, index) in newPlanList[0].list"
-                    :key="list.slug"
-                    v-tooltip="list.price > credits ? $t('You don\'t have enough credits for this plan.') : ''"
-                    @click="SelectPalnRow(list)"
-                    :disabled="list.price > credits"
-                    >
-                  <td
-                    class="whitespace-nowrap py-3 px-4 pl-5 truncate"
-                    v-if="
-                      server.provider == 'hetzner' ||
-                      server.provider == 'linode'
-                    "
-                  >
-                    {{ list.label ? list.label : "-" }}
-                  </td>
-                  <td class="whitespace-nowrap pl-5 px-4 py-3">
-                    {{ list.cpu_core }}
-                  </td>
-                  <td class="whitespace-nowrap px-4 py-3">
-                    {{ (list.ram_size_in_mb / 1024).toFixed(1) }} GB
-                  </td>
-                  <td class="whitespace-nowrap px-4 py-3">
-                    {{ list.disk_size_in_gb }} GB
-                  </td>
-                  <td class="whitespace-nowrap px-4 py-3">
-                    {{ (list.bandwidth * 0.001).toFixed(1) }} TB
-                  </td>
-                  <td class="whitespace-nowrap px-4 py-3">
-                    {{ $t("{price} / month", { price: formatMonthlyPrice(list.price) }) }}
-                  </td>               
-                  <td class="text-center px-4 py-3">
-                    <RadioGroup v-model="server.sizeSlug">
-                        <RadioGroupOption
-                            as="template"
-                            :value="list.slug"
-                            :disabled="list.price > credits"
-                            v-slot="{ checked, disabled }"
-                        >
-                            <div
-                              :class="[
-                                'btn !h-8',
-                                checked ? 'btn-brand' : 'btn-neutral',
-                                disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
-                              ]"
-                            >
-                              <RadioGroupLabel as="span">{{ checked ? $t("Selected") : $t("Select") }}</RadioGroupLabel>
-                            </div>
-                        </RadioGroupOption>
-                    </RadioGroup>
-                  </td>
-                </tr>
-              </Table>
-              <small
-              id="sizeSlug_message"
-              class="error_message text-danger text-xs"
-              ></small>
-            </div>
-            <template v-else>
-              <TableSkeleton class="!mt-0" :head="thead" v-if="refreshing" />
-              <Table :head="thead" :customClass="['!mt-0']" v-else>
-                <tr>
-                  <td
-                    colspan="6"
-                    class="text-center text-sm whitespace-nowrap py-3 px-4"
-                  >
-                    {{ refreshing ? $t("Please wait...") : $t("No plans found") }}
-                  </td>
-                </tr>
-              </Table>
-            </template>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="panel mt-5 p-5" v-if="server.region !== null && selectPlan.length > 0"
-    >
-      <div v-if="server.provider && providerList.length > 0">
-        <h2 class="mb-4 text-[15px] font-semibold tracking-tight">{{ $t("Basic Server Information") }}</h2>
-        <div
-          v-if="server.provider && providerList.length > 0"
-          class="grid gap-x-6 gap-y-4 sm:grid-cols-2"
-        >
-          <div>
-            <div class="space-y-1.5">
-              <div>
-                <label
-                  class="font-medium sm:text-nowrap text-sm required"
-                  >{{ $t("Server Name") }}</label
-                >
               </div>
-
-              <div>
-                <input
-                  v-model="server.name"
-                  type="text"
-                  name="server"
-                  id="name"
-                  class="field"
-                  :placeholder="$t('Enter Server Name')"
-                />
-
-                <small
-                  id="name_message"
-                  class="error_message text-danger text-xs"
-                ></small>
-              </div>
-            </div>
+            </RadioGroup>
+            <small id="version_message" class="error_message text-xs text-danger"></small>
           </div>
           <div>
-            <div
-              v-if="selectPlan.length > 0 && server.provider === 'linode'"
-              class="space-y-1.5"
-            >
-              <div>
-                <label
-                  class="font-medium sm:text-nowrap text-sm required"
-                  >{{ $t("Root Password") }}</label
-                >
-              </div>
-              <div>
-                <div>
-                  <div class="relative">
-                    <input
-                      id="password"
-                      name="password"
-                      :type="showPassword ? 'text' : 'password'"
-                      placeholder="Pswd@135#79"
-                      v-model="server.linode_root_password"
-                      :class="{ 'tracking-widest': !showPassword }"
-                      class="field placeholder:tracking-normal"
-                    />
-                    <PasswordVisibility
-                      :showPassword="showPassword"
-                      @toggle="showPassword = !showPassword"
-                    />
-                  </div>
+            <h2 :class="titleClass"><label for="region">{{ $t("Location") }}</label></h2>
+            <select id="region" v-model="server.region" name="region" :class="['field mt-3', { 'skeleton-field': fetchingRegions }]" :disabled="fetchingRegions">
+              <option :value="null">{{ $t("Select a Server Location") }}</option>
+              <option v-for="region in selectRegion" :key="region.value" :value="region.value">{{ region.name }}</option>
+            </select>
+            <small id="region_message" class="error_message text-xs text-danger"></small>
+          </div>
+          <div v-if="selectPlan.length && server.provider === 'lightsail'" class="md:col-start-2">
+            <h2 :class="titleClass"><label for="availabilityZone">{{ $t("Availability Zone") }}</label></h2>
+            <select id="availabilityZone" v-model="server.availabilityZone" name="location" class="field mt-3">
+              <option :value="null">{{ $t("Select an availability zone") }}</option>
+              <option v-for="zone in selectAvailability" :key="zone.zoneName" :value="zone.zoneName">{{ zone.zoneName }}</option>
+            </select>
+            <small id="availabilityZone_message" class="error_message text-xs text-danger"></small>
+          </div>
+        </section>
+
+        <section class="p-5">
+          <h2 :class="titleClass">{{ $t("Plan") }}</h2>
+          <div v-if="refreshing" class="mt-3 space-y-2"><Skeleton v-for="n in 5" :key="n" class="h-11" /></div>
+          <p v-else-if="!selectPlan.length" class="mt-3 rounded-lg border border-dashed border-line px-4 py-6 text-center text-sm text-muted-fg">
+            {{ server.region === null ? $t("Choose a location to see the plans.") : $t("No plans found") }}
+          </p>
+          <template v-else>
+            <RadioGroup v-if="selectPlan.length > 1" v-model="server.plan" class="mt-3 flex flex-wrap gap-1.5">
+              <RadioGroupLabel class="sr-only">{{ $t("Select a Plan") }}</RadioGroupLabel>
+              <RadioGroupOption v-for="plan in selectPlan" :key="plan.name" v-slot="{ checked }" as="template" :value="plan.name">
+                <div :class="['cursor-pointer rounded-lg border px-3 py-1.5 text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand', checked ? 'border-brand bg-brand/5 text-brand-text' : 'border-line text-muted-fg hover:text-foreground']">
+                  {{ plan.name }}
                 </div>
-                <p class="text-[11px] text-foreground">
-                  {{ $t("Note: Create a strong password with a mix of uppercase and lowercase letters, numbers, and symbols. Avoid dictionary words, repeated characters (aaa), sequences (abcd), and common patterns (qwerty).") }}
-                </p>
-                <small
-                  id="linode_root_password_message"
-                  class="text-danger error_message text-xs"
-                ></small>
+              </RadioGroupOption>
+            </RadioGroup>
+            <small id="plan_message" class="error_message text-xs text-danger"></small>
+            <RadioGroup v-model="server.sizeSlug" class="mt-3 overflow-hidden rounded-lg border border-line text-sm">
+              <RadioGroupLabel class="sr-only">{{ $t("Select a Plan") }}</RadioGroupLabel>
+              <div aria-hidden="true" :class="[rowClass, 'bg-card-head py-2 text-xs font-medium text-muted-fg max-md:hidden']">
+                <span></span><span v-if="named">{{ $t("Name") }}</span><span>{{ $t("Core(s)") }}</span><span>{{ $t("Memory") }}</span><span>{{ $t("Storage") }}</span><span>{{ $t("Bandwidth") }}</span><span class="text-right">{{ $t("Price per Month") }}</span>
               </div>
-            </div>
+              <RadioGroupOption v-for="size in sizes" :key="size.slug" v-slot="{ checked, disabled }" as="template" :value="size.slug" :disabled="size.price > credits">
+                <div
+                  v-tooltip="size.price > credits ? $t('You don\'t have enough credits for this plan.') : ''"
+                  :class="[rowClass, 'border-t border-line py-2.5 outline-none transition-colors focus-visible:bg-muted/60 max-md:first:border-t-0', checked ? 'bg-brand/5' : 'hover:bg-muted/50', disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer']"
+                >
+                  <Icon :name="checked ? 'radio_button_checked' : 'radio_button_unchecked'" :class="checked ? 'text-brand-text' : 'text-muted-fg'" />
+                  <span v-if="named" class="truncate font-medium max-md:hidden">{{ size.label || "-" }}</span>
+                  <span class="max-md:hidden">{{ size.cpu_core }}</span>
+                  <span class="max-md:hidden">{{ gb(size.ram_size_in_mb / 1024) }} GB</span>
+                  <span class="max-md:hidden">{{ size.disk_size_in_gb }} GB</span>
+                  <span class="max-md:hidden">{{ gb(size.bandwidth / 1000) }} TB</span>
+                  <span class="min-w-0 md:hidden">
+                    <span class="block font-medium">{{ describe(size) }}</span>
+                    <span class="block text-xs text-muted-fg">{{ named && size.label ? `${size.label} · ` : "" }}{{ $t("{disk} GB storage, {traffic} TB traffic", { disk: size.disk_size_in_gb, traffic: gb(size.bandwidth / 1000) }) }}</span>
+                  </span>
+                  <span class="text-right font-medium tabular-nums">{{ formatMonthlyPrice(size.price) }}</span>
+                </div>
+              </RadioGroupOption>
+            </RadioGroup>
+            <small id="sizeSlug_message" class="error_message text-xs text-danger"></small>
+          </template>
+        </section>
+
+        <section class="grid gap-5 p-5 md:grid-cols-2">
+          <div>
+            <h2 :class="titleClass"><label for="name">{{ $t("Server Name") }}</label></h2>
+            <input id="name" v-model="server.name" type="text" name="server" class="field mt-3" :placeholder="$t('Enter Server Name')" />
+            <small id="name_message" class="error_message text-xs text-danger"></small>
           </div>
-        </div>
+          <div v-if="server.provider === 'linode'">
+            <h2 :class="titleClass"><label for="password">{{ $t("Root Password") }}</label></h2>
+            <div class="relative mt-3">
+              <input id="password" v-model="server.linode_root_password" name="password" :type="showPassword ? 'text' : 'password'" :class="{ 'tracking-widest': !showPassword }" class="field pr-10 placeholder:tracking-normal" />
+              <PasswordVisibility :showPassword="showPassword" @toggle="showPassword = !showPassword" />
+            </div>
+            <p class="mt-1.5 text-xs text-muted-fg">
+              {{ $t("Note: Create a strong password with a mix of uppercase and lowercase letters, numbers, and symbols. Avoid dictionary words, repeated characters (aaa), sequences (abcd), and common patterns (qwerty).") }}
+            </p>
+            <small id="linode_root_password_message" class="error_message text-xs text-danger"></small>
+          </div>
+        </section>
       </div>
-    </div>
-    <div
-      class="panel-bar"
-      v-if="server.provider && providerList.length > 0 && server.region !== null && selectPlan.length > 0"
-    >
-      <div v-if="user">
-        <div
-          v-if="user.email_verified_at === null"
-          v-tooltip="
-            $t('Please verify your email address to create a server.')
-          "
-        >
-          <Button :disabled="user.email_verified_at === null">
+
+      <aside class="panel z-30 max-xl:sticky max-xl:bottom-4 max-xl:shadow-float xl:sticky xl:top-[5.5rem]">
+        <div class="hidden xl:block">
+          <h2 class="rounded-t-2xl border-b border-line bg-card-head px-5 py-3.5 text-[15px] font-semibold tracking-tight">{{ $t("Summary") }}</h2>
+          <dl class="space-y-2.5 p-5 text-sm">
+            <div v-for="item in summary" :key="item.label" class="flex justify-between gap-4">
+              <dt class="text-muted-fg">{{ $t(item.label) }}</dt>
+              <dd :class="['min-w-0 text-right', item.value ? 'font-medium' : 'text-muted-fg']">{{ item.value || "-" }}</dd>
+            </div>
+          </dl>
+        </div>
+        <div class="flex items-center justify-between gap-4 px-5 py-3 xl:block xl:border-t xl:border-line xl:py-5">
+          <div v-if="size" class="xl:flex xl:items-baseline xl:justify-between xl:gap-4">
+            <p class="text-xs text-muted-fg xl:text-sm">{{ $t("Price per Month") }}</p>
+            <p class="text-lg font-semibold tabular-nums tracking-tight xl:text-xl">{{ formatMonthlyPrice(size.price) }}</p>
+          </div>
+          <p v-else class="text-sm text-muted-fg">{{ server.region === null ? $t("Select a Server Location") : $t("Select a Plan") }}</p>
+          <Button type="button" class="xl:mt-3.5 xl:w-full" :disabled="processing || unverified || !size" @click="createServer">
             <Icon v-if="processing" name="spinner" class="animate-spin" />
             {{ processing ? $t("Please wait...") : $t("Create Server") }}
           </Button>
         </div>
-        <Button :disabled="processing" @click="createServer" v-else>
-          <Icon v-if="processing" name="spinner" class="animate-spin" />
-          {{ processing ? $t("Please wait...") : $t("Create Server") }}
-        </Button>
-      </div>
+      </aside>
     </div>
-  </div>
-  <template v-else>
-    <CloudPlatformInfo v-if="!fetchingProviders" />
   </template>
+  <CloudPlatformInfo v-else />
 </template>
 
 <script>
-import {
-  RadioGroup,
-  RadioGroupDescription,
-  RadioGroupLabel,
-  RadioGroupOption,
-  Switch,
-} from "@headlessui/vue";
-import { CheckCircleIcon } from "@heroicons/vue/20/solid";
+import { RadioGroup, RadioGroupLabel, RadioGroupOption } from "@headlessui/vue";
 import CloudLogo from "@/CloudProviders.js";
-import Service from "@/Services.js";
 import { mapState } from "pinia";
 import { useAuthStore } from "@/store/auth";
 import CloudPlatformInfo from "@/components/CloudPlatformInfo.vue";
@@ -487,13 +187,37 @@ export default {
   components: {
     RadioGroup,
     RadioGroupLabel,
-    RadioGroupDescription,
     RadioGroupOption,
-    CheckCircleIcon,
-    Switch,
     CloudPlatformInfo,
   },
   computed: {
+    unverified() {
+      return this.user?.email_verified_at === null;
+    },
+    named() {
+      return ["hetzner", "linode"].includes(this.server.provider);
+    },
+    rowClass() {
+      return [
+        "grid grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-3 px-3.5",
+        this.named ? "md:grid-cols-[16px_minmax(0,1.6fr)_repeat(4,minmax(0,1fr))_minmax(0,1.3fr)]" : "md:grid-cols-[16px_repeat(4,minmax(0,1fr))_minmax(0,1.3fr)]",
+      ];
+    },
+    sizes() {
+      return this.selectPlan.find(({ name }) => name === this.server.plan)?.list ?? [];
+    },
+    size() {
+      return this.sizes.find(({ slug }) => slug === this.server.sizeSlug);
+    },
+    summary() {
+      return [
+        { label: "Provider", value: this.cloudLogos[this.server.provider]?.title },
+        { label: "Tech Stack", value: this.services.find(({ value }) => value === this.server.web_server)?.title },
+        { label: "Operating System", value: this.selectVersion.find(({ value }) => value === this.server.version)?.title },
+        { label: "Location", value: Object.values(this.selectRegion).find(({ value }) => value === this.server.region)?.name },
+        { label: "Plan", value: this.size && this.describe(this.size) },
+      ];
+    },
     offeredVersions() {
       const offered = this.providerList.find(({ provider }) => provider === this.server.provider)?.ubuntu_versions;
       return offered ? this.selectVersion.filter(({ value }) => offered.includes(value)) : this.selectVersion;
@@ -507,6 +231,10 @@ export default {
   },
   data() {
     return {
+      titleClass: "text-sm font-semibold",
+      tileClass: "cursor-pointer rounded-lg border outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand",
+      chosenClass: "border-brand bg-brand/5 shadow-[inset_0_0_0_1px_var(--brand)]",
+      idleClass: "border-line hover:border-muted-fg/50",
       breadcrumb: {
         title: "Servers",
         icon: "dns",
@@ -531,40 +259,12 @@ export default {
       processing: false,
       showPassword: false,
       cloudLogos: CloudLogo,
-      Services: Service,
       refreshing: false,
-      pagination: null,
       providerId: null,
       providerList: [],
       selectRegion: [],
       selectPlan: [],
-      newPlanList: [],
       selectAvailability: [],
-      thead: [
-        {
-          title: "Core(s)",
-          classes: "pl-5",
-        },
-        {
-          title: "Memory",
-          classes: "",
-        },
-        {
-          title: "Storage",
-          classes: "",
-        },
-        {
-          title: "Bandwidth",
-          classes: "",
-        },
-        {
-          title: "Price",
-          classes: "",
-        },
-        {
-          title: "  ",
-        },
-      ],
       selectVersion: [
         { title: "Ubuntu 22.04", value: "22" },
         { title: "Ubuntu 24.04", value: "24" },
@@ -600,6 +300,13 @@ export default {
           img: "/svg/node.svg",
           value: "mern",
         },
+        {
+          id: 5,
+          title: "Docker",
+          features: ["Apps in containers"],
+          value: "docker",
+          img: "/svg/docker.svg",
+        },
       ],
     };
   },
@@ -608,11 +315,7 @@ export default {
     "server.plan"(Val) {
       if (Val) {
         this.server.sizeSlug = "";
-        let list = this.selectPlan.filter((name) => {
-          return name.name === Val;
-        });
-        this.newPlanList = list;
-        this.server.price = list[0].price;
+        this.server.price = this.selectPlan.find(({ name }) => name === Val).price;
       }
     },
     "server.provider"(Val) {
@@ -626,7 +329,6 @@ export default {
         this.server.linode_root_password = '';    
         this.selectRegion = [];
         this.selectPlan = [];
-        this.newPlanList = [];
         this.selectAvailability = [];
         
         this.providerList.find((provider) => {
@@ -635,15 +337,14 @@ export default {
         }
         });
         
-        this.setTableHeader();
         this.fetchRegion();
   },
 
     "server.region"(Val) {
       this.server.plan = null;
       this.selectPlan = [];
-      this.newPlanList = [];
       this.selectAvailability = [];
+      this.refreshing = false;
       this.server.availabilityZone = null;
       if (this.server.provider === "lightsail" && Val) {
         this.fetchAvailabillity();
@@ -666,27 +367,12 @@ export default {
   },
 
   async mounted() {
-    await this.getProviders();    
+    await this.getProviders();
   },
   methods: {
-    setTableHeader() {
-      if (
-        this.server.provider == "hetzner" ||
-        this.server.provider == "linode"
-      ) {
-        let isAlreadyAdded = this.thead.find(
-          (column) => column.title === "Name"
-        );
-        if (!isAlreadyAdded) {
-          this.thead.splice(0, 0, { title: "Name", classes: "pl-5" });
-        }
-      } else {
-        this.thead = this.thead.filter((column) => column.title !== "Name");
-      }
-    },
-    SelectPalnRow(list) {
-      if (list.price > this.credits) return;
-      this.server.sizeSlug = list.slug;
+    gb: (amount) => Number(Number(amount).toFixed(1)),
+    describe({ cpu_core, ram_size_in_mb }) {
+      return this.$t("{n} Core · {ram} GB RAM | {n} Cores · {ram} GB RAM", { ram: this.gb(ram_size_in_mb / 1024) }, Number(cpu_core));
     },
     async getProviders() {
       this.fetchingProviders = true;
@@ -694,9 +380,7 @@ export default {
         .get("/cloud-providers")
         .then(({ data }) => {
           this.providerList = data.cloud_providers;
-          if(this.providerList.length === 1) {
-            this.server.provider = this.providerList[0].provider;
-          }
+          if (this.providerList.length) this.server.provider = this.providerList[0].provider;
         })
         .catch(({ response }) => {
           this.$toast.error(response.data.message);
@@ -726,12 +410,17 @@ export default {
     },
 
     async fetchPlan() {
+      const { region } = this.server;
+      const id = this.providerId;
+      const left = () => region !== this.server.region || id !== this.providerId;
       this.refreshing = true;
       await this.$axios
         .get(
-          `/cloud-providers/${this.providerId}/sizes?region=${this.server.region}`
+          `/cloud-providers/${id}/sizes?region=${region}`
         )
         .then(({ data }) => {
+          // A slow answer for a location that was left must not replace the new plans.
+          if (left()) return;
           this.selectPlan = data.sizes;
           if (data.sizes.length > 0) {
             this.server.plan = data.sizes[0].name;
@@ -742,7 +431,7 @@ export default {
           this.$toast.error(response.data.message);
         })
         .finally(() => {
-          this.refreshing = false;
+          if (!left()) this.refreshing = false;
         });
     },
     async fetchAvailabillity() {

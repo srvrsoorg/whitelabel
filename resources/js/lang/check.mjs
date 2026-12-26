@@ -7,7 +7,7 @@ import { parse, parseExpression } from "@babel/parser";
 const root = path.resolve(import.meta.dirname, "..");
 const LISTED = new Set(["title", "name", "label", "text", "button", "hint", "chart", "features", "thead"]);
 // Names of products and codes: the same in every language.
-const SAME = /^[A-Z][a-z]+[A-Z][a-z]+$|^(Ubuntu|MySQL|PHP-FPM$|Pswd|\(UTC|GST Number|VAT ID)|^(Amazon Lightsail|Apache|Cashfree|Custom|DigitalOcean|Hetzner|Lemonsqueezy|Linode|MongoDB|Nginx|NodeJs|Node\.js|OLS|OpenLiteSpeed|Paypal|Razorpay|Redis|Stripe|Tfa|Vultr|ID|IP|URL|SMTP|CPU|RAM)$/;
+const SAME = /^[A-Z][a-z]+[A-Z][a-z]+$|^(Ubuntu|MySQL|PHP-FPM$|Pswd|\(UTC|GST Number|VAT ID)|^(Amazon Lightsail|Apache|Cashfree|Custom|DigitalOcean|Docker|Hetzner|Lemonsqueezy|Linode|MongoDB|Nginx|NodeJs|Node\.js|OLS|OpenLiteSpeed|Paypal|Razorpay|Redis|Stripe|Tfa|Vultr|ID|IP|URL|SMTP|CPU|RAM)$/;
 // Texts the API sends in English only.
 const FROM_API = ["Add wallet credits.", "Auto recharge wallet credits.", "Active", "Pending", "Banned", "Locked", "Installing", "Account", "Billing", "Technical", "Bug"];
 
