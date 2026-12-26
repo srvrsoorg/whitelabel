@@ -244,7 +244,7 @@
         class="error_message text-danger text-xs"
       ></small>
     </div>
-    <div class="flex flex-wrap justify-end items-center gap-4">
+    <div class="panel-foot">
       <button @click="closeModal" type="button" class="btn btn-neutral">
         {{ $t("Cancel") }}
       </button>

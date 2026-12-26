@@ -43,16 +43,16 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="flex flex-wrap justify-end gap-3 mt-5">
-                            <button @click="openConfirmationModal()" type="button" class="btn btn-neutral">
-                                {{ $t("Show Demo") }}
-                            </button>
-                            <Button @click="updateTimer()" :disabled="updating">
-                                <Icon v-if="updating" name="spinner" class="animate-spin" />
-                                {{ updating ? $t("Please wait...") : $t("Update") }}
-                            </Button>
-                        </div>
             </div>
+        </div>
+        <div class="panel-foot">
+            <button @click="openConfirmationModal()" type="button" class="btn btn-neutral">
+                {{ $t("Show Demo") }}
+            </button>
+            <Button @click="updateTimer()" :disabled="updating">
+                <Icon v-if="updating" name="spinner" class="animate-spin" />
+                {{ updating ? $t("Please wait...") : $t("Update") }}
+            </Button>
         </div>
     </div>
     <Confirmation

@@ -631,7 +631,7 @@
     </div>
   </div>
 
-  <div class="text-end">
+  <div class="panel-bar">
     <Button @click="updateBillingManagment"> {{ $t("Save Settings") }} </Button>
   </div>
   <Confirmation

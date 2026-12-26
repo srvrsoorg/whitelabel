@@ -78,7 +78,7 @@
         id="amount_message"
       ></small>
     </div>
-    <div class="mt-5 flex flex-wrap justify-end gap-2">
+    <div class="panel-foot">
       <button @click="closeModal" type="button" class="btn btn-neutral">
         {{ $t("Cancel") }}
       </button>

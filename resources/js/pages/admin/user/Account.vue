@@ -353,13 +353,11 @@
       </div>
     </div>
 
-    <div class="flex flex-row-reverse p-5">
-      <div class="text-end rounded-md">
-        <Button :disabled="processing" @click="updateProfile">
-          <Icon v-if="processing" name="spinner" class="animate-spin" />
-          {{ processing ? $t("Please wait...") : $t("Update") }}
-        </Button>
-      </div>
+    <div class="panel-foot mt-2.5">
+      <Button :disabled="processing" @click="updateProfile">
+        <Icon v-if="processing" name="spinner" class="animate-spin" />
+        {{ processing ? $t("Please wait...") : $t("Update") }}
+      </Button>
     </div>
   </div>
 </template>

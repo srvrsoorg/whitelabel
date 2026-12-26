@@ -3,7 +3,7 @@
   <PageLoading v-if="loading" />
   <p class="text-2xl font-semibold tracking-tight text-foreground">{{ $t("SMTP") }}</p>
 
-  <div class="panel mt-5 pb-4">
+  <div class="panel mt-5">
     <div class="panel-head">
       <span class="icon-tile"><Icon name="mail" :size="18" /></span>
       <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("SMTP") }}</h2>
@@ -217,7 +217,7 @@
       </div>
     </div>
 
-    <div class="flex flex-wrap justify-end items-center gap-4 px-5 pt-5">
+    <div class="panel-foot mt-2.5">
       <Button @click="openUpdateSMTP"> {{ $t("Save Settings") }} </Button>
       <Button :disabled="process" @click="sendMail">
         <Icon v-if="process" name="spinner" class="animate-spin" />

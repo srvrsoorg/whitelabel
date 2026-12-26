@@ -211,7 +211,7 @@
         class="text-danger error_message text-xs"
       ></small>
     </div>
-    <div class="mt-5 flex flex-wrap justify-between items-start gap-x-5 gap-y-3">
+    <div class="panel-foot justify-between">
       <div>
         <div class="relative inline-block cursor-pointer">
           <input
@@ -243,7 +243,7 @@
           class="text-danger error_message text-xs block"
         ></small>
       </div>
-      <div class="flex items-center gap-4">
+      <div class="flex items-center gap-2">
       <button @click="closeModal" type="button" class="btn btn-neutral">
         {{ $t("Cancel") }}
       </button>

@@ -223,7 +223,7 @@
               <Badge :badgeTitle="$t('Production')" variant="success" v-else />
             </div>
           </div>
-          <div class="mt-5 flex justify-end items-center">
+          <div class="panel-foot -mx-5 -mb-5 mt-5">
             <Button @click="updatePayment"> {{ $t("Save Settings") }} </Button>
           </div>
         </template>

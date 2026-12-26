@@ -417,7 +417,10 @@
           </div>
         </div>
       </template>
-      <div class="flex flex-row-reverse mt-4 gap-4">
+      <div class="panel-foot">
+        <button @click="closeModal" type="button" class="btn btn-neutral">
+        {{ $t("Cancel") }}
+      </button>
         <Button
           type="submit"
           :disabled="processing || !showCostOverview"
@@ -425,9 +428,6 @@
           <Icon v-if="processing" name="spinner" class="animate-spin" />
           {{ processing ? $t("Please wait...") : buttonType }}
         </Button>
-        <button @click="closeModal" type="button" class="btn btn-neutral">
-        {{ $t("Cancel") }}
-      </button>
       </div>
     </form>
   </Modal>

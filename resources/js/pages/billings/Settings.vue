@@ -290,7 +290,7 @@
         </div>
       </div>
     </div>
-    <div class="px-5 pb-5 pt-2.5 text-end">
+    <div class="panel-foot mt-2.5">
       <Button :disabled="processing" @click="openBillingUpdate"> {{ $t("Save") }} </Button>
     </div>
   </div>

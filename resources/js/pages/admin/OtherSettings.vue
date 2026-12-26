@@ -106,9 +106,7 @@
                 </div>
             </div>
         </div>
-    </div>
-    <div class="flex flex-row-reverse">
-        <div class="mt-5 flex flex-wrap justify-end gap-2">
+        <div class="panel-foot mt-2.5">
             <Button :disabled="processing" @click="saveSettings">
             <Icon v-if="processing" name="spinner" class="animate-spin" />
                 {{ processing ? $t("Please wait...") : $t("Save Settings") }}

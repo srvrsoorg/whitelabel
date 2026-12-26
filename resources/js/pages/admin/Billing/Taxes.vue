@@ -199,14 +199,14 @@
           </div>
         </div>
       </template>
-      <div class="my-5 xl:my-7 px-7 xs:flex justify-between items-center gap-5">
+      <div class="panel-foot justify-between">
         <button
-          @click="removeCountry(country_index)" class="btn btn-danger w-full xs:w-fit">
+          @click="removeCountry(country_index)" class="btn btn-danger">
         <span class="inline-flex"><Icon name="delete" :size="18" /></span>
           {{ $t("Delete Country") }}
         </button>
         <Button
-          @click="addRegion(country.country_code)" class="mt-5 xs:mt-0 w-full xs:w-fit">
+          @click="addRegion(country.country_code)">
           <span class="inline-flex"><Icon name="add" :size="18" /></span>
           <span> {{ $t("Add Region") }} </span>
         </Button>
@@ -214,7 +214,7 @@
     </div>
   </template>
 
-  <div class="my-5 flex flex-wrap justify-end items-center gap-5">
+  <div class="panel-bar">
     <Button :disabled="processing" @click="saveTaxes">
       <Icon v-if="processing" name="spinner" class="animate-spin" />
       {{ processing ? $t("Please wait...") : $t("Save") }}
@@ -301,16 +301,14 @@
         id="label_message"
       ></small>
     </div>
-    <div class="flex flex-row-reverse bg-card rounded-md mt-3 gap-4">
-      <div class="text-end rounded-md">
-        <Button :disabled="processing" @click="saveCountry">
-          <Icon v-if="processing" name="spinner" class="animate-spin" />
-          {{ processing ? $t("Please wait...") : $t("Add") }}
-        </Button>
-      </div>
+    <div class="panel-foot">
       <button @click="closeModal" type="button" class="btn btn-neutral">
         {{ $t("Cancel") }}
       </button>
+      <Button :disabled="processing" @click="saveCountry">
+        <Icon v-if="processing" name="spinner" class="animate-spin" />
+        {{ processing ? $t("Please wait...") : $t("Add") }}
+      </Button>
     </div>
   </Modal>
 </template>

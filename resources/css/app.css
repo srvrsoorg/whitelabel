@@ -116,6 +116,11 @@
 
     .panel { @apply min-w-0 rounded-2xl border border-line bg-card shadow-card; }
     .panel-head { @apply flex items-center gap-3 rounded-t-2xl border-b border-line bg-card-head px-5 py-4; }
+    /* The buttons of a card or dialog, in a bar at its bottom edge. */
+    .panel-foot { @apply flex flex-wrap items-center justify-end gap-2 rounded-b-2xl border-t border-line bg-muted/30 px-5 py-3; }
+    .modal .panel-foot { @apply -mx-5 -mb-5 mt-5; }
+    /* The same for a form of several cards, below the last one. */
+    .panel-bar { @apply panel mt-5 flex flex-wrap items-center justify-end gap-2 px-5 py-3; }
     .icon-tile {
         @apply flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl text-brand-text;
         background-image: linear-gradient(to bottom right, color-mix(in oklch, var(--brand) 20%, transparent), color-mix(in oklch, var(--brand) 6%, transparent));

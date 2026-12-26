@@ -191,7 +191,7 @@
   <div v-else class="mt-5">
     <TableSkeleton :head="thead" v-if="refreshing" />
   </div>
-  <div class="mt-5 text-end" v-if="plans.region && sizes.length > 0">
+  <div class="panel-bar" v-if="plans.region && sizes.length > 0">
     <Button @click="save" :disabled="processing">
       <Icon v-if="processing" name="spinner" class="animate-spin" />
       {{ processing ? $t("Please wait...") : $t("Save") }}

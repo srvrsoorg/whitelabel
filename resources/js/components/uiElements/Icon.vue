@@ -8,7 +8,7 @@ import {
   Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CircleDollarSign, CircleHelp, CircleUser,
   Circle, CircleDot, CircleX, Clock, CloudCheck, CloudDownload, CloudUpload, Copy, Cpu, CreditCard, Database, Dices, Download, Eye,
   EyeOff, FileText, Funnel, FunnelX, Gauge, Globe, HardDrive, History, Info, Languages, LayoutDashboard, LifeBuoy, Link2,
-  LoaderCircle, Lock, LogOut, Mail, MapPin, MemoryStick, Menu, MonitorSmartphone, Moon, Package, Paperclip,
+  LoaderCircle, Lock, LogOut, Mail, MapPin, MemoryStick, Menu, MonitorSmartphone, Moon, Package, PanelLeft, Paperclip,
   Percent, Plug, Plus, Power, Printer, ReceiptText, RefreshCw, Rocket, RotateCcw, Search, Send, Server, ServerCog,
   Settings, Settings2, Shield, ShieldCheck, SlidersHorizontal, SquarePen, Sun, Tag, Ticket, Trash2, TriangleAlert,
   Undo2, Upload, User, UserCheck, UserCog, UserX, Users, UsersRound, Wallet, Webhook, X, Zap,
@@ -18,7 +18,7 @@ const ICONS = {
   account: CircleUser, "account-settings": UserCog, back: ArrowLeft, billing: ReceiptText, calendar: CalendarClock,
   check: Check, "chevron-down": ChevronDown, "chevron-left": ChevronLeft, "chevron-right": ChevronRight, close: X,
   copy: Copy, cpu: Cpu, dashboard: LayoutDashboard, delete: Trash2, disk: HardDrive, installing: Download, language: Languages,
-  logout: LogOut, memory: MemoryStick, menu: Menu, moon: Moon, panel: Gauge, plus: Plus, reconnect: Plug,
+  logout: LogOut, memory: MemoryStick, menu: Menu, moon: Moon, panel: Gauge, "panel-left": PanelLeft, plus: Plus, reconnect: Plug,
   refresh: RefreshCw, reminder: BellRing, search: Search, server: Server, shield: Shield, spinner: LoaderCircle,
   sun: Sun, support: LifeBuoy, system: MonitorSmartphone, view: Eye, wallet: Wallet, warning: TriangleAlert,
   // Names the pages and the menu lists already use.

@@ -231,7 +231,7 @@
         <small id="new_password_confirmation_message" class="error_message text-xs text-danger"></small>
       </div>
     </div>
-    <div class="flex flex-wrap justify-end gap-2 rounded-b-2xl border-t border-line bg-card-head px-5 py-3.5">
+    <div class="panel-foot">
       <Button type="button" variant="neutral" :disabled="changeProcess" @click="updatePassword('logout')">
         <Icon v-if="changeProcess" name="spinner" class="animate-spin" />
         {{ changeProcess ? $t("Please wait...") : $t("Change Password & Log Out") }}

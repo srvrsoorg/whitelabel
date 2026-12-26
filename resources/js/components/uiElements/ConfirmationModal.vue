@@ -39,7 +39,7 @@
             <div class="px-5 py-4">
               <slot name="content"></slot>
             </div>
-            <div class="flex flex-wrap justify-end gap-2 rounded-b-2xl border-t border-line bg-card-head px-5 py-3.5">
+            <div class="panel-foot">
               <button type="button" class="btn btn-neutral" @click="closeModal" ref="cancelButtonRef">
                 {{ $label(cancelBtnTitle) }}
               </button>

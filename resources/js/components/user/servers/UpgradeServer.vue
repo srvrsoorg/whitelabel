@@ -78,7 +78,7 @@
         </router-link>
       </p>
 
-      <div class="mt-5 flex flex-wrap justify-end gap-3">
+      <div class="panel-foot">
         <button
           type="button"
           class="btn btn-neutral"

@@ -442,7 +442,7 @@
       </div>
     </div>
     <div
-      class="my-5 flex justify-end"
+      class="panel-bar"
       v-if="server.provider && providerList.length > 0 && server.region !== null && selectPlan.length > 0"
     >
       <div v-if="user">

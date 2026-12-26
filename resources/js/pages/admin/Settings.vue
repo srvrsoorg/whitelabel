@@ -119,7 +119,7 @@
     </div>
   </section>
 
-  <div class="mt-5 flex justify-end">
+  <div class="panel-bar">
     <Button type="button" @click="openConfirmationModal">{{ $t("Save Settings") }}</Button>
   </div>
 

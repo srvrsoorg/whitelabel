@@ -219,7 +219,10 @@
       ></small>
     </div>
 
-    <div class="flex flex-row-reverse bg-card rounded-md mt-3 gap-4">
+    <div class="panel-foot">
+        <button @click="closeModal" type="button" class="btn btn-neutral">
+          {{ $t("Cancel") }}
+        </button>
         <Button :disabled="processing" @click="SaveData">
           <Icon v-if="processing" name="spinner" class="animate-spin" />
           {{
@@ -230,9 +233,6 @@
               : $t("Update")
           }}
         </Button>
-        <button @click="closeModal" type="button" class="btn btn-neutral">
-          {{ $t("Cancel") }}
-        </button>
     </div>
   </Modal>
 

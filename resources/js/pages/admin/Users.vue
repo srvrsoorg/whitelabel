@@ -334,7 +334,7 @@
         ></small>
       </div>
     </div>
-    <div class="flex flex-wrap justify-end gap-2 pt-5">
+    <div class="panel-foot">
       <button @click="closeModal" type="button" class="btn btn-neutral">
         {{ $t("Cancel") }}
       </button>

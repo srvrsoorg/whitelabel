@@ -131,10 +131,12 @@
             {{ $t("Auto recharge is off. Turn it on to choose the amounts and the payment method.") }}
           </div>
 
-          <Button :disabled="savingSettings" @click="saveSettings" class="w-full mt-4">
-            <Icon v-if="savingSettings" name="spinner" class="animate-spin" />
-            {{ savingSettings ? $t("Please wait...") : $t("Save Settings") }}
-          </Button>
+          <div class="panel-foot -mx-4 -mb-4 mt-5 sm:-mx-6 sm:-mb-6 sm:px-6">
+            <Button :disabled="savingSettings" @click="saveSettings">
+              <Icon v-if="savingSettings" name="spinner" class="animate-spin" />
+              {{ savingSettings ? $t("Please wait...") : $t("Save Settings") }}
+            </Button>
+          </div>
         </template>
       </div>
 
@@ -225,15 +227,14 @@
           </div>
         </div>
 
-        <Button
-          :disabled="savingPaymentMethod"
-          @click="saveDefaultPaymentMethod" class="w-full mt-6">
-          {{ savingPaymentMethod ? $t("Please wait...") : $t("Add New Card") }}
-        </Button>
-
-        <p class="text-xs text-muted-fg mt-3">
-          {{ $t("You will be redirected to Stripe to securely save your card details.") }}
-        </p>
+        <div class="panel-foot -mx-4 -mb-4 mt-5 sm:-mx-6 sm:-mb-6 sm:px-6">
+          <p class="mr-auto min-w-0 flex-1 basis-48 text-xs text-muted-fg">
+            {{ $t("You will be redirected to Stripe to securely save your card details.") }}
+          </p>
+          <Button :disabled="savingPaymentMethod" @click="saveDefaultPaymentMethod">
+            {{ savingPaymentMethod ? $t("Please wait...") : $t("Add New Card") }}
+          </Button>
+        </div>
       </div>
     </div>
   </div>

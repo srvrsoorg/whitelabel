@@ -414,14 +414,14 @@
         </div>
       </template>
 
-      <div class="flex flex-row-reverse gap-4 mt-5">
+      <div class="panel-foot">
+        <button @click="closeModal" type="button" class="btn btn-neutral">
+          {{ $t("Cancel") }}
+        </button>
         <Button type="submit" :disabled="processing || !showCostOverview" @click="updateTransaction">
           <Icon v-if="processing" name="spinner" class="animate-spin" />
           {{ processing ? $t("Please wait...") : $t("Update") }}
         </Button>
-        <button @click="closeModal" type="button" class="btn btn-neutral">
-          {{ $t("Cancel") }}
-        </button>
       </div>
     </form>
   </Modal>
