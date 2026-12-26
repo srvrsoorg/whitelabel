@@ -51,7 +51,7 @@
                   />
                 </div>
                 <div class="w-9 h-9 min-w-9 min-h-9 rounded-full" v-else>
-                  <UserAvatar name="Customer" class="h-9 w-9 text-sm" />
+                  <UserAvatar :name="$t('Customer')" class="h-9 w-9 text-sm" />
                 </div>
                 <div class="flex sm:max-w-[80%] flex-col space-y-2">
                   <div class="flex gap-3 items-center">

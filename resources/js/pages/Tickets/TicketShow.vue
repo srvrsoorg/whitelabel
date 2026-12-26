@@ -48,7 +48,7 @@
                 >
                   <UserAvatar
                     :src="reply.support_agent.avatar"
-                    name="Admin"
+                    :name="$t('Admin')"
                     class="h-9 w-9 text-sm"
                   />
                 </div>

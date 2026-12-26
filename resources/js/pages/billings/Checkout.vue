@@ -270,14 +270,13 @@ export default {
   },
 
   async created() {
-    const gateways = this.fetchPaymentGateway();
-    if (
-      this.$route.query.action == "add-credits" &&
-      parseFloat(this.$route.query.credits)
-    ) {
-      this.payload.credits = parseFloat(this.$route.query.credits);
+    const credits = parseFloat(this.$route.query.credits);
+    if (this.$route.query.action !== "add-credits" || !(credits > 0)) {
+      this.$router.replace({ name: "wallet" });
+      return;
     }
-    await Promise.all([gateways, this.getPaymentDetail()]);
+    this.payload.credits = credits;
+    await Promise.all([this.fetchPaymentGateway(), this.getPaymentDetail()]);
     this.loading = false;
   },
   methods: {
