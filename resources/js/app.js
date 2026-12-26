@@ -16,8 +16,7 @@ import Toast, { POSITION } from "vue-toastification";
 import { ColorPicker } from "vue3-colorpicker";
 import { createPinia } from "pinia";
 import piniaPersist from "pinia-plugin-persist";
-import PerfectScrollbar from "vue3-perfect-scrollbar";
-import vueCountryRegionSelect from "vue3-country-region-select";
+import { PerfectScrollbarPlugin } from "vue3-perfect-scrollbar";
 import VueGtag from "vue-gtag";
 
 import { registerSW } from "virtual:pwa-register";
@@ -143,8 +142,7 @@ pinia.use(piniaPersist);
 app.use(pinia);
 
 app.use(Router);
-app.use(vueCountryRegionSelect);
-app.use(PerfectScrollbar);
+app.use(PerfectScrollbarPlugin);
 
 // Configure axios
 app.config.globalProperties.$axios = axios;

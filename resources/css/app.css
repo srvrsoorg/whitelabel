@@ -1,6 +1,6 @@
 @import 'v-tooltip/dist/v-tooltip.css';
 @import "vue-toastification/dist/index.css";
-@import 'vue3-perfect-scrollbar/dist/vue3-perfect-scrollbar.css';
+@import 'vue3-perfect-scrollbar/style.css';
 
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
