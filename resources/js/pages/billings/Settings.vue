@@ -1,11 +1,11 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
   <PageLoading v-if="loading" />
-  <h1 class="text-2xl font-semibold tracking-tight">Settings</h1>
+  <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Settings") }}</h1>
   <div class="panel mt-5">
     <div class="panel-head">
       <span class="icon-tile"><Icon name="lab_profile" :size="18" /></span>
-      <h2 class="text-[15px] font-semibold tracking-tight">Billing Details</h2>
+      <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Billing Details") }}</h2>
     </div>
     <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
       <div>
@@ -13,7 +13,7 @@
           <div>
             <label for="name"
               class="block font-medium text-sm required"
-              >Name</label
+              >{{ $t("Name") }}</label
             >
           </div>
           <div>
@@ -21,7 +21,7 @@
               v-model="billingDetails.name"
               type="text"
               id="name"
-              placeholder="Enter Name"
+              :placeholder="$t('Enter Name')"
               class="field"
             />
           </div>
@@ -43,7 +43,7 @@
               for="city"
               class="block text-sm required font-medium"
             >
-              City
+              {{ $t("City") }}
             </label>
           </div>
 
@@ -54,7 +54,7 @@
               name="city"
               id="city"
               class="field"
-              placeholder="City"
+              :placeholder="$t('City')"
             />
           </div>
         </div>
@@ -73,8 +73,8 @@
         <div class="space-y-1.5">
           <div>
             <label for="email"
-              class="font-medium text-sm whitespace-nowrap required"
-              >Email Address</label
+              class="font-medium text-sm sm:whitespace-nowrap required"
+              >{{ $t("Email Address") }}</label
             >
           </div>
           <div>
@@ -83,7 +83,7 @@
               type="email"
               id="email"
               name="email"
-              placeholder="Enter Your Email Address"
+              :placeholder="$t('Enter Your Email Address')"
               class="field"
             />
           </div>
@@ -104,7 +104,7 @@
               for="country"
               class="block text-sm required font-medium"
             >
-              Country
+              {{ $t("Country") }}
             </label>
           </div>
           <div>
@@ -112,10 +112,10 @@
               id="country_code"
               v-model="billingDetails.country_code"
               @change="updateCountryName()"
-              placeholder="Select a Country"
+              :placeholder="$t('Select a Country')"
               class="field"
             >
-              <option value="" disabled>Select a Country</option>
+              <option value="" disabled>{{ $t("Select a Country") }}</option>
               <template v-for="country in countries" :key="country.iso2">
                 <option
                   :value="country.iso2"
@@ -142,7 +142,7 @@
         <div>
           <label for="address"
             class="block font-medium text-sm required"
-            >Address</label
+            >{{ $t("Address") }}</label
           >
         </div>
         <div>
@@ -151,7 +151,7 @@
             rows="4"
             name="address"
             id="address"
-            placeholder="Enter Your Address"
+            :placeholder="$t('Enter Your Address')"
             class="field !h-auto py-2"
           ></textarea>
           <small
@@ -168,7 +168,7 @@
               for="region"
               class="block text-sm required font-medium"
             >
-              Region
+              {{ $t("Region") }}
             </label>
           </div>
           <div>
@@ -177,10 +177,10 @@
               name="region_code"
               @change="updateRegionName()"
               v-model="billingDetails.region_code"
-              placeholder="Select a Region"
+              :placeholder="$t('Select a Region')"
               class="field"
             >
-              <option value="" disabled>Select a Region</option>
+              <option value="" disabled>{{ $t("Select a Region") }}</option>
               <template
                 v-for="(region, key) in getRegions"
                 :key="key"
@@ -200,9 +200,9 @@
           <div>
             <label
               for="country"
-              class="block text-sm whitespace-nowrap required font-medium"
+              class="block text-sm sm:whitespace-nowrap required font-medium"
             >
-              Postal Code
+              {{ $t("Postal Code") }}
             </label>
           </div>
           <div>
@@ -212,7 +212,7 @@
               type="text"
               name="Postal code"
               id="postal_code"
-              placeholder="Enter Postal Code"
+              :placeholder="$t('Enter Postal Code')"
               class="field"
             />
             <small
@@ -228,12 +228,11 @@
       <div class="xs:flex justify-between items-center gap-3">
         <div class="">
           <label for="other" class="block font-medium leading-6"
-            >Tax Identification Numbers</label
+            >{{ $t("Tax Identification Numbers") }}</label
           >
 
           <p class="text-sm text-muted-fg w-full">
-            Add your tax numbers here, for example GST number or VAT ID. They are
-            shown on your invoices.
+            {{ $t("Add your tax numbers here, for example GST number or VAT ID. They are shown on your invoices.") }}
           </p>
           <small
             id="country_name_message"
@@ -246,7 +245,7 @@
             @click="addTax()"
            variant="neutral" class="mt-3 sm:mt-0">
             <Icon name="plus" />
-            Add
+            {{ $t("Add") }}
           </Button>
         </div>
       </div>
@@ -258,13 +257,13 @@
     >
       <div class="space-y-1.5">
         <div>
-          <label class="font-medium text-nowrap text-sm">Label</label>
+          <label class="font-medium sm:text-nowrap text-sm">{{ $t("Label") }}</label>
         </div>
         <div>
           <input
             v-model="items.name"
             type="text"
-            placeholder="Enter Label"
+            :placeholder="$t('Enter Label')"
             class="field"
           />
           <small
@@ -276,32 +275,32 @@
 
       <div class="space-y-1.5">
         <div>
-          <label class="font-medium text-sm">Number</label>
+          <label class="font-medium text-sm">{{ $t("Number") }}</label>
         </div>
         <div class="flex gap-5">
           <input
             v-model="items.value"
             type="text"
             class="field"
-            placeholder="Enter Number"
+            :placeholder="$t('Enter Number')"
           />
-          <button type="button" aria-label="Remove" @click="removeTax(index)">
+          <button type="button" :aria-label="$t('Remove')" @click="removeTax(index)">
             <Icon name="delete" class="text-danger" />
           </button>
         </div>
       </div>
     </div>
     <div class="px-5 pb-5 pt-2.5 text-end">
-      <Button :disabled="processing" @click="openBillingUpdate"> Save </Button>
+      <Button :disabled="processing" @click="openBillingUpdate"> {{ $t("Save") }} </Button>
     </div>
   </div>
 
   <Confirmation
     :show="billingConfirmation"
     :showLoader="showLoader"
-    :confirmationTitle="'Update Billing Details'"
+    :confirmationTitle="$t('Update Billing Details')"
     :btnBgColor="'bg-warning'"
-    :submitBtnTitle="`Yes, I'm Sure`"
+    :submitBtnTitle="$t('Yes, I\'m sure')"
     @confirm="saveData"
     @closeModal="closeModal"
   >
@@ -310,7 +309,7 @@
     </template>
     <template #content>
       <p class="text-sm text-muted-fg">
-        Do you want to update your billing details?
+        {{ $t("Do you want to update your billing details?") }}
       </p>
       <div class="my-5 text-sm font-medium flex gap-3">
         <div>
@@ -319,7 +318,7 @@
           ><Icon name="check" :size="20" /></span>
         </div>
         <span>
-          New invoices will show the new details. Old invoices stay as they are.
+          {{ $t("New invoices will show the new details. Old invoices stay as they are.") }}
         </span>
       </div>
     </template>

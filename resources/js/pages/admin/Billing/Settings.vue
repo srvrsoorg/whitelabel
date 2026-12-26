@@ -2,20 +2,20 @@
   <Breadcrumb :breadcrumb="breadcrumb" />
   <PageLoading v-if="loading" />
   <p class="text-2xl flex gap-3 justify-between font-semibold tracking-tight text-foreground">
-    Settings
+    {{ $t("Settings") }}
   </p>
   <div class="panel mt-5 pb-4">
     <div class="panel-head">
       <span class="icon-tile"><Icon name="prescriptions" :size="18" /></span>
-      <h2 class="text-[15px] font-semibold tracking-tight">Billing Details</h2>
+      <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Billing Details") }}</h2>
     </div>
     <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
       <div>
         <div class="space-y-1.5">
           <div>
             <label for="name"
-              class="font-medium text-nowrap text-sm required"
-              >Full Name</label
+              class="font-medium sm:text-nowrap text-sm required"
+              >{{ $t("Full Name") }}</label
             >
           </div>
           <div>
@@ -24,7 +24,7 @@
               name="name"
               v-model="billingDetails.name"
               id="name"
-              placeholder="Your company name"
+              :placeholder="$t('Your company name')"
               class="field"
             />
           </div>
@@ -43,7 +43,7 @@
           <div>
             <label for="city"
               class="block font-medium text-sm required"
-              >City</label
+              >{{ $t("City") }}</label
             >
           </div>
           <div>
@@ -53,7 +53,7 @@
               name="city"
               id="city"
               class="field"
-              placeholder="City"
+              :placeholder="$t('City')"
             />
           </div>
         </div>
@@ -72,8 +72,8 @@
         <div class="space-y-1.5">
           <div>
             <label for="email"
-              class="font-medium text-nowrap text-sm required"
-              >Email</label
+              class="font-medium sm:text-nowrap text-sm required"
+              >{{ $t("Email") }}</label
             >
           </div>
           <div>
@@ -100,9 +100,9 @@
         <div class="space-y-1.5">
           <div>
             <label for="postal_code"
-              class="font-medium text-sm text-nowrap required"
+              class="font-medium text-sm sm:text-nowrap required"
             >
-              Postal Code</label
+              {{ $t("Postal Code") }}</label
             >
           </div>
           <div>
@@ -130,8 +130,8 @@
       <div class="space-y-1.5">
         <div>
           <label for="address"
-            class="font-medium text-nowrap text-sm required"
-            >Address</label
+            class="font-medium sm:text-nowrap text-sm required"
+            >{{ $t("Address") }}</label
           >
         </div>
         <div>
@@ -140,7 +140,7 @@
             rows="4"
             name="address"
             id="address"
-            placeholder="Enter Your Address"
+            :placeholder="$t('Enter Your Address')"
             class="field !h-auto py-2"
           ></textarea>
           <small
@@ -158,7 +158,7 @@
                 for="region"
                 class="block text-sm required text-foreground font-medium"
               >
-                Country
+                {{ $t("Country") }}
               </label>
             </div>
             <div>
@@ -166,10 +166,10 @@
                 id="country_code"
                 v-model="billingDetails.country_code"
                 @change="updateCountryName()"
-                placeholder="Select a Country"
+                :placeholder="$t('Select a Country')"
                 class="field"
               >
-                <option value="" disabled>Select a Country</option>
+                <option value="" disabled>{{ $t("Select a Country") }}</option>
                 <template v-for="country in countries" :key="country.iso2">
                   <option
                     :value="country.iso2"
@@ -194,9 +194,9 @@
             <div>
               <label
                 for="country"
-                class="block text-sm whitespace-nowrap required text-foreground font-medium"
+                class="block text-sm sm:whitespace-nowrap required text-foreground font-medium"
               >
-                Region
+                {{ $t("Region") }}
               </label>
             </div>
             <div>
@@ -205,10 +205,10 @@
                 name="region_code"
                 @change="updateRegionName()"
                 v-model="billingDetails.region_code"
-                placeholder="Select a Region"
+                :placeholder="$t('Select a Region')"
                 class="field"
               >
-                <option value="" disabled>Select a Region</option>
+                <option value="" disabled>{{ $t("Select a Region") }}</option>
                 <template
                   v-for="(region, key) in getRegions"
                   :key="key"
@@ -235,14 +235,14 @@
   <div class="panel mt-5 pb-4">
     <div class="panel-head">
       <span class="icon-tile"><Icon name="settings_applications" :size="18" /></span>
-      <h2 class="text-[15px] font-semibold tracking-tight">Billing Settings</h2>
+      <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Billing Settings") }}</h2>
     </div>
     <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
     <div>
      <div class="space-y-1.5">
           <div>
             <div class="bg-warning/10 text-warning text-xs px-3 py-2 rounded-md md:mb-2">
-              <b class="font-medium">Note:</b> Once you set the currency, you can't update it.
+              <b class="font-medium">{{ $t("Note:") }}</b> {{ $t("Once you set the currency, you can't update it.") }}
             </div>
           </div>
       </div>
@@ -251,7 +251,7 @@
          <div class="space-y-1.5">
           <div>
             <div class="bg-brand/10 text-brand-text text-xs px-3 py-2 rounded-md md:mb-2">
-              <b class="font-medium">Note:</b> Select a currency format, or use billing country format by default.
+              <b class="font-medium">{{ $t("Note:") }}</b> {{ $t("Select a currency format, or use billing country format by default.") }}
             </div>
           </div>
           </div>
@@ -262,13 +262,13 @@
         <div class="space-y-1.5">
           <div class="items-center flex gap-1">
             <label for="currency"
-              class="font-medium text-nowrap text-sm after:content-['*'] after:text-danger"
+              class="font-medium sm:text-nowrap text-sm after:content-['*'] after:text-danger"
             >
-              Currency</label
+              {{ $t("Currency") }}</label
             >
             <span
               v-tooltip="
-                `Select your preferred currency from the dropdown. The chosen currency symbol will be displayed across the panel, and all payments will be processed in that currency.`
+                $t('Select your preferred currency from the dropdown. The chosen currency symbol will be displayed across the panel, and all payments will be processed in that currency.')
               "
               class="text-brand-text inline-flex cursor-pointer"
             ><Icon name="info" :size="16" /></span>
@@ -282,7 +282,7 @@
               v-model="billingDetails.currency"
               class="field"
             >
-              <option value="">Select a Currency</option>
+              <option value="">{{ $t("Select a Currency") }}</option>
               <option
                 :value="currency.code"
                 v-for="currency in currencies"
@@ -306,12 +306,12 @@
       <div>
         <div class="space-y-1.5">
           <div class="items-center flex gap-1">
-            <label for="currency_locale" class="font-medium text-nowrap text-sm">
-              Currency Format
+            <label for="currency_locale" class="font-medium sm:text-nowrap text-sm">
+              {{ $t("Currency Format") }}
             </label>
             <span
               v-tooltip="
-                `Select a Currency Format (locale) for number/currency display. If not selected, billing country locale will be used automatically.`
+                $t('Select a Currency Format (locale) for number/currency display. If not selected, billing country locale will be used automatically.')
               "
               class="text-brand-text inline-flex cursor-pointer"
             ><Icon name="info" :size="16" /></span>
@@ -323,7 +323,7 @@
               v-model="billingDetails.currency_locale"
               class="field"
             >
-              <option value="">Auto (based on Billing Country)</option>
+              <option value="">{{ $t("Auto (based on Billing Country)") }}</option>
               <option
                 :value="locale.locale"
                 v-for="locale in sortedLocaleOptions"
@@ -338,7 +338,7 @@
           <div class="items-center flex gap-1"></div>
           <div>
             <small id="currency_locale_message" class="text-muted-fg text-xs">
-              Example: {{ currencyFormatExample }}
+              {{ $t("Example: {price}", { price: currencyFormatExample }) }}
             </small>
           </div>
         </div>
@@ -347,13 +347,13 @@
         <div class="space-y-1.5">
           <div class="items-center flex gap-1">
             <label
-              class="font-medium text-nowrap text-sm required"
+              class="font-medium sm:text-nowrap text-sm required"
             >
-              Billing Mode</label
+              {{ $t("Billing Mode") }}</label
             >
             <span
               v-tooltip="
-                `Select the billing mode between prepaid or postpaid. Prepaid requires >0 credits, either free sign up credits or paid credits. Postpaid allows users to pay on the monthly basis after the services have been used.`
+                $t('Select the billing mode between prepaid or postpaid. Prepaid requires >0 credits, either free sign up credits or paid credits. Postpaid allows users to pay on the monthly basis after the services have been used.')
               "
               class="text-brand-text inline-flex cursor-pointer"
             ><Icon name="info" :size="16" /></span>
@@ -373,7 +373,7 @@
                   for="postpaid"
                   class="ml-2 text-sm text-muted-fg inline-flex"
                 >
-                  Postpaid
+                  {{ $t("Postpaid") }}
                 </label>
               </div>
               <div class="flex items-center">
@@ -389,7 +389,7 @@
                   for="prepaid"
                   class="ml-2 text-sm text-muted-fg inline-flex"
                 >
-                  Prepaid
+                  {{ $t("Prepaid") }}
                 </label>
               </div>
             </div>
@@ -410,13 +410,13 @@
         <div class="space-y-1.5">
           <div class="items-center flex gap-1">
             <label for="new_registration_free_credits"
-              class="font-medium text-nowrap text-sm required"
+              class="font-medium sm:text-nowrap text-sm required"
             >
-              Free Signup Credit</label
+              {{ $t("Free Signup Credit") }}</label
             >
             <span
               v-tooltip="
-                'This option allows you to offer a specific amount of free credit to new users who registered for the service. This can be used as an incentive to encourage users to signup and experience the service.'
+                $t('This option allows you to offer a specific amount of free credit to new users who registered for the service. This can be used as an incentive to encourage users to signup and experience the service.')
               "
               class="text-brand-text inline-flex cursor-pointer"
             ><Icon name="info" :size="16" /></span>
@@ -453,12 +453,12 @@
         <div class="space-y-1.5">
           <div class="items-center flex gap-1">
             <label for="minimum_recharge_amount"
-              class="font-medium text-nowrap text-sm required"
-              >Min. Recharge</label
+              class="font-medium sm:text-nowrap text-sm required"
+              >{{ $t("Min. Recharge") }}</label
             >
             <span
               v-tooltip="
-                `Specify the minimum amount that users must recharge their account with to access the service. This ensures that users have a certain level of investment in the service and users cannot add less than the designated amount to their balance.`
+                $t('Specify the minimum amount that users must recharge their account with to access the service. This ensures that users have a certain level of investment in the service and users cannot add less than the designated amount to their balance.')
               "
               class="text-brand-text inline-flex cursor-pointer"
             ><Icon name="info" :size="16" /></span>
@@ -499,11 +499,11 @@
             <label for="due_days"
               class="block font-medium text-sm required"
             >
-              Payment Due (days)</label
+              {{ $t("Payment Due (days)") }}</label
             >
             <span
               v-tooltip="
-                `Number of days customers have to add credits after their balance runs out. After that, they can't open the panels of their servers.`
+                $t('Number of days customers have to add credits after their balance runs out. After that, they can\'t open the panels of their servers.')
               "
               class="text-brand-text inline-flex cursor-pointer"
             ><Icon name="info" :size="16" /></span>
@@ -533,13 +533,13 @@
         <div class="space-y-1.5">
           <div class="items-center gap-1 flex">
             <label for="retention_period"
-              class="font-medium text-nowrap text-sm required"
+              class="font-medium sm:text-nowrap text-sm required"
             >
-              Retention Time (days)</label
+              {{ $t("Retention Time (days)") }}</label
             >
             <span
               v-tooltip="
-                `Number of days the servers are kept after the payment is due. After that, they are deleted permanently.`
+                $t('Number of days the servers are kept after the payment is due. After that, they are deleted permanently.')
               "
               class="text-brand-text inline-flex cursor-pointer"
             ><Icon name="info" :size="16" /></span>
@@ -570,14 +570,13 @@
   <div class="panel mt-5 pb-4">
     <div class="panel-head">
       <span class="icon-tile"><Icon name="contract" :size="18" /></span>
-      <h2 class="text-[15px] font-semibold tracking-tight">Tax Identification Numbers</h2>
+      <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Tax Identification Numbers") }}</h2>
     </div>
 
     <div class="xl:px-10 px-5 sm:my-5 mt-3">
       <div class="sm:flex gap-8">
         <p class="text-sm text-muted-fg pt-0.5 flex-1">
-          Add your tax numbers here, for example GST number or VAT ID. They are
-          shown on the invoices.
+          {{ $t("Add your tax numbers here, for example GST number or VAT ID. They are shown on the invoices.") }}
         </p>
       </div>
     </div>
@@ -588,13 +587,13 @@
     >
       <div class="space-y-1.5">
         <div>
-          <label class="font-medium text-nowrap text-sm">Label</label>
+          <label class="font-medium sm:text-nowrap text-sm">{{ $t("Label") }}</label>
         </div>
         <div>
           <input
             v-model="items.name"
             type="text"
-            placeholder="Enter Label"
+            :placeholder="$t('Enter Label')"
             class="field"
           />
           <small
@@ -606,16 +605,16 @@
 
       <div class="space-y-1.5">
         <div>
-          <label class="font-medium text-sm">Number</label>
+          <label class="font-medium text-sm">{{ $t("Number") }}</label>
         </div>
         <div class="flex gap-5">
           <input
             v-model="items.value"
             type="text"
             class="field"
-            placeholder="Enter Number"
+            :placeholder="$t('Enter Number')"
           />
-          <button type="button" aria-label="Remove" @click="removeTax(index)">
+          <button type="button" :aria-label="$t('Remove')" @click="removeTax(index)">
             <Icon name="delete" class="text-danger" />
           </button>
         </div>
@@ -627,21 +626,21 @@
         @click="addTax()"
        variant="neutral" class="mt-2 sm:mt-0">
         <Icon name="plus" />
-        Add
+        {{ $t("Add") }}
       </Button>
     </div>
   </div>
 
   <div class="text-end">
-    <Button @click="updateBillingManagment"> Save Settings </Button>
+    <Button @click="updateBillingManagment"> {{ $t("Save Settings") }} </Button>
   </div>
   <Confirmation
     @closeModal="closeModal"
     :show="openConfirmation"
     :showLoader="showLoader"
-    :confirmationTitle="'Update Billing Management'"
+    :confirmationTitle="$t('Update Billing Management')"
     :btnBgColor="'bg-warning'"
-    :submitBtnTitle="`Yes I'm sure`"
+    :submitBtnTitle="$t('Yes, I\'m sure')"
     @confirm="saveData"
   >
     <template #icon>
@@ -651,7 +650,7 @@
 
     <template v-slot:content
       ><span class="text-sm text-muted-fg"
-        >Are you sure you want to update your billing details?
+        >{{ $t("Are you sure you want to update your billing details?") }}
       </span>
       <div class="my-5 text-sm font-medium flex gap-3">
         <div>
@@ -660,8 +659,7 @@
           ><Icon name="check" :size="20" /></span>
         </div>
         <span>
-          The changes for billing settings will be applied to all the users.
-          Kindly review the details carefully before saving the updates.
+          {{ $t("The changes for billing settings will be applied to all the users. Kindly review the details carefully before saving the updates.") }}
         </span>
       </div>
     </template>

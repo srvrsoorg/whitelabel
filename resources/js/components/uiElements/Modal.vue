@@ -25,14 +25,14 @@
             >
               <span v-if="modelIcon" class="icon-tile"><Icon :name="modelIcon" :size="18" /></span>
               <div class="flex min-w-0 items-center">
-                <h2 v-if="modalTitle" class="text-base font-semibold tracking-tight">{{ modalTitle }}</h2>
+                <h2 v-if="modalTitle" class="text-base font-semibold tracking-tight">{{ $label(modalTitle) }}</h2>
                 <slot name="titleExtra"></slot>
               </div>
               <slot name="titleDescription"></slot>
             </DialogTitle>
             <button
               type="button"
-              aria-label="Close"
+              :aria-label="$t('Close')"
               class="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-md text-muted-fg hover:bg-muted hover:text-foreground"
               @click="$emit('closeModal')"
             >

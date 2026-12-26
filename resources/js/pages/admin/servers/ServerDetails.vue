@@ -4,23 +4,23 @@
   <div v-if="serverDetails" class="space-y-5">
     <div class="flex flex-wrap items-center gap-3">
       <h1 class="min-w-0 truncate text-2xl font-semibold tracking-tight" v-tooltip="serverDetails.name">
-        <span class="skel">{{ serverDetails.name || "Server Details" }}</span>
+        <span class="skel">{{ serverDetails.name || $t("Server Details") }}</span>
       </h1>
       <ServerStatus v-if="!loading" :value="String(serverDetails.agent_status)" />
     </div>
 
     <section class="panel p-5">
-      <h2 class="text-[15px] font-semibold tracking-tight">Details</h2>
+      <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Details") }}</h2>
       <dl class="mt-4 grid gap-x-6 gap-y-5 min-[400px]:grid-cols-2 xl:grid-cols-4">
         <div v-for="item in details" :key="item.label" class="min-w-0 text-sm">
-          <dt class="text-muted-fg">{{ item.label }}</dt>
+          <dt class="text-muted-fg">{{ $t(item.label) }}</dt>
           <dd class="mt-1 flex h-6 items-center gap-2 font-medium">
             <img v-if="item.logo" :src="item.logo" alt="" class="h-5 w-auto flex-shrink-0" />
             <span class="skel truncate" v-tooltip="item.value">{{ item.value || "-" }}</span>
             <button
               v-if="item.copy && item.value"
               type="button"
-              :aria-label="`Copy ${item.label}`"
+              :aria-label="$t('Copy {name}', { name: $t(item.label) })"
               class="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-sm text-muted-fg hover:bg-muted hover:text-foreground"
               @click="copyToClipboard(item.value)"
             >
@@ -33,14 +33,14 @@
 
     <section class="panel">
       <div class="panel-head justify-between">
-        <h2 class="text-[15px] font-semibold tracking-tight">Price & Usage</h2>
+        <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Price & Usage") }}</h2>
         <Button v-if="serverDetails.subscription" type="button" variant="neutral" @click="openUpdatePlanModal">
-          Change Price
+          {{ $t("Change Price") }}
         </Button>
       </div>
       <dl class="divide-y divide-line px-5 text-sm">
         <div v-for="item in usage" :key="item.label" class="flex justify-between gap-4 py-3.5">
-          <dt class="text-muted-fg">{{ item.label }}</dt>
+          <dt class="text-muted-fg">{{ $t(item.label) }}</dt>
           <dd class="skel font-medium tabular-nums">{{ item.value }}</dd>
         </div>
       </dl>
@@ -49,32 +49,28 @@
   <Modal
     :show="openModal"
     @closeModal="closeModal"
-    :modalTitle="'Change Price'"
+    :modalTitle="$t('Change Price')"
     :modelIcon="'draft_orders'"
   >
     <div class="flex justify-between gap-5 flex-wrap text-sm">
-      <span class="font-semibold">Current Price</span>
-      <span>{{
-          serverDetails && serverDetails?.subscription
-            ? formatMonthlyPrice(serverDetails?.subscription?.monthly_price)
-            : 0
-        }}/Month</span
+      <span class="font-semibold">{{ $t("Current Price") }}</span>
+      <span>{{ $t("{price} / month", { price: serverDetails?.subscription ? formatMonthlyPrice(serverDetails.subscription.monthly_price) : 0 }) }}</span
       >
     </div>
     <div class="flex justify-between gap-5 flex-wrap text-sm mt-2">
-      <span class="font-semibold">Server IP</span>
+      <span class="font-semibold">{{ $t("Server IP") }}</span>
       <span>{{
         serverDetails && serverDetails.ip ? serverDetails.ip : "-"
       }}</span>
     </div>
     <div class="mt-3">
-      <label for="amount" class="text-sm font-semibold">Price per Month ({{ siteSettings.currency_symbol }})</label>
+      <label for="amount" class="text-sm font-semibold">{{ $t("Price per Month ({currency})", { currency: siteSettings.currency_symbol }) }}</label>
       <input
         type="text"
         name="amount"
         v-model="payload.amount"
         id="amount"
-        placeholder="Enter Price"
+        :placeholder="$t('Enter Price')"
         class="field mt-2"
       />
       <small
@@ -82,13 +78,13 @@
         id="amount_message"
       ></small>
     </div>
-    <div class="mt-5 flex justify-end gap-2">
+    <div class="mt-5 flex flex-wrap justify-end gap-2">
       <button @click="closeModal" type="button" class="btn btn-neutral">
-        Cancel
+        {{ $t("Cancel") }}
       </button>
       <Button @click="updateServerPlan" :disabled="processing">
         <Icon v-if="processing" name="spinner" class="animate-spin" />
-        {{ processing ? "Please wait..." : "Update" }}
+        {{ processing ? $t("Please wait...") : $t("Update") }}
       </Button>
     </div>
   </Modal>
@@ -148,7 +144,7 @@ export default {
     usage() {
       const plan = this.serverDetails.subscription;
       return [
-        { label: "Price", value: plan ? `${this.formatMonthlyPrice(plan.monthly_price)} / month` : "-" },
+        { label: "Price", value: plan ? this.$t("{price} / month", { price: this.formatMonthlyPrice(plan.monthly_price) }) : "-" },
         { label: "Started At", value: this.formatDate(plan?.formatted_created_at) },
         { label: "Total Hours", value: plan?.total_hours ?? "-" },
         { label: "Total Charges", value: plan ? this.formatCurrency(plan.total_charges) : "-" },

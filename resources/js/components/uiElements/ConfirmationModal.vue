@@ -26,11 +26,11 @@
               <span :class="['flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl', tileClass]">
                 <slot name="icon"></slot>
               </span>
-              {{ confirmationTitle }}
+              {{ $label(confirmationTitle) }}
             </DialogTitle>
             <button
               type="button"
-              aria-label="Close"
+              :aria-label="$t('Close')"
               class="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-md text-muted-fg hover:bg-muted hover:text-foreground"
               @click="closeModal"
             >
@@ -41,7 +41,7 @@
             </div>
             <div class="flex flex-wrap justify-end gap-2 rounded-b-2xl border-t border-line bg-card-head px-5 py-3.5">
               <button type="button" class="btn btn-neutral" @click="closeModal" ref="cancelButtonRef">
-                {{ cancelBtnTitle }}
+                {{ $label(cancelBtnTitle) }}
               </button>
               <button
                 type="button"
@@ -50,7 +50,7 @@
                 @click="submit"
               >
                 <Icon v-if="showBtnLoader" name="spinner" class="animate-spin" />
-                {{ showBtnLoader ? "Processing" : submitBtnTitle }}
+                {{ showBtnLoader ? $t("Processing") : submitBtnTitle }}
                 <span v-if="timer > 0">({{ timer }})</span>
               </button>
             </div>

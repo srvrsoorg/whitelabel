@@ -1,7 +1,7 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
   <div class="flex justify-between items-center">
-    <div class="text-foreground font-semibold tracking-tight text-2xl">Transactions</div>
+    <div class="text-foreground font-semibold tracking-tight text-2xl">{{ $t("Transactions") }}</div>
     <RefreshButton :loading="refreshing" @click="fetchTransactions(pagination.current_page)" />
   </div>
 
@@ -16,9 +16,8 @@
           {{ transaction.payment_gateway }}
         </td>
         <td class="whitespace-nowrap py-3 px-4 truncate max-w-[250px]">
-          <span v-tooltip="transaction.service" class="truncate">{{
-            transaction.service
-          }}</span>
+          <span v-tooltip="$label(transaction.service)" class="truncate">{{
+            $label(transaction.service) }}</span>
         </td>
         <td class="whitespace-nowrap py-3 px-4">
           {{ formatCurrency(transaction.final_amount) }}
@@ -43,8 +42,8 @@
             <Icon v-if="isProcessing && activeTransactionKey === transaction.key" name="spinner" class="animate-spin" />
             {{
               isProcessing && activeTransactionKey === transaction.key
-                ? "Please wait..."
-                : "Pay Now"
+                ? $t("Please wait...")
+                : $t("Pay Now")
             }}
           </button>
 
@@ -65,7 +64,7 @@
                 key: transaction.key,
               },
             }"
-            v-if="transaction.status == 1" class="btn btn-brand">Invoice</router-link
+            v-if="transaction.status == 1" class="btn btn-brand">{{ $t("Invoice") }}</router-link
           >
         </td>
       </tr>
@@ -85,7 +84,7 @@
       <Table :head="thead" v-else>
         <tr>
           <td colspan="7" class="px-6 py-8 text-center text-muted-fg">
-            {{ refreshing ? "Please wait..." : "No Transactions Found" }}
+            {{ refreshing ? $t("Please wait...") : $t("No Transactions Found") }}
           </td>
         </tr>
       </Table>

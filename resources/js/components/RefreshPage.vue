@@ -56,10 +56,10 @@ const reloadPage = async () => {
             <div class="ml-2.5 flex-1 mt-0.5">
                 <div class="mb-1.5">
                     <p class="text-md text-foreground">
-                        Update Available
+                        {{ $t("Update Available") }}
                     </p>
                     <p class="mt-1 text-sm text-muted-fg">
-                        A new update is available. Please click the reload button to update.
+                        {{ $t("A new update is available. Please click the reload button to update.") }}
                     </p>
                 </div>
                 <div class="mt-2 flex space-x-7">
@@ -67,7 +67,7 @@ const reloadPage = async () => {
                         @click="reloadPage"
                         class="rounded-md text-sm text-brand-text focus:outline-hidden"
                     >
-                        Reload
+                        {{ $t("Reload") }}
                     </button>
                 </div>
             </div>
@@ -75,7 +75,7 @@ const reloadPage = async () => {
                 <button
                     type="button"
                     v-tooltip="
-                        'Temporarily hides this update notice. It will reappear in 5 minutes.'
+                        $t('Temporarily hides this update notice. It will reappear in 5 minutes.')
                     "
                     @click="dismissTemporarily"
                     class="inline-flex rounded-md text-muted-fg focus:ring-0 focus:ring-offset-0 focus:outline-hidden"

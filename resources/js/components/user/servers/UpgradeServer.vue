@@ -2,21 +2,21 @@
   <Modal
     :show="show && !confirming"
     :customClass="['max-w-xl']"
-    modalTitle="Upgrade Server"
+    :modalTitle="$t('Upgrade Server')"
     modelIcon="rocket_launch"
     @closeModal="$emit('close')"
   >
-    <div v-if="loading" role="status" aria-label="Loading plans" class="space-y-3">
+    <div v-if="loading" role="status" :aria-label="$t('Loading plans')" class="space-y-3">
       <Skeleton v-for="n in 4" :key="n" class="h-12" />
     </div>
     <div v-else-if="message" class="py-4 text-center">
       <p class="text-sm text-muted-fg">{{ message }}</p>
       <Button v-if="canRetry" type="button" @click="fetchPlans" class="mt-4">
-        Try Again
+        {{ $t("Try Again") }}
       </Button>
     </div>
     <p v-else-if="!plans.length" class="py-4 text-center text-sm text-muted-fg">
-      There is no bigger plan for this server at the moment.
+      {{ $t("There is no bigger plan for this server at the moment.") }}
     </p>
     <template v-else>
       <p
@@ -27,15 +27,15 @@
         {{ refusal }}
       </p>
       <div class="rounded-md bg-muted px-4 py-3 text-sm">
-        <p class="text-muted-fg">Your current plan</p>
+        <p class="text-muted-fg">{{ $t("Your current plan") }}</p>
         <div class="mt-1 flex flex-wrap justify-between gap-x-4 gap-y-1 font-medium">
           <span>{{ describe(current) }}</span>
-          <span>{{ formatMonthlyPrice(current.monthly) }} / month</span>
+          <span>{{ $t("{price} / month", { price: formatMonthlyPrice(current.monthly) }) }}</span>
         </div>
       </div>
 
       <fieldset class="mt-4">
-        <legend class="text-sm font-medium mb-2">Choose a bigger plan</legend>
+        <legend class="text-sm font-medium mb-2">{{ $t("Choose a bigger plan") }}</legend>
         <div class="space-y-2 max-h-[45vh] overflow-y-auto custom-scrollbar p-0.5">
           <label
             v-for="plan in plans"
@@ -59,10 +59,10 @@
                 {{ describe(plan) }}
               </span>
               <span :class="plan.enough_credits ? 'font-medium' : 'text-muted-fg'">
-                {{ formatMonthlyPrice(plan.monthly) }} / month
+                {{ $t("{price} / month", { price: formatMonthlyPrice(plan.monthly) }) }}
               </span>
               <span v-if="!plan.enough_credits" class="w-full text-xs text-danger">
-                Not enough credits for this plan.
+                {{ $t("Not enough credits for this plan.") }}
               </span>
             </span>
           </label>
@@ -70,24 +70,24 @@
       </fieldset>
 
       <p v-if="!hasEnoughForAll" class="mt-3 text-sm text-muted-fg">
-        You have {{ formatCurrency(credits) }} in credits.
+        {{ $t("You have {amount} in credits.", { amount: formatCurrency(credits) }) }}
         <router-link
           :to="{ name: 'wallet' }"
           class="font-medium text-brand-text underline"
-        >Add Credits
+        >{{ $t("Add Credits") }}
         </router-link>
       </p>
 
-      <div class="mt-5 flex justify-end gap-3">
+      <div class="mt-5 flex flex-wrap justify-end gap-3">
         <button
           type="button"
           class="btn btn-neutral"
           @click="$emit('close')"
         >
-          Cancel
+          {{ $t("Cancel") }}
         </button>
         <Button type="button" :disabled="!selected" @click="confirming = true">
-          Continue
+          {{ $t("Continue") }}
         </Button>
       </div>
     </template>
@@ -96,9 +96,9 @@
   <Confirmation
     :show="show && confirming"
     :showLoader="starting"
-    confirmationTitle="Upgrade this server?"
+    :confirmationTitle="$t('Upgrade this server?')"
     btnBgColor="bg-warning"
-    submitBtnTitle="Upgrade Now"
+    :submitBtnTitle="$t('Upgrade Now')"
     @confirm="startUpgrade"
     @closeModal="closeConfirmation"
   >
@@ -108,24 +108,22 @@
     <template #content>
       <dl v-if="selected" class="divide-y divide-line text-sm">
         <div class="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2 text-muted-fg">
-          <dt>Now: {{ describe(current) }}</dt>
-          <dd>{{ formatMonthlyPrice(current.monthly) }} / month</dd>
+          <dt>{{ $t("Now: {plan}", { plan: describe(current) }) }}</dt>
+          <dd>{{ $t("{price} / month", { price: formatMonthlyPrice(current.monthly) }) }}</dd>
         </div>
         <div class="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2 font-medium text-foreground">
-          <dt>New: {{ describe(selected) }}</dt>
-          <dd>{{ formatMonthlyPrice(selected.monthly) }} / month</dd>
+          <dt>{{ $t("New: {plan}", { plan: describe(selected) }) }}</dt>
+          <dd>{{ $t("{price} / month", { price: formatMonthlyPrice(selected.monthly) }) }}</dd>
         </div>
       </dl>
       <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-muted-fg">
         <li>
-          Your server and your websites will be offline during the upgrade. This
-          usually takes 1 to 20 minutes, or longer if you have a
-          lot of data.
+          {{ $t("Your server and your websites will be offline during the upgrade. This usually takes 1 to 20 minutes, or longer if you have a lot of data.") }}
         </li>
         <li class="font-medium text-foreground">
-          You cannot go back to a smaller plan.
+          {{ $t("You cannot go back to a smaller plan.") }}
         </li>
-        <li>The new price starts when the upgrade is finished.</li>
+        <li>{{ $t("The new price starts when the upgrade is finished.") }}</li>
       </ul>
     </template>
   </Confirmation>
@@ -175,7 +173,7 @@ export default {
   methods: {
     describe({ cores, ram_mb, disk_gb }) {
       const ram = Number((ram_mb / 1024).toFixed(1));
-      return `${cores} ${cores === 1 ? "Core" : "Cores"} · ${ram} GB RAM · ${disk_gb} GB Disk`;
+      return this.$t("{n} Core · {ram} GB RAM · {disk} GB Disk | {n} Cores · {ram} GB RAM · {disk} GB Disk", { ram, disk: disk_gb }, cores);
     },
     async fetchPlans() {
       this.loading = true;
@@ -191,7 +189,7 @@ export default {
       } catch ({ response }) {
         this.plans = [];
         this.message =
-          response?.data?.message || "The plans could not be loaded. Please try again in a moment.";
+          response?.data?.message || this.$t("The plans could not be loaded. Please try again in a moment.");
         this.canRetry = response?.status !== 409;
       } finally {
         this.loading = false;
@@ -217,7 +215,7 @@ export default {
         this.$emit("close");
       } catch ({ response }) {
         this.refusal =
-          response?.data?.message || "The upgrade could not be started. Please try again.";
+          response?.data?.message || this.$t("The upgrade could not be started. Please try again.");
         this.fetchPlans();
       } finally {
         this.starting = false;

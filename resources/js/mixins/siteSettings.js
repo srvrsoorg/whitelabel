@@ -46,7 +46,7 @@ export default {
                     setTimeout(() => location.reload(), data.missing?.length ? 4000 : 1000);
                 })
                 .catch(({ response }) => {
-                    this.$toast.error(response?.data?.message ?? "Something went wrong. Please try again.");
+                    this.$toast.error(response?.data?.message ?? this.$t("Something went wrong. Please try again."));
                 })
                 .finally(() => {
                     this.copyingBrand = false;

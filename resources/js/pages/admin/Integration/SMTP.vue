@@ -1,12 +1,12 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
   <PageLoading v-if="loading" />
-  <p class="text-2xl font-semibold tracking-tight text-foreground">SMTP</p>
+  <p class="text-2xl font-semibold tracking-tight text-foreground">{{ $t("SMTP") }}</p>
 
   <div class="panel mt-5 pb-4">
     <div class="panel-head">
       <span class="icon-tile"><Icon name="mail" :size="18" /></span>
-      <h2 class="text-[15px] font-semibold tracking-tight">SMTP</h2>
+      <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("SMTP") }}</h2>
     </div>
 
     <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
@@ -14,8 +14,8 @@
         <div class="space-y-1.5">
           <div>
             <label
-              class="font-medium text-nowrap text-sm required"
-              >Username</label
+              class="font-medium sm:text-nowrap text-sm required"
+              >{{ $t("Username") }}</label
             >
           </div>
           <div>
@@ -43,7 +43,7 @@
           <div>
             <label
               class="block font-medium text-sm required"
-              >Password</label
+              >{{ $t("Password") }}</label
             >
           </div>
           <div>
@@ -72,8 +72,8 @@
         <div class="space-y-1.5">
           <div>
             <label
-              class="font-medium text-nowrap text-sm required"
-              >Host</label
+              class="font-medium sm:text-nowrap text-sm required"
+              >{{ $t("Host") }}</label
             >
           </div>
           <div>
@@ -101,7 +101,7 @@
           <div>
             <label
               class="block font-medium text-sm required"
-              >Port</label
+              >{{ $t("Port") }}</label
             >
           </div>
           <div>
@@ -131,8 +131,8 @@
         <div class="space-y-1.5">
           <div>
             <label
-              class="font-medium text-nowrap text-sm required"
-              >From Name</label
+              class="font-medium sm:text-nowrap text-sm required"
+              >{{ $t("From Name") }}</label
             >
           </div>
           <div>
@@ -142,7 +142,7 @@
               name="fromname"
               id="from_name"
               class="field"
-              placeholder="Your company name"
+              :placeholder="$t('Your company name')"
             />
           </div>
         </div>
@@ -160,8 +160,8 @@
         <div class="space-y-1.5">
           <div>
             <label
-              class="font-medium whitespace-nowrap text-sm required"
-              >From Email</label
+              class="font-medium sm:whitespace-nowrap text-sm required"
+              >{{ $t("From Email") }}</label
             >
           </div>
           <div>
@@ -192,7 +192,7 @@
           <div>
             <label
               class="block font-medium text-sm required"
-              >Encryption
+              >{{ $t("Encryption") }}
             </label>
           </div>
           <div>
@@ -217,11 +217,11 @@
       </div>
     </div>
 
-    <div class="flex justify-end items-center gap-4 px-5 pt-5">
-      <Button @click="openUpdateSMTP"> Save Settings </Button>
+    <div class="flex flex-wrap justify-end items-center gap-4 px-5 pt-5">
+      <Button @click="openUpdateSMTP"> {{ $t("Save Settings") }} </Button>
       <Button :disabled="process" @click="sendMail">
         <Icon v-if="process" name="spinner" class="animate-spin" />
-        {{ process ? "Please wait..." : "Send Test Mail" }}
+        {{ process ? $t("Please wait...") : $t("Send Test Mail") }}
       </Button>
     </div>
   </div>
@@ -229,9 +229,9 @@
   <Confirmation
     :show="openConfirmation"
     :showLoader="showLoader"
-    :confirmationTitle="'Update SMTP'"
+    :confirmationTitle="$t('Update SMTP')"
     :btnBgColor="'bg-warning'"
-    :submitBtnTitle="`Yes, I'm Sure`"
+    :submitBtnTitle="$t('Yes, I\'m sure')"
     @confirm="saveData"
     @closeModal="closeModal"
   >
@@ -240,7 +240,7 @@
     </template>
     <template #content>
       <span class="text-muted-fg text-sm"
-        >Are you sure you want to update the SMTP settings?
+        >{{ $t("Are you sure you want to update the SMTP settings?") }}
       </span>
       <div class="my-5 text-sm font-medium flex gap-3">
         <div>
@@ -249,7 +249,7 @@
           ><Icon name="check" :size="20" /></span>
         </div>
         <span>
-          The changes apply immediately. Please check them carefully.
+          {{ $t("The changes apply immediately. Please check them carefully.") }}
         </span>
       </div>
       <div class="my-5 text-sm font-medium flex gap-3">
@@ -259,7 +259,7 @@
           ><Icon name="check" :size="20" /></span>
         </div>
         <span>
-          We recommend sending a test email before you update the settings.
+          {{ $t("We recommend sending a test email before you update the settings.") }}
         </span>
       </div>
     </template>

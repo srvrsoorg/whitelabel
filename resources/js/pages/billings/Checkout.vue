@@ -5,14 +5,14 @@
     <div class="mx-auto w-full max-w-xl">
       <div>
         <div class="panel p-6">
-          <h1 class="text-2xl font-semibold tracking-tight">Checkout</h1>
+          <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Checkout") }}</h1>
           <span class="mt-1 block text-sm text-muted-fg"
-            >Check your order and pay.</span
+            >{{ $t("Check your order and pay.") }}</span
           >
 
           <hr class="my-4 border-dashed" />
           <div class="flex justify-between pb-1">
-            <p class="text-muted-fg font-medium text-sm">Sub Total</p>
+            <p class="text-muted-fg font-medium text-sm">{{ $t("Sub Total") }}</p>
             <p class="skel text-foreground font-medium">
               {{ formatCurrency(checkout.sub_total) }}
             </p>
@@ -22,7 +22,7 @@
             class="flex justify-between py-1.5"
           >
             <p class="text-muted-fg font-medium text-sm">
-              Minimum Payment
+              {{ $t("Minimum Payment") }}
             </p>
             <p class="text-foreground font-medium">
               {{ formatCurrency(minimumAmount) }}
@@ -33,7 +33,7 @@
             v-if="parseFloat(checkout.discount_amount) > 0"
           >
             <p class="text-muted-fg font-medium text-sm">
-              Discount ({{ checkout.discount_percentage }}%)
+              {{ $t("Discount ({percent}%)", { percent: checkout.discount_percentage }) }}
             </p>
             <p class="text-foreground font-medium">
               {{ formatCurrency(-checkout.discount_amount) }}
@@ -57,7 +57,7 @@
           </template>
           <hr class="my-4 border-dashed" />
           <div class="flex justify-between items-center">
-            <p class="text-foreground text-[18px] font-medium">Total</p>
+            <p class="text-foreground text-[18px] font-medium">{{ $t("Total") }}</p>
             <p
               :class="[
                 'skel text-brand-text',
@@ -74,7 +74,7 @@
               <input
                 v-model="promoCode"
                 class="field "
-                placeholder="Enter Promo Code"
+                :placeholder="$t('Enter Promo Code')"
                 type="text"
                 :disabled="
                   checkout.promo_code !== null && checkout.promo_code.active
@@ -92,19 +92,19 @@
               @click="removePromoCode"
               v-if="checkout.promo_code !== null && checkout.promo_code.active"
             >
-              Remove
+              {{ $t("Remove") }}
             </button>
             <Button
               @click="applyCode"
               :disabled="processing || promoCode == ''"
               v-else>
               <Icon v-if="processing" name="spinner" class="animate-spin" />
-              Apply
+              {{ $t("Apply") }}
             </Button>
           </div>
 
           <span class="mt-5 block text-sm font-medium">
-            Select Payment Method
+            {{ $t("Select Payment Method") }}
           </span>
           <div class="w-full cursor-pointer rounded-md">
             <div v-if="loading" class="mt-2 space-y-2">
@@ -161,17 +161,14 @@
             style="display: none"
           ></small>
           <div v-if="siteSettings && siteSettings.refund_policy" class="mt-3 text-sm text-muted-fg">
-            By proceeding with payment, you agree to our
-            <a :href="siteSettings.refund_policy" target="_blank" class="text-brand-text hover:underline">
-              Refund Policy
-            </a>.
+            <i18n-t keypath="By proceeding with payment, you agree to our {link}." tag="span" scope="global"><template #link><a :href="siteSettings.refund_policy" target="_blank" class="text-brand-text hover:underline">{{ $t("Refund Policy") }}</a></template></i18n-t>
           </div>
           <Button
             @click="pay()"
             :disabled="paying || !enabledPaymentProviders.length" class="mt-5 w-full">
             <Icon v-if="paying" name="spinner" class="animate-spin" />
             <span v-else class="inline-flex"><Icon name="lock" :size="18" /></span>
-            Pay Now
+            {{ $t("Pay Now") }}
           </Button>
         </div>
       </div>
@@ -253,7 +250,7 @@ export default {
         ) {
           this.removePromoCode();
           this.$toast.error(
-            `To use this promo code, the total must be at least ${this.formatCurrency(this.minimumAmount, 2)}.`
+            this.$t("To use this promo code, the total must be at least {amount}.", { amount: this.formatCurrency(this.minimumAmount, 2) })
           );
         }
       },
@@ -311,7 +308,7 @@ export default {
             this.payload.promo_code = null;
             $(`#promo_code_message`)
               .html(
-                `To use this promo code, the total must be at least ${this.formatCurrency(this.minimumAmount, 2)}.`
+                this.$t("To use this promo code, the total must be at least {amount}.", { amount: this.formatCurrency(this.minimumAmount, 2) })
               )
               .fadeIn();
           } else {
@@ -358,7 +355,7 @@ export default {
             this.checkout.discount_percentage = data.promo_code.discount;
           } else {
             this.payload.promo_code = null;
-            $("#promo_code_message").html("This promo code has expired.");
+            $("#promo_code_message").html(this.$t("This promo code has expired."));
             $("#promo_code_message").show();
           }
           this.getPaymentDetail();
@@ -379,7 +376,7 @@ export default {
 
       if (totalAmount < this.minimumAmount) {
         this.$toast.error(
-          `The total must be at least ${this.formatCurrency(this.minimumAmount, 2)}.`
+          this.$t("The total must be at least {amount}.", { amount: this.formatCurrency(this.minimumAmount, 2) })
         );
         this.$router.push("/billing/wallet");
         this.paying = false;

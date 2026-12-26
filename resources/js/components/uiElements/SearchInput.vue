@@ -4,15 +4,15 @@
     <input
       :value="modelValue"
       type="text"
-      :aria-label="placeholder"
-      :placeholder="placeholder"
+      :aria-label="$label(placeholder)"
+      :placeholder="$label(placeholder)"
       class="field pl-9 pr-9"
       @input="$emit('update:modelValue', $event.target.value); $emit('search')"
     />
     <button
       v-if="modelValue"
       type="button"
-      aria-label="Clear"
+      :aria-label="$t('Clear')"
       class="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded text-muted-fg hover:text-foreground"
       @click="$emit('clear')"
     >

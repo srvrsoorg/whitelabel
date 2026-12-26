@@ -3,7 +3,7 @@
     <h1
       class="text-2xl flex gap-3 text-foreground xl:w-2/5 justify-between font-semibold tracking-tight"
     >
-      Activities
+      {{ $t("Activities") }}
     </h1>
     <div class="flex-1 xl:mt-0 mt-5">
       <div class="sm:flex gap-5">
@@ -14,13 +14,13 @@
                 class="field"
                 v-model="current.type"
               >
-                <option value="">All types</option>
+                <option value="">{{ $t("All types") }}</option>
                 <option
                   :value="type_value"
                   v-for="(type_value, type_key) in types"
                   :key="type_key"
                 >
-                  {{ type_value }}
+                  {{ names[type_value] ?? type_value }}
                 </option>
               </select>
             </div>
@@ -29,22 +29,22 @@
                 class="field"
                 v-model="current.action"
               >
-                <option value="">All actions</option>
+                <option value="">{{ $t("All actions") }}</option>
                 <option
                   :value="action"
                   v-for="(action, key) in actions"
                   :key="key"
                 >
-                  {{ action }}
+                  {{ names[action] ?? action }}
                 </option>
               </select>
             </div>
           </div>
         </div>
-        <div class="flex justify-end gap-5 sm:mt-0 mt-5">
+        <div class="flex flex-wrap justify-end gap-5 sm:mt-0 mt-5">
           <div>
             <button
-              v-tooltip="'Filter'"
+              v-tooltip="$t('Filter')"
               type="button"
               @click="
                 pagination.current_page = 1;
@@ -55,7 +55,7 @@
           </div>
           <div v-if="current.type || current.action">
             <button
-              v-tooltip="'Clear Filter'"
+              v-tooltip="$t('Clear Filter')"
               @click="clearFilter()"
               type="button" class="btn btn-neutral">
               <span class="inline-flex"><Icon name="filter_alt_off" :size="18" /></span>
@@ -81,10 +81,10 @@
           {{ admin_activity.ip || "-" }}
         </td>
         <td class="whitespace-nowrap py-3 px-4">
-          {{ admin_activity.on }}
+          {{ names[admin_activity.on] ?? admin_activity.on }}
         </td>
         <td class="whitespace-nowrap py-3 px-4">
-          {{ admin_activity.action ? admin_activity.action : "-" }}
+          {{ (names[admin_activity.action] ?? admin_activity.action) || "-" }}
         </td>
         <td class="py-3 px-4 min-w-[280px] break-words">
           {{ admin_activity.content ? admin_activity.content : "-" }}
@@ -108,7 +108,7 @@
       <Table :head="thead" v-else>
         <tr>
           <td colspan="5" class="px-6 py-8 text-center text-muted-fg">
-            {{ refreshing ? "Please wait..." : "No Activities Found" }}
+            {{ refreshing ? $t("Please wait...") : $t("No Activities Found") }}
           </td>
         </tr>
       </Table>
@@ -135,6 +135,7 @@ export default {
         { title: "Date & Time", classes: "whitespace-nowrap" },
       ],
       activities: [],
+      names: {},
       types: [],
       users: [],
       actions: [],
@@ -176,6 +177,7 @@ export default {
         .then(({ data }) => {
           this.actions = data.actions;
           this.types = data.types;
+          this.names = data.names ?? {};
           this.activities = data.activities.data;
           this.pagination = {
             current_page: data.activities.current_page,

@@ -1,20 +1,20 @@
 <template>
   <GuestCard>
-      <h2 class="text-2xl font-semibold tracking-tight">Log In</h2>
+      <h2 class="text-2xl font-semibold tracking-tight">{{ $t("Log In") }}</h2>
       <p class="text-muted-fg text-sm mt-1">
-        Log in to {{ app_name }}
+        {{ $t("Log in to {name}", { name: app_name }) }}
       </p>
       <form class="mt-5" action="javascript:void(0)" @submit="login()">
         <div>
           <label for="email" class="block text-sm text-foreground required font-medium"
-          >Email</label
+          >{{ $t("Email") }}</label
         >
           <div class="mt-1">
             <input
               id="email"
               name="email"
               type="email"
-              placeholder="Enter Email"
+              :placeholder="$t('Enter Email')"
               v-model="email"
               class="field"
             />
@@ -28,7 +28,7 @@
           <label
           for="password"
           class="block text-sm text-foreground required font-medium"
-          >Password</label
+          >{{ $t("Password") }}</label
         >
           <div class="mt-1">
             <div class="relative">
@@ -36,7 +36,7 @@
                 id="password"
                 name="password"
                 :type="showPassword ? 'text' : 'password'"
-                placeholder="Enter Password"
+                :placeholder="$t('Enter Password')"
                 v-model="password"
                 :class="{ 'tracking-widest': !showPassword }"
                 class="field placeholder:tracking-normal"
@@ -56,7 +56,7 @@
           <Button
             :disabled="processing" class="w-full">
             <Icon v-if="processing" name="spinner" class="animate-spin" />
-            {{ processing ? "Please wait..." : "Log In" }}
+            {{ processing ? $t("Please wait...") : $t("Log In") }}
           </Button>
         </div>
       </form>
@@ -66,18 +66,18 @@
             :to="{ name: 'forgotPassword' }"
             class="text-brand-text"
           >
-            Forgot your password?
+            {{ $t("Forgot your password?") }}
           </router-link>
         </div>
       </div>
       <div class="flex items-center justify-center mt-2" v-if="allowRegistration">
-        <div class="text-sm leading-6 text-muted-fg">
-          <span class="">Don't have an account? </span>
+        <div class="text-center text-sm leading-6 text-muted-fg">
+          <span class="mr-1">{{ $t("Don't have an account?") }}</span>
           <router-link
             :to="{ name: 'register' }"
-            class="text-brand-text font-medium"
+            class="whitespace-nowrap text-brand-text font-medium"
           >
-            Register
+            {{ $t("Register") }}
           </router-link>
         </div>
       </div>

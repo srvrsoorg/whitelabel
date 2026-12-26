@@ -1,5 +1,6 @@
 import toast from '@/plugins/toast-notification'
 import { formatDate, formatDay } from '@/formatDate'
+import { formatPrice } from '@/language'
 
 export default{
     data(){
@@ -25,7 +26,7 @@ export default{
             $temp.val(dataToCopy).select();
             document.execCommand("copy");
             $temp.remove();
-            toast.info('Copied to clipboard!',{
+            toast.info(this.$t('Copied to clipboard!'),{
                 timeout: 2000,
                 pauseOnFocusLoss: false,
                 pauseOnHover: false,
@@ -35,8 +36,7 @@ export default{
             const customCurrencySymbol = window.siteSettings?.currency_symbol || '$';
             const num = Number(amount);
             if (isNaN(num)) return '-';
-            const formattedAmount = this.$n(num, {
-                key: 'currency',
+            const formattedAmount = formatPrice(num, {
                 minimumFractionDigits: decimals,
                 maximumFractionDigits: decimals,
             });

@@ -1,7 +1,7 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrum" />
   <PageLoading v-if="loading" />
-  <p class="text-2xl font-semibold tracking-tight pb-5">Installation Status</p>
+  <p class="text-2xl font-semibold tracking-tight pb-5">{{ $t("Installation Status") }}</p>
 
   <div class="panel mx-auto h-full p-5">
     <div
@@ -14,7 +14,7 @@
             class="bg-brand/10 text-brand-text inline-flex rounded-md p-1.5"
             ><Icon name="cloud_done" :size="18" /></span>
           <div class="text-nowrap">
-            <p class="font-medium">Provider</p>
+            <p class="font-medium">{{ $t("Provider") }}</p>
             <p class="skel text-sm text-muted-fg capitalize">
               {{ server.provider_name || "-" }}
             </p>
@@ -27,7 +27,7 @@
           class="bg-brand/10 text-brand-text inline-flex rounded-md p-1.5"
           ><Icon name="dns" :size="18" /></span>
         <div class="md:text-nowrap">
-          <p class="font-medium">Name</p>
+          <p class="font-medium">{{ $t("Name") }}</p>
           <p class="skel text-sm text-muted-fg max-w-56 truncate" v-tooltip="server.name">
             {{ server.name || "-" }}
           </p>
@@ -39,7 +39,7 @@
           class="text-brand-text bg-brand/10 inline-flex rounded-md p-1.5"
           ><Icon name="location_on" :size="18" /></span>
         <div class="text-nowrap">
-          <p class="font-medium">IP</p>
+          <p class="font-medium">{{ $t("IP") }}</p>
           <p class="skel text-sm text-muted-fg">
             {{ server.ip && server.ip !== "8.8.8.8" ? server.ip : "-" }}
           </p>
@@ -51,7 +51,7 @@
           class="bg-brand/10 text-brand-text inline-flex rounded-md p-1.5"
           ><Icon name="settings_b_roll" :size="18" /></span>
         <div class="md:text-nowrap">
-          <p class="font-medium">Operating System</p>
+          <p class="font-medium">{{ $t("Operating System") }}</p>
           <p class="skel text-sm text-muted-fg" v-if="server.version">
             Ubuntu {{ server.version }}
           </p>
@@ -65,20 +65,16 @@
         <span class="inline-flex text-danger"
           ><Icon name="error" :size="36" /></span>
         <div class="min-w-0">
-          <p class="font-medium">The installation has failed</p>
+          <p class="font-medium">{{ $t("The installation has failed") }}</p>
           <p class="text-danger text-sm break-words">{{ label }}</p>
           <p class="text-muted-fg text-sm mt-3">
-            Please delete this server and create a new one. If it fails again,
-            please
-            <router-link :to="{ name: 'tickets' }" class="underline"
-              >open a support ticket</router-link
-            >.
+            <i18n-t keypath="Please delete this server and create a new one. If it fails again, please {link}." tag="span" scope="global"><template #link><router-link :to="{ name: 'tickets' }" class="underline">{{ $t("open a support ticket") }}</router-link></template></i18n-t>
           </p>
           <button
             type="button"
             @click="deleting = true" class="btn btn-danger mt-5">
             <span class="inline-flex"><Icon name="delete" :size="20" /></span>
-            Delete Server
+            {{ $t("Delete Server") }}
           </button>
         </div>
       </div>
@@ -87,9 +83,9 @@
       <div class="flex gap-5 items-center">
         <img src="/images/Frame.png" class="w-9 h-9" />
         <div>
-          <p class="font-medium">Your server is being set up</p>
+          <p class="font-medium">{{ $t("Your server is being set up") }}</p>
           <p class="text-muted-fg text-sm">
-            You can close this page, the installation will continue.
+            {{ $t("You can close this page, the installation will continue.") }}
           </p>
         </div>
       </div>
@@ -161,7 +157,7 @@ export default {
       return this.response?.status === "failed";
     },
     label() {
-      return (this.response?.label || "Creating the server").replace(
+      return (this.response?.label || this.$t("Creating the server")).replace(
         /ServerAvatar/g,
         this.app_name
       );

@@ -3,7 +3,7 @@
   <div class="panel mt-5">
     <div class="panel-head">
       <span class="icon-tile"><Icon name="account_circle" :size="18" /></span>
-      <h2 class="text-[15px] font-semibold tracking-tight">Update Profile</h2>
+      <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Update Profile") }}</h2>
     </div>
 
     <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
@@ -11,8 +11,8 @@
         <div class="space-y-1.5">
           <div>
             <label for="name"
-              class="font-medium text-nowrap text-sm required"
-              >Full Name</label
+              class="font-medium sm:text-nowrap text-sm required"
+              >{{ $t("Full Name") }}</label
             >
           </div>
           <div>
@@ -20,7 +20,7 @@
               v-model="userInfo.name"
               type="text"
               id="name"
-              placeholder="Enter Name"
+              :placeholder="$t('Enter Name')"
               class="field"
             />
           </div>
@@ -39,7 +39,7 @@
           <div>
             <label for="email"
               class="font-medium text-sm required"
-              >Email</label
+              >{{ $t("Email") }}</label
             >
           </div>
           <div>
@@ -47,7 +47,7 @@
               v-model="userInfo.email"
               type="text"
               id="email"
-              placeholder="Enter Email"
+              :placeholder="$t('Enter Email')"
               class="field"
             />
           </div>
@@ -68,9 +68,9 @@
           <div>
             <label
               for="country_name"
-              class="block text-sm text-nowrap required text-foreground font-medium"
+              class="block text-sm sm:text-nowrap required text-foreground font-medium"
             >
-              Credits
+              {{ $t("Credits") }}
             </label>
           </div>
           <div>
@@ -109,7 +109,7 @@
               for="Password"
               class="block text-sm text-foreground font-medium"
             >
-              Password
+              {{ $t("Password") }}
             </label>
           </div>
           <div>
@@ -118,7 +118,7 @@
                   id="password"
                   name="password"
                   :type="ConfirmPassword ? 'text' : 'password'"
-                  placeholder="Enter Password"
+                  :placeholder="$t('Enter Password')"
                   v-model="userInfo.password"
                   :class="{ 'tracking-widest': !ConfirmPassword }"
                   class="field placeholder:tracking-normal"
@@ -151,9 +151,9 @@
           <div class="xl:col-span-3 2xl:col-span-2 col-span-3">
             <label
               for="Country"
-              class="block text-sm text-nowrap required text-foreground font-medium"
+              class="block text-sm sm:text-nowrap required text-foreground font-medium"
             >
-              Country
+              {{ $t("Country") }}
             </label>
           </div>
           <div>
@@ -161,10 +161,10 @@
               id="country_name"
               v-model="userInfo.country_code"
               @change="updateCountryName()"
-              placeholder="Select a Country"
+              :placeholder="$t('Select a Country')"
               class="field"
             >
-              <option value="" disabled>Select a Country</option>
+              <option value="" disabled>{{ $t("Select a Country") }}</option>
               <template v-for="country in countries" :key="country.iso2">
                 <option :value="country.iso2">
                   {{ country.country_name }}
@@ -188,9 +188,9 @@
           <div>
             <label
               for="region"
-              class="block text-sm text-nowrap required text-foreground font-medium"
+              class="block text-sm sm:text-nowrap required text-foreground font-medium"
             >
-              Region
+              {{ $t("Region") }}
             </label>
           </div>
           <div>
@@ -199,10 +199,10 @@
               name="region_name"
               @change="updateRegionName()"
               v-model="userInfo.region_code"
-              placeholder="Select a Region"
+              :placeholder="$t('Select a Region')"
               class="field"
             >
-              <option value="" disabled>Select a Region</option>
+              <option value="" disabled>{{ $t("Select a Region") }}</option>
               <template v-for="(region, key) in getRegions" :key="key">
                 <option :value="region.state_iso2">
                   {{ region.state_name }}
@@ -229,7 +229,7 @@
               for="status"
               class="block text-sm required text-foreground font-medium"
             >
-              Status
+              {{ $t("Status") }}
             </label>
           </div>
           <div>
@@ -237,7 +237,7 @@
               v-model="userInfo.status"
               id="status"
               name="status"
-              class="field capitalize"
+              class="field"
             >
               <option
                 :value="status.name"
@@ -245,7 +245,7 @@
                 v-for="status in filterstatus"
                 :key="status"
               >
-                {{ status.name }}
+                {{ $label(status.name.charAt(0).toUpperCase() + status.name.slice(1)) }}
               </option>
             </select>
           </div>
@@ -264,13 +264,16 @@
           <div class="xl:col-span-3 2xl:col-span-2 md:pt-0 pt-2 col-span-4">
             <label
               for="Timezone"
-              class="block whitespace-nowrap text-sm required text-foreground font-medium"
+              class="block sm:whitespace-nowrap text-sm required text-foreground font-medium"
             >
-              Timezone
+              {{ $t("Timezone") }}
             </label>
           </div>
           <div>
             <multiselect
+              :selectLabel="$t('Press enter to select')"
+              :selectedLabel="$t('Selected')"
+              :deselectLabel="$t('Press enter to remove')"
               v-model="timezone"
               :options="timezones"
               :close-on-select="false"
@@ -278,7 +281,7 @@
               :searchable="true"
               :hideSelected="true"
               :closeOnSelect="true"
-              placeholder="Select Timezone"
+              :placeholder="$t('Select Timezone')"
               label="name"
               track-by="value"
             >
@@ -287,6 +290,7 @@
                   <span class="inline-flex mt-0.5"><Icon name="keyboard_arrow_down" :size="18" /></span>
                 </div>
               </template>
+              <template #noResult>{{ $t("Nothing found. Please try another search.") }}</template>
             </multiselect>
           </div>
         </div>
@@ -309,17 +313,17 @@
           >
             <div>
               <span class="block text-sm font-medium">
-                Email Verification
+                {{ $t("Email Verification") }}
               </span>
             </div>
             <div class="row-span-2">
-              <span class="block text-sm text-muted-fg">{{ userInfo.isVerified ? "Verified" : "Not verified" }}</span>
+              <span class="block text-sm text-muted-fg">{{ userInfo.isVerified ? $t("Verified") : $t("Not verified") }}</span>
             </div>
             <div class="row-span-3 xs:items-center flex">
               <input
                 type="checkbox"
                 name="verified"
-                aria-label="Email Verification"
+                :aria-label="$t('Email Verification')"
                 v-model="userInfo.isVerified"
                 class="h-5 w-5 items-end rounded border-line cursor-pointer text-brand-text"
               />
@@ -330,12 +334,12 @@
       <div class="border-line border rounded-md bg-card-head p-3.5 sm:mt-0 mt-5">
         <div class="flex justify-between items-center pb-2">
           <span class="block text-[16px] font-medium">
-            Admin Access Control
+            {{ $t("Admin Access Control") }}
           </span>
           <input
             type="checkbox"
             name="admin_access"
-            aria-label="Admin Access Control"
+            :aria-label="$t('Admin Access Control')"
             v-model="userInfo.is_admin"
             :disabled="user.id == $route.params.user"
             class="h-5 w-5 items-end rounded border-line focus:ring-brand cursor-pointer text-brand-text"
@@ -343,8 +347,7 @@
         </div>
         <div class="xs:max-w-[90%]">
           <span class="text-sm text-muted-fg">
-            Check this box to grant full admin rights, allowing the user to
-            manage all system settings, tools and features.
+            {{ $t("Check this box to grant full admin rights, allowing the user to manage all system settings, tools and features.") }}
           </span>
         </div>
       </div>
@@ -354,7 +357,7 @@
       <div class="text-end rounded-md">
         <Button :disabled="processing" @click="updateProfile">
           <Icon v-if="processing" name="spinner" class="animate-spin" />
-          {{ processing ? "Please wait..." : "Update" }}
+          {{ processing ? $t("Please wait...") : $t("Update") }}
         </Button>
       </div>
     </div>

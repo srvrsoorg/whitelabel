@@ -1,23 +1,21 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
-  <h1 class="text-2xl font-semibold tracking-tight">Security</h1>
+  <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Security") }}</h1>
   <section class="panel mt-5">
     <div :class="['flex items-start gap-4 p-5', { 'border-b border-line': tfa }]">
       <span class="icon-tile"><Icon name="verified_user" :size="18" /></span>
       <div class="min-w-0 flex-1 space-y-1">
-        <h2 class="text-[15px] font-semibold tracking-tight">Two Factor Authentication</h2>
+        <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Two Factor Authentication") }}</h2>
         <p class="max-w-3xl text-sm text-muted-fg">
-          When this is on, you get a code by email each time you log in. To use an
-          app instead, turn it on and open the "Authenticator App" tab.
+          {{ $t("When this is on, you get a code by email each time you log in. To use an app instead, turn it on and open the \"Authenticator App\" tab.") }}
         </p>
         <p class="text-sm text-muted-fg">
-          Two-Factor Authentication is
-          <span :class="['font-medium', tfa ? 'text-success' : 'text-danger']">{{ tfa ? "Enabled." : "Disabled." }}</span>
+          <i18n-t keypath="Two-Factor Authentication is {status}" tag="span" scope="global"><template #status><span :class="['font-medium', tfa ? 'text-success' : 'text-danger']">{{ tfa ? $t("Enabled.") : $t("Disabled.") }}</span></template></i18n-t>
         </p>
       </div>
       <Switch
         v-model="tfa"
-        aria-label="Two Factor Authentication"
+        :aria-label="$t('Two Factor Authentication')"
         @click="toggleTwoFa"
         :class="[
           tfa ? 'bg-brand' : 'bg-field',
@@ -47,14 +45,13 @@
           ]"
           @click="currentTab = tab.value"
         >
-          {{ tab.name }}
+          {{ $label(tab.name) }}
         </button>
       </div>
       <template v-if="currentTab == 'recovery_code'">
         <p class="mb-5 rounded-lg border border-warning/25 bg-warning/5 px-4 py-3 text-sm">
-          <span class="font-medium">Note:</span>
-          If you can't get a code, log in with one of these backup codes. Each
-          code works once. Keep them in a safe place.
+          <span class="font-medium">{{ $t("Note:") }}</span>
+          {{ $t("If you can't get a code, log in with one of these backup codes. Each code works once. Keep them in a safe place.") }}
         </p>
         <div class="grid gap-5 xl:grid-cols-3">
           <div class="rounded-2xl border border-line p-5 xl:col-span-2">
@@ -72,15 +69,15 @@
             </ul>
             <div class="mt-5 flex flex-wrap gap-2 border-t border-line pt-5">
               <button type="button" class="btn btn-neutral" @click="showCodes = !showCodes">
-                <Icon :name="showCodes ? 'visibility_off' : 'visibility'" /> {{ showCodes ? "Hide Codes" : "Show Codes" }}
+                <Icon :name="showCodes ? 'visibility_off' : 'visibility'" /> {{ showCodes ? $t("Hide Codes") : $t("Show Codes") }}
               </button>
-              <button type="button" class="btn btn-neutral" @click="saveCodeFile"><Icon name="download" /> Download</button>
-              <button type="button" class="btn btn-neutral" @click="copyCodes"><Icon name="copy" /> Copy</button>
+              <button type="button" class="btn btn-neutral" @click="saveCodeFile"><Icon name="download" /> {{ $t("Download") }}</button>
+              <button type="button" class="btn btn-neutral" @click="copyCodes"><Icon name="copy" /> {{ $t("Copy") }}</button>
               <button type="button" class="btn btn-neutral" :disabled="isSendingBackupCodeMail" @click="sendBackupCodesMail">
-                <Icon name="mail" /> Send by Email
+                <Icon name="mail" /> {{ $t("Send by Email") }}
               </button>
               <button type="button" class="btn btn-neutral" :disabled="regenerateCode" @click="regenerateBackupCode">
-                <Icon name="refresh" /> Regenerate Codes
+                <Icon name="refresh" /> {{ $t("Regenerate Codes") }}
               </button>
             </div>
           </div>
@@ -94,7 +91,7 @@
               :key="item.label"
               class="flex justify-between gap-4 py-3"
             >
-              <dt class="text-muted-fg">{{ item.label }}</dt>
+              <dt class="text-muted-fg">{{ $t(item.label) }}</dt>
               <dd class="font-medium">{{ item.value }}</dd>
             </div>
           </dl>
@@ -103,36 +100,26 @@
       <div v-if="currentTab == 'authenticator_app'">
           <div class="rounded-lg border border-warning/25 bg-warning/5 px-4 py-3 text-sm">
             <p class="">
-              <b class="font-medium">Note:</b> If you set up Two-Factor
-              Authentication through the app, you won't get OTPs sent to your
-              email anymore.
+              <b class="font-medium">{{ $t("Note:") }}</b> {{ $t("If you set up Two-Factor Authentication through the app, you won't get OTPs sent to your email anymore.") }}
             </p>
           </div>
           
           <template v-if="!authenticatorApp.enable">
             <p class="text-muted-fg text-sm mt-3 font-medium">
-              Two-Factor Authentication adds an additional layer of security to
-              the authentication process, making it harder for attackers to gain
-              access to a person's devices or online accounts. Even if the
-              victim's password is hacked, a password alone is not enough to
-              pass the authentication check.
+              {{ $t("Two-Factor Authentication adds an additional layer of security to the authentication process, making it harder for attackers to gain access to a person's devices or online accounts. Even if the victim's password is hacked, a password alone is not enough to pass the authentication check.") }}
             </p>
             <div class="grid md:grid-cols-2 grid-cols-1 gap-5">
               <div>
-                <h5 class="mt-5 font-semibold">Step: 1</h5>
+                <h5 class="mt-5 font-semibold">{{ $t("Step: 1") }}</h5>
                 <p class="mt-1 text-sm text-muted-fg font-medium">
-                  Scan this QR code with your
-                  <span class="text-brand-text font-medium"
-                    >authentication</span
-                  >
-                  app:
+                  {{ $t("Scan this QR code with your authentication app:") }}
                 </p>
                 <div class="mt-3 w-fit rounded-lg bg-white p-3" v-html="authenticatorApp.qrCode"></div>
               </div>
               <div>
-                <h5 class="mt-5 font-semibold">Step: 2</h5>
+                <h5 class="mt-5 font-semibold">{{ $t("Step: 2") }}</h5>
                 <p class="text-sm mt-1 text-muted-fg">
-                  Enter the 6-digit code from the app to turn it on
+                  {{ $t("Enter the 6-digit code from the app to turn it on") }}
                 </p>
                 <div class="mt-4">
                   <div class="form-group">
@@ -159,7 +146,7 @@
                     type="submit"
                     :disabled="authenticatorApp.processing">
                     <Icon v-if="authenticatorApp.processing" name="spinner" class="animate-spin" />
-                    {{ authenticatorApp.processing ? "Please wait..." : "Enable" }}
+                    {{ authenticatorApp.processing ? $t("Please wait...") : $t("Enable") }}
                   </Button>
                 </div>
               </div>
@@ -172,8 +159,7 @@
             >
               <p class="flex items-center gap-2">
                 <Icon name="check_circle" />
-                Two-Factor Authentication is currently activated on your
-                account.
+                {{ $t("Two-Factor Authentication is currently activated on your account.") }}
               </p>
             </div>
             <div class="mt-4">
@@ -182,7 +168,7 @@
                 @click="toggleGoogle2fa"
                 :disabled="authenticatorApp.processing" class="btn btn-danger">
                 <Icon v-if="authenticatorApp.processing" name="spinner" class="animate-spin" />
-                {{ authenticatorApp.processing ? "Please wait..." : "Disable" }}
+                {{ authenticatorApp.processing ? $t("Please wait...") : $t("Disable") }}
               </button>
             </div>
           </template>
@@ -193,18 +179,18 @@
   <form class="panel mt-5" @submit.prevent="updatePassword('changePassword')">
     <div class="panel-head">
       <span class="icon-tile"><Icon name="lock" :size="18" /></span>
-      <h2 class="text-[15px] font-semibold tracking-tight">Change Password</h2>
+      <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Change Password") }}</h2>
     </div>
     <div class="grid gap-x-6 gap-y-4 p-5 md:grid-cols-3">
       <div class="space-y-1.5">
-        <label for="current_password" class="required text-sm font-medium">Current Password</label>
+        <label for="current_password" class="required text-sm font-medium">{{ $t("Current Password") }}</label>
         <div class="relative">
           <input
             id="current_password"
             v-model="ChangePassword.current_password"
             name="current_password"
             :type="oldPassword ? 'text' : 'password'"
-            placeholder="Current Password"
+            :placeholder="$t('Current Password')"
             :class="{ 'tracking-widest': !oldPassword }"
             class="field pr-10 placeholder:tracking-normal"
           />
@@ -213,14 +199,14 @@
         <small id="current_password_message" class="error_message text-xs text-danger"></small>
       </div>
       <div class="space-y-1.5">
-        <label for="new_password" class="required text-sm font-medium">New Password</label>
+        <label for="new_password" class="required text-sm font-medium">{{ $t("New Password") }}</label>
         <div class="relative">
           <input
             id="new_password"
             v-model="ChangePassword.new_password"
             name="new_password"
             :type="showNewPassword ? 'text' : 'password'"
-            placeholder="Enter New Password"
+            :placeholder="$t('Enter New Password')"
             :class="{ 'tracking-widest': !showNewPassword }"
             class="field pr-10 placeholder:tracking-normal"
           />
@@ -229,14 +215,14 @@
         <small id="new_password_message" class="error_message text-xs text-danger"></small>
       </div>
       <div class="space-y-1.5">
-        <label for="new_password_confirmation" class="required text-sm font-medium">Confirm Password</label>
+        <label for="new_password_confirmation" class="required text-sm font-medium">{{ $t("Confirm Password") }}</label>
         <div class="relative">
           <input
             id="new_password_confirmation"
             v-model="ChangePassword.new_password_confirmation"
             name="new_password_confirmation"
             :type="showNewConfirmPassword ? 'text' : 'password'"
-            placeholder="Repeat the new password"
+            :placeholder="$t('Repeat the new password')"
             :class="{ 'tracking-widest': !showNewConfirmPassword }"
             class="field pr-10 placeholder:tracking-normal"
           />
@@ -248,11 +234,11 @@
     <div class="flex flex-wrap justify-end gap-2 rounded-b-2xl border-t border-line bg-card-head px-5 py-3.5">
       <Button type="button" variant="neutral" :disabled="changeProcess" @click="updatePassword('logout')">
         <Icon v-if="changeProcess" name="spinner" class="animate-spin" />
-        {{ changeProcess ? "Please wait..." : "Change Password & Log Out" }}
+        {{ changeProcess ? $t("Please wait...") : $t("Change Password & Log Out") }}
       </Button>
       <Button :disabled="process">
         <Icon v-if="process" name="spinner" class="animate-spin" />
-        {{ process ? "Please wait..." : "Change Password" }}
+        {{ process ? $t("Please wait...") : $t("Change Password") }}
       </Button>
     </div>
   </form>
@@ -432,7 +418,7 @@ export default {
       $temp.val(code).select();
       document.execCommand("copy");
       $temp.remove();
-      this.$toast.success("Copied to clipboard!");
+      this.$toast.success(this.$t("Copied to clipboard!"));
     },
     saveCodeFile() {
       var code = "";

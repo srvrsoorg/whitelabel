@@ -1,19 +1,19 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
   <PageLoading v-if="loading" />
-  <h1 class="text-2xl text-foreground font-semibold tracking-tight">Profile</h1>
+  <h1 class="text-2xl text-foreground font-semibold tracking-tight">{{ $t("Profile") }}</h1>
   <div class="panel mt-5">
     <div class="panel-head">
       <span class="icon-tile"><Icon name="account_circle" :size="18" /></span>
-      <h2 class="text-[15px] font-semibold tracking-tight">Update Profile</h2>
+      <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Update Profile") }}</h2>
     </div>
     <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
       <div>
         <div class="space-y-1.5">
           <div>
             <label for="name"
-              class="font-medium text-nowrap text-sm required"
-              >Full Name</label
+              class="font-medium sm:text-nowrap text-sm required"
+              >{{ $t("Full Name") }}</label
             >
           </div>
           <div>
@@ -21,7 +21,7 @@
               v-model="userInfo.name"
               type="text"
               id="name"
-              placeholder="Enter Name"
+              :placeholder="$t('Enter Name')"
               class="field"
             />
           </div>
@@ -41,7 +41,7 @@
           <div>
             <label for="email"
               class="font-medium text-sm required"
-              >Email</label
+              >{{ $t("Email") }}</label
             >
           </div>
           <div>
@@ -51,7 +51,7 @@
               type="text"
               name="email"
               id="email"
-              placeholder="Enter Email"
+              :placeholder="$t('Enter Email')"
               class="field"
             />
           </div>
@@ -74,7 +74,7 @@
               for="country_name"
               class="block text-sm required text-foreground font-medium"
             >
-              Country
+              {{ $t("Country") }}
             </label>
           </div>
           <div>
@@ -82,10 +82,10 @@
               id="country_name"
               v-model="userInfo.country_code"
               @change="updateCountryName()"
-              placeholder="Select a Country"
+              :placeholder="$t('Select a Country')"
               class="field"
             >
-              <option value="" disabled>Select a Country</option>
+              <option value="" disabled>{{ $t("Select a Country") }}</option>
               <template v-for="country in countries" :key="country.iso2">
                 <option :value="country.iso2">
                   {{ country.country_name }}
@@ -110,7 +110,7 @@
               for="region_name"
               class="block text-sm required text-foreground font-medium"
             >
-              Region
+              {{ $t("Region") }}
             </label>
           </div>
           <div>
@@ -119,10 +119,10 @@
               name="region_name"
               @change="updateRegionName()"
               v-model="userInfo.region_code"
-              placeholder="Select a Region"
+              :placeholder="$t('Select a Region')"
               class="field"
             >
-              <option value="" disabled>Select a Region</option>
+              <option value="" disabled>{{ $t("Select a Region") }}</option>
               <template v-for="(region, key) in getRegions" :key="key">
                 <option :value="region.state_iso2">
                   {{ region.state_name }}
@@ -149,11 +149,14 @@
             <label
               for="region_name"
               class="block text-sm required font-medium"
-              >Timezone</label
+              >{{ $t("Timezone") }}</label
             >
           </div>
           <div>
             <multiselect
+              :selectLabel="$t('Press enter to select')"
+              :selectedLabel="$t('Selected')"
+              :deselectLabel="$t('Press enter to remove')"
               v-model="timezone"
               :options="timezones"
               :close-on-select="false"
@@ -161,7 +164,7 @@
               :searchable="true"
               :hideSelected="true"
               :closeOnSelect="true"
-              placeholder="Select Timezone"
+              :placeholder="$t('Select Timezone')"
               label="name"
               track-by="value"
             >
@@ -170,6 +173,7 @@
                   <span class="inline-flex mt-0.5"><Icon name="keyboard_arrow_down" :size="18" /></span>
                 </div>
               </template>
+              <template #noResult>{{ $t("Nothing found. Please try another search.") }}</template>
             </multiselect>
           </div>
         </div>
@@ -189,7 +193,7 @@
       <div class="text-end">
         <Button :disabled="processing" @click="updateProfile">
           <Icon v-if="processing" name="spinner" class="animate-spin" />
-          {{ processing ? "Please wait..." : "Update" }}
+          {{ processing ? $t("Please wait...") : $t("Update") }}
         </Button>
       </div>
     </div>
@@ -199,19 +203,18 @@
     class="panel mt-5 flex flex-wrap items-center justify-between gap-4 p-5"
   >
     <div class="max-w-3xl">
-      <h2 class="text-[15px] font-semibold tracking-tight">Delete Account</h2>
+      <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Delete Account") }}</h2>
       <p class="mt-0.5 text-sm text-muted-fg">
-        Your account will be closed, and you won't be able to log in again. This can't be
-        undone. Please delete all your servers first.
+        {{ $t("Your account will be closed, and you won't be able to log in again. This can't be undone. Please delete all your servers first.") }}
       </p>
     </div>
-    <Button type="button" variant="danger" @click="accountdelete"><Icon name="delete" /> Delete Account</Button>
+    <Button type="button" variant="danger" @click="accountdelete"><Icon name="delete" /> {{ $t("Delete Account") }}</Button>
   </section>
   <Confirmation
     :show="openConfirmation"
     :showLoader="showLoader"
-    :confirmationTitle="'Delete Account'"
-    :submitBtnTitle="`Yes I'm sure`"
+    :confirmationTitle="$t('Delete Account')"
+    :submitBtnTitle="$t('Yes, I\'m sure')"
     @confirm="deleteAccount"
     @closeModal="closeModal"
   >
@@ -224,14 +227,14 @@
       <div class="my-5">
         <span
           class="text-foreground font-medium text-sm required"
-          >Password</span
+          >{{ $t("Password") }}</span
         >
         <div class="relative">
           <input
             id="password"
             name="password"
             :type="ConfirmPassword ? 'text' : 'password'"
-            placeholder="Enter Password"
+            :placeholder="$t('Enter Password')"
             v-model="password"
             :class="{ 'tracking-widest': !ConfirmPassword }"
             class="field placeholder:tracking-normal"
@@ -250,7 +253,7 @@
       <div class="my-5">
         <p v-if="user" class="font-medium text-sm">
           {{
-            `The account ${user.email} and its credits will be lost. This can't be undone.`
+            $t("The account {email} and its credits will be lost. This can't be undone.", { email: user.email })
           }}
         </p>
       </div>
@@ -372,7 +375,7 @@ export default {
     accountdelete() {
       this.openConfirmation = true;
       if (this.user) {
-        this.message = `Are you sure you want to delete the account linked to ${this.user.email}?`;
+        this.message = this.$t("Are you sure you want to delete the account linked to {email}?", { email: this.user.email });
       }
     },
     closeModal() {

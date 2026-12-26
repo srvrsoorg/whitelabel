@@ -46,7 +46,7 @@ export default {
         async razorpayPayment(transaction, order) {
             const result = await this.loadRazorPay();
             if (!result) {
-                this.$toast.error("Failed to load razorpay script");
+                this.$toast.error(this.$t("Failed to load razorpay script"));
                 return;
             }
             const options = {

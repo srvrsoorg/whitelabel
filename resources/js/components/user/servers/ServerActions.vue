@@ -8,50 +8,50 @@
   >
     <router-link
       :to="{ name: 'customerServer', params: { server: server.id } }"
-      :aria-label="showLabels ? null : 'Server Details'"
-      v-tooltip="showLabels ? '' : 'Server Details'"
+      :aria-label="showLabels ? null : $t('Server Details')"
+      v-tooltip="showLabels ? '' : $t('Server Details')"
       :class="buttonClass"
     >
       <Icon name="view" :class="iconClass" />
-      <span v-if="showLabels">Details</span>
+      <span v-if="showLabels">{{ $t("Details") }}</span>
     </router-link>
     <button
       v-if="server.agent_status === '0'"
       type="button"
       :disabled="reconnecting"
-      :aria-label="showLabels ? null : 'Reconnect'"
-      v-tooltip="showLabels ? '' : 'Reconnect'"
+      :aria-label="showLabels ? null : $t('Reconnect')"
+      v-tooltip="showLabels ? '' : $t('Reconnect')"
       :class="buttonClass"
       @click="$emit('reconnect')"
     >
       <Icon name="reconnect" :class="iconClass" />
-      <span v-if="showLabels">Reconnect</span>
+      <span v-if="showLabels">{{ $t("Reconnect") }}</span>
     </button>
     <button
       v-else-if="server.agent_status === '1'"
       type="button"
-      :aria-label="showLabels ? null : 'Server Panel'"
-      v-tooltip="showLabels ? '' : 'Server Panel'"
+      :aria-label="showLabels ? null : $t('Server Panel')"
+      v-tooltip="showLabels ? '' : $t('Server Panel')"
       :class="[buttonClass, '!bg-brand/10 !text-brand-text hover:!bg-brand/20']"
       @click="$emit('open')"
     >
       <Icon name="panel" :class="iconClass" />
-      <span v-if="showLabels">Server Panel</span>
+      <span v-if="showLabels">{{ $t("Server Panel") }}</span>
     </button>
     <router-link
       v-else
       :to="{ name: 'InstallationStatus', params: { server: server.id } }"
-      aria-label="Installation Status"
-      v-tooltip="'Installation Status'"
+      :aria-label="$t('Installation Status')"
+      v-tooltip="$t('Installation Status')"
       :class="buttonClass"
     >
       <Icon name="installing" :class="iconClass" />
-      <span v-if="showLabels">Status</span>
+      <span v-if="showLabels">{{ $t("Status") }}</span>
     </router-link>
     <button
       type="button"
-      aria-label="Delete"
-      v-tooltip="'Delete'"
+      :aria-label="$t('Delete')"
+      v-tooltip="$t('Delete')"
       :class="[buttonClass, 'btn-row-danger']"
       @click="$emit('remove')"
     >
@@ -80,7 +80,7 @@ export default {
   emits: ["open", "reconnect", "remove"],
   computed: {
     buttonClass() {
-      return ["btn-row", this.showLabels ? "!h-10" : "w-8"];
+      return ["btn-row", this.showLabels ? "!h-auto min-h-10 !whitespace-normal px-1 py-1 text-center leading-tight" : "w-8"];
     },
     // On very small phones there is only room for the text.
     iconClass() {

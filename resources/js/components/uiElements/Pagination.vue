@@ -3,10 +3,10 @@
     v-if="pagination.total > SIZES[0]"
     class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-sm text-muted-fg"
   >
-    <span role="status">Showing {{ first }}–{{ last }} of {{ pagination.total }}</span>
+    <span role="status">{{ $t("Showing {first}–{last} of {total}", { first, last, total: pagination.total }) }}</span>
     <div class="contents flex-wrap items-center gap-x-6 gap-y-3 sm:flex">
       <label class="flex items-center gap-2">
-        Rows per page
+        {{ $t("Rows per page") }}
         <select class="field !w-20" :value="perPage" :disabled="busy" @change="changeSize(Number($event.target.value))">
           <option v-for="size in SIZES" :key="size" :value="size">{{ size }}</option>
         </select>
@@ -16,12 +16,12 @@
         v-for="view in pages > 1 ? VIEWS : []"
         :key="view.near"
         :class="['items-center gap-1', view.classes]"
-        aria-label="Pagination"
+        :aria-label="$t('Pagination')"
       >
         <button
           type="button"
           class="btn btn-neutral btn-icon"
-          aria-label="Previous page"
+          :aria-label="$t('Previous page')"
           :disabled="busy || page <= 1"
           @click="goTo(page - 1)"
         >
@@ -33,7 +33,7 @@
             v-else
             type="button"
             :class="['btn min-w-9 !px-2 tabular-nums', item === page ? 'btn-brand pointer-events-none' : 'btn-neutral']"
-            :aria-label="`Page ${item}`"
+            :aria-label="$t('Page {number}', { number: item })"
             :aria-current="item === page ? 'page' : null"
             :disabled="busy && item !== page"
             @click="goTo(item)"
@@ -44,7 +44,7 @@
         <button
           type="button"
           class="btn btn-neutral btn-icon"
-          aria-label="Next page"
+          :aria-label="$t('Next page')"
           :disabled="busy || page >= pages"
           @click="goTo(page + 1)"
         >

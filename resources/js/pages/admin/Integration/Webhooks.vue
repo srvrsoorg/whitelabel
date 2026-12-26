@@ -3,12 +3,12 @@
     <div class="sm:flex justify-between items-center gap-5">
         <div class="flex items-center gap-1">
             <h1 class="text-2xl font-semibold tracking-tight text-foreground flex items-center">
-                Webhooks
+                {{ $t("Webhooks") }}
             </h1>
-            <span v-tooltip="'Set up a webhook URL to receive instant notifications for key events like user actions, transactions, and ticket updates — delivered as structured JSON payloads to your system.'" class="inline-flex text-brand-text cursor-pointer"><Icon name="info" :size="18" /></span>
+            <span v-tooltip="$t('Set up a webhook URL to receive instant notifications for key events like user actions, transactions, and ticket updates — delivered as structured JSON payloads to your system.')" class="inline-flex text-brand-text cursor-pointer"><Icon name="info" :size="18" /></span>
         </div>
-        <div class="flex justify-end gap-5 items-center mt-3 sm:mt-0">
-            <Button @click="openCreateWebhookModal"> Create </Button>
+        <div class="flex flex-wrap justify-end gap-5 items-center mt-3 sm:mt-0">
+            <Button @click="openCreateWebhookModal"> {{ $t("Create") }} </Button>
             <div class="flex items-center gap-5 sm:mt-0">
                 <RefreshButton :loading="refreshing" @click="fetchWebhooks(pagination.current_page)" />
             </div>
@@ -39,7 +39,7 @@
                                 @click="openShowEventsModal(webhook)"
                                 class="bg-muted text-muted-fg rounded-full px-2.5 py-1 ring-1 ring-line text-xs"
                             >
-                                +{{ webhook.events.length - 2 }} more
+                                {{ $t("+{count} more", { count: webhook.events.length - 2 }) }}
                             </button>
                         </template>
                         <template v-else>
@@ -64,7 +64,7 @@
                             'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-0',
                         ]"
                     >
-                        <span class="sr-only">Active</span>
+                        <span class="sr-only">{{ $t("Active") }}</span>
                         <span
                         aria-hidden="true"
                         :class="[
@@ -81,9 +81,9 @@
                             params: {
                                 id: webhook.id
                             }
-                         }" v-tooltip="'Webhook History'" class="btn-row w-8"><Icon name="history" /></router-link>
+                         }" v-tooltip="$t('Webhook History')" class="btn-row w-8"><Icon name="history" /></router-link>
                         <button
-                            v-tooltip="webhook.status === 1 ? 'Send Test' : 'Enable webhook to trigger.'"
+                            v-tooltip="webhook.status === 1 ? $t('Send Test') : $t('Enable webhook to trigger.')"
                             @click="sendTest(webhook.id)"
                             :disabled="webhook.status !== 1"
                             :class="[
@@ -93,8 +93,8 @@
                                 : 'bg-brand/10 text-brand-text opacity-50 cursor-not-allowed'
                             ]"
                           ><Icon name="arrow_outward" /></button>
-                        <button v-tooltip="'Update'" @click="openUpdateWebhookModal(webhook)" class="btn-row w-8"><Icon name="edit_square" /></button>
-                         <button v-tooltip="'Delete'" @click="openWebhookDeleteConfirmation(webhook)" class="btn-row w-8 btn-row-danger"><Icon name="delete" /></button>
+                        <button v-tooltip="$t('Update')" @click="openUpdateWebhookModal(webhook)" class="btn-row w-8"><Icon name="edit_square" /></button>
+                         <button v-tooltip="$t('Delete')" @click="openWebhookDeleteConfirmation(webhook)" class="btn-row w-8 btn-row-danger"><Icon name="delete" /></button>
                     </div>
                 </td>
             </tr>
@@ -113,7 +113,7 @@
             <Table :head="thead" v-else>
                 <tr>
                     <td colspan="7" class="px-6 py-8 text-center text-muted-fg">
-                        {{ refreshing ? "Please wait..." : "No Webhooks Found" }}
+                        {{ refreshing ? $t("Please wait...") : $t("No Webhooks Found") }}
                     </td>
                 </tr>
             </Table>
@@ -124,8 +124,8 @@
         :show="showWebhookDeleteConfirmation"
         @closeModal="closeWebhookDeleteConfirmation"
         :showLoader="showLoader"
-        :confirmationTitle="'Delete Webhook'"
-        :submitBtnTitle="`Yes I'm Sure`"
+        :confirmationTitle="$t('Delete Webhook')"
+        :submitBtnTitle="$t('Yes, I\'m sure')"
         @confirm="deleteWebhook"
     >
         <template #icon>
@@ -133,7 +133,7 @@
         </template>
         <template #content>
             <p class="my-5 text-sm font-medium" v-if="this.currentWebhook"> 
-                Are you sure you want to delete this webhook ({{ this.currentWebhook.name }})?
+                {{ $t("Are you sure you want to delete this webhook ({name})?", { name: currentWebhook.name }) }}
             </p>
         </template>
     </Confirmation>
@@ -141,7 +141,7 @@
     <Modal
         :show="showEventsModal"
         @closeModal="closeShowEventsModal"
-        :modalTitle="'Events'"
+        :modalTitle="$t('Events')"
         :modelIcon="'bolt'"
     >
         <div class="flex flex-wrap gap-x-2 gap-y-3 mt-1" v-if="currentWebhook">
@@ -154,7 +154,7 @@
     <Modal
         :show="showCreateOrUpdateWebhookModal"
         @closeModal="closeCreateOrUpdateWebhookModal"
-        :modalTitle="isUpdate ? 'Update Webhook' : 'Create Webhook'"
+        :modalTitle="isUpdate ? $t('Update Webhook') : $t('Create Webhook')"
         :modelIcon="'webhook'"
         :customClass="['overflow-visible md:max-w-2xl']"
     >
@@ -164,7 +164,7 @@
                     for="name"
                     class="text-sm required font-medium"
                 >
-                    Name
+                    {{ $t("Name") }}
                 </label>
                 <input
                     v-model="webhook.name"
@@ -172,7 +172,7 @@
                     name="name"
                     id="name"
                     class="field mt-1"
-                    placeholder="e.g. Billing Update Hook"
+                    :placeholder="$t('e.g. Billing Update Hook')"
                 />
                 <small
                     id="name_message"
@@ -184,7 +184,7 @@
                     for="name"
                     class="text-sm required font-medium"
                 >
-                    URL
+                    {{ $t("URL") }}
                 </label>
                 <input
                     v-model="webhook.url"
@@ -192,7 +192,7 @@
                     name="url"
                     id="url"
                     class="field mt-1"
-                    placeholder="Enter URL"
+                    :placeholder="$t('Enter URL')"
                 />
                 <small
                     id="url_message"
@@ -204,7 +204,7 @@
                     for="name"
                     class="text-sm font-medium"
                 >
-                    Secret
+                    {{ $t("Secret") }}
                 </label>
                 <input
                     v-model="webhook.secret"
@@ -212,23 +212,26 @@
                     name="secret"
                     id="secret"
                     class="field mt-1"
-                    placeholder="Enter Secret"
+                    :placeholder="$t('Enter Secret')"
                 />
                 <small
                     id="Secret_message"
                     class="error_message text-danger text-xs"
                 ></small>
                 <div v-if="isUpdate && webhook.secret" class="mt-3 bg-brand/10 text-brand-text text-sm px-4 py-2 rounded-md">
-                    <b class="font-medium"> Note:</b>There is currently a secret configured for this webhook. If you've lost or forgotten this secret, you can change it, but be aware that any integrations using this secret will need to be updated.</div>
+                    <b class="font-medium"> {{ $t("Note:") }}</b> {{ $t("There is currently a secret configured for this webhook. If you've lost or forgotten this secret, you can change it, but be aware that any integrations using this secret will need to be updated.") }}</div>
                 </div>
             <div class="mt-2.5">
                 <label
                     for="events"
                     class="text-sm required font-medium"
                 >
-                    Events
+                    {{ $t("Events") }}
                 </label>
                 <multiselect
+                  :selectLabel="$t('Press enter to select')"
+                  :selectedLabel="$t('Selected')"
+                  :deselectLabel="$t('Press enter to remove')"
                     v-model="selectedEvents"
                     :options="events"
                     :multiple="true"
@@ -236,7 +239,7 @@
                     :clear-on-select="false"
                     :searchable="true"
                     :hideSelected="false"
-                    placeholder="Select events"
+                    :placeholder="$t('Select events')"
                     label="name"
                     track-by="id"
                     class="mt-1"
@@ -248,6 +251,7 @@
                             <span class="inline-flex mt-0.5"><Icon name="keyboard_arrow_down" :size="18" /></span>
                         </div>
                     </template>
+                  <template #noResult>{{ $t("Nothing found. Please try another search.") }}</template>
                 </multiselect>
                 <small
                     class="text-danger error_message text-xs"
@@ -259,16 +263,16 @@
                     for="status"
                     class="text-sm required font-medium"
                 >
-                    Status
+                    {{ $t("Status") }}
                 </label>
                 <select
                     id="status"
                     v-model="webhook.status"
-                    placeholder="Select a Status"
+                    :placeholder="$t('Select a Status')"
                     class="field border-sm mt-1"
                 >
-                    <option :value="true">Enable</option>
-                    <option :value="false">Disable</option>
+                    <option :value="true">{{ $t("Enable") }}</option>
+                    <option :value="false">{{ $t("Disable") }}</option>
                 </select>
                 <small
                     id="status_message"
@@ -276,13 +280,13 @@
                 ></small>
             </div>
         </div>
-        <div class="flex justify-end gap-2 pt-5">
+        <div class="flex flex-wrap justify-end gap-2 pt-5">
             <button @click="closeCreateOrUpdateWebhookModal" type="button" class="btn btn-neutral">
-                Cancel
+                {{ $t("Cancel") }}
             </button>
             <Button :disabled="savingWebhook" @click="createOrUpdateWebhook">
                 <Icon v-if="savingWebhook" name="spinner" class="animate-spin" />
-                {{ savingWebhook ? "Please wait..." : isUpdate ? "Update" : "Create" }}
+                {{ savingWebhook ? $t("Please wait...") : isUpdate ? $t("Update") : $t("Create") }}
             </Button>
         </div>
     </Modal>

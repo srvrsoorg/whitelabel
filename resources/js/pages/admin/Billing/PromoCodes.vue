@@ -1,14 +1,14 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
   <div class="sm:flex justify-between items-center gap-5">
-    <h1 class="text-2xl text-foreground whitespace-nowrap font-semibold tracking-tight">
-      Promo Codes
+    <h1 class="text-2xl text-foreground sm:whitespace-nowrap font-semibold tracking-tight">
+      {{ $t("Promo Codes") }}
     </h1>
     <div class="xs:flex justify-end sm:mt-0 mt-3 items-center gap-5">
-      <SearchInput v-model="search" placeholder="Search" class="w-full sm:w-72" @search="handleSearch(current_page)" @clear="clearSearch" />
-      <div class="flex justify-end gap-5 mt-5 xs:mt-0">
+      <SearchInput v-model="search" :placeholder="$t('Search')" class="w-full sm:w-72" @search="handleSearch(current_page)" @clear="clearSearch" />
+      <div class="flex flex-wrap justify-end gap-5 mt-5 xs:mt-0">
         <Button @click="openModal('create')" type="button">
-          Create
+          {{ $t("Create") }}
         </Button>
         <RefreshButton :loading="refreshing" @click="fetchPromoCodes(pagination.current_page)" />
       </div>
@@ -37,23 +37,23 @@
           <span
             class="font-medium text-warning min-w-[150px]"
             v-if="promoCode.customer_type === 'all_customer'"
-            >For All Customers</span
+            >{{ $t("For All Customers") }}</span
           >
           <span
             class="font-medium text-success min-w-[150px]"
             v-else-if="promoCode.customer_type === 'new_customer'"
-            >For New Customers</span
+            >{{ $t("For New Customers") }}</span
           >
         </td>
         <td class="whitespace-nowrap justify-center flex py-3 px-4">
           <div class="flex items-center gap-3">
             <button
-              v-tooltip="'Update'"
+              v-tooltip="$t('Update')"
               @click="openModal('update', promoCode)" class="btn-row w-8">
               <span class="inline-flex"><Icon name="edit_square" :size="20" /></span>
             </button>
             <button
-              v-tooltip="'Delete'"
+              v-tooltip="$t('Delete')"
               @click="openConfirmation(promoCode.id)" class="btn-row btn-row-danger w-8">
               <span class="inline-flex"><Icon name="delete" :size="20" /></span>
             </button>
@@ -75,7 +75,7 @@
       <Table :head="thead" v-else>
         <tr>
           <td colspan="7" class="px-6 py-8 text-center text-muted-fg">
-            {{ refreshing ? "Please wait..." : "No promo codes yet" }}
+            {{ refreshing ? $t("Please wait...") : $t("No promo codes yet") }}
           </td>
         </tr>
       </Table>
@@ -93,7 +93,7 @@
         <label
           for="promo_code"
           class="text-sm font-medium required"
-          >Promo Code
+          >{{ $t("Promo Code") }}
         </label>
         <input
           v-model="promoCode.code"
@@ -101,7 +101,7 @@
           name="code"
           id="code"
           class="field mt-2"
-          placeholder="Promo Code"
+          :placeholder="$t('Promo Code')"
         />
         <small
           class="text-danger text-xs error_message"
@@ -114,11 +114,10 @@
           <label
             for="rate"
             class="text-sm font-medium required"
-            >Customer Type
+            >{{ $t("Customer Type") }}
           </label>
           <span
-            v-tooltip="`All Customers: everyone can use this code.
-New Customers Only: users who signed up within the last 30 days and have not used any promo code yet.`"
+            v-tooltip="$t('All Customers: everyone can use this code. New Customers Only: users who signed up within the last 30 days and have not used any promo code yet.')"
             class="inline-flex text-muted-fg cursor-pointer"
           ><Icon name="info" :size="16" /></span>
         </div>
@@ -128,8 +127,8 @@ New Customers Only: users who signed up within the last 30 days and have not use
           name="type"
           class="field mt-2"
         >
-          <option value="all_customer">All Customers</option>
-          <option value="new_customer">New Customers Only</option>
+          <option value="all_customer">{{ $t("All Customers") }}</option>
+          <option value="new_customer">{{ $t("New Customers Only") }}</option>
         </select>
         <small
           class="text-danger text-xs error_message"
@@ -139,9 +138,7 @@ New Customers Only: users who signed up within the last 30 days and have not use
     </div>
     <div class="rounded-md px-4 py-2 mt-3 mb-2 text-brand-text bg-brand/10">
       <p class="text-sm">
-        <b class="font-medium">Note:</b> You can set both "Usage
-        Limit" and "Expires On". The promo code ends as soon as one of them is
-        reached.
+        <b class="font-medium">{{ $t("Note:") }}</b> {{ $t("You can set both \"Usage Limit\" and \"Expires On\". The promo code ends as soon as one of them is reached.") }}
       </p>
     </div>
     <div class="grid md:grid-cols-3 grid-cols-1 gap-x-4">
@@ -149,7 +146,7 @@ New Customers Only: users who signed up within the last 30 days and have not use
         <label
           for="discount"
           class="text-sm font-medium required"
-          >Discount (%)
+          >{{ $t("Discount (%)") }}
         </label>
 
         <input
@@ -167,7 +164,7 @@ New Customers Only: users who signed up within the last 30 days and have not use
         ></small>
       </div>
       <div class="py-1">
-        <label for="usable" class="text-sm font-medium">Usage Limit </label>
+        <label for="usable" class="text-sm font-medium">{{ $t("Usage Limit") }} </label>
         <input
           v-model="promoCode.usable"
           onwheel="this.blur()"
@@ -184,7 +181,7 @@ New Customers Only: users who signed up within the last 30 days and have not use
       </div>
       <div class="py-1">
         <label for="expires at days" class="text-sm font-medium"
-          >Expires On
+          >{{ $t("Expires On") }}
         </label>
         <input
           v-model="promoCode.expires_date"
@@ -205,14 +202,14 @@ New Customers Only: users who signed up within the last 30 days and have not use
       <label
         for="promo_code"
         class="text-sm font-medium required"
-        >Description
+        >{{ $t("Description") }}
       </label>
       <textarea
         rows="4"
         v-model="promoCode.description"
         type="text"
         name="Description"
-        placeholder="Type here.."
+        :placeholder="$t('Type here..')"
         id="description"
         class="field !h-auto py-2 mt-2"
       />
@@ -227,14 +224,14 @@ New Customers Only: users who signed up within the last 30 days and have not use
           <Icon v-if="processing" name="spinner" class="animate-spin" />
           {{
             processing
-              ? "Please wait..."
+              ? $t("Please wait...")
               : modalType === "create"
-              ? "Create"
-              : "Update"
+              ? $t("Create")
+              : $t("Update")
           }}
         </Button>
         <button @click="closeModal" type="button" class="btn btn-neutral">
-          Cancel
+          {{ $t("Cancel") }}
         </button>
     </div>
   </Modal>
@@ -242,8 +239,8 @@ New Customers Only: users who signed up within the last 30 days and have not use
   <Confirmation
     :show="isOpenConfirmation"
     :showLoader="showLoader"
-    :submitBtnTitle="`Yes, I'm sure`"
-    :confirmationTitle="'Delete Promocode'"
+    :submitBtnTitle="$t('Yes, I\'m sure')"
+    :confirmationTitle="$t('Delete Promocode')"
     @confirm="deletePromoCode"
     @closeModal="closeModal"
   >
@@ -253,7 +250,7 @@ New Customers Only: users who signed up within the last 30 days and have not use
     </template>
     <template v-slot:content>
       <span class="text-muted-fg text-sm"
-        >Are you sure you want to delete this promo code?
+        >{{ $t("Are you sure you want to delete this promo code?") }}
       </span>
     </template>
   </Confirmation>
@@ -355,7 +352,7 @@ export default {
       this.modalType = type;
       this.isOpenModal = true;
       if (type === "create") {
-        this.modalTitle = "Create Promo Code";
+        this.modalTitle = this.$t("Create Promo Code");
         this.promoCode = {
           code: "",
           usable: "",
@@ -366,7 +363,7 @@ export default {
           customer_type: "all_customer",
         };
       } else if (type === "update") {
-        this.modalTitle = "Update Promo Code";
+        this.modalTitle = this.$t("Update Promo Code");
         this.promoCodeId = data.id;
         this.promoCode = {
           ...data,

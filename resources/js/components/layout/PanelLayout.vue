@@ -33,7 +33,7 @@
               <SideMenuItems :menuList="menuList" :home="home" :back="back" />
               <button
                 type="button"
-                aria-label="Close menu"
+                :aria-label="$t('Close menu')"
                 class="absolute right-2 top-3.5 flex h-9 w-9 items-center justify-center rounded-md text-muted-fg hover:bg-muted hover:text-foreground"
                 @click="menuOpen = false"
               >
@@ -51,12 +51,13 @@
         unverified ? 'top-16 sm:top-10' : 'top-0',
       ]"
     >
-      <button type="button" class="btn-bar w-9 lg:hidden" aria-label="Open menu" @click="menuOpen = true">
+      <button type="button" class="btn-bar w-9 lg:hidden" :aria-label="$t('Open menu')" @click="menuOpen = true">
         <Icon name="menu" />
       </button>
       <div id="page-crumb" class="min-w-0 flex-1 max-sm:invisible"></div>
       <div v-if="user" class="flex flex-shrink-0 items-center gap-2">
         <slot name="bar" />
+        <LanguageMenu />
         <ThemeToggle />
         <UserMenu :admin="admin" />
       </div>
@@ -81,6 +82,7 @@ import { Dialog, DialogPanel, TransitionChild, TransitionRoot } from "@headlessu
 import { useAuthStore } from "@/store/auth";
 import { pageLoading } from "@/pageLoading";
 import SideMenuItems from "@/components/layout/SideMenuItems.vue";
+import LanguageMenu from "@/components/layout/LanguageMenu.vue";
 import ThemeToggle from "@/components/layout/ThemeToggle.vue";
 import UserMenu from "@/components/layout/UserMenu.vue";
 import VerifyEmailNotice from "@/components/VerifyEmailNotice.vue";
@@ -90,6 +92,7 @@ export default {
   components: {
     Dialog,
     DialogPanel,
+    LanguageMenu,
     SideMenuItems,
     ThemeToggle,
     TransitionChild,

@@ -10,19 +10,19 @@
         class="text-brand-text flex items-center gap-1.5 text-sm font-medium"
       >
         <Icon name="back" />
-        <span>Back to Tickets</span>
+        <span>{{ $t("Back to Tickets") }}</span>
       </router-link>
     </div>
-    <div class="flex items-center justify-end gap-5 xs:mt-0 mt-3">
+    <div class="flex flex-wrap items-center justify-end gap-5 xs:mt-0 mt-3">
       <Button v-if="tickets"
         @click="openConfirmation(tickets)"
        :variant="tickets.status === 'open' ? 'danger' : 'neutral'">
         {{
-          tickets && tickets.status === "open" ? " Close Ticket" : "Open Ticket"
+          tickets && tickets.status === "open" ? $t("Close Ticket") : $t("Open Ticket")
         }}
       </Button>
       <RefreshButton :loading="refreshing" @click="fetchMessage" />
-      <button type="button" class="btn btn-neutral btn-icon xl:hidden" aria-label="Ticket Details" @click="toggle">
+      <button type="button" class="btn btn-neutral btn-icon xl:hidden" :aria-label="$t('Ticket Details')" @click="toggle">
         <Icon name="info" />
       </button>
     </div>
@@ -55,7 +55,7 @@
                 </div>
                 <div class="flex sm:max-w-[80%] flex-col space-y-2">
                   <div class="flex gap-3 items-center">
-                    <h1 class="font-medium">Customer</h1>
+                    <h1 class="font-medium">{{ $t("Customer") }}</h1>
                     <span class="text-sm text-muted-fg">{{
                       reply.created_at_human
                     }}</span>
@@ -72,7 +72,7 @@
                       <div class="max-w-28 max-h-28 overflow-hidden">
                         <img
                           :src="reply.attachment"
-                          alt="no image"
+                          :alt="$t('no image')"
                           class="object-cover w-full h-full"
                         />
                       </div>
@@ -86,7 +86,7 @@
               >
                 <div class="flex justify-end items-start gap-3">
                   <div class="flex sm:max-w-[80%] flex-col space-y-2">
-                    <div class="flex justify-end items-center gap-3">
+                    <div class="flex flex-wrap justify-end items-center gap-3">
                       <span class="whitespace-nowrap text-sm text-muted-fg">{{
                         reply.created_at_human
                       }}</span>
@@ -104,7 +104,7 @@
                         <div class="max-w-28 max-h-28 overflow-hidden">
                           <img
                             :src="reply.attachment"
-                            alt="no image"
+                            :alt="$t('no image')"
                             class="object-cover w-full h-full"
                           />
                         </div>
@@ -128,7 +128,7 @@
           </template>
           <TicketSkeleton v-else-if="loadingReplies" />
           <div v-else class="flex justify-center">
-            <p class="text-muted-fg text-sm">No replies yet</p>
+            <p class="text-muted-fg text-sm">{{ $t("No replies yet") }}</p>
           </div>
         </perfectScrollbar>
       </div>
@@ -144,12 +144,12 @@
               type="file"
               ref="fileInput"
               accept=".jpeg,.jpg,.png,.webp"
-              id="attachment" aria-label="Attachment"
+              id="attachment" :aria-label="$t('Attachment')"
               class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
             />
             <button
               @click.prevent="triggerFileInput"
-              class="flex h-9 w-9 items-center justify-center rounded-md text-muted-fg hover:bg-muted hover:text-foreground" aria-label="Attachment"
+              class="flex h-9 w-9 items-center justify-center rounded-md text-muted-fg hover:bg-muted hover:text-foreground" :aria-label="$t('Attachment')"
             >
               <span class="inline-flex"><Icon name="attachment" :size="18" /></span>
             </button>
@@ -166,7 +166,7 @@
               </button>
               <img
                 :src="fileURL"
-                alt="Selected Image"
+                :alt="$t('Selected Image')"
                 class="h-16 border rounded-lg p-2"
               />
             </div>
@@ -182,8 +182,8 @@
             cols="30"
             rows="1"
             @keydown="checkCtrlEnter"
-            placeholder="Type your message..."
-            aria-label="Message"
+            :placeholder="$t('Type your message...')"
+            :aria-label="$t('Message')"
             class="auto-resize !h-auto w-full rounded-md bg-transparent py-2 text-sm placeholder:text-muted-fg focus:ring-0"
             style="border: none; outline: none"
           ></textarea>
@@ -194,7 +194,7 @@
             :disabled="!isFormValid || processing"
             @click="sendMessage">
             <Icon :name="processing ? 'spinner' : 'send'" :class="{ 'animate-spin': processing }" />
-            {{ processing ? "Please wait" : "Send" }}
+            {{ processing ? $t("Please wait") : $t("Send") }}
           </Button>
         </div>
       </div>
@@ -202,9 +202,8 @@
       <div v-if="tickets && tickets.status == 'closed'" class="mt-5">
         <span
           class="text-danger bg-danger/10 p-2.5 flex gap-1.5 rounded-md text-xs font-medium"
-          ><p class="font-medium">Note:</p>
-          If you want to send a message, you should first open a ticket to get
-          started.
+          ><p class="font-medium">{{ $t("Note:") }}</p>
+          {{ $t("If you want to send a message, you should first open a ticket to get started.") }}
         </span>
       </div>
 
@@ -222,7 +221,7 @@
     @closeModal="closeModal"
     :showLoader="showLoader"
     :confirmationTitle="confirmationTitle"
-    :submitBtnTitle="`Yes I'm Sure`"
+    :submitBtnTitle="$t('Yes, I\'m sure')"
     @confirm="updateTicketSatus"
   >
     <template #icon>
@@ -231,15 +230,13 @@
     </template>
     <template #content>
       <p class="text-sm text-muted-fg">
-        Would you like to
-        {{ tickets && tickets.status !== "closed" ? "close" : "open" }} the
-        ticket?
+        {{ tickets && tickets.status !== "closed" ? $t("Would you like to close the ticket?") : $t("Would you like to open the ticket?") }}
       </p>
       <p
         class="my-5 text-sm font-medium"
         v-if="tickets && tickets.status !== 'closed'"
       >
-        Once closed, the ticket will be marked as resolved.
+        {{ $t("Once closed, the ticket will be marked as resolved.") }}
       </p>
     </template>
   </Confirmation>
@@ -433,10 +430,10 @@ export default {
     openConfirmation(ticket) {
       this.openConfirmModal = true;
       if (ticket.status === "closed") {
-        this.confirmationTitle = "Open Ticket";
+        this.confirmationTitle = this.$t("Open Ticket");
         this.status = "open";
       } else {
-        this.confirmationTitle = "Close Ticket";
+        this.confirmationTitle = this.$t("Close Ticket");
         this.status = "closed";
       }
     },

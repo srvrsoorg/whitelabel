@@ -1,19 +1,19 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
   <PageLoading v-if="loading" />
-  <h1 class="text-2xl font-semibold tracking-tight">Taxes</h1>
+  <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Taxes") }}</h1>
   <div class="panel mt-5 pb-4">
     <div class="panel-head">
       <span class="icon-tile"><Icon name="contract" :size="18" /></span>
-      <h2 class="text-[15px] font-semibold tracking-tight">Default Tax Settings</h2>
+      <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Default Tax Settings") }}</h2>
     </div>
     <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
       <div>
         <div class="space-y-1.5">
           <div>
             <label
-              class="font-medium text-nowrap text-sm required"
-              >Tax (%)</label
+              class="font-medium sm:text-nowrap text-sm required"
+              >{{ $t("Tax (%)") }}</label
             >
           </div>
           <div>
@@ -41,8 +41,8 @@
         <div class="space-y-1.5">
           <div>
             <label
-              class="font-medium text-nowrap text-sm required"
-              >Tax Label</label
+              class="font-medium sm:text-nowrap text-sm required"
+              >{{ $t("Tax Label") }}</label
             >
           </div>
           <div>
@@ -51,7 +51,7 @@
               v-model="tax.default[0].label"
               name="tax_default_0_label"
               id="tax_default_0_label"
-              placeholder="Enter Label"
+              :placeholder="$t('Enter Label')"
               class="field"
             />
           </div>
@@ -74,11 +74,10 @@
     <div class="panel mt-5">
       <div class="panel-head">
       <span class="icon-tile"><Icon name="contract" :size="18" /></span>
-      <h2 class="text-[15px] font-semibold tracking-tight">Country Specific Settings - {{ country.country }}</h2>
+      <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Country Specific Settings - {country}", { country: country.country }) }}</h2>
     </div>
       <h1 class="px-7 mt-5 xl:py-2 sm:mt-0 text-sm text-muted-fg">
-        Set tax rates for specific countries and regions. Expand a country to
-        customize or add new regional tax details.
+        {{ $t("Set tax rates for specific countries and regions. Expand a country to customize or add new regional tax details.") }}
       </h1>
       <template
         v-for="(region, region_index) in country.regions"
@@ -91,8 +90,8 @@
             <div class="space-y-1.5">
               <div>
                 <label
-                  class="font-medium text-nowrap text-sm required"
-                  >Tax (%)</label
+                  class="font-medium sm:text-nowrap text-sm required"
+                  >{{ $t("Tax (%)") }}</label
                 >
               </div>
               <div>
@@ -120,8 +119,8 @@
             <div class="space-y-1.5">
               <div>
                 <label
-                  class="font-medium text-nowrap text-sm required"
-                  >Tax Label</label
+                  class="font-medium sm:text-nowrap text-sm required"
+                  >{{ $t("Tax Label") }}</label
                 >
               </div>
               <div>
@@ -132,7 +131,7 @@
                   "
                   :name="`tax_country_${country_index}_regions_${region_index}_label`"
                   :id="`tax_country_${country_index}_regions_${region_index}_label`"
-                  placeholder="Enter Tax Label"
+                  :placeholder="$t('Enter Tax Label')"
                   class="field"
                 />
               </div>
@@ -150,8 +149,8 @@
             <div class="space-y-1.5">
               <div>
                 <label
-                  class="font-medium text-nowrap text-sm required"
-                  >Region</label
+                  class="font-medium sm:text-nowrap text-sm required"
+                  >{{ $t("Region") }}</label
                 >
               </div>
               <div class="flex items-center gap-x-3">
@@ -164,10 +163,10 @@
                       tax.country[country_index].regions[region_index]
                         .region_code
                     "
-                    placeholder="Select a Country"
+                    :placeholder="$t('Select a Country')"
                     class="field"
                   >
-                    <option value="all">All Regions</option>
+                    <option value="all">{{ $t("All Regions") }}</option>
                     <template
                       v-for="(region, key) in getRegions(country.country)"
                       :key="key"
@@ -204,48 +203,48 @@
         <button
           @click="removeCountry(country_index)" class="btn btn-danger w-full xs:w-fit">
         <span class="inline-flex"><Icon name="delete" :size="18" /></span>
-          Delete Country
+          {{ $t("Delete Country") }}
         </button>
         <Button
           @click="addRegion(country.country_code)" class="mt-5 xs:mt-0 w-full xs:w-fit">
           <span class="inline-flex"><Icon name="add" :size="18" /></span>
-          <span> Add Region </span>
+          <span> {{ $t("Add Region") }} </span>
         </Button>
       </div>
     </div>
   </template>
 
-  <div class="my-5 flex justify-end items-center gap-5">
+  <div class="my-5 flex flex-wrap justify-end items-center gap-5">
     <Button :disabled="processing" @click="saveTaxes">
       <Icon v-if="processing" name="spinner" class="animate-spin" />
-      {{ processing ? "Please wait..." : "Save" }}
+      {{ processing ? $t("Please wait...") : $t("Save") }}
     </Button>
     <Button @click="openModal">
       <span class="inline-flex"><Icon name="add" :size="18" /></span>
-      <span> Add Country </span>
+      <span> {{ $t("Add Country") }} </span>
     </Button>
   </div>
 
   <Modal
     :show="open"
     @closeModal="closeModal"
-    :modalTitle="'Add New Country'"
+    :modalTitle="$t('Add New Country')"
     :modelIcon="'contract'"
   >
     <div class="">
       <label
         for="country"
         class="text-sm font-medium required"
-        >Country
+        >{{ $t("Country") }}
       </label>
       <select
         id="country"
         v-model="payload.country_code"
         @change="updateCountryName()"
-        placeholder="Select a Country"
+        :placeholder="$t('Select a Country')"
         class="field mt-2"
       >
-        <option value="">Select a Country</option>
+        <option value="">{{ $t("Select a Country") }}</option>
         <template v-for="country in countries" :key="country.iso2">
           <option
             :disabled="taxCountryCodes.includes(country.iso2)"
@@ -266,7 +265,7 @@
         for="rate"
         class="text-sm font-medium required"
       >
-        Default Tax (%)
+        {{ $t("Default Tax (%)") }}
       </label>
       <input
         onwheel="this.blur()"
@@ -287,7 +286,7 @@
         for="label"
         class="text-sm font-medium required"
       >
-        Default Tax Label
+        {{ $t("Default Tax Label") }}
       </label>
       <input
         type="text"
@@ -295,7 +294,7 @@
         id="label"
         v-model="payload.label"
         class="field mt-2"
-        placeholder="Enter Tax Label"
+        :placeholder="$t('Enter Tax Label')"
       />
       <small
         class="text-danger text-xs error_message"
@@ -306,11 +305,11 @@
       <div class="text-end rounded-md">
         <Button :disabled="processing" @click="saveCountry">
           <Icon v-if="processing" name="spinner" class="animate-spin" />
-          {{ processing ? "Please wait..." : "Add" }}
+          {{ processing ? $t("Please wait...") : $t("Add") }}
         </Button>
       </div>
       <button @click="closeModal" type="button" class="btn btn-neutral">
-        Cancel
+        {{ $t("Cancel") }}
       </button>
     </div>
   </Modal>
@@ -431,13 +430,13 @@ export default {
         this.payload.label == ""
       ) {
         if (this.payload.country == "" || this.payload.country_code == "") {
-          $(`#country_message`).html("Country field is required.").fadeIn();
+          $(`#country_message`).html(this.$t("Country field is required.")).fadeIn();
         }
         if (this.payload.tax == "") {
-          $(`#tax_message`).html("Default Tax field is required.").fadeIn();
+          $(`#tax_message`).html(this.$t("Default Tax field is required.")).fadeIn();
         }
         if (this.payload.label == "") {
-          $(`#label_message`).html("Tax Label field is required.").fadeIn();
+          $(`#label_message`).html(this.$t("Tax Label field is required.")).fadeIn();
         }
       } else {
         this.addCountry(this.payload);

@@ -11,7 +11,7 @@
                 scope="col"
                 :class="['h-11 px-4 text-left align-middle font-medium text-muted-fg', header?.classes]"
               >
-                <slot name="head" :title="header.title ?? header">{{ header.title ?? header }}</slot>
+                <slot name="head" :title="header.title ?? header">{{ $label(header.title ?? header) }}</slot>
               </th>
             </tr>
           </thead>
@@ -88,7 +88,7 @@ export default {
       for (const row of this.$refs.table.tBodies[0].rows) {
         for (const cell of row.cells) {
           const title = cell.colSpan > 1 ? "" : titles[cell.cellIndex];
-          cell.dataset.label = !title || title === "Actions" ? "" : title;
+          cell.dataset.label = !title || title === "Actions" ? "" : this.$label(title);
         }
       }
     },

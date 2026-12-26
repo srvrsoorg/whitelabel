@@ -1,7 +1,7 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
 
-  <div v-if="!server && loading" role="status" aria-label="Loading server" class="space-y-5">
+  <div v-if="!server && loading" role="status" :aria-label="$t('Loading server')" class="space-y-5">
     <div :class="[cardClass, 'flex flex-wrap items-center justify-between gap-5']">
       <div class="flex items-center gap-4">
         <Skeleton class="h-12 w-12 flex-shrink-0" />
@@ -29,8 +29,8 @@
     v-else-if="!server"
     class="panel px-6 py-10 text-center"
   >
-    <p class="text-sm text-muted-fg">The server could not be loaded.</p>
-    <Button type="button" @click="fetchServer" class="mt-4">Try Again</Button>
+    <p class="text-sm text-muted-fg">{{ $t("The server could not be loaded.") }}</p>
+    <Button type="button" @click="fetchServer" class="mt-4">{{ $t("Try Again") }}</Button>
   </div>
 
   <div v-else class="space-y-5">
@@ -57,11 +57,11 @@
             />
           </div>
           <p class="mt-0.5 flex items-center gap-1.5 text-sm text-muted-fg">
-            {{ server.ip || "No IP address yet" }}
+            {{ server.ip || $t("No IP address yet") }}
             <button
               v-if="server.ip"
               type="button"
-              aria-label="Copy IP address"
+              :aria-label="$t('Copy IP address')"
               class="flex h-6 w-6 items-center justify-center rounded-sm hover:bg-muted hover:text-foreground"
               @click="copyToClipboard(server.ip)"
             >
@@ -71,13 +71,13 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-2 sm:flex gap-3 flex-shrink-0">
+      <div class="flex flex-wrap gap-3 flex-shrink-0 max-sm:[&>*]:flex-auto">
         <router-link
           v-if="isCreating"
           :to="{ name: 'InstallationStatus', params: { server: server.id } }"
-          class="btn btn-brand col-span-2"
+          class="btn btn-brand"
         >
-          Installation Status
+          {{ $t("Installation Status") }}
         </router-link>
         <template v-else>
           <button
@@ -88,7 +88,7 @@
             @click="reconnect"
           >
             <Icon name="reconnect" />
-            Reconnect
+            {{ $t("Reconnect") }}
           </button>
           <button
             type="button"
@@ -97,16 +97,16 @@
             @click="dialog = 'restart'"
           >
             <Icon name="restart_alt" />
-            Restart
+            {{ $t("Restart") }}
           </button>
           <button
             type="button"
-            :class="['btn btn-brand', { 'max-sm:col-span-2': page.status === 'offline' }]"
+            class="btn btn-brand"
             :disabled="!page.can.open || opening"
             @click="openPanel"
           >
             <Icon name="readiness_score" />
-            Server Panel
+            {{ $t("Server Panel") }}
           </button>
         </template>
       </div>
@@ -125,7 +125,7 @@
         <p>
           {{ notice.text }}
           <router-link v-if="notice.link" :to="notice.link.to" class="font-medium underline">
-            {{ notice.link.label }}
+            {{ $t(notice.link.label) }}
           </router-link>
         </p>
       </div>
@@ -134,7 +134,7 @@
     <div class="grid md:grid-cols-2 gap-5">
       <section v-for="card in cards" :key="card.title" :class="cardClass">
         <div class="flex h-9 items-center justify-between gap-3">
-          <h2 class="text-[15px] font-semibold tracking-tight">{{ card.title }}</h2>
+          <h2 class="text-[15px] font-semibold tracking-tight">{{ $t(card.title) }}</h2>
           <button
             v-if="card.canUpgrade"
             type="button"
@@ -142,13 +142,13 @@
             @click="dialog = 'upgrade'"
           >
             <Icon name="rocket_launch" />
-            Upgrade
+            {{ $t("Upgrade") }}
           </button>
           <span v-else-if="card.note" class="text-sm text-muted-fg">{{ card.note }}</span>
         </div>
         <dl class="mt-4 grid grid-cols-3 gap-4">
           <div v-for="item in card.items" :key="item.label" class="min-w-0">
-            <dt class="text-sm text-muted-fg">{{ item.label }}</dt>
+            <dt class="text-sm text-muted-fg">{{ $t(item.label) }}</dt>
             <dd class="mt-1 truncate text-base sm:text-lg font-medium text-foreground">
               {{ item.value }}
             </dd>
@@ -158,10 +158,10 @@
     </div>
 
     <section :class="cardClass">
-      <h2 class="text-[15px] font-semibold tracking-tight">Details</h2>
+      <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Details") }}</h2>
       <dl class="mt-4 grid min-[360px]:grid-cols-2 xl:grid-cols-4 gap-x-4 gap-y-5">
         <div v-for="item in details" :key="item.label" class="min-w-0">
-          <dt class="text-sm text-muted-fg">{{ item.label }}</dt>
+          <dt class="text-sm text-muted-fg">{{ $t(item.label) }}</dt>
           <dd class="mt-1 flex h-6 items-center gap-2 text-sm font-medium text-foreground">
             <img v-if="item.logo" :src="item.logo" alt="" class="h-5 w-auto flex-shrink-0" />
             <Skeleton v-if="item.loading" class="w-20" />
@@ -175,9 +175,9 @@
       :class="[cardClass, 'flex flex-col sm:flex-row sm:items-center justify-between gap-4']"
     >
       <div>
-        <h2 class="text-[15px] font-semibold tracking-tight">Delete server</h2>
+        <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Delete server") }}</h2>
         <p class="mt-0.5 text-sm text-muted-fg">
-          The server and all its data are deleted. This can't be undone.
+          {{ $t("The server and all its data are deleted. This can't be undone.") }}
         </p>
       </div>
       <button
@@ -187,16 +187,16 @@
         @click="dialog = 'delete'"
       >
         <Icon name="delete" />
-        Delete
+        {{ $t("Delete") }}
       </button>
     </section>
 
     <Confirmation
       :show="dialog === 'restart'"
       :showLoader="restarting"
-      confirmationTitle="Restart this server?"
+      :confirmationTitle="$t('Restart this server?')"
       btnBgColor="bg-warning"
-      submitBtnTitle="Restart"
+      :submitBtnTitle="$t('Restart')"
       @confirm="restart"
       @closeModal="dialog = null"
     >
@@ -205,8 +205,7 @@
       </template>
       <template #content>
         <p class="text-sm text-muted-fg">
-          Your websites will be offline for one or two minutes. Anything still
-          running on the server will be stopped.
+          {{ $t("Your websites will be offline for one or two minutes. Anything still running on the server will be stopped.") }}
         </p>
       </template>
     </Confirmation>
@@ -227,6 +226,7 @@
 
 <script>
 import CloudLogos from "@/CloudProviders.js";
+import { language } from "@/language";
 import Services from "@/Services.js";
 import DeleteServer from "@/components/user/servers/DeleteServer.vue";
 import UpgradeServer from "@/components/user/servers/UpgradeServer.vue";
@@ -294,7 +294,7 @@ export default {
         notices.push({
           color: BLUE,
           busy: true,
-          text: `${upgrade.message} You can close this page. The upgrade will continue.`,
+          text: `${upgrade.message} ${this.$t("You can close this page. The upgrade will continue.")}`,
         });
       } else if (upgrade && Date.now() - new Date(upgrade.finished_at) < DAY) {
         notices.push(
@@ -307,33 +307,33 @@ export default {
         notices.push({
           color: BLUE,
           busy: true,
-          text: "Your server is restarting. It will be back in one or two minutes.",
+          text: this.$t("Your server is restarting. It will be back in one or two minutes."),
         });
       }
       if (status === "unpaid") {
         notices.push({
           color: YELLOW,
           icon: "account_balance_wallet",
-          text: "Please add credits to use this server again.",
+          text: this.$t("Please add credits to use this server again."),
           link: { label: "Add Credits", to: { name: "wallet" } },
         });
       } else if (status === "installing") {
         notices.push({
           color: BLUE,
           busy: true,
-          text: "Your server is still being created.",
+          text: this.$t("Your server is still being created."),
         });
       } else if (status === "failed") {
         notices.push({
           color: RED,
           icon: "error",
-          text: "Your server could not be created.",
+          text: this.$t("Your server could not be created."),
         });
       } else if (status === "offline" && !restarting) {
         notices.push({
           color: RED,
           icon: "link_off",
-          text: "Your server is not connected. Please click Reconnect to try again.",
+          text: this.$t("Your server is not connected. Please click Reconnect to try again."),
         });
       }
       return notices;
@@ -342,7 +342,7 @@ export default {
       const { code, country_code } = this.page.location;
       let country = country_code;
       try {
-        country = country_code && new Intl.DisplayNames(["en"], { type: "region" }).of(country_code);
+        country = country_code && new Intl.DisplayNames([language.value], { type: "region" }).of(country_code);
       } catch {
         // Not a country code: shown as it is.
       }
@@ -355,14 +355,14 @@ export default {
           title: "Plan",
           canUpgrade: can.upgrade,
           items: [
-            { label: "CPU", value: plan ? `${plan.cores} ${plan.cores === 1 ? "Core" : "Cores"}` : "-" },
+            { label: "CPU", value: plan ? this.$t("{n} Core | {n} Cores", plan.cores) : "-" },
             { label: "RAM", value: plan ? `${Number((plan.ram_mb / 1024).toFixed(1))} GB` : "-" },
             { label: "Disk", value: plan ? `${plan.disk_gb} GB` : "-" },
           ],
         },
         {
           title: "Cost",
-          note: cost.since ? `Since ${this.formatDay(cost.since)}` : "",
+          note: cost.since ? this.$t("Since {date}", { date: this.formatDay(cost.since) }) : "",
           items: [
             // null: nothing is charged yet. 0 is a real price.
             {
@@ -411,7 +411,7 @@ export default {
         if (this.city === null) this.fetchCity();
       } catch ({ response }) {
         if (response?.status === 404) {
-          this.$toast.error("This server does not exist any more.");
+          this.$toast.error(this.$t("This server does not exist any more."));
           this.$router.push({ name: "dashboard" });
           return;
         }
@@ -480,7 +480,7 @@ export default {
       this.fetchServer();
     },
     showError(response) {
-      this.$toast.error(response?.data?.message || "Something went wrong. Please try again.");
+      this.$toast.error(response?.data?.message || this.$t("Something went wrong. Please try again."));
     },
   },
 };

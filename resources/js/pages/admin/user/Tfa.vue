@@ -4,15 +4,14 @@
     <div :class="['flex items-start gap-4 p-5', { 'border-b border-line': tfa }]">
       <span class="icon-tile"><Icon name="verified_user" :size="18" /></span>
       <div class="min-w-0 flex-1 space-y-1">
-        <h2 class="text-[15px] font-semibold tracking-tight">Two Factor Authentication</h2>
+        <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Two Factor Authentication") }}</h2>
         <p class="text-sm text-muted-fg">
-          Two-Factor Authentication is
-          <span :class="['skel font-medium', tfa ? 'text-success' : 'text-danger']">{{ tfa ? "Enabled." : "Disabled." }}</span>
+          <i18n-t keypath="Two-Factor Authentication is {status}" tag="span" scope="global"><template #status><span :class="['skel font-medium', tfa ? 'text-success' : 'text-danger']">{{ tfa ? $t("Enabled.") : $t("Disabled.") }}</span></template></i18n-t>
         </p>
       </div>
       <Switch
         v-model="tfa"
-        aria-label="Two Factor Authentication"
+        :aria-label="$t('Two Factor Authentication')"
         @click="toggleTwoFa"
         :class="[
           tfa ? 'bg-brand' : 'bg-field',
@@ -45,15 +44,15 @@
           </ul>
           <div class="mt-5 flex flex-wrap gap-2 border-t border-line pt-5">
             <button type="button" class="btn btn-neutral" @click="showCodes = !showCodes">
-              <Icon :name="showCodes ? 'visibility_off' : 'visibility'" /> {{ showCodes ? "Hide Codes" : "Show Codes" }}
+              <Icon :name="showCodes ? 'visibility_off' : 'visibility'" /> {{ showCodes ? $t("Hide Codes") : $t("Show Codes") }}
             </button>
-            <button type="button" class="btn btn-neutral" @click="saveCodeFile"><Icon name="download" /> Download</button>
-            <button type="button" class="btn btn-neutral" @click="copyCodes"><Icon name="copy" /> Copy</button>
+            <button type="button" class="btn btn-neutral" @click="saveCodeFile"><Icon name="download" /> {{ $t("Download") }}</button>
+            <button type="button" class="btn btn-neutral" @click="copyCodes"><Icon name="copy" /> {{ $t("Copy") }}</button>
             <button type="button" class="btn btn-neutral" :disabled="isSendingBackupCodeMail" @click="sendBackupCodesMail">
-              <Icon name="mail" /> Send by Email
+              <Icon name="mail" /> {{ $t("Send by Email") }}
             </button>
             <button type="button" class="btn btn-neutral" :disabled="regenerateCode" @click="regenerateBackupCode">
-              <Icon name="refresh" /> Regenerate Codes
+              <Icon name="refresh" /> {{ $t("Regenerate Codes") }}
             </button>
           </div>
         </div>
@@ -67,7 +66,7 @@
             :key="item.label"
             class="flex justify-between gap-4 py-3"
           >
-            <dt class="text-muted-fg">{{ item.label }}</dt>
+            <dt class="text-muted-fg">{{ $t(item.label) }}</dt>
             <dd class="font-medium">{{ item.value }}</dd>
           </div>
         </dl>
@@ -187,7 +186,7 @@ export default {
       $temp.val(code).select();
       document.execCommand("copy");
       $temp.remove();
-      this.$toast.success("Copied to clipboard!");
+      this.$toast.success(this.$t("Copied to clipboard!"));
     },
     saveCodeFile() {
       var code = "";

@@ -1,8 +1,8 @@
 <template>
   <PanelLayout :menuList="menuList" home="/">
     <template #bar>
-      <router-link :to="{ name: 'wallet' }" class="btn-bar px-3" aria-label="Credits">
-        <Icon name="wallet" class="text-muted-fg" />
+      <router-link :to="{ name: 'wallet' }" class="btn-bar px-3" :aria-label="$t('Credits')">
+        <Icon name="wallet" class="text-muted-fg max-[359px]:hidden" />
         <span class="tabular-nums">{{ formatCurrency(user?.credits) }}</span>
       </router-link>
     </template>

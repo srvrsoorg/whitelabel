@@ -1,6 +1,7 @@
 import axios from "axios";
 import { useAuthStore } from "@/store/auth";
 import Router from '@/router'
+import { language, t } from "@/language";
 
 // Create an Axios instance with the base URL for the API
 const instance = axios.create({
@@ -14,6 +15,7 @@ instance.interceptors.request.use(
         if (token) {
             config.headers["Authorization"] = `Bearer ${token}`; // Set Authorization header
         }
+        config.headers["X-Language"] = language.value;
         return config;
     },
     (error) => {
@@ -28,7 +30,7 @@ instance.interceptors.response.use(
         // The pages read error.response, which is missing without a connection.
         error.response ??= {
             status: 0,
-            data: { message: "No connection. Please try again." },
+            data: { message: t("No connection. Please try again.") },
         };
         if (error.response.status === 401 || error.response.status === 403) {
             // Log out the user in case of unauthorized (401) or forbidden (403) responses.

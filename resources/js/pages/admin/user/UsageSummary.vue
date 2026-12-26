@@ -3,7 +3,7 @@
     <h1
       class="text-2xl flex gap-3 text-foreground justify-between items-center font-semibold tracking-tight"
     >
-      Usage Summary
+      {{ $t("Usage Summary") }}
     </h1>
     <div class="flex gap-5">
       <RefreshButton :loading="refreshing" @click="fetchUsageSummary(pagination.current_page)" />
@@ -41,7 +41,7 @@
             <span class="block">{{
               formatCurrency(usage.deduct_amount)
             }}</span>
-            <span class="text-muted-fg">{{ usage.hours }} Hr</span>
+            <span class="text-muted-fg">{{ $t("{n} hour | {n} hours", usage.hours) }}</span>
           </div>
         </td>
         <td class="px-4 py-3">
@@ -68,7 +68,7 @@
       <Table :head="thead" v-else>
         <tr>
           <td colspan="6" class="text-center px-6 py-3 text-sm">
-            {{ refreshing ? "Please wait..." : "No Summary Found" }}
+            {{ refreshing ? $t("Please wait...") : $t("No Summary Found") }}
           </td>
         </tr>
       </Table>

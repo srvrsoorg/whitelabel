@@ -80,24 +80,7 @@ const CustomScrollbar = defineAsyncComponent(() =>
     import('@/components/uiElements/CustomScrollbar.vue'))
 
 
-import { createI18n } from 'vue-i18n'
-const i18n = createI18n({
-    legacy: false,
-    globalInjection: true,
-    locale: window.siteSettings?.locale ?? 'en-US',
-    fallbackLocale: 'en-US',
-    numberFormats: {
-        [window.siteSettings?.locale ?? 'en-US']: {
-            currency: {
-                style: 'currency',
-                currency: window.siteSettings?.currency ?? 'USD',
-                currencyDisplay: 'code',
-                minimumFractionDigits: 3,
-                maximumFractionDigits: 3
-            },
-        }
-  },
-})
+import { i18n, initLanguage, label } from "@/language";
 
 initTheme();
 
@@ -110,6 +93,7 @@ app.mixin(ErrorMixin);
 
 import debounce from "lodash/debounce";
 app.config.globalProperties.$debounce = debounce;
+app.config.globalProperties.$label = label;
 
 import VueProgressBar from "@aacassandra/vue3-progressbar";
 
@@ -141,7 +125,6 @@ pinia.use(piniaPersist);
 // Use Pinia for state management
 app.use(pinia);
 
-app.use(Router);
 app.use(PerfectScrollbarPlugin);
 
 // Configure axios
@@ -219,4 +202,8 @@ axios.interceptors.response.use(
     }
 );
 
-app.mount("#app");
+// The router opens the first page at once, and its requests need the language.
+initLanguage().then(() => {
+    app.use(Router);
+    app.mount("#app");
+});

@@ -3,7 +3,7 @@
     <div class="sm:flex justify-between items-center gap-5">
         <div class="flex flex-col gap-1">
             <h1 class="text-2xl font-semibold tracking-tight text-foreground">
-                Webhook Detail
+                {{ $t("Webhook Detail") }}
             </h1>
         </div>
         <div class="flex gap-5 items-center mt-4 sm:mt-0">
@@ -14,19 +14,19 @@
     </div>
     <div class="h-full border rounded-md border-line w-full p-4 px-5 space-y-4 my-4">
         <div class="grid grid-cols-1 sm:grid-cols-12 xl:gap-5 gap-x-14">
-            <label class="text-muted-fg text-sm font-medium">Name</label>
+            <label class="text-muted-fg text-sm font-medium">{{ $t("Name") }}</label>
               <div class="sm:col-span-11 text-sm font-medium break-words">
                 <span v-tooltip="webhook.name">{{ webhook.name }}</span>
               </div>
           </div>
         <div class="grid grid-cols-1 sm:grid-cols-12 xl:gap-5 gap-x-14">
-          <label class="text-muted-fg text-sm font-medium">URL</label>
+          <label class="text-muted-fg text-sm font-medium">{{ $t("URL") }}</label>
         <div class="sm:col-span-10 text-sm font-medium break-all">
           <span v-tooltip="webhook.url">{{ webhook.url }}</span>
         </div>
     </div>
         <div class="grid grid-cols-1 sm:grid-cols-12 xl:gap-5 gap-x-14">
-          <label class="text-muted-fg text-sm font-medium sm:mb-0 mb-2">Events</label>
+          <label class="text-muted-fg text-sm font-medium sm:mb-0 mb-2">{{ $t("Events") }}</label>
             <div class="sm:col-span-11 text-sm font-medium flex flex-wrap gap-2">
               <template v-if="displayedEvents.length > 0">
                   <template v-for="event in displayedEvents" :key="event.id">
@@ -42,15 +42,15 @@
                 class="px-2.5 py-1 rounded-md bg-muted text-muted-fg text-sm font-medium hover:bg-muted cursor-pointer transition-colors"
               >
                 {{ showAllEvents && windowWidth >= 640 
-                    ? 'Show less' 
-                    : `+${moreCount} more` }}
+                    ? $t("Show less") 
+                    : $t("+{count} more", { count: moreCount }) }}
               </button>
             </div>
         </div>
     </div>
     <div class="flex flex-col gap-1">
         <h1 class="text-lg font-semibold tracking-tight text-foreground">
-            Webhook History
+            {{ $t("Webhook History") }}
         </h1>
     </div>
     <div class="h-full mt-5">
@@ -70,10 +70,10 @@
                     {{ log.response_code }}
                 </td>
                 <td class="whitespace-nowrap py-3 px-4 capitalize">
-                    <span :class="log.status == 'success' ? 'text-success' : 'text-danger'">{{ log.status }}</span>
+                    <span :class="log.status == 'success' ? 'text-success' : 'text-danger'">{{ log.status == 'success' ? $t("Success") : $t("Failed") }}</span>
                 </td>
                 <td class="whitespace-nowrap py-3 px-4 text-center">
-                    <button class="underline text-brand-text" @click="openLogDetailsModal(log)">View Details</button>
+                    <button class="underline text-brand-text" @click="openLogDetailsModal(log)">{{ $t("View Details") }}</button>
                 </td>
             </tr>
             <template #pagination>
@@ -91,7 +91,7 @@
             <Table :head="thead" v-else>
                 <tr>
                     <td colspan="5" class="px-6 py-8 text-center text-muted-fg">
-                        {{ refreshing ? "Please wait..." : "No History Found" }}
+                        {{ refreshing ? $t("Please wait...") : $t("No History Found") }}
                     </td>
                 </tr>
             </Table>
@@ -101,7 +101,7 @@
     <Modal
       :show="showEventsModal"
       @closeModal="showEventsModal = false"
-      :modalTitle="'All Events'"
+      :modalTitle="$t('All Events')"
       :modelIcon="'bolt'"
       :customClass="['md:max-w-lg']"
     >
@@ -117,7 +117,7 @@
     <Modal 
         :show="showLogDetailsModal"
         @closeModal="closeLogDetailsModal"
-        :modalTitle="'Delivery Details'"
+        :modalTitle="$t('Delivery Details')"
         :modelIcon="'integration_instructions'"
         :customClass="['md:max-w-2xl']"
     >
@@ -132,13 +132,13 @@
                   'px-2.5 py-0.5 rounded-full font-medium sm:flex items-start gap-1 border relative top-px text-[12px] hidden'
                 ]"
               >
-                {{ currentLog.status }}
+                {{ currentLog.status === 'success' ? $t("Success") : $t("Failed") }}
               </span>
             </div>
             <div class="ml-2">
                 <span
                 class="relative flex items-center justify-center sm:-ml-0 -ml-2"
-                v-tooltip.top="`${currentLog?.status === 'success' ? 'Success' : currentLog?.status === 'failed' ? 'Failed' : currentLog?.status}`"
+                v-tooltip.top="`${currentLog?.status === 'success' ? $t('Success') : currentLog?.status === 'failed' ? $t('Failed') : currentLog?.status}`"
                 >                                                   
                 <span
                   v-if="currentLog?.status === 'success' || currentLog?.status === 'failed'"
@@ -156,7 +156,7 @@
             <div class="bg-muted rounded-lg px-4 py-3 my-1.5 space-y-3">
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-x-14">
                   <label class="text-muted-fg text-sm font-medium md:col-span-2">
-                    Name
+                    {{ $t("Name") }}
                   </label>
                   <div class="sm:col-span-9 text-sm font-medium break-words">
                     <span v-tooltip="webhook.name">
@@ -167,7 +167,7 @@
               
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-x-14">
                   <label class="text-muted-fg text-sm font-medium md:col-span-2">
-                    URL
+                    {{ $t("URL") }}
                   </label>
                   <div class="md:col-span-9 text-sm font-medium break-all">
                     <span v-tooltip="webhook.url">
@@ -178,14 +178,14 @@
               
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-x-14">
                   <label class="text-muted-fg text-sm font-medium md:col-span-2">
-                    Event
+                    {{ $t("Event") }}
                   </label>
                   <div class="md:col-span-9 text-sm font-medium break-all">
                     <Badge :badgeTitle="currentLog?.payload?.event?.name" variant="dark" :rounded="true"/>
                   </div>
                 </div>
             </div>
-            <nav class="flex gap-8 w-full" aria-label="Tabs">
+            <nav class="flex gap-8 w-full" :aria-label="$t('Tabs')">
                 <div class="border-b border-line text-sm flex xs:space-x-5 space-x-2 w-full">
                     <button
                         @click="changeCurrentTab(tab)"
@@ -198,7 +198,7 @@
                             'whitespace-nowrap text-sm flex gap-2 px-1.5 py-2 font-medium',
                         ]"
                     >
-                        <span>{{ tab.name }}</span>
+                        <span>{{ $label(tab.name) }}</span>
                     </button>
                 </div>
             </nav>

@@ -1,12 +1,12 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
   <div>
-    <h1 class="mb-5 text-2xl font-semibold tracking-tight">Wallet</h1>
+    <h1 class="mb-5 text-2xl font-semibold tracking-tight">{{ $t("Wallet") }}</h1>
     <div class="grid gap-5 xl:grid-cols-3">
       <section class="panel flex flex-col xl:col-span-2">
         <div class="panel-head">
           <span class="icon-tile"><Icon name="wallet" :size="18" /></span>
-          <h2 class="text-[15px] font-semibold tracking-tight">Available Credits</h2>
+          <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Available Credits") }}</h2>
         </div>
         <div class="flex flex-1 flex-col gap-5 p-5">
           <div>
@@ -26,12 +26,12 @@
                 type="number"
                 step="any"
                 name="amount"
-                aria-label="Amount"
+                :aria-label="$t('Amount')"
                 class="field pl-8"
                 placeholder="0.00"
               />
             </div>
-            <Button :disabled="amount === ''"><Icon name="plus" /> Add Credits</Button>
+            <Button :disabled="amount === ''"><Icon name="plus" /> {{ $t("Add Credits") }}</Button>
           </form>
           <p v-if="errorMessage" class="text-sm text-danger">{{ errorMessage }}</p>
           <div
@@ -40,10 +40,7 @@
           >
             <Icon name="warning" class="mt-0.5 text-warning" />
             <p>
-              Payments are not available at the moment. Please
-              <router-link :to="{ name: 'tickets' }" class="font-medium text-brand-text underline underline-offset-4"
-                >open a support ticket</router-link
-              >.
+              <i18n-t keypath="Payments are not available at the moment. Please {link}." tag="span" scope="global"><template #link><router-link :to="{ name: 'tickets' }" class="font-medium text-brand-text underline underline-offset-4">{{ $t("open a support ticket") }}</router-link></template></i18n-t>
             </p>
           </div>
         </div>
@@ -53,15 +50,15 @@
         <div class="panel-head">
           <span class="icon-tile"><Icon name="reminder" :size="18" /></span>
           <div class="min-w-0">
-            <h2 class="text-[15px] font-semibold tracking-tight">Minimum Credit Reminder</h2>
-            <p class="text-sm text-muted-fg">Get an email when your credits are low.</p>
+            <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Minimum Credit Reminder") }}</h2>
+            <p class="text-sm text-muted-fg">{{ $t("Get an email when your credits are low.") }}</p>
           </div>
         </div>
         <form class="flex flex-1 flex-col gap-4 p-5" @submit.prevent="updateReminderMinCredit()">
           <div>
-            <label for="reminder_minimum_credit" class="text-sm font-medium">Minimum Threshold</label>
+            <label for="reminder_minimum_credit" class="text-sm font-medium">{{ $t("Minimum Threshold") }}</label>
             <p class="mt-1 text-sm text-muted-fg">
-              The email is sent when your credits fall below this amount.
+              {{ $t("The email is sent when your credits fall below this amount.") }}
             </p>
           </div>
           <div class="mt-auto flex items-start gap-2">
@@ -76,14 +73,14 @@
                   type="number"
                   step="any"
                   class="field pl-8"
-                  placeholder="Enter Minimum Credit"
+                  :placeholder="$t('Enter Minimum Credit')"
                   aria-describedby="reminder_minimum_credit_message"
                 />
               </div>
               <small id="reminder_minimum_credit_message" class="error_message mt-1.5 block text-xs text-danger"></small>
             </div>
             <Button :disabled="saveDisabled">
-              {{ minimumCreditReminder.processing ? "Please wait..." : "Save" }}
+              {{ minimumCreditReminder.processing ? $t("Please wait...") : $t("Save") }}
             </Button>
           </div>
         </form>
@@ -92,30 +89,30 @@
 
     <section class="mt-8">
       <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <h2 class="text-lg font-semibold tracking-tight">Usage Summary</h2>
+        <h2 class="text-lg font-semibold tracking-tight">{{ $t("Usage Summary") }}</h2>
         <div class="flex w-full items-center gap-2 sm:w-auto">
           <select
             v-model="selectedMonth"
-            aria-label="Month"
+            :aria-label="$t('Month')"
             class="field sm:!w-36"
             @change="fetchUsageSummary(pagination.current_page)"
           >
-            <option value="">Select Month</option>
-            <option v-for="months in month" :key="months.id" :value="months.id">{{ months.name }}</option>
+            <option value="">{{ $t("Select Month") }}</option>
+            <option v-for="months in month" :key="months.id" :value="months.id">{{ $label(months.name) }}</option>
           </select>
           <select
             v-model="selectedYear"
-            aria-label="Year"
+            :aria-label="$t('Year')"
             class="field sm:!w-28"
             @change="fetchUsageSummary(pagination.current_page)"
           >
-            <option value="">Select Year</option>
+            <option value="">{{ $t("Select Year") }}</option>
             <option v-for="years in year" :key="years" :value="years">{{ years }}</option>
           </select>
           <button
             type="button"
-            aria-label="Refresh"
-            v-tooltip="'Refresh'"
+            :aria-label="$t('Refresh')"
+            v-tooltip="$t('Refresh')"
             class="btn btn-neutral btn-icon"
             @click="fetchUsageSummary(pagination.current_page)"
           >
@@ -128,8 +125,8 @@
         <div class="flex min-w-0 items-center gap-3">
           <span class="icon-tile"><Icon name="calendar" :size="18" /></span>
           <div class="min-w-0">
-            <p class="font-medium">Current Month Usage</p>
-            <p class="text-sm text-muted-fg">Credits you have used this month.</p>
+            <p class="font-medium">{{ $t("Current Month Usage") }}</p>
+            <p class="text-sm text-muted-fg">{{ $t("Credits you have used this month.") }}</p>
           </div>
         </div>
         <Skeleton v-if="refreshing" class="h-7 w-24" />
@@ -152,7 +149,7 @@
           <td class="whitespace-nowrap px-4 py-3 text-muted-fg">{{ formatDate(item.last_deduct_at) }}</td>
         </tr>
         <tr v-if="!summary.length">
-          <td colspan="6" class="px-6 py-3 text-center text-muted-fg">No usage yet</td>
+          <td colspan="6" class="px-6 py-3 text-center text-muted-fg">{{ $t("No usage yet") }}</td>
         </tr>
         <template #pagination>
         <Pagination
@@ -280,8 +277,8 @@ export default {
     creditsLast() {
       const days = this.user?.credits_days_left;
       if (days == null) return "";
-      if (days < 1) return "Less than one day left";
-      return `Enough for about ${days} ${days === 1 ? "day" : "days"}`;
+      if (days < 1) return this.$t("Less than one day left");
+      return this.$t("Enough for about {n} day | Enough for about {n} days", days);
     },
     saveDisabled() {
       return (
@@ -314,10 +311,9 @@ export default {
     addCredit() {
       const amount = parseFloat(this.amount);
       if (!this.paymentGateways.length) {
-        this.errorMessage =
-          "Payments are not available at the moment.";
+        this.errorMessage = this.$t("Payments are not available at the moment.");
       } else if (amount < this.minimumAmount) {
-        this.errorMessage = `Please add at least ${this.formatCurrency(this.minimumAmount, 2)}.`;
+        this.errorMessage = this.$t("Please add at least {amount}.", { amount: this.formatCurrency(this.minimumAmount, 2) });
       } else {
         if (amount >= this.minimumAmount) {
           this.$router.push({

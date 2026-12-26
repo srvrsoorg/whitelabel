@@ -1,8 +1,8 @@
 <template>
   <GuestCard wide>
-      <h2 class="text-2xl font-semibold tracking-tight mt-7 px-2.5">Register</h2>
+      <h2 class="text-2xl font-semibold tracking-tight mt-7 px-2.5">{{ $t("Register") }}</h2>
       <p class="text-muted-fg text-sm mt-1 font-normal px-2.5">
-        Create your {{ app_name }} account
+        {{ $t("Create your {name} account", { name: app_name }) }}
       </p>
       <form
         action="javascript:void(0)"
@@ -14,14 +14,14 @@
             for="name"
             class="block text-sm text-foreground required font-medium"
           >
-            Name
+            {{ $t("Name") }}
           </label>
           <div class="mt-1.5">
             <input
               id="name"
               name="name"
               type="text"
-              placeholder="Enter Name"
+              :placeholder="$t('Enter Name')"
               v-model="admin.name"
               class="field placeholder:tracking-normal"
             />
@@ -33,14 +33,14 @@
             for="email"
             class="block text-sm text-foreground required font-medium"
           >
-            Email
+            {{ $t("Email") }}
           </label>
           <div class="mt-1.5">
             <input
               id="email"
               name="email"
               type="email"
-              placeholder="Enter Email"
+              :placeholder="$t('Enter Email')"
               v-model="admin.email"
               class="field placeholder:tracking-normal"
             />
@@ -55,7 +55,7 @@
             for="password"
             class="block text-sm text-foreground required font-medium"
           >
-            Password
+            {{ $t("Password") }}
           </label>
           <div class="mt-1.5">
             <div class="relative">
@@ -63,7 +63,7 @@
                 id="password"
                 name="password"
                 :type="showPassword ? 'text' : 'password'"
-                placeholder="Enter Password"
+                :placeholder="$t('Enter Password')"
                 v-model="admin.password"
                 :class="{ 'tracking-widest': !showPassword }"
                 class="field placeholder:tracking-normal"
@@ -86,17 +86,17 @@
               for="country_name"
               class="block text-sm text-foreground required font-medium"
             >
-              Country
+              {{ $t("Country") }}
             </label>
             <div class="mt-1.5">
               <select
                 id="country_name"
                 v-model="admin.country_code"
                 @change="updateCountryName()"
-                placeholder="Select a Country"
+                :placeholder="$t('Select a Country')"
                 class="field"
               >
-                <option value="" disabled>Select a Country</option>
+                <option value="" disabled>{{ $t("Select a Country") }}</option>
                 <template v-for="country in countries" :key="country.iso2">
                   <option
                     :value="country.iso2"
@@ -116,7 +116,7 @@
               for="region_name"
               class="block text-sm text-foreground required font-medium"
             >
-              Region
+              {{ $t("Region") }}
             </label>
             <div class="mt-1.5">
               <select
@@ -124,10 +124,10 @@
                 name="region_name"
                 @change="updateRegionName()"
                 v-model="admin.region_code"
-                placeholder="Select a Region"
+                :placeholder="$t('Select a Region')"
                 class="field"
               >
-                <option value="" disabled>Select a Region</option>
+                <option value="" disabled>{{ $t("Select a Region") }}</option>
                 <template
                   v-for="(region, key) in getRegions"
                   :key="key"
@@ -145,37 +145,36 @@
           </div>
         </div>
         <div class="my-5 text-sm text-muted-fg" v-if="siteSettings && (siteSettings.privacy_policy || siteSettings.terms_condition)">
-          By registering, you agree to
-          <template v-if="siteSettings.terms_condition">
-            <a
-              :href="siteSettings.terms_condition"
-              target="_blank"
-              class="text-brand-text hover:underline"
-            >Terms & Conditions</a>
-          </template>
-          <template v-if="siteSettings.privacy_policy && siteSettings.terms_condition"> and </template>
-          <template v-if="siteSettings.privacy_policy">
-            <a
-              :href="siteSettings.privacy_policy"
-              target="_blank"
-              class="text-brand-text hover:underline"
-            >Privacy Policy</a>
-          </template>.
+          <i18n-t
+            v-if="siteSettings.terms_condition && siteSettings.privacy_policy"
+            keypath="By registering, you agree to {terms} and {privacy}."
+            tag="span"
+            scope="global"
+          >
+            <template #terms><a :href="siteSettings.terms_condition" target="_blank" class="text-brand-text hover:underline">{{ $t("Terms & Conditions") }}</a></template>
+            <template #privacy><a :href="siteSettings.privacy_policy" target="_blank" class="text-brand-text hover:underline">{{ $t("Privacy Policy") }}</a></template>
+          </i18n-t>
+          <i18n-t v-else keypath="By registering, you agree to {link}." tag="span" scope="global">
+            <template #link>
+              <a v-if="siteSettings.terms_condition" :href="siteSettings.terms_condition" target="_blank" class="text-brand-text hover:underline">{{ $t("Terms & Conditions") }}</a>
+              <a v-else :href="siteSettings.privacy_policy" target="_blank" class="text-brand-text hover:underline">{{ $t("Privacy Policy") }}</a>
+            </template>
+          </i18n-t>
         </div>
         <div class="mt-5">
           <Button :disabled="processing" class="w-full">
             <Icon v-if="processing" name="spinner" class="animate-spin" />
-            {{ processing ? "Please wait..." : "Register" }}
+            {{ processing ? $t("Please wait...") : $t("Register") }}
           </Button>
         </div>
       </form>
       <div class="flex items-center justify-center mt-3">
-        <div class="text-sm leading-6 text-muted-fg">
-          <span class="font-normal">Already have an account? </span>
+        <div class="text-center text-sm leading-6 text-muted-fg">
+          <span class="mr-1 font-normal">{{ $t("Already have an account?") }}</span>
           <router-link
             :to="{ name: 'login' }"
-            class="text-brand-text hover:text-brand-text font-medium"
-          > Log In
+            class="whitespace-nowrap text-brand-text hover:text-brand-text font-medium"
+          > {{ $t("Log In") }}
           </router-link>
         </div>
       </div>

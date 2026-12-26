@@ -15,11 +15,7 @@
           <div
             class="bg-card-head border border-line rounded-md flex items-center justify-between gap-4 py-2 px-3"
           >
-            <span class="text-sm"
-              >Enable
-              <span class="capitalize">{{ payment.provider }}</span> Payment
-              Gateway</span
-            >
+            <span class="text-sm">{{ $t("Enable {name} Payment Gateway", { name: payment.provider }) }}</span>
             <Switch
               @update:modelValue="toggle()"
               v-model="payment.enabled"
@@ -30,7 +26,7 @@
                 'skel relative inline-flex h-6 w-11 my-1 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-0',
               ]"
             >
-              <span class="sr-only">Active</span>
+              <span class="sr-only">{{ $t("Active") }}</span>
               <span
                 aria-hidden="true"
                 :class="[
@@ -47,8 +43,7 @@
             v-if="payment.provider === 'Stripe'"
           >
             <p>
-              <b class="font-medium">Note:</b> Your Stripe keys decide if payments are real. With test
-              keys, no real money is charged.
+              <b class="font-medium">{{ $t("Note:") }}</b> {{ $t("Your Stripe keys decide if payments are real. With test keys, no real money is charged.") }}
             </p>
           </div>
           <div
@@ -56,7 +51,7 @@
             v-if="payment.provider === 'Cashfree'"
           >
             <p>
-              <b class="font-medium">Note:</b> Make sure the currency in your Cashfree account is the same as the billing currency set in your Reseller Panel.
+              <b class="font-medium">{{ $t("Note:") }}</b> {{ $t("Make sure the currency in your Cashfree account is the same as the billing currency set in your Reseller Panel.") }}
             </p>
           </div>
           <div
@@ -64,7 +59,13 @@
             v-if="payment.provider === 'Lemonsqueezy'"
           >
             <p>
-              <b class="font-medium">Note:</b> The Variant ID must be for a product with a <b class="font-medium">fixed price</b> — do <b class="font-medium">NOT</b> use "Let customers choose their price" (Pay What You Want). The amount entered by the user at checkout will automatically override the variant's price. Add your webhook URL <code class="bg-brand/10 px-1 rounded">{{ appUrl }}/api/lemon-squeezy/webhook</code> in your LemonSqueezy dashboard under Settings &rarr; Webhooks, and select the <b class="font-medium">order_created</b> event.
+              <b class="font-medium">{{ $t("Note:") }}</b>
+              <i18n-t keypath="The Variant ID must be for a product with a {fixed}. Do {not} use &quot;Let customers choose their price&quot; (Pay What You Want). The amount entered by the user at checkout will automatically override the variant's price. Add your webhook URL {url} in your LemonSqueezy dashboard under Settings → Webhooks, and select the {event} event." tag="span" scope="global">
+                <template #fixed><b class="font-medium">{{ $t("fixed price") }}</b></template>
+                <template #not><b class="font-medium">{{ $t("NOT") }}</b></template>
+                <template #url><code class="bg-brand/10 px-1 rounded">{{ appUrl }}/api/lemon-squeezy/webhook</code></template>
+                <template #event><b class="font-medium">order_created</b></template>
+              </i18n-t>
             </p>
           </div>
           <div class="my-5 grid gap-x-6 gap-y-4 sm:grid-cols-2">
@@ -72,9 +73,9 @@
               <div class="space-y-1.5">
                 <div>
                   <label
-                    class="font-medium whitespace-nowrap text-sm required"
+                    class="font-medium sm:whitespace-nowrap text-sm required"
                   >
-                    {{ payment.provider === 'Stripe' ? 'Publishable Key' : payment.provider === 'Lemonsqueezy' ? 'API Key' : 'Client ID' }}
+                    {{ payment.provider === 'Stripe' ? $t("Publishable Key") : payment.provider === 'Lemonsqueezy' ? $t("API Key") : $t("Client ID") }}
                   </label>
                 </div>
                 <div>
@@ -84,7 +85,7 @@
                     name="client_id"
                     :id="`${payment.provider}_client_id`"
                     class="field"
-                    placeholder="Enter Client ID"
+                    :placeholder="$t('Enter Client ID')"
                   />
                 </div>
               </div>
@@ -101,9 +102,9 @@
               <div class="space-y-1.5">
                 <div>
                   <label
-                    class="font-medium whitespace-nowrap text-sm required"
+                    class="font-medium sm:whitespace-nowrap text-sm required"
                   >
-                    {{ payment.provider === 'Stripe' ? 'Secret Key' : payment.provider === 'Lemonsqueezy' ? 'Webhook Secret' : 'Client Secret' }}
+                    {{ payment.provider === 'Stripe' ? $t("Secret Key") : payment.provider === 'Lemonsqueezy' ? $t("Webhook Secret") : $t("Client Secret") }}
                   </label>
                 </div>
                 <div>
@@ -113,7 +114,7 @@
                     name="client_secret"
                     :id="`${payment.provider}_client_secret`"
                     class="field"
-                    placeholder="Enter Client Secret"
+                    :placeholder="$t('Enter Client Secret')"
                   />
                 </div>
               </div>
@@ -131,7 +132,7 @@
                       class="text-xs text-brand-text hover:text-brand-text mt-1.5 flex items-center gap-1 whitespace-nowrap"
                     >
                       <span class="inline-flex"><Icon name="casino" :size="14" /></span>
-                      Generate Secret (Signing secret)
+                      {{ $t("Generate Secret (Signing secret)") }}
                     </button>
                   </div>
                 </div>
@@ -142,8 +143,8 @@
             <div>
               <div class="space-y-1.5">
                 <div>
-                  <label class="font-medium whitespace-nowrap text-sm required">
-                    Store ID
+                  <label class="font-medium sm:whitespace-nowrap text-sm required">
+                    {{ $t("Store ID") }}
                   </label>
                 </div>
                 <div>
@@ -153,7 +154,7 @@
                     name="mode"
                     :id="`${payment.provider}_mode`"
                     class="field"
-                    placeholder="Enter Store ID"
+                    :placeholder="$t('Enter Store ID')"
                   />
                 </div>
               </div>
@@ -166,8 +167,8 @@
             <div>
               <div class="space-y-1.5">
                 <div>
-                  <label class="font-medium whitespace-nowrap text-sm required">
-                    Variant ID
+                  <label class="font-medium sm:whitespace-nowrap text-sm required">
+                    {{ $t("Variant ID") }}
                   </label>
                 </div>
                 <div>
@@ -177,7 +178,7 @@
                     name="variant_id"
                     :id="`${payment.provider}_variant_id`"
                     class="field"
-                    placeholder="Enter Variant ID"
+                    :placeholder="$t('Enter Variant ID')"
                   />
                 </div>
               </div>
@@ -202,7 +203,7 @@
                     'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-0',
                   ]"
                 >
-                  <span class="sr-only">Test mode</span>
+                  <span class="sr-only">{{ $t("Test mode") }}</span>
                   <span
                     aria-hidden="true"
                     :class="[
@@ -211,19 +212,19 @@
                     ]"
                   />
                 </Switch>
-                <h2 class="text-sm">Test Mode</h2>
+                <h2 class="text-sm">{{ $t("Test Mode") }}</h2>
               </div>
               <Badge
                 class="py-1.5"
                 variant="danger"
-                badgeTitle="Sandbox"
+                :badgeTitle="$t('Sandbox')"
                 v-if="payment.isTestMode"
               />
-              <Badge badgeTitle="Production" variant="success" v-else />
+              <Badge :badgeTitle="$t('Production')" variant="success" v-else />
             </div>
           </div>
           <div class="mt-5 flex justify-end items-center">
-            <Button @click="updatePayment"> Save Settings </Button>
+            <Button @click="updatePayment"> {{ $t("Save Settings") }} </Button>
           </div>
         </template>
       </div>
@@ -233,9 +234,9 @@
   <Confirmation
     :show="openConfirmation"
     :showLoader="showLoader"
-    :confirmationTitle="'Update Payment Integration'"
+    :confirmationTitle="$t('Update Payment Integration')"
     :btnBgColor="'bg-warning'"
-    :submitBtnTitle="`Yes, I'm Sure`"
+    :submitBtnTitle="$t('Yes, I\'m sure')"
     @confirm="saveData"
     @closeModal="closeModal"
   >
@@ -244,7 +245,7 @@
     </template>
     <template #content>
       <span class="text-sm text-muted-fg">
-        Are you sure you want to update the integrated payment details?
+        {{ $t("Are you sure you want to update the integrated payment details?") }}
       </span>
       <div class="my-5 text-sm font-medium flex gap-3">
         <div>
@@ -253,7 +254,7 @@
           ><Icon name="check" :size="20" /></span>
         </div>
         <span>
-          The changes will apply immediately and affect the new transactions.
+          {{ $t("The changes will apply immediately and affect the new transactions.") }}
         </span>
       </div>
     </template>
@@ -308,7 +309,7 @@ export default {
         .join('');
       this.payment.client_secret = secret;
       await navigator.clipboard.writeText(secret);
-      this.$toast.success('Signing secret generated and copied to clipboard!');
+      this.$toast.success(this.$t("Signing secret generated and copied to clipboard!"));
     },
     async updatePayment() {
       this.openConfirmation = true;

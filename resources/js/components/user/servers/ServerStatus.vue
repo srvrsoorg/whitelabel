@@ -1,7 +1,7 @@
 <template>
   <span :class="['inline-flex items-center gap-1.5 whitespace-nowrap rounded-sm px-[7px] py-0.5 text-xs font-medium', status.color]">
     <span class="h-1.5 w-1.5 flex-shrink-0 bg-current" aria-hidden="true"></span>
-    <span class="inline-block first-letter:uppercase">{{ status.label }}</span>
+    <span class="inline-block first-letter:uppercase">{{ $label(status.label) }}</span>
   </span>
 </template>
 
@@ -24,7 +24,7 @@ export default {
         case "failed":
           return { label: "Failed", color: "bg-danger/10 text-danger" };
         default:
-          return { label: this.value || "-", color: "bg-muted text-muted-fg" };
+          return { label: this.value.charAt(0).toUpperCase() + this.value.slice(1) || "-", color: "bg-muted text-muted-fg" };
       }
     },
   },

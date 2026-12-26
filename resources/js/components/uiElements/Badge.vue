@@ -2,7 +2,7 @@
   <span
     :class="[tone, 'inline-flex items-center rounded-sm px-[7px] py-0.5 text-xs font-medium']"
   >
-    {{ badgeTitle }}
+    {{ $label(badgeTitle) }}
   </span>
 </template>
 

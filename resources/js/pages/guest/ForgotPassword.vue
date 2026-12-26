@@ -1,8 +1,8 @@
 <template>
   <GuestCard>
-      <h2 class="text-2xl font-semibold tracking-tight">Forgot Password</h2>
+      <h2 class="text-2xl font-semibold tracking-tight">{{ $t("Forgot Password") }}</h2>
       <p class="text-xs mt-1 font-light text-muted-fg">
-        Enter your email and we’ll send you a link to reset your password.
+        {{ $t("Enter your email and we’ll send you a link to reset your password.") }}
       </p>
       <form
         class="space-y-4 mt-5"
@@ -14,14 +14,14 @@
             for="email"
             class="block text-sm text-foreground required font-medium"
           >
-            Email Address
+            {{ $t("Email Address") }}
           </label>
           <div class="mt-1.5">
             <input
               id="email"
               name="email"
               type="email"
-              placeholder="Enter Your Email"
+              :placeholder="$t('Enter Your Email')"
               v-model="email"
               class="field"
             />
@@ -36,7 +36,7 @@
             :disabled="processing"
             @click="handleSend" class="w-full mt-2">
             <Icon v-if="processing" name="spinner" class="animate-spin" />
-            {{ processing ? "Please wait..." : "Send" }}
+            {{ processing ? $t("Please wait...") : $t("Send") }}
           </Button>
 
           <div class="text-center w-full mt-3">
@@ -45,7 +45,7 @@
                 :to="{ name: 'login' }"
                 class="text-brand-text hover:text-brand-text font-medium"
               >
-                Back to login
+                {{ $t("Back to login") }}
               </router-link>
             </div>
           </div>

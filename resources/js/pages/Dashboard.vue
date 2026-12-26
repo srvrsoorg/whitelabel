@@ -1,9 +1,9 @@
 <template>
   <template v-if="!ready || (refreshing && !servers.length && search == '')">
     <Breadcrumb :breadcrumb="breadcrumb" />
-    <div role="status" aria-label="Loading servers">
+    <div role="status" :aria-label="$t('Loading servers')">
       <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <h1 class="text-2xl font-semibold tracking-tight">Servers</h1>
+        <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Servers") }}</h1>
         <div class="flex w-full items-center gap-2 sm:w-auto">
           <Skeleton class="h-9 min-w-0 flex-1 sm:w-72" />
           <Skeleton class="h-9 w-9" />
@@ -26,7 +26,7 @@
     <template v-else>
       <Breadcrumb :breadcrumb="breadcrumb" />
       <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <h1 class="text-2xl font-semibold tracking-tight">Servers</h1>
+        <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Servers") }}</h1>
         <div class="flex w-full items-center gap-2 sm:w-auto">
           <div class="relative min-w-0 flex-1 sm:w-72">
             <Icon name="search" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-fg" />
@@ -35,14 +35,14 @@
               @input="handleSearch()"
               type="text"
               name="server-search"
-              aria-label="Search Server"
+              :aria-label="$t('Search Server')"
               class="field pl-9 pr-9"
-              placeholder="Search Server"
+              :placeholder="$t('Search Server')"
             />
             <button
               v-if="search"
               type="button"
-              aria-label="Clear"
+              :aria-label="$t('Clear')"
               @click="clearSearch"
               class="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded text-muted-fg hover:text-foreground"
             >
@@ -52,8 +52,8 @@
           <button
             v-if="user"
             type="button"
-            aria-label="Refresh"
-            v-tooltip="'Refresh'"
+            :aria-label="$t('Refresh')"
+            v-tooltip="$t('Refresh')"
             class="btn btn-neutral btn-icon"
             @click="getServers(pagination.current_page)"
           >
@@ -62,12 +62,12 @@
           <template v-if="user">
             <div
               v-if="user.email_verified_at === null"
-              v-tooltip="'Please verify your email address to create a server.'"
+              v-tooltip="$t('Please verify your email address to create a server.')"
             >
-              <Button disabled><Icon name="plus" /> Create</Button>
+              <Button disabled><Icon name="plus" /> {{ $t("Create") }}</Button>
             </div>
             <router-link v-else class="btn btn-brand" :to="{ name: 'serverConnect' }">
-              <Icon name="plus" /> Create
+              <Icon name="plus" /> {{ $t("Create") }}
             </router-link>
           </template>
         </div>
@@ -131,23 +131,23 @@
                 </div>
                 <dl class="my-4 space-y-2.5 border-t border-line pt-4">
                   <div class="flex items-center justify-between gap-4">
-                    <dt class="text-muted-fg">Price</dt>
+                    <dt class="text-muted-fg">{{ $t("Price") }}</dt>
                     <dd class="font-medium">{{ monthlyPrice(server) }}</dd>
                   </div>
                   <div class="flex items-center justify-between gap-4">
-                    <dt class="text-muted-fg">Resources</dt>
+                    <dt class="text-muted-fg">{{ $t("Resources") }}</dt>
                     <dd><ServerResources :plan="server.plan" /></dd>
                   </div>
                   <div class="flex items-center justify-between gap-4">
-                    <dt class="text-muted-fg">Web Server</dt>
+                    <dt class="text-muted-fg">{{ $t("Web Server") }}</dt>
                     <dd>{{ webServers[server.web_server]?.title || "-" }}</dd>
                   </div>
                   <div class="flex items-center justify-between gap-4">
-                    <dt class="text-muted-fg">OS</dt>
+                    <dt class="text-muted-fg">{{ $t("OS") }}</dt>
                     <dd>{{ server.version ? `Ubuntu ${server.version}` : "-" }}</dd>
                   </div>
                   <div class="flex items-center justify-between gap-4">
-                    <dt class="text-muted-fg">Created</dt>
+                    <dt class="text-muted-fg">{{ $t("Created") }}</dt>
                     <dd>{{ formatDate(server.created_at) }}</dd>
                   </div>
                 </dl>
@@ -174,7 +174,7 @@
           </div>
         </template>
         <ServerListSkeleton v-else-if="refreshing" :head="thead" />
-        <p v-else class="panel px-6 py-8 text-center text-sm text-muted-fg">No Servers Found</p>
+        <p v-else class="panel px-6 py-8 text-center text-sm text-muted-fg">{{ $t("No Servers Found") }}</p>
         <DeleteServer
           :server="serverData"
           :show="openConfirmation"
@@ -273,7 +273,7 @@ export default {
     monthlyPrice({ monthly_price }) {
       return monthly_price == null
         ? "-"
-        : `${this.formatMonthlyPrice(monthly_price)} / month`;
+        : this.$t("{price} / month", { price: this.formatMonthlyPrice(monthly_price) });
     },
     openDeleteServers(server) {
       this.openConfirmation = true;

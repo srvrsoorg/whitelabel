@@ -13,7 +13,7 @@
             <span class="truncate" v-tooltip="user.email">{{ user.email }}</span>
             <button
               type="button"
-              aria-label="Copy email"
+              :aria-label="$t('Copy email')"
               class="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-sm hover:bg-muted hover:text-foreground"
               @click="copyToClipboard(user.email)"
             >
@@ -30,18 +30,18 @@
             :disabled="isLoginDisabled || switchingAccount"
             @click="switchAccount()"
           >
-            <Icon name="switch_account" /> {{ switchingAccount ? "Logging in..." : "Log in as customer" }}
+            <Icon name="switch_account" /> {{ switchingAccount ? $t("Logging in...") : $t("Log in as customer") }}
           </button>
         </div>
         <div :class="{ 'cursor-not-allowed': isDeleteDisabled }" v-tooltip="deleteDisabledTooltip">
           <button type="button" class="btn btn-danger" :disabled="isDeleteDisabled" @click="deleteAccounts()">
-            <Icon name="delete" /> Delete Account
+            <Icon name="delete" /> {{ $t("Delete Account") }}
           </button>
         </div>
       </div>
     </section>
   </template>
-  <section v-else-if="loading" role="status" aria-label="Loading user" class="panel flex items-center gap-4 p-5">
+  <section v-else-if="loading" role="status" :aria-label="$t('Loading user')" class="panel flex items-center gap-4 p-5">
     <Skeleton class="h-11 w-11 flex-shrink-0 !rounded-full" />
     <div class="min-w-0 flex-1 space-y-2">
       <Skeleton class="h-5 w-40" />
@@ -61,8 +61,8 @@
     @closeModal="openConfirmation = false"
     :show="openConfirmation"
     :showLoader="showLoader"
-    :confirmationTitle="'Delete Account'"
-    :submitBtnTitle="`Yes I'm sure`"
+    :confirmationTitle="$t('Delete Account')"
+    :submitBtnTitle="$t('Yes, I\'m sure')"
     @confirm="deleteAccount"
   >
     <template #icon>
@@ -72,13 +72,11 @@
     </template>
     <template v-slot:content
       ><span class="text-sm text-muted-fg">{{
-        `Are you sure you want to delete the account ${user && user.email}?`
+        $t("Are you sure you want to delete the account {email}?", { email: user && user.email })
       }}</span>
       <p class="my-5 font-medium text-sm">
         {{
-          `This action is permanent and it will remove all data associated with the
-        account ${user && user.email} and you will not be able to recover it
-        again.`
+          $t("This action is permanent and it will remove all data associated with the account {email} and you will not be able to recover it again.", { email: user && user.email })
         }}
       </p>
     </template>
@@ -127,15 +125,15 @@ export default {
     },
     loginDisabledTooltip() {
       if (!this.user) return "";
-      if (this.user.is_admin) return "You cannot log in to another admin account.";
-      if (this.user.status === "banned") return "You cannot log in to a banned user account.";
-      if (this.user.status === "locked") return "You cannot log in to a locked user account.";
+      if (this.user.is_admin) return this.$t("You cannot log in to another admin account.");
+      if (this.user.status === "banned") return this.$t("You cannot log in to a banned user account.");
+      if (this.user.status === "locked") return this.$t("You cannot log in to a locked user account.");
       return "";
     },
     loginTooltip() {
       if (!this.user) return "";
       if (this.isLoginDisabled) return this.loginDisabledTooltip;
-      return `Log in as ${this.user.email}`;
+      return this.$t("Log in as {email}", { email: this.user.email });
     },
     isDeleteDisabled() {
       if (!this.user) return true;
@@ -144,8 +142,8 @@ export default {
     deleteDisabledTooltip() {
       if (!this.user) return "";
       if (!this.isDeleteDisabled) return "";
-      if (this.isOwnAccount) return "You cannot delete your own account.";
-      return "You cannot delete an admin account.";
+      if (this.isOwnAccount) return this.$t("You cannot delete your own account.");
+      return this.$t("You cannot delete an admin account.");
     },
   },
   methods: {

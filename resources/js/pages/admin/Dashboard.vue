@@ -1,13 +1,13 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
-  <h1 class="text-2xl font-semibold tracking-tight">Dashboard</h1>
+  <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Dashboard") }}</h1>
 
   <section v-if="setup && !isSetupComplete" class="panel mt-5">
     <div class="panel-head">
       <span class="icon-tile"><Icon name="rocket_launch" :size="18" /></span>
       <div>
-        <h2 class="text-[15px] font-semibold tracking-tight">Getting Started</h2>
-        <p class="text-sm text-muted-fg">Complete these steps before your customers use the panel.</p>
+        <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Getting Started") }}</h2>
+        <p class="text-sm text-muted-fg">{{ $t("Complete these steps before your customers use the panel.") }}</p>
       </div>
     </div>
     <ol class="divide-y divide-line">
@@ -20,23 +20,23 @@
           <span class="icon-tile"><Icon :name="step.icon" :size="18" /></span>
           <div class="min-w-0">
             <p class="flex items-center gap-1.5 font-medium">
-              {{ step.title }}
+              {{ $t(step.title) }}
               <a
                 :href="`https://serveravatar.com/docs/add-on/self-hosted/${step.docs}`"
                 target="_blank"
                 rel="noopener"
-                :aria-label="`Help for ${step.title}`"
-                v-tooltip="'Help'"
+                :aria-label="$t('Help for {name}', { name: $t(step.title) })"
+                v-tooltip="$t('Help')"
                 class="text-muted-fg hover:text-foreground"
               >
                 <Icon name="help" :size="15" />
               </a>
             </p>
-            <p class="text-sm text-muted-fg">{{ step.text }}</p>
+            <p class="text-sm text-muted-fg">{{ $t(step.text) }}</p>
           </div>
         </div>
-        <Badge v-if="setup[step.key]" badgeTitle="Done" variant="success" />
-        <router-link v-else :to="{ name: step.page }" class="btn btn-brand">{{ step.button }}</router-link>
+        <Badge v-if="setup[step.key]" :badgeTitle="$t('Done')" variant="success" />
+        <router-link v-else :to="{ name: step.page }" class="btn btn-brand">{{ $t(step.button) }}</router-link>
       </li>
     </ol>
   </section>
@@ -45,11 +45,11 @@
     <section v-for="section in sections" :key="section.key" class="mt-7 first-of-type:mt-5">
       <h2 class="flex items-center gap-3 text-lg font-semibold tracking-tight">
         <span class="icon-tile"><Icon :name="section.icon" :size="18" /></span>
-        {{ section.title }}
+        {{ $t(section.title) }}
       </h2>
       <dl class="panel mt-3 grid grid-cols-2 gap-px overflow-hidden bg-line md:grid-cols-3 xl:grid-cols-5">
         <div v-for="period in periods" :key="period.key" class="min-w-0 bg-card px-5 py-4 last:col-span-2 md:last:col-span-1">
-          <dt class="text-sm text-muted-fg">{{ period.title }}</dt>
+          <dt class="text-sm text-muted-fg">{{ $t(period.title) }}</dt>
           <dd v-if="section.summary" class="mt-1 flex flex-wrap items-center justify-between gap-2">
             <span class="min-w-0 truncate text-xl font-semibold tabular-nums tracking-tight">
               {{ amount(section, section.summary[`${section.key}_${period.key}`]) }}
@@ -66,8 +66,8 @@
       <div :class="['mt-4 grid gap-4', { 'xl:grid-cols-3': section.aside }]">
         <div :class="['panel p-5', { 'xl:col-span-2': section.aside }]">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <h3 class="text-[15px] font-semibold tracking-tight">{{ section.chart }}</h3>
-            <div class="flex gap-1 rounded-lg bg-muted p-1" role="group" :aria-label="section.chart">
+            <h3 class="text-[15px] font-semibold tracking-tight">{{ $t(section.chart) }}</h3>
+            <div class="flex gap-1 rounded-lg bg-muted p-1" role="group" :aria-label="$t(section.chart)">
               <button
                 v-for="range in ranges"
                 :key="range.key"
@@ -81,14 +81,14 @@
                 ]"
                 @click="showRange(section.key, range.key)"
               >
-                {{ range.title }}
+                {{ $t(range.title) }}
               </button>
             </div>
           </div>
           <OverviewChart
             v-if="section.rows"
             class="mt-3"
-            :title="section.title"
+            :title="$t(section.title)"
             :rows="section.rows"
             :money="section.money"
           />
@@ -96,14 +96,14 @@
         </div>
 
         <div v-if="section.aside === 'countries'" class="panel p-5">
-          <h3 class="text-[15px] font-semibold tracking-tight">Users by Country</h3>
+          <h3 class="text-[15px] font-semibold tracking-tight">{{ $t("Users by Country") }}</h3>
           <div v-if="!userCountryCount" class="mt-4 space-y-5">
             <div v-for="n in 5" :key="n" class="space-y-2">
               <div class="flex justify-between"><Skeleton class="w-28" /><Skeleton class="w-8" /></div>
               <Skeleton class="h-1.5 w-full" />
             </div>
           </div>
-          <p v-else-if="!userCountryCount.length" class="mt-4 text-sm text-muted-fg">No users yet</p>
+          <p v-else-if="!userCountryCount.length" class="mt-4 text-sm text-muted-fg">{{ $t("No users yet") }}</p>
           <ul v-else class="mt-4 space-y-4">
             <li v-for="country in userCountryCount.slice(0, 5)" :key="country.country_name" class="text-sm">
               <p class="flex justify-between gap-3">
@@ -118,12 +118,12 @@
         </div>
 
         <div v-else-if="section.aside === 'connections'" class="panel p-5">
-          <h3 class="text-[15px] font-semibold tracking-tight">Connection</h3>
+          <h3 class="text-[15px] font-semibold tracking-tight">{{ $t("Connection") }}</h3>
           <dl class="mt-2 divide-y divide-line">
             <div v-for="item in connections" :key="item.title" class="flex items-center justify-between gap-3 py-3.5">
               <dt class="flex items-center gap-2.5 text-sm">
                 <span :class="['h-2 w-2 flex-shrink-0', item.color]" aria-hidden="true"></span>
-                {{ item.title }}
+                {{ $t(item.title) }}
               </dt>
               <dd v-if="serverCounts" class="text-xl font-semibold tabular-nums">{{ item.count }}</dd>
               <Skeleton v-else class="h-7 w-10" />

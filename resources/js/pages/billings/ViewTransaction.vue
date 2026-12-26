@@ -8,11 +8,11 @@
         :disabled="!transaction"
         @click="print()">
         <span class="inline-flex"><Icon name="print" :size="18" /></span>
-        Print
+        {{ $t("Print") }}
       </Button>
     </div>
 
-    <div v-if="loading" role="status" aria-label="Loading payment" class="panel px-4 py-8 sm:px-6 lg:px-8">
+    <div v-if="loading" role="status" :aria-label="$t('Loading payment')" class="panel px-4 py-8 sm:px-6 lg:px-8">
       <div class="flex justify-between gap-4"><Skeleton class="h-8 w-40" /><Skeleton class="h-7 w-32" /></div>
       <div class="mt-6 space-y-2"><Skeleton class="h-5 w-36" /><Skeleton class="w-64" /></div>
       <div class="my-6 flex flex-wrap justify-between gap-8 rounded-md bg-muted p-4 xl:p-6">
@@ -80,14 +80,14 @@
         <div class="md:flex justify-between gap-5 gap-x-10">
           <div class="">
             <p class="text-lg font-medium text-foreground">
-              {{ isInvoice ? "Invoice Details" : "Details" }}
+              {{ isInvoice ? $t("Invoice Details") : $t("Details") }}
             </p>
             <div class="mt-2">
               <div class="text-foreground font-medium gap-5 sm:flex py-1">
                 <p
                   class="text-muted-fg text-sm text-nowrap sm:grid-cols-1 min-w-36"
                 >
-                  Transaction ID
+                  {{ $t("Transaction ID") }}
                 </p>
                 <span
                   class="text-sm xl:max-w-[300px] sm:max-w-[200px] w-full break-all sm:truncate sm:line-clamp-none line-clamp-1"
@@ -101,7 +101,7 @@
               </div>
               <div class="font-medium sm:flex gap-5 items-center py-1">
                 <p class="text-muted-fg text-sm whitespace-nowrap min-w-36">
-                  {{ isInvoice ? "Invoice Number" : "Payment Number" }}
+                  {{ isInvoice ? $t("Invoice Number") : $t("Payment Number") }}
                 </p>
 
                 <span class="text-sm">
@@ -110,7 +110,7 @@
               </div>
               <div class="font-medium sm:flex gap-5 items-center py-1">
                 <p class="text-muted-fg text-sm whitespace-nowrap min-w-36">
-                  {{ isInvoice ? "Invoice Date" : "Date" }}
+                  {{ isInvoice ? $t("Invoice Date") : $t("Date") }}
                 </p>
                 <span class="text-sm">
                   {{ date }}</span
@@ -123,7 +123,7 @@
               class="text-lg font-medium justify-end flex"
               v-if="transaction && transaction.address"
             >
-              Billed to
+              {{ $t("Billed to") }}
             </p>
             <div class="xs:text-end mt-2" v-if="transaction">
               <div class="text-foreground font-medium justify-end flex text-sm py-0.5">
@@ -159,7 +159,7 @@
                 "
               >
                 <span class="text-foreground font-medium text-sm">
-                  Status
+                  {{ $t("Status") }}
                 </span>
 
                 <Badge
@@ -177,18 +177,17 @@
 
       <div class="grid xl:grid-cols-9 sm:grid-cols-12 grid-cols-1 gap-5 sm:gap-x-10 mt-5">
         <div class="xl:col-span-6 md:col-span-7 sm:col-span-6">
-          <span class="text-foreground font-medium text-lg">Description</span>
+          <span class="text-foreground font-medium text-lg">{{ $t("Description") }}</span>
           <div class="my-2">
             <span class="text-muted-fg text-sm break-words">{{
-              transaction.service
-            }}</span>
+              $label(transaction.service) }}</span>
           </div>
         </div>
         <div class="xl:col-span-3 md:col-span-5 sm:col-span-6">
-          <div class="text-foreground font-medium flex justify-end gap-4">
+          <div class="text-foreground font-medium flex flex-wrap justify-end gap-4">
             <div class="">
               <span class="text-foreground font-medium text-[18px]"
-                >Amount</span
+                >{{ $t("Amount") }}</span
               >
               <div class="">
                 <span class="text-foreground text-[16px] py-2 flex justify-end">
@@ -199,7 +198,7 @@
           </div>
           <div class="border-dashed border-y-2 sm:pl-5 pb-3 w-full">
             <div class="pt-3 flex gap-5 justify-between text-sm">
-              <p class="text-muted-fg truncate font-medium">Sub Total</p>
+              <p class="text-muted-fg truncate font-medium">{{ $t("Sub Total") }}</p>
               <div class="text-foreground font-medium text-end">
                 {{ formatSubTotal(transaction) }}
               </div>
@@ -208,7 +207,7 @@
               v-if="Number(transaction.discount_amount) > 0"
               class="pt-3 flex justify-between gap-5 text-sm"
             >
-              <div class="text-muted-fg truncate font-medium">Discount</div>
+              <div class="text-muted-fg truncate font-medium">{{ $t("Discount") }}</div>
               <div class="text-foreground font-medium text-end">
                 {{ formatCurrency(-transaction.discount_amount) }}
               </div>
@@ -240,7 +239,7 @@
               @click="fetchBilling"
               class="text-foreground sm:pl-5 text-[16px]"
             >
-              Total Amount
+              {{ $t("Total Amount") }}
             </div>
             <div
               :class="[
@@ -282,7 +281,7 @@ export default {
     },
     title() {
       if (!this.transaction) return "";
-      return this.isInvoice ? "Tax Invoice" : "Payment Details";
+      return this.isInvoice ? this.$t("Tax Invoice") : this.$t("Payment Details");
     },
     status() {
       return (

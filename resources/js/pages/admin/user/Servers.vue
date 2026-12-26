@@ -3,7 +3,7 @@
     <h1
       class="text-2xl flex gap-3 justify-between text-foreground items-center font-semibold tracking-tight"
     >
-      Servers
+      {{ $t("Servers") }}
     </h1>
     <div class="flex gap-5 mt-2 sm:mt-0">
       <SearchInput v-model="search" class="w-full sm:w-72" @search="handleSearch()" @clear="clearSearch" />
@@ -90,9 +90,9 @@
                 params: {
                   server: server.id,
                 },
-              }" v-tooltip="'View'" class="btn-row w-8"><Icon name="visibility" /></router-link>
+              }" v-tooltip="$t('View')" class="btn-row w-8"><Icon name="visibility" /></router-link>
             <button
-              v-tooltip="'Delete'"
+              v-tooltip="$t('Delete')"
               @click="deleteServers(server)" class="btn-row btn-row-danger w-8"><Icon name="delete" /></button>
           </div>
         </td>
@@ -112,7 +112,7 @@
       <Table :head="thead" v-else>
         <tr>
           <td colspan="6" class="px-6 py-8 text-center text-muted-fg">
-            {{ refreshing ? "Please wait..." : "No Servers Found" }}
+            {{ refreshing ? $t("Please wait...") : $t("No Servers Found") }}
           </td>
         </tr>
       </Table>
@@ -123,8 +123,8 @@
     @closeModal="openConfirmation = false"
     :show="openConfirmation"
     :showLoader="showLoader"
-    :confirmationTitle="'Delete Server'"
-    :submitBtnTitle="`Yes I'm sure`"
+    :confirmationTitle="$t('Delete Server')"
+    :submitBtnTitle="$t('Yes, I\'m sure')"
     @confirm="deleteServer"
   >
     <template #icon>
@@ -133,23 +133,23 @@
     </template>
     <template v-slot:content
       ><span class="text-sm text-muted-fg"
-        >Do you want to delete this server?
+        >{{ $t("Do you want to delete this server?") }}
       </span>
       <div class="pt-1 xs:flex items-center gap-2 my-5">
-        <p class="text-sm font-medium text-foreground min-w-52">Server Name</p>
+        <p class="text-sm font-medium text-foreground min-w-52">{{ $t("Server Name") }}</p>
         <p class="text-muted-fg text-sm truncate">
           {{ serverData ? serverData.name : "-" }}
         </p>
       </div>
       <div class="xs:flex items-center gap-2 my-5">
-        <p class="text-sm font-medium text-foreground min-w-52">Server IP</p>
+        <p class="text-sm font-medium text-foreground min-w-52">{{ $t("Server IP") }}</p>
         <p class="text-muted-fg text-sm truncate">
           {{ serverData ? serverData.ip : "-" }}
         </p>
       </div>
       <hr />
       <p class="my-5 text-sm font-medium">
-        The server and all its data will be deleted. This can't be undone.
+        {{ $t("The server and all its data will be deleted. This can't be undone.") }}
       </p>
     </template>
   </Confirmation>

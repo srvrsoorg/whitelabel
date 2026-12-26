@@ -2,6 +2,8 @@ import { createRouter, createWebHistory } from "vue-router";
 import { useAuthStore } from "@/store/auth";
 import { useSetupStore } from "@/store/setup";
 import toast from "@/plugins/toast-notification";
+import { label, language, t } from "@/language";
+import { watch } from "vue";
 
 import GuestRoutes from "@/router/guest";
 import DashboardRoutes from "@/router/dashboard";
@@ -30,12 +32,14 @@ const router = createRouter({
     routes,
 });
 
-router.beforeEach(async (to, from, next) => {
-    const title = to.meta.title || ""; // Set the document title based on the route meta
+function showTitle(route) {
+    const title = (route.meta.title || "").split(" | ").map(label).join(" | ");
+    document.title = `${title} - ${window.siteSettings?.app_name ?? "Whitelabel"}`;
+}
+watch(language, () => showTitle(router.currentRoute.value));
 
-    document.title = `${title} - ${
-        (window.siteSettings && window.siteSettings.app_name) ?? "Whitelabel"
-    }`;
+router.beforeEach(async (to, from, next) => {
+    showTitle(to);
 
     const authStore = useAuthStore();
     const middleware = to.meta.middleware || [];
@@ -71,9 +75,7 @@ router.beforeEach(async (to, from, next) => {
                     authStore.getUser()
                     if (middleware.includes("admin") && !authStore.is_admin) {
                         // Handle middleware for admin access
-                        toast.error(
-                            "You are not authorized to access this page!"
-                        );
+                        toast.error(t("You are not authorized to access this page!"));
                         next({ name: "dashboard" }); // Redirect to dashboard if not an admin
                     } else {
                         next();

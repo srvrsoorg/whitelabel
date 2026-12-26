@@ -1,7 +1,7 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
-  <div v-if="fetchingProviders" role="status" aria-label="Loading">
-    <h1 class="text-2xl font-semibold tracking-tight">Create a Server</h1>
+  <div v-if="fetchingProviders" role="status" :aria-label="$t('Loading')">
+    <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Create a Server") }}</h1>
     <div v-for="count in [5, 4, 4]" :key="count" class="panel mt-5 p-5">
       <Skeleton class="mb-4 h-5 w-36" />
       <div :class="['grid gap-4 sm:grid-cols-3', count === 5 ? '2xl:grid-cols-5' : 'xl:grid-cols-4']">
@@ -13,7 +13,7 @@
     </div>
   </div>
   <div v-if="providerList.length > 0">
-    <h1 class="text-2xl text-foreground mb-5 font-semibold tracking-tight">Create a Server</h1>
+    <h1 class="text-2xl text-foreground mb-5 font-semibold tracking-tight">{{ $t("Create a Server") }}</h1>
     <div
       v-if="user"
       :class="[user.email_verified_at === null ? 'mb-8 ' : 'mb-0']"
@@ -22,12 +22,12 @@
         v-if="user.email_verified_at === null"
         class="inline-block rounded-lg border border-warning/25 bg-warning/5 px-4 py-2.5 text-sm"
       >
-        Please verify your email address to create a server.
+        {{ $t("Please verify your email address to create a server.") }}
       </span>
     </div>
     <div class="panel mt-5 p-5" v-if="providerList.length > 1">
       <div v-if="user">
-        <h2 class="mb-4 text-[15px] font-semibold tracking-tight">Provider Selection</h2>
+        <h2 class="mb-4 text-[15px] font-semibold tracking-tight">{{ $t("Provider Selection") }}</h2>
         <RadioGroup
           v-model="server.provider"
           :disabled="user.email_verified_at === null"
@@ -73,7 +73,7 @@
     <div class="panel mt-5 p-5" v-if="server.provider && providerList.length > 0"
     >
       <div v-if="server.provider && providerList.length > 0">
-        <h2 class="mb-4 text-[15px] font-semibold tracking-tight">Tech Stack</h2>
+        <h2 class="mb-4 text-[15px] font-semibold tracking-tight">{{ $t("Tech Stack") }}</h2>
         <RadioGroup v-model="server.web_server">
           <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <RadioGroupOption
@@ -98,12 +98,12 @@
                   <span class="flex h-8 w-8 flex-shrink-0 items-center justify-center">
                     <img :src="service.img" alt="" class="h-7 w-7 object-contain" />
                   </span>
-                  <span class="font-medium">{{ service.title }}</span>
-                  <Badge v-if="service.beta" badgeTitle="BETA" />
+                  <span class="font-medium">{{ $label(service.title) }}</span>
+                  <Badge v-if="service.beta" :badgeTitle="$t('BETA')" />
                 </RadioGroupLabel>
                 <ul class="mt-3 space-y-1.5 text-sm text-muted-fg">
                   <li v-for="feature in service.features" :key="feature" class="flex items-center gap-2">
-                    <Icon name="check" :size="14" class="text-brand-text" /> {{ feature }}
+                    <Icon name="check" :size="14" class="text-brand-text" /> {{ $label(feature) }}
                   </li>
                 </ul>
               </div>
@@ -120,7 +120,7 @@
     <div class="panel mt-5 p-5" v-if="server.provider && providerList.length > 0"
     >
       <div>
-        <h2 class="mb-4 text-[15px] font-semibold tracking-tight">OS Version</h2>
+        <h2 class="mb-4 text-[15px] font-semibold tracking-tight">{{ $t("OS Version") }}</h2>
         <RadioGroup v-model="server.version">
           <div class="grid gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
             <RadioGroupOption
@@ -158,7 +158,7 @@
     <div class="panel mt-5 p-5" v-if="server.provider && providerList.length > 0"
     >
       <div>
-        <h2 class="mb-4 text-[15px] font-semibold tracking-tight">Location</h2>
+        <h2 class="mb-4 text-[15px] font-semibold tracking-tight">{{ $t("Location") }}</h2>
         <div
           v-if="server.provider && providerList.length > 0"
           class="grid gap-x-6 gap-y-4 sm:grid-cols-2"
@@ -167,8 +167,8 @@
             <div class="space-y-1.5">
               <div>
                 <label
-                  class="font-medium text-nowrap text-sm required"
-                  >Location</label
+                  class="font-medium sm:text-nowrap text-sm required"
+                  >{{ $t("Location") }}</label
                 >
               </div>
               <div>
@@ -181,7 +181,7 @@
                     :disabled="fetchingRegions"
                   >
                     <option :value="null" selected>
-                      Select a Server Location
+                      {{ $t("Select a Server Location") }}
                     </option>
                     <option
                       v-for="region in selectRegion"
@@ -206,8 +206,8 @@
             >
               <div>
                 <label
-                  class="font-medium text-nowrap text-sm required"
-                  >Availability Zone</label
+                  class="font-medium sm:text-nowrap text-sm required"
+                  >{{ $t("Availability Zone") }}</label
                 >
               </div>
               <div>
@@ -219,7 +219,7 @@
                     class="field"
                   >
                     <option :value="null" selected>
-                      Select an availability zone
+                      {{ $t("Select an availability zone") }}
                     </option>
                     <option
                       v-for="zone in selectAvailability"
@@ -243,7 +243,7 @@
     <div class="panel mt-5 p-5" v-if="server.region !== null "
     >
       <div>
-        <h2 class="mb-4 text-[15px] font-semibold tracking-tight">Plan Selection</h2>
+        <h2 class="mb-4 text-[15px] font-semibold tracking-tight">{{ $t("Plan Selection") }}</h2>
         <div class="gap-5 xl:grid xl:grid-cols-[14rem_minmax(0,1fr)]">
           <div>
             <perfectScrollbar
@@ -251,7 +251,7 @@
               class="max-h-[30rem]"
             >
               <RadioGroup v-model="server.plan" class="flex flex-wrap gap-1.5 xl:flex-col xl:pr-3">
-                <RadioGroupLabel class="sr-only">Select a Plan</RadioGroupLabel>
+                <RadioGroupLabel class="sr-only">{{ $t("Select a Plan") }}</RadioGroupLabel>
                 <RadioGroupOption
                   as="template"
                   v-for="plan in selectPlan"
@@ -293,7 +293,7 @@
                     ]"
                     v-for="(list, index) in newPlanList[0].list"
                     :key="list.slug"
-                    v-tooltip="list.price > credits ? `You don't have enough credits for this plan.` : ''"
+                    v-tooltip="list.price > credits ? $t('You don\'t have enough credits for this plan.') : ''"
                     @click="SelectPalnRow(list)"
                     :disabled="list.price > credits"
                     >
@@ -319,7 +319,7 @@
                     {{ (list.bandwidth * 0.001).toFixed(1) }} TB
                   </td>
                   <td class="whitespace-nowrap px-4 py-3">
-                    {{ formatMonthlyPrice(list.price) }} / Month
+                    {{ $t("{price} / month", { price: formatMonthlyPrice(list.price) }) }}
                   </td>               
                   <td class="text-center px-4 py-3">
                     <RadioGroup v-model="server.sizeSlug">
@@ -336,7 +336,7 @@
                                 disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
                               ]"
                             >
-                              <RadioGroupLabel as="span">{{ checked ? "Selected" : "Select" }}</RadioGroupLabel>
+                              <RadioGroupLabel as="span">{{ checked ? $t("Selected") : $t("Select") }}</RadioGroupLabel>
                             </div>
                         </RadioGroupOption>
                     </RadioGroup>
@@ -356,7 +356,7 @@
                     colspan="6"
                     class="text-center text-sm whitespace-nowrap py-3 px-4"
                   >
-                    {{ refreshing ? "Please wait..." : "No plans found" }}
+                    {{ refreshing ? $t("Please wait...") : $t("No plans found") }}
                   </td>
                 </tr>
               </Table>
@@ -368,7 +368,7 @@
     <div class="panel mt-5 p-5" v-if="server.region !== null && selectPlan.length > 0"
     >
       <div v-if="server.provider && providerList.length > 0">
-        <h2 class="mb-4 text-[15px] font-semibold tracking-tight">Basic Server Information</h2>
+        <h2 class="mb-4 text-[15px] font-semibold tracking-tight">{{ $t("Basic Server Information") }}</h2>
         <div
           v-if="server.provider && providerList.length > 0"
           class="grid gap-x-6 gap-y-4 sm:grid-cols-2"
@@ -377,8 +377,8 @@
             <div class="space-y-1.5">
               <div>
                 <label
-                  class="font-medium text-nowrap text-sm required"
-                  >Server Name</label
+                  class="font-medium sm:text-nowrap text-sm required"
+                  >{{ $t("Server Name") }}</label
                 >
               </div>
 
@@ -389,7 +389,7 @@
                   name="server"
                   id="name"
                   class="field"
-                  placeholder="Enter Server Name"
+                  :placeholder="$t('Enter Server Name')"
                 />
 
                 <small
@@ -406,8 +406,8 @@
             >
               <div>
                 <label
-                  class="font-medium text-nowrap text-sm required"
-                  >Root Password</label
+                  class="font-medium sm:text-nowrap text-sm required"
+                  >{{ $t("Root Password") }}</label
                 >
               </div>
               <div>
@@ -429,10 +429,7 @@
                   </div>
                 </div>
                 <p class="text-[11px] text-foreground">
-                  Note: Create a strong password with a mix of uppercase and
-                  lowercase letters, numbers, and symbols. Avoid dictionary
-                  words, repeated characters (aaa), sequences (abcd), and common
-                  patterns (qwerty).
+                  {{ $t("Note: Create a strong password with a mix of uppercase and lowercase letters, numbers, and symbols. Avoid dictionary words, repeated characters (aaa), sequences (abcd), and common patterns (qwerty).") }}
                 </p>
                 <small
                   id="linode_root_password_message"
@@ -452,17 +449,17 @@
         <div
           v-if="user.email_verified_at === null"
           v-tooltip="
-            'Please verify your email address to create a server.'
+            $t('Please verify your email address to create a server.')
           "
         >
           <Button :disabled="user.email_verified_at === null">
             <Icon v-if="processing" name="spinner" class="animate-spin" />
-            {{ processing ? "Please wait..." : "Create Server" }}
+            {{ processing ? $t("Please wait...") : $t("Create Server") }}
           </Button>
         </div>
         <Button :disabled="processing" @click="createServer" v-else>
           <Icon v-if="processing" name="spinner" class="animate-spin" />
-          {{ processing ? "Please wait..." : "Create Server" }}
+          {{ processing ? $t("Please wait...") : $t("Create Server") }}
         </Button>
       </div>
     </div>

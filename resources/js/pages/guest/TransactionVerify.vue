@@ -2,8 +2,8 @@
   <GuestCard>
     <div role="status" class="py-6 text-center">
       <span class="icon-tile mx-auto h-12 w-12"><Icon name="spinner" :size="24" class="animate-spin" /></span>
-      <h1 class="mt-5 text-xl font-semibold tracking-tight">Checking your payment</h1>
-      <p class="mt-2 text-sm text-muted-fg">Please wait while we verify the transaction and update your account. This may take a few seconds.</p>
+      <h1 class="mt-5 text-xl font-semibold tracking-tight">{{ $t("Checking your payment") }}</h1>
+      <p class="mt-2 text-sm text-muted-fg">{{ $t("Please wait while we verify the transaction and update your account. This may take a few seconds.") }}</p>
     </div>
   </GuestCard>
 </template>

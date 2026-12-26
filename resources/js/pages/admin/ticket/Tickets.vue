@@ -2,10 +2,10 @@
   <Breadcrumb :breadcrumb="breadcrumb" />
   <div class="sm:flex justify-between items-center gap-5">
     <h1 class="text-2xl font-semibold tracking-tight text-foreground flex items-center">
-      Tickets
+      {{ $t("Tickets") }}
     </h1>
     <div class="flex gap-5 items-center mt-4 sm:mt-0">
-      <SearchInput v-model="search" placeholder="Search" class="w-full sm:w-72" @search="handleSearch()" @clear="clearSearch" />
+      <SearchInput v-model="search" :placeholder="$t('Search')" class="w-full sm:w-72" @search="handleSearch()" @clear="clearSearch" />
       <div class="flex items-center gap-5 sm:mt-0">
         <div>
           <RefreshButton :loading="refreshing" @click="fetchTicket(pagination.current_page)" />
@@ -14,8 +14,8 @@
     </div>
   </div>
   <div class="border-b border-line my-4">
-    <nav class="flex sm:gap-8" aria-label="Tabs">
-      <div class="border-line text-sm flex sm:space-x-7 xs:space-x-5 space-x-2">
+    <nav class="flex sm:gap-8" :aria-label="$t('Tabs')">
+      <div class="border-line text-sm flex max-xs:flex-wrap sm:space-x-7 xs:space-x-5 space-x-2">
         <button
           @click="changeStatus(tab)"
           v-for="tab in tabs"
@@ -27,7 +27,7 @@
             'whitespace-nowrap text-sm flex gap-2 px-1.5 py-2 font-medium',
           ]"
         >
-          <span>{{ tab.name }}</span>
+          <span>{{ $label(tab.name) }}</span>
           <span
             :class="[
               tab.status === status
@@ -59,22 +59,20 @@
           </span>
         </td>
         <td
-          class="whitespace-nowrap text-left py-3 px-4 text-sm max-w-44 truncate capitalize"
+          class="whitespace-nowrap text-left py-3 px-4 text-sm max-w-44 truncate"
         >
           <span
-            class="capitalize"
             v-tooltip="capitalizedDepartment(ticket.department)"
           >
-            {{ ticket.department }}
+            {{ capitalizedDepartment(ticket.department) }}
           </span>
         </td>
 
         <td class="whitespace-nowrap text-left max-w-44 truncate py-3 px-4 text-sm">
-         <span v-tooltip="ticket?.latest_reply ? `${ticket.latest_reply.created_at_human} by ${ticket.latest_reply.reply_by}` : '-'">
+         <span v-tooltip="ticket?.latest_reply ? $t('{time} by {name}', { time: ticket.latest_reply.created_at_human, name: ticket.latest_reply.reply_by }) : '-'">
            {{
             ticket?.latest_reply
-              ? `${ticket.latest_reply.created_at_human} by ${ticket.latest_reply.reply_by}`
-              : "-"
+              ? $t("{time} by {name}", { time: ticket.latest_reply.created_at_human, name: ticket.latest_reply.reply_by }) : "-"
           }}
          </span>
         </td>
@@ -84,18 +82,18 @@
         <td class="whitespace-nowrap text-center py-3 px-4 text-sm">
           <div class="flex items-center gap-2">
             <router-link
-              aria-label="View" :to="{ name: 'adminTicketShow', params: { id: ticket.id } }"
-              v-tooltip="'View'" class="btn-row w-8">
+              :aria-label="$t('View')" :to="{ name: 'adminTicketShow', params: { id: ticket.id } }"
+              v-tooltip="$t('View')" class="btn-row w-8">
               <span
                 class="inline-flex"
               ><Icon name="visibility" :size="20" /></span>
             </router-link>
 
             <button
-              @click="openModal(ticket.id, 'closed')" v-tooltip="'Close Ticket'" v-if="ticket.status === 'open'" class="btn-row w-8 btn-row-danger"><Icon name="cancel" /></button>
+              @click="openModal(ticket.id, 'closed')" v-tooltip="$t('Close Ticket')" v-if="ticket.status === 'open'" class="btn-row w-8 btn-row-danger"><Icon name="cancel" /></button>
 
             <button
-              @click="openModal(ticket.id, 'open')" v-tooltip="'Open Ticket'" v-if="ticket.status === 'closed'" class="btn-row w-8"><Icon name="cached" /></button>
+              @click="openModal(ticket.id, 'open')" v-tooltip="$t('Open Ticket')" v-if="ticket.status === 'closed'" class="btn-row w-8"><Icon name="cached" /></button>
           </div>
         </td>
       </tr>
@@ -114,7 +112,7 @@
       <Table :head="thead" v-else>
         <tr>
           <td colspan="6" class="px-6 py-8 text-center text-muted-fg">
-            {{ refreshing ? "Please wait..." : "No Tickets Found" }}
+            {{ refreshing ? $t("Please wait...") : $t("No Tickets Found") }}
           </td>
         </tr>
       </Table>
@@ -125,9 +123,9 @@
     @closeModal="closeModal"
     :showLoader="showLoader"
     :confirmationTitle="
-      ticketStatus == 'closed' ? 'Close Ticket' : 'Open Ticket'
+      ticketStatus == 'closed' ? $t('Close Ticket') : $t('Open Ticket')
     "
-    :submitBtnTitle="`Yes I'm Sure`"
+    :submitBtnTitle="$t('Yes, I\'m sure')"
     @confirm="updateTicketStatus"
   >
     <template #icon>
@@ -136,11 +134,10 @@
     </template>
     <template #content>
       <p class="text-sm text-muted-fg">
-        Would you like to
-        {{ ticketStatus == "closed" ? "close" : "open" }} the ticket?
+        {{ ticketStatus == "closed" ? $t("Would you like to close the ticket?") : $t("Would you like to open the ticket?") }}
       </p>
       <p class="my-5 text-sm font-medium" v-if="ticketStatus === 'closed'">
-        Once closed, the ticket will be marked as resolved.
+        {{ $t("Once closed, the ticket will be marked as resolved.") }}
       </p>
     </template>
   </Confirmation>
@@ -200,7 +197,7 @@ export default {
   computed: {
     capitalizedDepartment() {
       return (department) => {
-        return department.charAt(0).toUpperCase() + department.slice(1);
+        return this.$label(department.charAt(0).toUpperCase() + department.slice(1));
       };
     },
   },

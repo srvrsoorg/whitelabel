@@ -1,8 +1,8 @@
 <template>
   <GuestCard>
-      <h2 class="text-2xl font-semibold tracking-tight">Set New Password</h2>
+      <h2 class="text-2xl font-semibold tracking-tight">{{ $t("Set New Password") }}</h2>
       <p class="text-xs mt-1 font-light text-muted-fg">
-        Your new password must be different from your old one.
+        {{ $t("Your new password must be different from your old one.") }}
       </p>
       <form class="mt-4" action="javascript:void(0)" @submit="resetPassword()">
         <div>
@@ -10,7 +10,7 @@
             for="password"
             class="block text-sm text-foreground required font-medium"
           >
-            New Password
+            {{ $t("New Password") }}
           </label>
           <div class="mt-1.5">
             <div class="relative">
@@ -18,7 +18,7 @@
                 id="password"
                 name="password"
                 :type="showPassword ? 'text' : 'password'"
-                placeholder="Enter Password"
+                :placeholder="$t('Enter Password')"
                 v-model="user.password"
                 :class="{ 'tracking-widest': !showPassword }"
                 class="field placeholder:tracking-normal"
@@ -39,7 +39,7 @@
             for="password_confirmation"
             class="block text-sm text-foreground required font-medium"
           >
-            Confirm Password
+            {{ $t("Confirm Password") }}
           </label>
           <div class="mt-1.5">
             <div class="relative">
@@ -47,7 +47,7 @@
                 id="password_confirmation"
                 name="password_confirmation"
                 :type="showConfirmPassword ? 'text' : 'password'"
-                placeholder="Enter Confirm Password"
+                :placeholder="$t('Enter Confirm Password')"
                 v-model="user.password_confirmation"
                 :class="{ 'tracking-widest': !showConfirmPassword }"
                 class="field placeholder:tracking-normal"
@@ -65,13 +65,13 @@
         </div>
         <Button :disabled="processing" class="w-full mt-5">
           <Icon v-if="processing" name="spinner" class="animate-spin" />
-          {{ processing ? "Please wait..." : "Save Password" }}
+          {{ processing ? $t("Please wait...") : $t("Save Password") }}
         </Button>
         <div class="mt-5 text-center text-sm">
           <router-link
             :to="{ name: 'login' }"
             class="text-brand-text"
-            >Back to login</router-link
+            >{{ $t("Back to login") }}</router-link
           >
         </div>
       </form>

@@ -5,7 +5,7 @@
       <div class="sm:col-span-3 col-span-4">
         <div class="flex items-center gap-3">
           <img src="/logo/alert.png" class="w-7" />
-          <p class="font-semibold tracking-tight text-2xl">Setup Not Finished</p>
+          <p class="font-semibold tracking-tight text-2xl">{{ $t("Setup Not Finished") }}</p>
         </div>
         <div class="flex gap-4 my-4 xl:items-center mt-7">
           <div>
@@ -15,8 +15,7 @@
           </div>
           <div>
             <p class="text-muted-fg">
-              You can't create a server yet, because the setup of this panel is not
-              finished.
+              {{ $t("You can't create a server yet, because the setup of this panel is not finished.") }}
             </p>
           </div>
         </div>
@@ -30,13 +29,10 @@
           <div>
             <p class="text-muted-fg">
               <template v-if="is_admin">
-                Please complete the settings below.
+                {{ $t("Please complete the settings below.") }}
               </template>
               <template v-else>
-                Please
-                <router-link :to="{ name: 'tickets' }" class="underline"
-                  >open a support ticket</router-link
-                >.
+                <i18n-t keypath="Please {link}." tag="span" scope="global"><template #link><router-link :to="{ name: 'tickets' }" class="underline">{{ $t("open a support ticket") }}</router-link></template></i18n-t>
               </template>
             </p>
           </div>
@@ -50,7 +46,7 @@
           </div>
           <div>
             <p class="text-muted-fg">
-              As soon as the setup is finished, you can create a server.
+              {{ $t("As soon as the setup is finished, you can create a server.") }}
             </p>
           </div>
         </div>
@@ -62,7 +58,7 @@
     <template v-if="is_admin">
       <div class="text-[16px] font-medium xl:py-0 mt-5 mb-3">
         <p>
-          Complete the setup here:
+          {{ $t("Complete the setup here:") }}
         </p>
       </div>
       <div class="mt-2 sm:mt-0 inline-block" v-if="!isSetProviders">
@@ -70,7 +66,7 @@
           :to="{ name: 'integrateCloudPlatForms' }"
           class="font-medium text-sm xs:flex items-center gap-1 text-brand-text"
         >
-          <span>Manage Cloud Providers</span>
+          <span>{{ $t("Manage Cloud Providers") }}</span>
           <span
             class="text-brand-text inline-flex cursor-pointer -rotate-45 pr-1.5 xs:pr-0"
           ><Icon name="link" :size="20" /></span>
@@ -82,7 +78,7 @@
           :to="{ name: 'Settings' }"
           class="font-medium text-sm xs:flex items-center gap-1 text-brand-text"
         >
-          <span>Setup Billing Details</span>
+          <span>{{ $t("Setup Billing Details") }}</span>
           <span
             class="text-brand-text inline-flex cursor-pointer -rotate-45 pr-1.5 xs:pr-0"
           ><Icon name="link" :size="20" /></span>

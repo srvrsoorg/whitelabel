@@ -1,3 +1,5 @@
+import { language } from "@/language";
+
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const two = (number) => String(number).padStart(2, "0");
 
@@ -16,7 +18,10 @@ function read(value) {
 export function formatDay(value) {
     if (!value) return "-";
     const parts = read(value);
-    return parts ? `${Number(parts[2])} ${MONTHS[parts[1] - 1]} ${parts[0]}` : value;
+    if (!parts) return value;
+    if (language.value === "en") return `${Number(parts[2])} ${MONTHS[parts[1] - 1]} ${parts[0]}`;
+    return new Intl.DateTimeFormat(language.value, { dateStyle: "medium", timeZone: "UTC" })
+        .format(new Date(Date.UTC(parts[0], parts[1] - 1, parts[2])));
 }
 
 export function formatDate(value) {

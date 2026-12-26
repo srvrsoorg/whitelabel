@@ -2,9 +2,9 @@
   <Breadcrumb :breadcrumb="breadcrumb" />
   <div class="container-fluid mx-auto pb-6 sm:pb-8">
     <div class="mb-6 sm:mb-7">
-      <h1 class="text-foreground font-semibold tracking-tight text-2xl tracking-tight">Auto Recharge</h1>
+      <h1 class="text-foreground font-semibold tracking-tight text-2xl tracking-tight">{{ $t("Auto Recharge") }}</h1>
       <p class="text-muted-fg text-sm mt-1">
-        Add credits automatically when your balance is low.
+        {{ $t("Add credits automatically when your balance is low.") }}
       </p>
     </div>
 
@@ -15,12 +15,9 @@
       <div class="flex items-start gap-3">
         <span class="inline-flex text-warning"><Icon name="warning" :size="20" /></span>
         <div>
-          <h2 class="text-base font-medium text-foreground">Auto recharge is not available</h2>
+          <h2 class="text-base font-medium text-foreground">{{ $t("Auto recharge is not available") }}</h2>
           <p class="text-sm text-muted-fg mt-1">
-            If you would like to use it, please
-            <router-link :to="{ name: 'tickets' }" class="font-medium underline"
-              >open a support ticket</router-link
-            >.
+            <i18n-t keypath="If you would like to use it, please {link}." tag="span" scope="global"><template #link><router-link :to="{ name: 'tickets' }" class="font-medium underline">{{ $t("open a support ticket") }}</router-link></template></i18n-t>
           </p>
         </div>
       </div>
@@ -33,9 +30,9 @@
             <span class="inline-flex"><Icon name="autorenew" :size="18" /></span>
           </div>
           <div>
-            <p class="font-medium text-base text-foreground">Auto Recharge Settings</p>
+            <p class="font-medium text-base text-foreground">{{ $t("Auto Recharge Settings") }}</p>
             <p class="text-xs sm:text-sm text-muted-fg mt-1">
-              Your wallet is recharged when your credits fall below the amount you set.
+              {{ $t("Your wallet is recharged when your credits fall below the amount you set.") }}
             </p>
           </div>
         </div>
@@ -66,8 +63,8 @@
           <div class="rounded-lg border border-line bg-muted p-3 sm:p-4 mb-5">
             <div class="flex items-center justify-between gap-3">
               <div>
-                <p class="text-sm font-medium text-foreground">Enable Auto Recharge</p>
-                <p class="text-xs text-muted-fg mt-1">Turn on automatic recharge checks for your wallet.</p>
+                <p class="text-sm font-medium text-foreground">{{ $t("Enable Auto Recharge") }}</p>
+                <p class="text-xs text-muted-fg mt-1">{{ $t("Turn on automatic recharge checks for your wallet.") }}</p>
               </div>
               <button
                 type="button"
@@ -87,7 +84,7 @@
 
           <div v-if="form.auto_recharge_enabled" class="grid grid-cols-1 xl:grid-cols-2 gap-4">
           <div>
-            <label class="text-xs font-medium text-muted-fg block mb-1.5">Minimum Threshold</label>
+            <label class="text-xs font-medium text-muted-fg block mb-1.5">{{ $t("Minimum Threshold") }}</label>
             <div class="flex items-center rounded-md">
               <div class="pointer-events-none bg-muted flex items-center px-3 border border-r-0 border-line rounded-l-lg">
                 <span class="text-sm font-medium text-foreground">{{ siteSettings.currency_symbol }}</span>
@@ -96,14 +93,14 @@
                 type="number"
                 v-model="form.auto_recharge_minimum_credit"
                 class="field rounded-r-lg"
-                placeholder="Enter minimum threshold"
+                :placeholder="$t('Enter minimum threshold')"
               >
             </div>
             <small id="auto_recharge_minimum_credit_message" class="text-danger error_message text-xs mt-1.5 block"></small>
           </div>
 
           <div>
-            <label class="text-xs font-medium text-muted-fg block mb-1.5">Recharge Amount</label>
+            <label class="text-xs font-medium text-muted-fg block mb-1.5">{{ $t("Recharge Amount") }}</label>
             <div class="flex items-center rounded-md">
               <div class="pointer-events-none bg-muted flex items-center px-3 border border-r-0 border-line rounded-l-lg">
                 <span class="text-sm font-medium text-foreground">{{ siteSettings.currency_symbol }}</span>
@@ -112,14 +109,14 @@
                 type="number"
                 v-model="form.auto_recharge_amount"
                 class="field rounded-r-lg"
-                placeholder="Enter recharge amount"
+                :placeholder="$t('Enter recharge amount')"
               >
             </div>
             <small id="auto_recharge_amount_message" class="text-danger error_message text-xs mt-1.5 block"></small>
           </div>
 
           <div class="xl:col-span-2">
-            <label class="text-xs font-medium text-muted-fg block mb-1.5">Payment Gateway</label>
+            <label class="text-xs font-medium text-muted-fg block mb-1.5">{{ $t("Payment Gateway") }}</label>
             <input
               type="text"
               value="Stripe"
@@ -131,12 +128,12 @@
           </div>
 
           <div v-else class="rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs sm:text-sm text-warning">
-            Auto recharge is off. Turn it on to choose the amounts and the payment method.
+            {{ $t("Auto recharge is off. Turn it on to choose the amounts and the payment method.") }}
           </div>
 
           <Button :disabled="savingSettings" @click="saveSettings" class="w-full mt-4">
             <Icon v-if="savingSettings" name="spinner" class="animate-spin" />
-            {{ savingSettings ? "Please wait..." : "Save Settings" }}
+            {{ savingSettings ? $t("Please wait...") : $t("Save Settings") }}
           </Button>
         </template>
       </div>
@@ -147,9 +144,9 @@
             <span class="inline-flex"><Icon name="credit_card" :size="18" /></span>
           </div>
           <div>
-            <p class="font-medium text-base text-foreground">Default Payment Method</p>
+            <p class="font-medium text-base text-foreground">{{ $t("Default Payment Method") }}</p>
             <p class="text-xs sm:text-sm text-muted-fg mt-1">
-              Save a default Stripe card so auto recharge can run without manual checkout.
+              {{ $t("Save a default Stripe card so auto recharge can run without manual checkout.") }}
             </p>
           </div>
         </div>
@@ -190,7 +187,7 @@
                     <p class="font-medium flex flex-col gap-0.5 leading-[1.35]">
                       <span class="break-all sm:break-normal">{{ card.brand?.toUpperCase() }} ****{{ card.last4 }}</span>
                       <span class="text-xs font-medium" :class="card.is_default ? 'text-success' : 'text-muted-fg'">
-                        Exp: {{ card.exp_month }}/{{ card.exp_year }}
+                        {{ $t("Exp: {date}", { date: `${card.exp_month}/${card.exp_year}` }) }}
                       </span>
                     </p>
                   </div>
@@ -204,7 +201,7 @@
                     v-if="card.is_default"
                     class="text-xs font-medium rounded-full bg-success/10 text-success px-2 py-1 whitespace-nowrap"
                   >
-                    Default
+                    {{ $t("Default") }}
                   </span>
                   <button
                     type="button"
@@ -217,25 +214,25 @@
                       v-if="removingPaymentMethod && removingPaymentMethodId === card.id"
                       class="inline-flex animate-spin"
                     ><Icon name="progress_activity" :size="14" /></span>
-                    Delete
+                    {{ $t("Delete") }}
                   </button>
                 </div>
               </div>
             </div>
           </div>
           <div v-else class="rounded-lg border border-warning/30 bg-warning/10 p-4 text-sm text-warning">
-            No default payment method saved.
+            {{ $t("No default payment method saved.") }}
           </div>
         </div>
 
         <Button
           :disabled="savingPaymentMethod"
           @click="saveDefaultPaymentMethod" class="w-full mt-6">
-          {{ savingPaymentMethod ? "Please wait..." : "Add New Card" }}
+          {{ savingPaymentMethod ? $t("Please wait...") : $t("Add New Card") }}
         </Button>
 
         <p class="text-xs text-muted-fg mt-3">
-          You will be redirected to Stripe to securely save your card details.
+          {{ $t("You will be redirected to Stripe to securely save your card details.") }}
         </p>
       </div>
     </div>
@@ -320,7 +317,7 @@ export default {
           this.form.auto_recharge_payment_gateway = "Stripe";
         })
         .catch(({ response }) => {
-          this.$toast.error(response?.data?.message || "The payment methods could not be loaded. Please try again.");
+          this.$toast.error(response?.data?.message || this.$t("The payment methods could not be loaded. Please try again."));
         })
         .finally(() => {
           this.providersFetched = true;
@@ -355,7 +352,7 @@ export default {
         })
         .catch(({ response }) => {
           if (response?.status !== 422) {
-            this.$toast.error(response?.data?.message || "Unable to save auto recharge settings.");
+            this.$toast.error(response?.data?.message || this.$t("Unable to save auto recharge settings."));
           }
           if (response?.data) this.displayError(response.data);
         })
@@ -381,11 +378,11 @@ export default {
           if (data.url) {
             window.location.href = data.url;
           } else {
-            this.$toast.error("Unable to create Stripe setup session.");
+            this.$toast.error(this.$t("Unable to create Stripe setup session."));
           }
         })
         .catch(({ response }) => {
-          this.$toast.error(response?.data?.message || "Unable to start payment method setup.");
+          this.$toast.error(response?.data?.message || this.$t("Unable to start payment method setup."));
         })
         .finally(() => {
           this.savingPaymentMethod = false;
@@ -405,7 +402,7 @@ export default {
           this.fetchPaymentMethodStatus();
         })
         .catch(({ response }) => {
-          this.$toast.error(response?.data?.message || "Unable to remove default payment method.");
+          this.$toast.error(response?.data?.message || this.$t("Unable to remove default payment method."));
         })
         .finally(() => {
           this.removingPaymentMethod = false;
@@ -424,7 +421,7 @@ export default {
           this.fetchPaymentMethodStatus();
         })
         .catch(({ response }) => {
-          this.$toast.error(response?.data?.message || "Unable to update default payment method.");
+          this.$toast.error(response?.data?.message || this.$t("Unable to update default payment method."));
         })
         .finally(() => {
           this.updatingDefaultPaymentMethod = false;
@@ -446,7 +443,7 @@ export default {
           this.$router.replace({ name: "autoRecharge" });
         })
         .catch(({ response }) => {
-          this.$toast.error(response?.data?.message || "Unable to verify payment method setup.");
+          this.$toast.error(response?.data?.message || this.$t("Unable to verify payment method setup."));
           this.$router.replace({ name: "autoRecharge" });
         });
     },

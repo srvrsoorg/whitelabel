@@ -6,7 +6,7 @@
         <DialogPanel class="relative w-80 max-w-[90vw] overflow-y-auto border-l border-line bg-background p-4 pt-14">
           <button
             type="button"
-            aria-label="Close"
+            :aria-label="$t('Close')"
             class="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-md text-muted-fg hover:bg-muted hover:text-foreground"
             @click="$emit('toggleMenu')"
           >
@@ -45,7 +45,7 @@ export default {
           title: "Ticket Details",
           icon: "confirmation_number",
           rows: [
-            { label: "Department", value: this.ticket.department, capital: true },
+            { label: "Department", value: this.$label(this.ticket.department.charAt(0).toUpperCase() + this.ticket.department.slice(1)) },
             { label: "Created At", value: this.formatDate(this.ticket.created_at) },
           ],
         },

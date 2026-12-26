@@ -1,6 +1,6 @@
 <template>
   <div class="flex gap-3 justify-between items-center pt-5">
-    <h1 class="text-2xl text-foreground font-semibold tracking-tight">Login History</h1>
+    <h1 class="text-2xl text-foreground font-semibold tracking-tight">{{ $t("Login History") }}</h1>
 
     <RefreshButton :loading="refreshing" @click="fatchloginHistory(pagination.current_page)" />
   </div>
@@ -41,7 +41,7 @@
       <Table :head="thead" v-else>
         <tr>
           <td colspan="3" class="px-6 py-8 text-center text-muted-fg">
-            {{ refreshing ? "Please wait..." : "No Login History Found" }}
+            {{ refreshing ? $t("Please wait...") : $t("No Login History Found") }}
           </td>
         </tr>
       </Table>
@@ -75,7 +75,7 @@ export default {
         { title: "IP Address", classes: "text-nowrap pl-5" },
         { title: "Browser Agent", classes: "text-nowrap " },
         {
-          title: "Date & Time ",
+          title: "Date & Time",
           classes: "text-nowrap",
         },
       ],

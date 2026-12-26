@@ -2,10 +2,10 @@
   <GuestCard>
       <div class="flex items-center gap-3">
         <span class="icon-tile"><Icon name="verified_user" :size="18" /></span>
-        <h2 class="text-xl font-semibold tracking-tight">Two Factor Authentication</h2>
+        <h2 class="text-xl font-semibold tracking-tight">{{ $t("Two Factor Authentication") }}</h2>
       </div>
       <p class="text-muted-fg text-sm mt-3 font-normal" v-if="user">
-        You're logging in as
+        {{ $t("You're logging in as") }}
       </p>
       <p class="text-muted-fg text-sm font-bold mt-0.5">
         {{ user ? user.email : "" }}
@@ -17,7 +17,7 @@
               for="code"
               class="block text-sm text-foreground font-medium"
             >
-              Enter {{ useBackupcode ? "Backup" : "Verification" }} Code
+              {{ useBackupcode ? $t("Enter Backup Code") : $t("Enter Verification Code") }}
             </label>
             <button
               v-if="!useBackupcode && user && !user.google2fa_enable"
@@ -28,8 +28,8 @@
             >
               {{
                 resendProcessing
-                  ? "Please wait..."
-                  : `Resend Code ${timer != 60 ? `(${timer})` : ``}`
+                  ? $t("Please wait...")
+                  : $t("Resend Code") + (timer != 60 ? ` (${timer})` : "")
               }}
             </button>
           </div>
@@ -60,49 +60,34 @@
           class="text-xs text-muted-fg mt-2 inline-block"
           v-if="!useBackupcode && user && !user.google2fa_enable"
         >
-          Please enter the 6-digit code sent to {{ user.email }}
+          {{ $t("Please enter the 6-digit code sent to {email}", { email: user.email }) }}
         </p>
         <p
           class="text-xs text-muted-fg mt-2"
           v-else-if="!useBackupcode && user && user.google2fa_enable"
         >
-          Enter the 6-digit code from your authenticator app.
+          {{ $t("Enter the 6-digit code from your authenticator app.") }}
         </p>
         <p class="text-xs text-muted-fg mt-2" v-else>
-          Enter one of the backup codes
+          {{ $t("Enter one of the backup codes") }}
         </p>
         <Button :disabled="processing || code == ''" class="w-full mt-3">
           <Icon v-if="processing" name="spinner" class="animate-spin" />
-          {{ processing ? "Please wait..." : "Confirm" }}
+          {{ processing ? $t("Please wait...") : $t("Confirm") }}
         </Button>
         <div class="mt-2 text-xs text-muted-fg" v-if="!useBackupcode">
-          <label class="inline-block"
-            >If you're unable to receive a security code, use one of your</label
-          >
-          <div class="inline">
-            <button
-              type="button"
-              @click="
-                useBackupcode = true;
-                code = '';
-              "
-              class="text-brand-text inline pl-1"
-            >
-              backup codes.
-            </button>
-          </div>
+          <i18n-t keypath="If you're unable to receive a security code, use one of your {link}." tag="span" scope="global">
+            <template #link>
+              <button type="button" class="text-brand-text" @click="useBackupcode = true; code = '';">{{ $t("backup codes") }}</button>
+            </template>
+          </i18n-t>
         </div>
         <p class="mt-2 text-xs text-muted-fg" v-else>
-          <label
-            >Do you have a
-            <button
-              type="button"
-              class="text-brand-text"
-              @click="useBackupcode = false"
-            >
-              verification code</button
-            >?</label
-          >
+          <i18n-t keypath="Do you have a {link}?" tag="span" scope="global">
+            <template #link>
+              <button type="button" class="text-brand-text" @click="useBackupcode = false">{{ $t("verification code") }}</button>
+            </template>
+          </i18n-t>
         </p>
       </form>
   </GuestCard>

@@ -1,6 +1,6 @@
 <template>
   <Menu as="div" class="relative">
-    <MenuButton class="btn-bar w-9" aria-label="Theme">
+    <MenuButton class="btn-bar w-9" :aria-label="$t('Theme')">
       <Icon :name="theme.dark ? 'moon' : 'sun'" />
     </MenuButton>
     <MenuItems
@@ -13,7 +13,7 @@
           @click="choose(option.value)"
         >
           <Icon :name="option.icon" class="text-muted-fg" />
-          <span class="flex-1">{{ option.label }}</span>
+          <span class="flex-1">{{ $label(option.label) }}</span>
           <Icon v-if="theme.choice === option.value" name="check" class="text-brand-text" />
         </button>
       </MenuItem>

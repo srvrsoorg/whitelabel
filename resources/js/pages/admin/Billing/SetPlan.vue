@@ -1,14 +1,14 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
   <PageLoading v-if="loading" />
-  <p class="text-2xl font-semibold tracking-tight pt-3 pb-5 text-foreground">Set Plans</p>
+  <p class="text-2xl font-semibold tracking-tight pt-3 pb-5 text-foreground">{{ $t("Set Plans") }}</p>
   <div class="w-fit">
     <div
       class="panel h-full flex items-center gap-7 px-5 py-3"
       v-if="cloudProvider"
     >
       <div>
-        <h2 class="text-sm text-muted-fg">Cloud Provider</h2>
+        <h2 class="text-sm text-muted-fg">{{ $t("Cloud Provider") }}</h2>
         <h5 class="text-lg font-medium">
           {{ CloudLogos[cloudProvider.provider].title }}
         </h5>
@@ -34,7 +34,7 @@
           v-model="isAllSizesVisibleChecked"
         />
         <span class="ml-2 text-sm font-medium text-foreground">
-            Activate all sizes for {{ regions.find(r => r.value === plans.region)?.name }}
+            {{ $t("Activate all sizes for {region}", { region: regions.find(r => r.value === plans.region)?.name }) }}
         </span>
     </label>
   </div>
@@ -46,9 +46,9 @@
       <div>
         <label
           for="Server Location"
-          class="block text-sm whitespace-nowrap required text-foreground font-medium"
+          class="block text-sm sm:whitespace-nowrap required text-foreground font-medium"
         >
-          Server Location
+          {{ $t("Server Location") }}
         </label>
       </div>
       <div>
@@ -59,7 +59,7 @@
           id=""
           class="field"
         >
-          <option value="" disabled selected>Select Server Location</option>
+          <option value="" disabled selected>{{ $t("Select Server Location") }}</option>
           <option
             :value="region.value"
             v-for="region in regions"
@@ -68,7 +68,7 @@
           > 
             {{ region.name }}
             <span v-if="isInPlan(region.value)" class="text-brand-text"
-              >(in Plan)</span
+              >{{ $t("(in Plan)") }}</span
             >
           </option>
         </select>
@@ -85,9 +85,9 @@
       <div>
         <label
           for="Server Instance Size"
-          class="block text-sm whitespace-nowrap required text-foreground font-medium"
+          class="block text-sm sm:whitespace-nowrap required text-foreground font-medium"
         >
-          Server Instance Type
+          {{ $t("Server Instance Type") }}
         </label>
       </div>
       <div>
@@ -112,10 +112,10 @@
       <template #head="{ title }">
         <span v-if="title === amountTitle" class="flex items-center gap-1">
           {{ title }}
-          <span class="text-brand-text cursor-pointer inline-flex" v-tooltip="`This input field allows setting a custom price that users will be charged when they create a server. The value entered here will be shown to users instead of the actual provider price and will be used for billing purposes.`"><Icon name="info" :size="16" /></span>
+          <span class="text-brand-text cursor-pointer inline-flex" v-tooltip="$t('This input field allows setting a custom price that users will be charged when they create a server. The value entered here will be shown to users instead of the actual provider price and will be used for billing purposes.')"><Icon name="info" :size="16" /></span>
         </span>
         <template v-else-if="title === 'Active'">
-          <label for="toggleAllPlan" class="cursor-pointer">Active</label>
+          <label for="toggleAllPlan" class="cursor-pointer">{{ $t("Active") }}</label>
           <input
             type="checkbox"
             id="toggleAllPlan"
@@ -123,7 +123,7 @@
             v-model="isAllVisibleChecked"
           />
         </template>
-        <template v-else>{{ title }}</template>
+        <template v-else>{{ $label(title) }}</template>
       </template>
       <tr
         class="hover:bg-muted/50"
@@ -153,7 +153,7 @@
           {{(size.bandwidth*0.001).toFixed(1) }} TB 
         </td>
         <td class="whitespace-nowrap px-4 py-3">
-            {{ currency === 'EUR' ? "€" : "$" }}{{ size.price }} / Month
+            {{ $t("{price} / month", { price: `${currency === 'EUR' ? '€' : '$'}${size.price}` }) }}
         </td>
 
         <td class="whitespace-nowrap px-4 py-3">
@@ -176,7 +176,7 @@
               'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-0',
             ]"
           >
-            <span class="sr-only">Active</span>
+            <span class="sr-only">{{ $t("Active") }}</span>
             <span
               aria-hidden="true"
               :class="[
@@ -194,7 +194,7 @@
   <div class="mt-5 text-end" v-if="plans.region && sizes.length > 0">
     <Button @click="save" :disabled="processing">
       <Icon v-if="processing" name="spinner" class="animate-spin" />
-      {{ processing ? "Please wait..." : "Save" }}
+      {{ processing ? $t("Please wait...") : $t("Save") }}
     </Button>
   </div>
 </template>
@@ -252,7 +252,7 @@ export default {
   },
   computed: {
     amountTitle() {
-      return `Amount (${this.currencySymbol})`;
+      return this.$t("Amount ({currency})", { currency: this.currencySymbol });
     },
     thead() {
       const named = ["hetzner", "linode"].includes(this.cloudProvider?.provider);

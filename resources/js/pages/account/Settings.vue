@@ -1,15 +1,15 @@
 <template>
     <Breadcrumb :breadcrumb="breadcrumb" />
-    <h1 class="text-2xl font-semibold tracking-tight">Settings</h1>
+    <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Settings") }}</h1>
     <div class="panel mt-5 md:w-4/5 xl:w-3/5">
         <div class="panel-head">
       <span class="icon-tile"><Icon name="settings" :size="18" /></span>
-      <h2 class="text-[15px] font-semibold tracking-tight">Confirmation Popup Timer</h2>
+      <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Confirmation Popup Timer") }}</h2>
     </div>
         <div class="p-5">
             <div class="">
                     <p class="text-muted-fg text-sm mt-1 mb-4">
-                       Customize the countdown timer for confirmation popups by setting a delay between 0-5 seconds. This setting applies only to popups that include a timer, allowing you to control how long you must wait before confirming an action.
+                       {{ $t("Customize the countdown timer for confirmation popups by setting a delay between 0-5 seconds. This setting applies only to popups that include a timer, allowing you to control how long you must wait before confirming an action.") }}
                     </p>
                         <div class="w-full">
                             <div>
@@ -17,8 +17,8 @@
                                     <div>
                                         <label
                                             for="secs"
-                                            class="font-medium text-nowrap text-sm"
-                                            >Confirmation Timer (Seconds)</label
+                                            class="font-medium sm:text-nowrap text-sm"
+                                            >{{ $t("Confirmation Timer (Seconds)") }}</label
                                         >
                                     </div>
 
@@ -28,12 +28,12 @@
                                             v-model="secs"
                                             class="field mt-1"
                                         >
-                                            <option value="0">0 seconds</option>
-                                            <option value="1">1 second</option>
-                                            <option value="2">2 seconds</option>
-                                            <option value="3">3 seconds</option>
-                                            <option value="4">4 seconds</option>
-                                            <option value="5">5 seconds</option>
+                                            <option value="0">{{ $t("{n} second | {n} seconds", 0) }}</option>
+                                            <option value="1">{{ $t("{n} second | {n} seconds", 1) }}</option>
+                                            <option value="2">{{ $t("{n} second | {n} seconds", 2) }}</option>
+                                            <option value="3">{{ $t("{n} second | {n} seconds", 3) }}</option>
+                                            <option value="4">{{ $t("{n} second | {n} seconds", 4) }}</option>
+                                            <option value="5">{{ $t("{n} second | {n} seconds", 5) }}</option>
                                         </select>
                                         <small
                                             class="text-danger error_message"
@@ -43,21 +43,21 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="flex justify-end gap-3 mt-5">
+                        <div class="flex flex-wrap justify-end gap-3 mt-5">
                             <button @click="openConfirmationModal()" type="button" class="btn btn-neutral">
-                                Show Demo
+                                {{ $t("Show Demo") }}
                             </button>
                             <Button @click="updateTimer()" :disabled="updating">
                                 <Icon v-if="updating" name="spinner" class="animate-spin" />
-                                {{ updating ? "Please wait..." : "Update" }}
+                                {{ updating ? $t("Please wait...") : $t("Update") }}
                             </Button>
                         </div>
             </div>
         </div>
     </div>
     <Confirmation
-        confirmationTitle="Demo Popup"
-        submitBtnTitle="Yes, I'm sure"
+        :confirmationTitle="$t('Demo Popup')"
+        :submitBtnTitle="$t('Yes, I\'m sure')"
         :showLoader="showConfirmLoader"
         :show="showConfirmation"
         @confirm="updateTimer"
@@ -69,10 +69,10 @@
         </template>
         <template #content>
             <p class="text-sm text-muted-fg">
-                <span>This is a demo popup to preview the confirmation process.</span>
+                <span>{{ $t("This is a demo popup to preview the confirmation process.") }}</span>
             </p>
             <p class="text-sm text-muted-fg mt-1">
-                <span>Are you sure you want to move forward?</span>
+                <span>{{ $t("Are you sure you want to move forward?") }}</span>
             </p>
         </template>
     </Confirmation>

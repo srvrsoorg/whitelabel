@@ -17,7 +17,7 @@
         <button
           v-if="server.ip"
           type="button"
-          aria-label="Copy IP address"
+          :aria-label="$t('Copy IP address')"
           class="flex h-5 w-5 items-center justify-center rounded-sm hover:bg-muted hover:text-foreground"
           @click="copyToClipboard(server.ip)"
         >

@@ -1,15 +1,15 @@
 <template>
-  <div class="flex gap-3 justify-between items-center pt-5">
+  <div class="flex flex-wrap gap-3 justify-between items-center pt-5">
     <h1
       class="flex gap-3 justify-between text-foreground items-center text-2xl font-semibold tracking-tight"
     >
-      Transactions
+      {{ $t("Transactions") }}
     </h1>
 
     <div class="flex gap-5">
       <RefreshButton :loading="refreshing" @click="fetchTransaction(pagination.current_page)" />
       <Button @click="openModal('create')">
-        Create
+        {{ $t("Create") }}
       </Button>
     </div>
   </div>
@@ -34,8 +34,8 @@
           </span>
         </td>
         <td class="whitespace-nowrap py-3 px-4 truncate max-w-[220px]">
-          <span v-tooltip="user_transaction.service" class="truncate block">
-            {{ user_transaction.service ? user_transaction.service : "-" }}
+          <span v-tooltip="$label(user_transaction.service)" class="truncate block">
+            {{ user_transaction.service ? $label(user_transaction.service) : "-" }}
           </span>
         </td>
         <td class="p-4">
@@ -69,14 +69,14 @@
           <div class="flex gap-3 justify-center items-center">
             <button
               type="button"
-              v-tooltip="'Update'"
+              v-tooltip="$t('Update')"
               @click="openModal('edit', user_transaction)"
               class="btn-row w-8"
             ><Icon name="edit_square" /></button>
 
             <button
               type="button"
-              v-tooltip="'Delete'"
+              v-tooltip="$t('Delete')"
               @click="deleteModel(user_transaction.id)"
               class="btn-row btn-row-danger w-8"
             ><Icon name="delete" /></button>
@@ -98,7 +98,7 @@
       <Table :head="thead" v-else>
         <tr>
           <td colspan="8" class="px-6 py-8 text-center text-muted-fg">
-            {{ refreshing ? "Please wait..." : "No Transactions Found" }}
+            {{ refreshing ? $t("Please wait...") : $t("No Transactions Found") }}
           </td>
         </tr>
       </Table>
@@ -114,8 +114,7 @@
   >
     <form>
       <p v-if="!isEditing" class="mb-4 text-sm text-muted-fg">
-        This only saves the payment. To give credits, change "Credits" in the
-        user's profile.
+        {{ $t("This only saves the payment. To give credits, change \"Credits\" in the user's profile.") }}
       </p>
       <div class="grid xl:grid-cols-2 md:grid-cols-2 grid-cols-1 gap-2.5 md:gap-4">
         <div class="">
@@ -123,10 +122,10 @@
             v-if="isEditing"
             for="transaction_id"
             class="text-sm required font-medium"
-            >Transaction ID</label
+            >{{ $t("Transaction ID") }}</label
           >
           <label v-else for="transaction_id" class="text-sm font-medium"
-            >Transaction ID</label
+            >{{ $t("Transaction ID") }}</label
           >
           <input
             v-model="payload.transaction_id"
@@ -145,7 +144,7 @@
           <label
             for="service"
             class="text-sm required font-medium"
-            >Description</label
+            >{{ $t("Description") }}</label
           >
           <input
             v-model="payload.service"
@@ -153,7 +152,7 @@
             name="service"
             id="service"
             class="field flex-1 mt-2"
-            placeholder="Add wallet credits"
+            :placeholder="$t('Add wallet credits')"
           />
           <small
             class="text-danger error_message text-xs"
@@ -168,10 +167,10 @@
               for="amount"
               v-if="!isEditing"
               class="text-sm required font-medium"
-              >Amount</label
+              >{{ $t("Amount") }}</label
             >
             <label for="amount" v-if="isEditing" class="text-sm font-medium"
-              >Amount</label
+              >{{ $t("Amount") }}</label
             >
             <div class="flex">
               <div
@@ -196,7 +195,7 @@
           </div>
           <div class="sm:w-1/2 sm:mt-0 mt-3">
             <label for="coupon_code" class="text-sm font-medium"
-              >Coupon Code</label
+              >{{ $t("Coupon Code") }}</label
             >
             <select
               v-model="payload.coupon_code"
@@ -204,7 +203,7 @@
               name="promo_code"
               class="field flex-1 capitalize mt-2"
             >
-              <option value="">Select a Coupon</option>
+              <option value="">{{ $t("Select a Coupon") }}</option>
               <option v-for="code in promocodes" :key="code.id">
                 {{ code.code }}
               </option>
@@ -217,17 +216,17 @@
         </div>
         <Button
           @click="getTotal"
-          :disabled="gettingTotal" class="sm:mt-8">{{ gettingTotal ? "Please wait..." : "Calculate Total" }}</Button
+          :disabled="gettingTotal" class="sm:mt-8">{{ gettingTotal ? $t("Please wait...") : $t("Calculate Total") }}</Button
         >
       </div>
       <div class="border rounded-md px-3 py-2 mt-4" v-if="showCostOverview">
-        <span class="text-sm font-medium">Final Cost Overview</span>
+        <span class="text-sm font-medium">{{ $t("Final Cost Overview") }}</span>
         <span class="text-[11px] mt-0.5 text-muted-fg block">
-          The total, including taxes.
+          {{ $t("The total, including taxes.") }}
         </span>
         <hr class="my-2" />
         <div class="flex justify-between gap-5">
-          <span class="text-sm text-muted-fg font-medium">Sub Total</span>
+          <span class="text-sm text-muted-fg font-medium">{{ $t("Sub Total") }}</span>
           <span class="text-sm font-medium">{{
             formatSubTotal(payload)
           }}</span>
@@ -236,7 +235,7 @@
           v-if="Number(payload.discount_amount) > 0"
           class="flex justify-between gap-5 mt-1"
         >
-          <span class="text-sm text-muted-fg font-medium">Discount</span>
+          <span class="text-sm text-muted-fg font-medium">{{ $t("Discount") }}</span>
           <span class="text-sm font-medium">{{
             formatCurrency(-payload.discount_amount)
           }}</span>
@@ -257,14 +256,14 @@
         </template>
         <hr class="my-2" />
         <div class="flex justify-between gap-5">
-          <span class="text-sm text-muted-fg font-medium">Total</span>
+          <span class="text-sm text-muted-fg font-medium">{{ $t("Total") }}</span>
           <span
             class="text-brand-text font-medium"
             >{{ formatCurrency(payload.final_amount) }}</span
           >
         </div>
       </div>
-      <p class="font-medium mt-4">Payment Information</p>
+      <p class="font-medium mt-4">{{ $t("Payment Information") }}</p>
       <div
         class="grid xl:grid-cols-3 md:grid-cols-3 grid-cols-1 gap-x-2.5 md:gap-x-4 gap-y-2.5 mt-2"
       >
@@ -272,7 +271,7 @@
           <label
             for="payment_gateway"
             class="text-sm required font-medium"
-            >Gateway</label
+            >{{ $t("Gateway") }}</label
           >
           <select
             v-model="payload.payment_gateway"
@@ -280,11 +279,11 @@
             name="payment_gateway"
             class="field capitalize mt-2"
           >
-            <option value="">Select Payment</option>
+            <option value="">{{ $t("Select Payment") }}</option>
             <option value="Paypal">PayPal</option>
-            <option value="Razorpay">Razorpay</option>
-            <option value="Stripe">Stripe</option>
-            <option value="Cashfree">Cashfree</option>
+            <option value="Razorpay">{{ $t("Razorpay") }}</option>
+            <option value="Stripe">{{ $t("Stripe") }}</option>
+            <option value="Cashfree">{{ $t("Cashfree") }}</option>
             <option value="Lemonsqueezy">Lemon Squeezy</option>
           </select>
           <small
@@ -294,7 +293,7 @@
         </div>
 
         <div class="">
-          <label for="paid_at" class="text-sm font-medium">Pay At</label>
+          <label for="paid_at" class="text-sm font-medium">{{ $t("Pay At") }}</label>
           <input
             type="date"
             name="paid_at"
@@ -312,7 +311,7 @@
           <label
             for="status"
             class="text-sm required font-medium"
-            >Status</label
+            >{{ $t("Status") }}</label
           >
           <select
             v-model="payload.status"
@@ -321,11 +320,11 @@
             name="status"
             class="field capitalize mt-2"
           >
-            <option value="">Select Status</option>
-            <option value="0">Failed</option>
-            <option value="1">Success</option>
-            <option value="2">Pending</option>
-            <option value="3" v-if="isEditing">Refunded</option>
+            <option value="">{{ $t("Select Status") }}</option>
+            <option value="0">{{ $t("Failed") }}</option>
+            <option value="1">{{ $t("Success") }}</option>
+            <option value="2">{{ $t("Pending") }}</option>
+            <option value="3" v-if="isEditing">{{ $t("Refunded") }}</option>
           </select>
           <small
             class="text-danger error_message text-xs"
@@ -336,7 +335,7 @@
       </div>
       <div class="md:mt-4 mt-2">
         <label for="payment_link" class="text-sm font-medium"
-          >Payment Link</label
+          >{{ $t("Payment Link") }}</label
         >
         <input
           v-model="payload.payment_link"
@@ -344,7 +343,7 @@
           name="payment_link"
           id="payment_link"
           class="field mt-2"
-          placeholder="Enter Payment Link..."
+          :placeholder="$t('Enter Payment Link...')"
         />
         <small
           class="text-danger error_message text-xs"
@@ -353,7 +352,7 @@
       </div>
       <template v-if="payload.status == 3">
         <hr class="my-3" />
-        <p class="font-medium mt-4">Refund Details</p>
+        <p class="font-medium mt-4">{{ $t("Refund Details") }}</p>
         <div
           class="grid xl:grid-cols-3 md:grid-cols-3 grid-cols-1 gap-x-2.5 md:gap-x-4 gap-y-2.5 mt-2"
         >
@@ -361,7 +360,7 @@
             <label
               for="refund_id"
               class="text-sm required font-medium"
-              >Refund ID</label
+              >{{ $t("Refund ID") }}</label
             >
             <input
               v-model="payload.refund_id"
@@ -369,7 +368,7 @@
               name="refund_id"
               id="refund_id"
               class="field mt-2"
-              placeholder="Enter refund ID"
+              :placeholder="$t('Enter refund ID')"
             />
             <small
               class="text-danger error_message text-xs"
@@ -381,7 +380,7 @@
             <label
               for="refunded_at"
               class="text-sm required font-medium"
-              >Refunded On</label
+              >{{ $t("Refunded On") }}</label
             >
             <input
               type="date"
@@ -389,7 +388,7 @@
               v-model="payload.refunded_at_human"
               id="refunded_at_human"
               class="field mt-2"
-              placeholder="Enter Refunded At"
+              :placeholder="$t('Enter Refunded At')"
             />
             <small
               id="refunded_at_human_message"
@@ -401,7 +400,7 @@
             <label
               for="service"
               class="text-sm required font-medium"
-              >Refund Reason</label
+              >{{ $t("Refund Reason") }}</label
             >
             <input
               v-model="payload.refund_reason"
@@ -409,7 +408,7 @@
               name="refund_reason"
               id="refund_reason"
               class="field mt-2"
-              placeholder="Enter Refund Reason"
+              :placeholder="$t('Enter Refund Reason')"
             />
             <small
               id="refund_reason_message"
@@ -424,10 +423,10 @@
           :disabled="processing || !showCostOverview"
           @click="updateTransaction">
           <Icon v-if="processing" name="spinner" class="animate-spin" />
-          {{ processing ? "Please wait..." : buttonType }}
+          {{ processing ? $t("Please wait...") : buttonType }}
         </Button>
         <button @click="closeModal" type="button" class="btn btn-neutral">
-        Cancel
+        {{ $t("Cancel") }}
       </button>
       </div>
     </form>
@@ -437,8 +436,8 @@
     :show="openConfirmation"
     :showLoader="showLoader"
     @closeModal="closeModal"
-    :confirmationTitle="'Delete Transaction History'"
-    :submitBtnTitle="`Yes I'm Sure`"
+    :confirmationTitle="$t('Delete Transaction History')"
+    :submitBtnTitle="$t('Yes, I\'m sure')"
     @confirm="deleteHistory"
   >
     <template #icon>
@@ -446,7 +445,7 @@
     </template>
     <template #content>
       <p class="text-sm text-muted-fg">
-        Are you sure you want to delete this Transaction history?
+        {{ $t("Are you sure you want to delete this Transaction history?") }}
       </p>
     </template>
   </Confirmation>
@@ -540,8 +539,8 @@ export default {
       this.isOpenModal = true;
       if (action === "create") {
         this.isEditing = false;
-        this.modalTitle = "Create Transaction";
-        this.buttonType = "Create"
+        this.modalTitle = this.$t("Create Transaction");
+        this.buttonType = this.$t("Create")
         this.payload = {
           id: null,
           service: "",
@@ -561,8 +560,8 @@ export default {
           tax_details: [],
         };
       } else if (action === "edit") {
-        this.modalTitle = "Update Transaction";
-        this.buttonType = "Update"
+        this.modalTitle = this.$t("Update Transaction");
+        this.buttonType = this.$t("Update")
         this.isEditing = true;
         this.transaction_id = transaction.id;
         this.payload = {

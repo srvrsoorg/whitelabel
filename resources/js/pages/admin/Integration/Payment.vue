@@ -2,10 +2,10 @@
   <Breadcrumb :breadcrumb="breadcrumb" />
   <PageLoading v-if="loading" />
   <div class="">
-    <span class="text-foreground text-2xl font-semibold tracking-tight">Payment Integration</span>
+    <span class="text-foreground text-2xl font-semibold tracking-tight">{{ $t("Payment Integration") }}</span>
   </div>
   <div class="my-5 rounded-md border border-brand/30 bg-brand/10 px-4 py-3 text-sm text-brand-text">
-    <b class="font-medium">Auto Recharge Note:</b> Auto recharge only works with Stripe. Customers with a billing address in India can't use it, because of the RBI rules for recurring payments.
+    <b class="font-medium">{{ $t("Auto Recharge Note:") }}</b> {{ $t("Auto recharge only works with Stripe. Customers with a billing address in India can't use it, because of the RBI rules for recurring payments.") }}
   </div>
   <div class="my-5">
     <PaymentConf :provider="stripe" @updateValue="fetchData()"></PaymentConf>

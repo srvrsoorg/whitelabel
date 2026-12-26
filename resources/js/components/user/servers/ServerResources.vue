@@ -4,7 +4,7 @@
       v-for="item in items"
       :key="item.label"
       class="flex items-center gap-1.5"
-      v-tooltip="item.label"
+      v-tooltip="$t(item.label)"
     >
       <Icon :name="item.icon" :size="14" class="text-muted-fg" />
       {{ item.value }}

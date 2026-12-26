@@ -5,25 +5,23 @@
   >
     <div class="text-sm p-3 rounded-md mb-5 bg-brand/10 text-brand-text">
       <p>
-        <b class="font-medium">Note:</b> You don’t have any cloud providers
-        integrated yet. Please add one first, then you’ll be able to set up
-        plans.
+        <b class="font-medium">{{ $t("Note:") }}</b> {{ $t("You don’t have any cloud providers integrated yet. Please add one first, then you’ll be able to set up plans.") }}
       </p>
     </div>
   </template>
   <div class="xs:flex justify-between items-center gap-5">
     <div
-      class="text-2xl flex items-center whitespace-nowrap text-foreground font-semibold tracking-tight"
+      class="text-2xl flex items-center sm:whitespace-nowrap text-foreground font-semibold tracking-tight"
     >
-      Cloud Providers
+      {{ $t("Cloud Providers") }}
     </div>
 
-    <div class="flex gap-5 justify-end mt-2 xs:mt-0">
+    <div class="flex flex-wrap gap-5 justify-end mt-2 xs:mt-0">
       <Button
         @click="openModal('create')"
         v-if="!isAllProviderSet">
         <span class="inline-flex"><Icon name="add" :size="20" /></span>
-        <span>Add</span>
+        <span>{{ $t("Add") }}</span>
       </Button>
       <div>
         <RefreshButton :loading="refreshing" @click="fetchCloudPlatforms()" />
@@ -66,7 +64,7 @@
           >
             <span
               class="inline-flex text-center rounded-md px-4 py-2 font-medium bg-brand text-brand-fg"
-              >Set Plans</span
+              >{{ $t("Set Plans") }}</span
             >
           </router-link>
         </td>
@@ -83,7 +81,7 @@
               'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-0',
             ]"
           >
-            <span class="sr-only">Active</span>
+            <span class="sr-only">{{ $t("Active") }}</span>
             <span
               aria-hidden="true"
               :class="[
@@ -96,12 +94,12 @@
         <td class="whitespace-nowrap py-3 px-4">
           <div class="flex items-center justify-center gap-3">
             <button
-              v-tooltip="'Update'"
+              v-tooltip="$t('Update')"
               @click="openModal('update', providerData)" class="btn-row w-8">
               <span class="inline-flex"><Icon name="edit_square" :size="20" /></span>
             </button>
             <button
-              v-tooltip="'Delete'"
+              v-tooltip="$t('Delete')"
               @click="deleteCloud(providerData)" class="btn-row btn-row-danger w-8">
               <span class="inline-flex"><Icon name="delete" :size="20" /></span>
             </button>
@@ -117,7 +115,7 @@
             :colspan="6"
             class="text-center whitespace-nowrap py-3 px-4"
           >
-            {{ refreshing ? "Please wait..." : "No cloud providers yet" }}
+            {{ refreshing ? $t("Please wait...") : $t("No cloud providers yet") }}
           </td>
         </tr>
       </Table>
@@ -133,11 +131,10 @@
   >
     <div v-if="modalType === 'update'">
       <span class="my-3 text-sm text-muted-fg">
-        Are you sure you want to update the cloud platform integration?
+        {{ $t("Are you sure you want to update the cloud platform integration?") }}
       </span>
       <p class="my-3 text-sm font-medium">
-        Kindly verify that the provided key is for the same account. This update
-        will affect all related services.
+        {{ $t("Kindly verify that the provided key is for the same account. This update will affect all related services.") }}
       </p>
     </div>
     <div
@@ -145,7 +142,7 @@
       v-if="createCloud.provider === 'digitalocean'"
     >
       <p>
-        <b class="font-medium">Note:</b> On fresh DigitalOcean accounts, API access is restricted until some activity occurs. Create a test server first — you can delete this server after the API has been added successfully.
+        <b class="font-medium">{{ $t("Note:") }}</b> {{ $t("On fresh DigitalOcean accounts, API access is restricted until some activity occurs. Create a test server first. You can delete it after the API has been added successfully.") }}
       </p>
     </div>
     <div class="my-4">
@@ -156,7 +153,7 @@
         <span
           class="required block font-medium leading-6 text-foreground"
         >
-          Provider
+          {{ $t("Provider") }}
         </span>
       </label>
       <div class="mt-2">
@@ -167,7 +164,7 @@
           id="provider"
           class="field"
         >
-          <option value="" disabled>Select a Provider</option>
+          <option value="" disabled>{{ $t("Select a Provider") }}</option>
           <option
             :value="provider.value"
             v-for="provider in filterProvider"
@@ -187,7 +184,7 @@
           :readonly="modalType === 'update'"
           :class="{ readonly: modalType === 'update' }"
           class="field capitalize bg-muted"
-          placeholder="Enter Provider Name"
+          :placeholder="$t('Enter Provider Name')"
         />
       </div>
       <small
@@ -203,7 +200,7 @@
         <span
           class="required block font-medium leading-6 text-foreground"
         >
-          Access Key
+          {{ $t("Access Key") }}
         </span>
       </label>
       <div class="mt-2">
@@ -213,7 +210,7 @@
           name="access_key"
           id="access_key"
           class="field"
-          placeholder="Enter Access Key"
+          :placeholder="$t('Enter Access Key')"
         />
       </div>
       <small
@@ -229,7 +226,7 @@
         <span
           class="required block font-medium leading-6 text-foreground"
         >
-          Access Secret
+          {{ $t("Access Secret") }}
         </span>
       </label>
       <div class="mt-2">
@@ -239,7 +236,7 @@
           name="access_secret"
           id="access_secret"
           class="field"
-          placeholder="Enter Access Secret"
+          :placeholder="$t('Enter Access Secret')"
         />
       </div>
       <small
@@ -247,15 +244,15 @@
         class="error_message text-danger text-xs"
       ></small>
     </div>
-    <div class="flex justify-end items-center gap-4">
+    <div class="flex flex-wrap justify-end items-center gap-4">
       <button @click="closeModal" type="button" class="btn btn-neutral">
-        Cancel
+        {{ $t("Cancel") }}
       </button>
       <Button
         :disabled="processing || createCloud.provider===''"
         @click="cloudPlateForm">
         <Icon v-if="processing" name="spinner" class="animate-spin" />
-        {{ processing ? "Please wait..." : modalType === 'update' ? "Update" : "Add"  }}
+        {{ processing ? $t("Please wait...") : modalType === 'update' ? $t("Update") : $t("Add")  }}
       </Button>
     </div>
   </Modal>
@@ -263,8 +260,8 @@
   <Confirmation
     :show="openConfimationModel"
     :showLoader="showLoader"
-    :submitBtnTitle="`Yes, I'm sure`"
-    :confirmationTitle="'Delete Cloud Provider'"
+    :submitBtnTitle="$t('Yes, I\'m sure')"
+    :confirmationTitle="$t('Delete Cloud Provider')"
     :btnBgColor="'bg-danger'"
     @confirm="deleteProvider"
     @closeModal="closeModal"
@@ -275,9 +272,7 @@
     </template>
     <template v-slot:content>
       <span class="text-muted-fg text-sm"
-        >Are you sure you want to delete the {{ providerData }} from the cloud
-        service providers?
-      </span>
+        >{{ $t("Are you sure you want to delete {name} from the cloud service providers?", { name: providerData }) }}</span>
     </template>
   </Confirmation>
 </template>
@@ -403,10 +398,10 @@ export default {
   methods: {
     openModal(type, idData) {
       if (type === "create") {
-        this.modelTitle = "Add Cloud Provider";
+        this.modelTitle = this.$t("Add Cloud Provider");
         this.createCloud.provider = "";
       } else if (type === "update") {
-        this.modelTitle = "Update Cloud Provider";
+        this.modelTitle = this.$t("Update Cloud Provider");
         this.providerData = idData;
         this.providerId = idData.id;
         this.createCloud = { ...idData };

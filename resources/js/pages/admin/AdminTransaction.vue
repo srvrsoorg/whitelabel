@@ -1,22 +1,22 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
   <div class="sm:flex justify-between items-center gap-4">
-    <p class="text-2xl font-semibold tracking-tight">Transactions</p>
-    <div class="flex justify-end sm:mt-0 mt-3 items-center gap-5">
+    <p class="text-2xl font-semibold tracking-tight">{{ $t("Transactions") }}</p>
+    <div class="flex flex-wrap justify-end sm:mt-0 mt-3 items-center gap-5">
       <div class="relative xl:min-w-60 w-full">
         <select
         class="field min-w-40"
         @change="fetchAdminTransaction(current_page)"
         v-model="filter.status"
       >
-        <option value="0">Failed</option>
-        <option value="1">Success</option>
-        <option value="2">Pending</option>
-        <option value="3">Refunded</option>
+        <option value="0">{{ $t("Failed") }}</option>
+        <option value="1">{{ $t("Success") }}</option>
+        <option value="2">{{ $t("Pending") }}</option>
+        <option value="3">{{ $t("Refunded") }}</option>
       </select>
        
       </div>
-      <div class="flex justify-end gap-5 items-center">
+      <div class="flex flex-wrap justify-end gap-5 items-center">
         <RefreshButton :loading="refreshing" @click="fetchAdminTransaction(pagination.current_page)" />
       </div>
     </div>
@@ -80,8 +80,8 @@
           <span v-else>-</span>
         </td>
         <td class="whitespace-nowrap py-3 px-4 truncate max-w-[220px]">
-          <p class="truncate max-w-[220px]" v-tooltip="admin_transaction.service">
-            {{ admin_transaction.service ? admin_transaction.service : "-" }}
+          <p class="truncate max-w-[220px]" v-tooltip="$label(admin_transaction.service)">
+            {{ admin_transaction.service ? $label(admin_transaction.service) : "-" }}
           </p>
         </td>
         <td class="whitespace-nowrap py-3 px-4">
@@ -109,11 +109,11 @@
         <td class="whitespace-nowrap cursor-pointer py-3 px-4 text-center">
           <button
             v-if="admin_transaction.user"
-            v-tooltip="'Update'"
+            v-tooltip="$t('Update')"
             @click="openModalWithTransactionData(admin_transaction)" class="btn-row w-8"><Icon name="edit_square" /></button>
           <span v-else class="text-[20px] p-2 mr-1">-</span>
           <button
-            v-tooltip="'View'"
+            v-tooltip="$t('View')"
             @click="openViewTransactionDetail(admin_transaction)" class="btn-row w-8 ml-2"><Icon name="visibility" /></button>
         </td>
       </tr>
@@ -132,7 +132,7 @@
       <Table :head="thead" v-else>
         <tr>
           <td colspan="8" class="px-6 py-8 text-center text-muted-fg">
-            {{ refreshing ? "Please wait..." : "No Transactions Found" }}
+            {{ refreshing ? $t("Please wait...") : $t("No Transactions Found") }}
           </td>
         </tr>
       </Table>
@@ -142,7 +142,7 @@
   <Modal
     :show="openModal"
     @closeModal="closeModal"
-    :modalTitle="'Update Transaction'"
+    :modalTitle="$t('Update Transaction')"
     :modelIcon="'universal_currency'"
     :titleClass="'text-lg font-font-semibold border-b'"
     :customClass="['md:max-w-2xl']"
@@ -151,7 +151,7 @@
       <div class="grid md:grid-cols-2 grid-cols-1 gap-2.5 md:gap-4">
         <div class="">
           <label for="transaction_id" class="text-sm required font-medium"
-            >Transaction ID</label
+            >{{ $t("Transaction ID") }}</label
           >
           <input
             v-model="transaction.transaction_id"
@@ -170,7 +170,7 @@
           <label
             for="service"
             class="text-sm required font-medium"
-            >Description</label
+            >{{ $t("Description") }}</label
           >
           <input
             v-model="transaction.service"
@@ -178,7 +178,7 @@
             name="service"
             id="service"
             class="field flex-1 mt-2"
-            placeholder="Add wallet credits"
+            :placeholder="$t('Add wallet credits')"
           />
           <small
             class="text-danger error_message text-xs"
@@ -192,7 +192,7 @@
             <label
               for="amount"
               class="text-sm font-medium"
-              >Amount</label
+              >{{ $t("Amount") }}</label
             >
             <div class="flex">
               <div
@@ -219,7 +219,7 @@
             <label
               for="coupon_code"
               class="text-sm font-medium"
-              >Coupon Code</label
+              >{{ $t("Coupon Code") }}</label
             >
             <select
               v-model="transaction.coupon_code"
@@ -227,7 +227,7 @@
               name="promo_code"
               class="field flex-1 capitalize mt-2"
             >
-              <option value="">Select a Coupon</option>
+              <option value="">{{ $t("Select a Coupon") }}</option>
               <option v-for="code in promocodes" :key="code.id">{{ code.code }}</option>
             </select>
             <small
@@ -236,20 +236,20 @@
             ></small>
           </div>
         </div>
-        <Button @click="getTotal" :disabled="gettingTotal" class="md:mt-8 mt-4">{{gettingTotal ? 'Please wait...' : 'Calculate Total'}}</Button>
+        <Button @click="getTotal" :disabled="gettingTotal" class="md:mt-8 mt-4">{{gettingTotal ? $t("Please wait...") : $t("Calculate Total")}}</Button>
       </div>
       <div class="border rounded-md px-3 py-2 mt-5" v-if="showCostOverview">
-        <span class="text-sm font-medium">Final Cost Overview</span>
+        <span class="text-sm font-medium">{{ $t("Final Cost Overview") }}</span>
         <span class="text-[11px] mt-0.5 text-muted-fg block">
-          The total, including taxes.
+          {{ $t("The total, including taxes.") }}
         </span>
         <hr class="my-2"/>
         <div class="flex justify-between gap-5">
-          <span class="text-sm text-muted-fg font-medium">Sub Total</span>
+          <span class="text-sm text-muted-fg font-medium">{{ $t("Sub Total") }}</span>
           <span class="text-sm font-medium">{{ formatSubTotal(transaction) }}</span>
         </div>
         <div v-if="Number(transaction.discount_amount) > 0" class="flex justify-between gap-5 mt-1">
-          <span class="text-sm text-muted-fg font-medium">Discount</span>
+          <span class="text-sm text-muted-fg font-medium">{{ $t("Discount") }}</span>
           <span class="text-sm font-medium">{{ formatCurrency(-transaction.discount_amount) }}</span>
         </div>
         <template v-if="transaction.tax_details?.length > 0">   
@@ -260,17 +260,17 @@
         </template>
         <hr class="my-2" />
         <div class="flex justify-between gap-5">
-          <span class="text-sm text-muted-fg font-medium">Total</span>
+          <span class="text-sm text-muted-fg font-medium">{{ $t("Total") }}</span>
           <span class="text-brand-text font-medium">{{ formatCurrency(transaction.final_amount) }}</span>
         </div>
       </div>
-      <p class="font-medium mt-4">Payment Information</p>
+      <p class="font-medium mt-4">{{ $t("Payment Information") }}</p>
       <div class="grid xl:grid-cols-3 md:grid-cols-3 grid-cols-1 gap-x-2.5 md:gap-x-4 gap-y-2.5 mt-2">
         <div class="">
           <label
             for="payment_gateway"
             class="text-sm required font-medium"
-            >Gateway</label
+            >{{ $t("Gateway") }}</label
           >
           <select
             v-model="transaction.payment_gateway"
@@ -278,11 +278,11 @@
             name="payment_gateway"
             class="field capitalize mt-2"
           >
-            <option value="">Select Payment</option>
+            <option value="">{{ $t("Select Payment") }}</option>
             <option value="Paypal">PayPal</option>
-            <option value="Razorpay">Razorpay</option>
-            <option value="Stripe">Stripe</option>
-            <option value="Cashfree">Cashfree</option>
+            <option value="Razorpay">{{ $t("Razorpay") }}</option>
+            <option value="Stripe">{{ $t("Stripe") }}</option>
+            <option value="Cashfree">{{ $t("Cashfree") }}</option>
             <option value="Lemonsqueezy">Lemon Squeezy</option>
           </select>
           <small
@@ -292,7 +292,7 @@
         </div>
 
         <div class="">
-          <label for="paid_at" class="text-sm font-medium">Pay At</label>
+          <label for="paid_at" class="text-sm font-medium">{{ $t("Pay At") }}</label>
           <input
             type="date"
             name="paid_at"
@@ -310,7 +310,7 @@
           <label
             for="status"
             class="text-sm required font-medium"
-            >Status</label
+            >{{ $t("Status") }}</label
           >
           <select
             v-model="transaction.status"
@@ -319,11 +319,11 @@
             name="status"
             class="field capitalize mt-2"
           >
-            <option value="">Select Status</option>
-            <option value="0">Failed</option>
-            <option value="1">Success</option>
-            <option value="2">Pending</option>
-            <option value="3">Refunded</option>
+            <option value="">{{ $t("Select Status") }}</option>
+            <option value="0">{{ $t("Failed") }}</option>
+            <option value="1">{{ $t("Success") }}</option>
+            <option value="2">{{ $t("Pending") }}</option>
+            <option value="3">{{ $t("Refunded") }}</option>
           </select>
           <small
             class="text-danger error_message text-xs"
@@ -333,7 +333,7 @@
       </div>
       <div class="my-2 md:my-3">
         <label for="payment_link" class="text-sm font-medium"
-          >Payment Link</label
+          >{{ $t("Payment Link") }}</label
         >
         <input
           v-model="transaction.payment_link"
@@ -341,7 +341,7 @@
           name="payment_link"
           id="payment_link"
           class="field mt-2"
-          placeholder="Enter Payment Link..."
+          :placeholder="$t('Enter Payment Link...')"
         />
         <small
           class="text-danger error_message text-xs"
@@ -350,13 +350,13 @@
       </div>
       <template v-if="transaction.status == 3">
         <hr class="mt-4 mb-3"/>
-        <p class="font-medium">Refund Details</p>
+        <p class="font-medium">{{ $t("Refund Details") }}</p>
         <div class="grid xl:grid-cols-3 md:grid-cols-3 grid-cols-1 gap-x-2.5 md:gap-x-4 gap-y-2.5 mt-2">
           <div class="">
               <label
                 for="refund_id"
                 class="text-sm required font-medium"
-                >Refund ID</label
+                >{{ $t("Refund ID") }}</label
               >
               <input
                 v-model="transaction.refund_id"
@@ -364,7 +364,7 @@
                 name="refund_id"
                 id="refund_id"
                 class="field mt-2"
-                placeholder="Enter refund ID"
+                :placeholder="$t('Enter refund ID')"
               />
               <small
                 class="text-danger error_message text-xs"
@@ -376,7 +376,7 @@
             <label
               for="refunded_at"
               class="text-sm required font-medium"
-              >Refunded On</label
+              >{{ $t("Refunded On") }}</label
             >
             <input
               type="date"
@@ -384,7 +384,7 @@
               v-model="transaction.refunded_at_human"
               id="refunded_at_human"
               class="field mt-2"
-              placeholder="Enter Refunded At"
+              :placeholder="$t('Enter Refunded At')"
             />
             <small
               id="refunded_at_human_message"
@@ -396,7 +396,7 @@
             <label
               for="service"
               class="text-sm required font-medium"
-              >Refund Reason</label
+              >{{ $t("Refund Reason") }}</label
             >
             <input
               v-model="transaction.refund_reason"
@@ -404,7 +404,7 @@
               name="refund_reason"
               id="refund_reason"
               class="field mt-2"
-              placeholder="Enter Refund Reason"
+              :placeholder="$t('Enter Refund Reason')"
             />
             <small
               id="refund_reason_message"
@@ -417,10 +417,10 @@
       <div class="flex flex-row-reverse gap-4 mt-5">
         <Button type="submit" :disabled="processing || !showCostOverview" @click="updateTransaction">
           <Icon v-if="processing" name="spinner" class="animate-spin" />
-          {{ processing ? "Please wait..." : "Update" }}
+          {{ processing ? $t("Please wait...") : $t("Update") }}
         </Button>
         <button @click="closeModal" type="button" class="btn btn-neutral">
-          Cancel
+          {{ $t("Cancel") }}
         </button>
       </div>
     </form>
@@ -428,12 +428,12 @@
   <Modal
     :show="viewTransactionModal"
     @closeModal="closeViewTransactionModal"
-    :modalTitle="'Transaction Details'"
+    :modalTitle="$t('Transaction Details')"
     :modelIcon="'universal_currency'"
   >
     <template v-if="viewTransaction">
       <div class="flex justify-between items-center gap-5 text-sm">
-        <span class="text-muted-fg min-w-fit">Transaction ID</span>
+        <span class="text-muted-fg min-w-fit">{{ $t("Transaction ID") }}</span>
         <span
           class="truncate font-medium text-sm"
           v-tooltip="viewTransaction.transaction_id" v-if="viewTransaction.transaction_id">#{{ viewTransaction.transaction_id }}</span>
@@ -442,7 +442,7 @@
           v-tooltip="viewTransaction.transaction_id" v-else>-</span>
       </div>
       <div class="flex justify-between items-center gap-5 text-sm mt-2">
-        <span class="text-muted-fg min-w-fit">User</span>
+        <span class="text-muted-fg min-w-fit">{{ $t("User") }}</span>
         <span class="truncate text-sm font-medium" v-if="viewTransaction.user"
           >{{ viewTransaction.user.name }}
           <label v-tooltip="viewTransaction.user.email"
@@ -452,37 +452,37 @@
         <span v-else>-</span>
       </div>
       <div class="flex justify-between items-center gap-5 text-sm mt-2">
-        <span class="text-muted-fg min-w-fit">Description</span>
+        <span class="text-muted-fg min-w-fit">{{ $t("Description") }}</span>
         <span
           class="truncate font-medium text-sm"
-          v-tooltip="viewTransaction.service"
+          v-tooltip="$label(viewTransaction.service)"
           v-if="viewTransaction.service"
         >
-          {{ viewTransaction.service }}
+          {{ $label(viewTransaction.service) }}
         </span>
         <span class="truncate font-medium text-sm" v-else>-</span>
       </div>
       <div class="flex justify-between items-center gap-5 text-sm mt-2">
-        <span class="text-muted-fg min-w-fit">Date</span>
+        <span class="text-muted-fg min-w-fit">{{ $t("Date") }}</span>
         <span class="truncate font-medium text-sm">{{ formatDate(viewTransaction.created_at) }}</span>
       </div>
       <div class="flex justify-between items-center gap-5 text-sm mt-2">
-        <span class="text-muted-fg min-w-fit">Payment Method</span>
+        <span class="text-muted-fg min-w-fit">{{ $t("Payment Method") }}</span>
         <span class="truncate font-medium text-sm">{{
           viewTransaction.payment_gateway
         }}</span>
       </div>
       <div class="border border-line rounded-md px-3 py-2.5 mt-5">
-        <span class="text-sm font-medium">Amount Overview</span>
+        <span class="text-sm font-medium">{{ $t("Amount Overview") }}</span>
         <hr class="my-2" />
         <div class="flex justify-between items-center gap-5 text-sm mt-2">
-          <span class="text-muted-fg min-w-fit">Sub Total</span>
+          <span class="text-muted-fg min-w-fit">{{ $t("Sub Total") }}</span>
           <span class="truncate font-medium">
             {{ formatSubTotal(viewTransaction) }}
           </span>
         </div>
         <div v-if="Number(viewTransaction.discount_amount) > 0" class="flex justify-between items-center gap-5 text-sm mt-2">
-          <span class="text-muted-fg min-w-fit">Discount</span>
+          <span class="text-muted-fg min-w-fit">{{ $t("Discount") }}</span>
           <span class="truncate font-medium">
             {{ formatCurrency(-viewTransaction.discount_amount) }}
           </span>
@@ -497,7 +497,7 @@
         </template>
         <hr class="my-2" />
         <div class="flex justify-between items-center gap-5 text-sm mt-2">
-          <span class="font-medium">Total</span>
+          <span class="font-medium">{{ $t("Total") }}</span>
           <span
             class="truncate font-medium text-brand-text"
             >
@@ -506,7 +506,7 @@
         </div>
       </div>
       <div class="flex justify-between items-center gap-5 text-sm mt-3">
-        <span>Transaction Status</span>
+        <span>{{ $t("Transaction Status") }}</span>
         <TransactionStatus :status="viewTransaction.status" />
       </div>
     </template>

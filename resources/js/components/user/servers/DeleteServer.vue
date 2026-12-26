@@ -2,8 +2,8 @@
   <Confirmation
     :show="show"
     :showLoader="deleting"
-    confirmationTitle="Delete Server"
-    submitBtnTitle="Yes, I'm Sure"
+    :confirmationTitle="$t('Delete Server')"
+    :submitBtnTitle="$t('Yes, I\'m sure')"
     @confirm="deleteServer"
     @closeModal="$emit('close')"
   >
@@ -12,21 +12,19 @@
     </template>
     <template #content>
       <span class="text-sm text-muted-fg">
-        Are you sure you want to delete your server?
+        {{ $t("Are you sure you want to delete your server?") }}
       </span>
       <div class="pt-1 xs:flex items-center gap-2 my-4">
-        <p class="text-sm font-medium text-foreground min-w-52">Server Name</p>
+        <p class="text-sm font-medium text-foreground min-w-52">{{ $t("Server Name") }}</p>
         <p class="text-muted-fg text-sm truncate">{{ server?.name || "-" }}</p>
       </div>
       <div class="xs:flex items-center gap-2 my-5">
-        <p class="text-sm font-medium text-foreground min-w-52">Server IP</p>
+        <p class="text-sm font-medium text-foreground min-w-52">{{ $t("Server IP") }}</p>
         <p class="text-muted-fg text-sm">{{ server?.ip || "-" }}</p>
       </div>
       <hr />
       <p class="my-5 mt-4 font-medium text-sm">
-        Once you delete your server, all your data will be lost and you won't be
-        able to recover it later. Please make sure that you have backups of your
-        data before you delete it.
+        {{ $t("Once you delete your server, all your data will be lost and you won't be able to recover it later. Please make sure that you have backups of your data before you delete it.") }}
       </p>
     </template>
   </Confirmation>
@@ -60,7 +58,7 @@ export default {
         this.$emit("deleted");
       } catch ({ response }) {
         this.$toast.error(
-          response?.data?.message || "The server could not be deleted. Please try again."
+          response?.data?.message || this.$t("The server could not be deleted. Please try again.")
         );
       } finally {
         this.deleting = false;

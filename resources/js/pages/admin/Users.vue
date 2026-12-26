@@ -1,16 +1,16 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
   <div class="md:flex justify-between items-center gap-4">
-    <p class="text-2xl font-semibold tracking-tight">Users</p>
+    <p class="text-2xl font-semibold tracking-tight">{{ $t("Users") }}</p>
     <div class="flex-1 xs:flex justify-end md:mt-0 mt-3 items-center gap-5">
-      <SearchInput v-model="search" placeholder="Search User" class="w-full sm:w-72" @search="handleSearch()" @clear="clearSearch" />
-      <div class="flex justify-end gap-5 items-center mt-5 xs:mt-0">
+      <SearchInput v-model="search" :placeholder="$t('Search User')" class="w-full sm:w-72" @search="handleSearch()" @clear="clearSearch" />
+      <div class="flex flex-wrap justify-end gap-5 items-center mt-5 xs:mt-0">
         <RefreshButton :loading="refreshing" @click="getUsers(pagination.current_page)" />
-        <Button @click="openModal"> Create </Button>
+        <Button @click="openModal"> {{ $t("Create") }} </Button>
         <Button @click="exportUsers()" :disabled="exporting"> 
           <span class="inline-flex" v-if="!exporting"><Icon name="download" :size="20" /></span>
           <Icon v-if="exporting" name="spinner" class="animate-spin" />
-          Export Users
+          {{ $t("Export Users") }}
         </Button>
       </div>
     </div>
@@ -68,9 +68,9 @@
         </td>
         <td class="whitespace-nowrap py-3 px-4 text-center">
           <span v-if="user.email_verified_at" class="text-success">
-            Yes
+            {{ $t("Yes") }}
           </span>
-          <span v-else class="text-danger"> No </span>
+          <span v-else class="text-danger"> {{ $t("No") }} </span>
         </td>
 
         <td class="whitespace-nowrap py-3 font-medium pl-5">
@@ -84,11 +84,11 @@
                 params: {
                   user: user.id,
                 },
-              }" v-tooltip="'View'" class="btn-row w-8"><Icon name="visibility" /></router-link>
+              }" v-tooltip="$t('View')" class="btn-row w-8"><Icon name="visibility" /></router-link>
             <button
               type="button"
               :disabled="user.status === 'pending' || user.id === this.user.id"
-              v-tooltip="user.id === this.user.id ? 'You cannot ban your own account.' : { active: 'Ban', banned: 'Active' }[user.status]"
+              v-tooltip="user.id === this.user.id ? $t('You cannot ban your own account.') : { active: $t('Ban'), banned: $t('Active') }[user.status]"
               :class="['btn-row w-8', { 'btn-row-danger': user.status === 'active' }]"
               @click="openUserStatus(user)"
             >
@@ -112,7 +112,7 @@
       <Table :head="thead" v-else>
         <tr>
           <td colspan="7" class="px-6 py-8 text-center text-muted-fg">
-            {{ refreshing ? "Please wait..." : "No Users Found" }}
+            {{ refreshing ? $t("Please wait...") : $t("No Users Found") }}
           </td>
         </tr>
       </Table>
@@ -122,7 +122,7 @@
   <Modal
     :show="open"
     @closeModal="closeModal"
-    :modalTitle="'Create User'"
+    :modalTitle="$t('Create User')"
     :modelIcon="'person'"
     :customClass="['md:max-w-2xl text-xl']"
   >
@@ -131,7 +131,7 @@
         <label
           for="name"
           class="text-sm required font-medium"
-          >Name</label
+          >{{ $t("Name") }}</label
         >
         <input
           v-model="userInfo.name"
@@ -139,7 +139,7 @@
           name="name"
           id="name"
           class="field mt-2"
-          placeholder="Enter Name"
+          :placeholder="$t('Enter Name')"
         />
         <small
           id="name_message"
@@ -150,7 +150,7 @@
         <label
           for="email"
           class="text-sm required font-medium"
-          >Email</label
+          >{{ $t("Email") }}</label
         >
         <input
           v-model="userInfo.email"
@@ -158,7 +158,7 @@
           name="email"
           id="email"
           class="field mt-2"
-          placeholder="Enter Email"
+          :placeholder="$t('Enter Email')"
         />
         <small
           class="text-danger error_message text-xs"
@@ -171,14 +171,14 @@
         <label
           for="password"
           class="text-sm required font-medium"
-          >Password</label
+          >{{ $t("Password") }}</label
         >
         <div class="relative">
           <input
             id="password"
             name="password"
             :type="Password ? 'text' : 'password'"
-            placeholder="Enter Password"
+            :placeholder="$t('Enter Password')"
             v-model="userInfo.password"
             :class="{ 'tracking-widest': !Password }"
             class="field mt-2 placeholder:tracking-normal"
@@ -197,14 +197,14 @@
         <label
           for="password"
           class="text-sm required font-medium"
-          >Confirm Password</label
+          >{{ $t("Confirm Password") }}</label
         >
         <div class="relative">
           <input
             id="password_confirmation"
             name="password_confirmation"
             :type="showPassword ? 'text' : 'password'"
-            placeholder="Enter Confirm Password"
+            :placeholder="$t('Enter Confirm Password')"
             v-model="userInfo.password_confirmation"
             :class="{ 'tracking-widest': !showPassword }"
             class="field mt-2 placeholder:tracking-normal"
@@ -225,7 +225,7 @@
         <label
           for="credits"
           class="text-sm required font-medium"
-          >Credits</label
+          >{{ $t("Credits") }}</label
         >
         <div class="flex">
           <div
@@ -251,16 +251,16 @@
         <label
           for="country_name"
           class="text-sm required font-medium"
-          >Country</label
+          >{{ $t("Country") }}</label
         >
         <select
           id="country_name"
           v-model="userInfo.country_code"
           @change="updateCountryName()"
-          placeholder="Select a Country"
+          :placeholder="$t('Select a Country')"
           class="field border-sm mt-2"
         >
-          <option value="" disabled>Select a Country</option>
+          <option value="" disabled>{{ $t("Select a Country") }}</option>
           <template v-for="country in countries" :key="country">
             <option :value="country.iso2">
               {{ country.country_name }}
@@ -278,17 +278,17 @@
         <label
           for="region_name"
           class="text-sm font-medium required"
-          >Region</label
+          >{{ $t("Region") }}</label
         >
         <select
           id="region_code"
           name="region_code"
           @change="updateRegionName()"
           v-model="userInfo.region_code"
-          placeholder="Select a Region"
+          :placeholder="$t('Select a Region')"
           class="field border-sm"
         >
-          <option value="" disabled>Select a Region</option>
+          <option value="" disabled>{{ $t("Select a Region") }}</option>
           <template v-for="(region, key) in getRegions" :key="key">
             <option :value="region.state_iso2">
               {{ region.state_name }}
@@ -305,16 +305,19 @@
         <label
           for="timezone"
           class="text-sm required font-medium"
-          >Timezone</label
+          >{{ $t("Timezone") }}</label
         >
         <multiselect
+          :selectLabel="$t('Press enter to select')"
+          :selectedLabel="$t('Selected')"
+          :deselectLabel="$t('Press enter to remove')"
           v-model="timezone"
           :options="timezones"
           :close-on-select="false"
           :clear-on-select="false"
           :searchable="true"
           :closeOnSelect="true"
-          placeholder="Select Timezone"
+          :placeholder="$t('Select Timezone')"
           label="name"
           track-by="value"
         >
@@ -323,6 +326,7 @@
               <span class="inline-flex mt-0.5"><Icon name="keyboard_arrow_down" :size="18" /></span>
             </div>
           </template>
+          <template #noResult>{{ $t("Nothing found. Please try another search.") }}</template>
         </multiselect>
         <small
           class="text-danger error_message text-xs"
@@ -330,13 +334,13 @@
         ></small>
       </div>
     </div>
-    <div class="flex justify-end gap-2 pt-5">
+    <div class="flex flex-wrap justify-end gap-2 pt-5">
       <button @click="closeModal" type="button" class="btn btn-neutral">
-        Cancel
+        {{ $t("Cancel") }}
       </button>
       <Button :disabled="processing" @click="createUser">
         <Icon v-if="processing" name="spinner" class="animate-spin" />
-        {{ processing ? "Please wait..." : "Create" }}
+        {{ processing ? $t("Please wait...") : $t("Create") }}
       </Button>
     </div>
   </Modal>
@@ -345,7 +349,7 @@
     :showLoader="showLoader"
     :confirmationTitle="title"
     :btnBgColor="action == 'active' ? 'bg-success' : 'bg-danger'"
-    :submitBtnTitle="`Yes, I'm Sure`"
+    :submitBtnTitle="$t('Yes, I\'m sure')"
     :disableButton="action !== 'active' && !reason" 
     @confirm="submit"
     @closeModal="closeModal"
@@ -362,13 +366,13 @@
       <div class="my-3" v-if="action !== 'active'">
         <label
           class="font-medium text-sm text-foreground required"
-          >Reason</label
+          >{{ $t("Reason") }}</label
         >
         <input
           v-model="reason"
           type="text"
           id="reason"
-          placeholder="Enter Reason"
+          :placeholder="$t('Enter Reason')"
           class="field mt-2"
         />
         <small
@@ -377,7 +381,7 @@
         ></small>
       </div>
       <p class="my-5 text-sm font-medium" v-if="action !== 'active'">
-        This action will prevent the user from accessing the platform.
+        {{ $t("This action will prevent the user from accessing the platform.") }}
       </p>
     </template>
   </Confirmation>
@@ -582,15 +586,15 @@ export default {
       this.userConfirmation = true;
       this.userId = user.id;
       if (user.status === "active") {
-        this.title = "Ban User";
+        this.title = this.$t("Ban User");
         this.action = "banned";
         this.reason = user.ban_lock_reason ? user.ban_lock_reason.value : "";
-        this.message = `Do you want to ban ${user.email}?`;
+        this.message = this.$t("Do you want to ban {email}?", { email: user.email });
       } else {
-        this.title = "Activate User";
+        this.title = this.$t("Activate User");
         this.action = "active";
         this.reason = user.ban_lock_reason ? user.ban_lock_reason.value : "";
-        this.message = `Do you want to activate ${user.email}?`;
+        this.message = this.$t("Do you want to activate {email}?", { email: user.email });
       }
     },
     openModal() {
@@ -682,16 +686,16 @@ export default {
       this.exporting = true
       await this.$axios.get(`/admin/users`).then(({data}) => {
         let columns = {
-            id: "ID",
-            name: "Name",
-            email: "Email",
-            email_verified_at: "Email Verified At",
-            credits: "Credits",
-            servers_count: "Servers",
-            country_name: "Country",
-            region_name: "Region",
-            status: "Status",
-            created_at: "Created At"
+            id: this.$t("ID"),
+            name: this.$t("Name"),
+            email: this.$t("Email"),
+            email_verified_at: this.$t("Email Verified At"),
+            credits: this.$t("Credits"),
+            servers_count: this.$t("Servers"),
+            country_name: this.$t("Country"),
+            region_name: this.$t("Region"),
+            status: this.$t("Status"),
+            created_at: this.$t("Created At")
         };
 
         this.downloadCSV(

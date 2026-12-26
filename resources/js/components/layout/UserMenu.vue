@@ -2,7 +2,7 @@
   <Menu v-if="user" as="div" class="relative">
     <MenuButton
       class="flex rounded-full outline-none ring-2 ring-transparent transition-shadow hover:ring-line focus-visible:ring-brand"
-      aria-label="Account menu"
+      :aria-label="$t('Account menu')"
     >
       <UserAvatar :src="user.avatar" :name="user.name" class="h-9 w-9 text-sm" />
     </MenuButton>
@@ -14,7 +14,7 @@
         <div class="min-w-0">
           <p class="flex items-center gap-2 text-sm font-semibold">
             <span class="truncate">{{ user.name }}</span>
-            <Badge v-if="is_admin" badgeTitle="Admin" />
+            <Badge v-if="is_admin" :badgeTitle="$t('Admin')" />
           </p>
           <p class="truncate text-xs text-muted-fg" :title="user.email">{{ user.email }}</p>
         </div>
@@ -22,25 +22,25 @@
       <div class="space-y-0.5 p-1">
         <MenuItem v-slot="{ active }">
           <button type="button" :class="['menu-item', { 'bg-muted': active }]" @click="$router.push({ path: '/account/profile' })">
-            <Icon name="account-settings" class="text-muted-fg" /> Account
+            <Icon name="account-settings" class="text-muted-fg" /> {{ $t("Account") }}
           </button>
         </MenuItem>
         <MenuItem v-if="admin" v-slot="{ active }">
           <button type="button" :class="['menu-item', { 'bg-muted': active }]" @click="$router.push({ name: 'dashboard' })">
-            <Icon name="switch_account" class="text-muted-fg" /> Switch to User
+            <Icon name="switch_account" class="text-muted-fg" /> {{ $t("Switch to User") }}
           </button>
         </MenuItem>
         <MenuItem v-else-if="is_admin || switched_from_admin" v-slot="{ active }" :disabled="switching">
           <button type="button" :disabled="switching" :class="['menu-item', { 'bg-muted': active }]" @click="switchToAdmin">
             <Icon name="shield" class="text-muted-fg" />
-            {{ switching ? "Please wait..." : switched_from_admin ? "Return to Admin" : "Switch to Admin" }}
+            {{ switching ? $t("Please wait...") : switched_from_admin ? $t("Return to Admin") : $t("Switch to Admin") }}
           </button>
         </MenuItem>
       </div>
       <div class="border-t border-line p-1">
         <MenuItem v-slot="{ active }">
           <button type="button" :class="['menu-item !text-danger', { 'bg-danger/10': active }]" @click="logout">
-            <Icon name="logout" /> Log Out
+            <Icon name="logout" /> {{ $t("Log Out") }}
           </button>
         </MenuItem>
       </div>

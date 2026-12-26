@@ -5,8 +5,7 @@
     <div class="w-full text-center">
       <p class="font-medium md:text-tiny sm:text-sm text-xs text-white">
         <span class="inline"
-          >Your email address has not been verified yet. Please verify your
-          email address.</span
+          >{{ $t("Your email address has not been verified yet. Please verify your email address.") }}</span
         >
         <span class="block sm:ml-2 sm:inline-block">
           <button
@@ -16,7 +15,7 @@
             class="font-bold tracking-wide text-white underline"
           >
             <Icon v-if="processing" name="spinner" class="animate-spin" />
-            {{ processing ? "Please wait..." : "Resend Verification Link" }}
+            {{ processing ? $t("Please wait...") : $t("Resend Verification Link") }}
           </button>
         </span>
       </p>

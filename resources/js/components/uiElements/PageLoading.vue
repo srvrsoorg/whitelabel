@@ -1,5 +1,5 @@
 <template>
-  <p role="status" class="sr-only">Loading</p>
+  <p role="status" class="sr-only">{{ $t("Loading") }}</p>
 </template>
 
 <script>

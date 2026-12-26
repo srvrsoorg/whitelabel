@@ -3,7 +3,8 @@
     "type": "module",
     "scripts": {
         "dev": "vite",
-        "build": "vite build"
+        "build": "vite build",
+        "languages": "node resources/js/lang/check.mjs"
     },
     "devDependencies": {
         "@popperjs/core": "^2.11.6",

@@ -5,10 +5,10 @@
         <BrandLogo />
       </router-link>
     </div>
-    <nav class="custom-scrollbar min-h-0 flex-1 space-y-1 overflow-y-auto px-2 py-4" aria-label="Main menu">
+    <nav class="custom-scrollbar min-h-0 flex-1 space-y-1 overflow-y-auto px-2 py-4" :aria-label="$t('Main menu')">
       <router-link v-if="back" :to="back.path" :class="[itemClass, idleClass, '!mb-3']">
         <Icon name="back" :size="18" class="text-muted-fg" />
-        {{ back.text }}
+        {{ $label(back.text) }}
       </router-link>
       <template v-for="link in menuList" :key="link.name">
         <router-link
@@ -18,7 +18,7 @@
           :aria-current="link.url === activeUrl ? 'page' : null"
         >
           <Icon :name="link.icon" :size="18" :class="link.url === activeUrl ? 'text-brand-text' : 'text-muted-fg'" />
-          {{ link.name }}
+          {{ $label(link.name) }}
         </router-link>
         <div v-else>
           <button
@@ -28,7 +28,7 @@
             @click="toggled[link.name] = !isOpen(link)"
           >
             <Icon :name="link.icon" :size="18" class="text-muted-fg" />
-            <span class="flex-1 text-left">{{ link.name }}</span>
+            <span class="flex-1 text-left">{{ $label(link.name) }}</span>
             <Icon name="chevron-right" :class="['transition-transform', { 'rotate-90': isOpen(link) }]" />
           </button>
           <div v-if="isOpen(link)" class="ml-[1.15rem] mt-0.5 space-y-0.5 border-l border-line pl-2">
@@ -39,7 +39,7 @@
               :class="[itemClass, child.url === activeUrl ? activeClass : idleClass]"
               :aria-current="child.url === activeUrl ? 'page' : null"
             >
-              {{ child.name }}
+              {{ $label(child.name) }}
             </router-link>
           </div>
         </div>

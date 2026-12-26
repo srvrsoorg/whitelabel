@@ -1,9 +1,9 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
   <div class="sm:flex items-center gap-3 justify-between">
-    <p class="text-2xl font-semibold tracking-tight text-foreground">Servers</p>
+    <p class="text-2xl font-semibold tracking-tight text-foreground">{{ $t("Servers") }}</p>
     <div class="mt-3 sm:mt-0 flex items-center gap-5">
-      <SearchInput v-model="search" placeholder="Search" class="w-full sm:w-72" @search="handleSearch()" @clear="clearSearch" />
+      <SearchInput v-model="search" :placeholder="$t('Search')" class="w-full sm:w-72" @search="handleSearch()" @clear="clearSearch" />
       <div class="flex items-center gap-5">
         <RefreshButton :loading="refreshing" @click="fetchServers(pagination.current_page)" />
       </div>
@@ -122,8 +122,8 @@
                 params: {
                   server: server.id,
                 },
-              }" v-tooltip="'View'" class="btn-row w-8"><Icon name="visibility" /></router-link>
-            <button type="button" v-tooltip="'Delete'" class="btn-row btn-row-danger w-8" @click="deleteServers(server)"><Icon name="delete" /></button>
+              }" v-tooltip="$t('View')" class="btn-row w-8"><Icon name="visibility" /></router-link>
+            <button type="button" v-tooltip="$t('Delete')" class="btn-row btn-row-danger w-8" @click="deleteServers(server)"><Icon name="delete" /></button>
           </div>
         </td>
       </tr>
@@ -142,7 +142,7 @@
       <Table :head="thead" v-else>
         <tr>
           <td colspan="6" class="px-6 py-8 text-center text-muted-fg">
-            {{ refreshing ? "Please wait..." : "No Servers Found" }}
+            {{ refreshing ? $t("Please wait...") : $t("No Servers Found") }}
           </td>
         </tr>
       </Table>
@@ -153,8 +153,8 @@
     :show="openConfirmation"
     :showLoader="showLoader"
     :btnBgColor="'bg-danger'"
-    :confirmationTitle="'Delete Server'"
-    :submitBtnTitle="`Yes I'm sure`"
+    :confirmationTitle="$t('Delete Server')"
+    :submitBtnTitle="$t('Yes, I\'m sure')"
     @confirm="deleteServer"
   >
     <template #icon>
@@ -164,23 +164,23 @@
 
     <template v-slot:content
       ><span class="text-sm text-muted-fg"
-        >Do you want to delete this server?</span
+        >{{ $t("Do you want to delete this server?") }}</span
       >
       <div class="pt-1 xs:flex items-center gap-2 my-5">
-        <p class="text-sm font-medium text-foreground min-w-52">Server Name</p>
+        <p class="text-sm font-medium text-foreground min-w-52">{{ $t("Server Name") }}</p>
         <p class="text-muted-fg text-sm truncate">
           {{ serverData ? serverData.name : "-" }}
         </p>
       </div>
       <div class="xs:flex items-center gap-2 my-5">
-        <P class="text-sm font-medium text-foreground min-w-52">Server IP</P>
+        <P class="text-sm font-medium text-foreground min-w-52">{{ $t("Server IP") }}</P>
         <p class="text-muted-fg text-sm">
           {{ serverData ? serverData.ip : "-" }}
         </p>
       </div>
       <hr />
       <p class="my-5 text-sm font-medium">
-        The server and all its data will be deleted. This can't be undone.
+        {{ $t("The server and all its data will be deleted. This can't be undone.") }}
       </p>
     </template>
   </Confirmation>

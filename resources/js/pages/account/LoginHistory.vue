@@ -1,7 +1,7 @@
  <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
   <div class="flex gap-3 justify-between items-center">
-    <h1 class="text-2xl text-foreground font-semibold tracking-tight">Login History</h1>
+    <h1 class="text-2xl text-foreground font-semibold tracking-tight">{{ $t("Login History") }}</h1>
     <RefreshButton :loading="refreshing" @click="loginHistory(pagination.current_page)" />
   </div>
   <div class="h-full mt-5">
@@ -40,7 +40,7 @@
       <Table :head="thead" v-else>
         <tr>
           <td colspan="6" class="px-6 py-8 text-center text-muted-fg">
-            {{ refreshing ? "Please wait..." : "No logins found" }}
+            {{ refreshing ? $t("Please wait...") : $t("No logins found") }}
           </td>
         </tr>
       </Table>
@@ -79,7 +79,7 @@ export default {
           classes: "text-nowrap",
         },
         {
-          title: "Date & Time ",
+          title: "Date & Time",
           classes: "text-nowrap",
         },
       ],
