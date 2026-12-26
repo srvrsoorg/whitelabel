@@ -13,7 +13,7 @@
       <div class="">
         <div>
           <div
-            class="bg-card-head border border-line rounded-md flex justify-between sm:items-center items-start py-2 px-3"
+            class="bg-card-head border border-line rounded-md flex items-center justify-between gap-4 py-2 px-3"
           >
             <span class="text-sm"
               >Enable

@@ -64,7 +64,7 @@
                     <Badge :badgeTitle="log?.payload?.event?.name || '-'" variant="dark" :rounded="true"/>
                 </td>
                 <td class="whitespace-nowrap py-3 px-4">
-                    {{ log.delivered_at }}
+                    {{ formatDate(log.delivered_at) }}
                 </td>
                 <td class="whitespace-nowrap py-3 px-4 flex gap-2">
                     {{ log.response_code }}

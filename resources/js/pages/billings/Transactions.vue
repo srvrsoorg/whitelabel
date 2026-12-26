@@ -27,7 +27,7 @@
           {{ formatCurrency(transaction.discount_amount) }}
         </td>
         <td class="whitespace-nowrap py-3 px-4">
-          {{ transaction.created_at }}
+          {{ formatDate(transaction.created_at) }}
         </td>
         <td class="whitespace-nowrap py-3 px-4">
           <TransactionStatus :status="transaction.status" />

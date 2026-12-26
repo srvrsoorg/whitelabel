@@ -46,7 +46,7 @@ export default {
           icon: "confirmation_number",
           rows: [
             { label: "Department", value: this.ticket.department, capital: true },
-            { label: "Created At", value: this.ticket.created_at },
+            { label: "Created At", value: this.formatDate(this.ticket.created_at) },
           ],
         },
         this.showUser && user && {

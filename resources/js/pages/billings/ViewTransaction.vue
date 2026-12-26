@@ -295,9 +295,7 @@ export default {
       );
     },
     date() {
-      if (this.isInvoice) return this.transaction.paid_at || "-";
-      const created = this.transaction.created_at;
-      return created ? new Date(created).toLocaleString("sv-SE") : "-";
+      return this.formatDate(this.isInvoice ? this.transaction.paid_at : this.transaction.created_at);
     },
   },
   created() {

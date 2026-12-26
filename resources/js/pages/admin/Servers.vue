@@ -64,7 +64,7 @@
                 ><Icon name="content_copy" :size="13" /></span>
               </div>
               <span class="text-muted-fg">
-                {{ server.created_at ? server.created_at : "-" }}
+                {{ formatDate(server.created_at) }}
               </span>
             </div>
           </div>

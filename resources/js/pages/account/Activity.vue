@@ -89,7 +89,7 @@
           {{ user_activity.content ? user_activity.content : "-" }}
         </td>
         <td class="whitespace-nowrap py-3 px-4">
-          {{ user_activity.created_at ? user_activity.created_at : "-" }}
+          {{ formatDate(user_activity.created_at) }}
         </td>
       </tr>
       <template #pagination>

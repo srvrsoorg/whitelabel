@@ -119,7 +119,7 @@
       <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-muted-fg">
         <li>
           Your server and your websites will be offline during the upgrade. This
-          usually takes 1 to 10 minutes, or longer if you have a
+          usually takes 1 to 20 minutes, or longer if you have a
           lot of data.
         </li>
         <li class="font-medium text-foreground">

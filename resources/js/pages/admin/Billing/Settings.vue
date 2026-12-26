@@ -499,7 +499,7 @@
             <label for="due_days"
               class="block font-medium text-sm required"
             >
-              Payment Due</label
+              Payment Due (days)</label
             >
             <span
               v-tooltip="
@@ -535,7 +535,7 @@
             <label for="retention_period"
               class="font-medium text-nowrap text-sm required"
             >
-              Retention Time</label
+              Retention Time (days)</label
             >
             <span
               v-tooltip="

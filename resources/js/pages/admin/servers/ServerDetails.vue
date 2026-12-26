@@ -149,7 +149,7 @@ export default {
       const plan = this.serverDetails.subscription;
       return [
         { label: "Price", value: plan ? `${this.formatMonthlyPrice(plan.monthly_price)} / month` : "-" },
-        { label: "Started At", value: plan?.formatted_created_at ?? "-" },
+        { label: "Started At", value: this.formatDate(plan?.formatted_created_at) },
         { label: "Total Hours", value: plan?.total_hours ?? "-" },
         { label: "Total Charges", value: plan ? this.formatCurrency(plan.total_charges) : "-" },
       ];

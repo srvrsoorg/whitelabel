@@ -104,9 +104,7 @@
         </td>
 
         <td class="whitespace-nowrap py-3 px-4">
-          {{
-            admin_transaction.created_at ? admin_transaction.created_at : "-"
-          }}
+          {{ formatDate(admin_transaction.created_at) }}
         </td>
         <td class="whitespace-nowrap cursor-pointer py-3 px-4 text-center">
           <button
@@ -466,9 +464,7 @@
       </div>
       <div class="flex justify-between items-center gap-5 text-sm mt-2">
         <span class="text-muted-fg min-w-fit">Date</span>
-        <span class="truncate font-medium text-sm">{{
-          viewTransaction.created_at
-        }}</span>
+        <span class="truncate font-medium text-sm">{{ formatDate(viewTransaction.created_at) }}</span>
       </div>
       <div class="flex justify-between items-center gap-5 text-sm mt-2">
         <span class="text-muted-fg min-w-fit">Payment Method</span>

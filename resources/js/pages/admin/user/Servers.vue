@@ -52,7 +52,7 @@
                 </p>
               </router-link>
               <span class="text-muted-fg">
-                {{ server.created_at ? server.created_at : "-" }}
+                {{ formatDate(server.created_at) }}
               </span>
             </div>
           </div>

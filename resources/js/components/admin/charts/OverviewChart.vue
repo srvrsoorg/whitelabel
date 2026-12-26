@@ -39,12 +39,12 @@ export default {
         fill: { type: "gradient", gradient: { opacityFrom: 0.25, opacityTo: 0.02 } },
         markers: { size: 0, hover: { size: 5 } },
         grid: { borderColor: theme.dark ? "#2b2e31" : "#e1e4e0" },
-        tooltip: { x: { format: "dd/MM/yy" }, y: { formatter: format } },
+        tooltip: { x: { format: "d MMM yyyy" }, y: { formatter: format } },
         yaxis: { min: 0, labels: { formatter: (value) => Number(value).toFixed(0) } },
         xaxis: {
           type: "datetime",
           axisBorder: { show: false },
-          labels: { format: "dd/MM/yy", datetimeUTC: false },
+          labels: { format: "d MMM", datetimeUTC: false },
         },
       };
     },

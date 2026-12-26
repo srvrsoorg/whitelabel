@@ -149,7 +149,7 @@
           </td>
           <td class="whitespace-nowrap px-4 py-3 tabular-nums">{{ formatCurrency(item.deduct_amount) }}</td>
           <td class="whitespace-nowrap px-4 py-3 tabular-nums">{{ item.hours }}</td>
-          <td class="whitespace-nowrap px-4 py-3 text-muted-fg">{{ item.last_deduct_at }}</td>
+          <td class="whitespace-nowrap px-4 py-3 text-muted-fg">{{ formatDate(item.last_deduct_at) }}</td>
         </tr>
         <tr v-if="!summary.length">
           <td colspan="6" class="px-6 py-3 text-center text-muted-fg">No usage yet</td>

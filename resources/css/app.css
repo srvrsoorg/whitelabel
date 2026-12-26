@@ -281,6 +281,10 @@ input[type="number"] {
 .table-footer {
     @apply border-t border-line px-4 py-3;
 }
+/* Short lists have no pages, and an empty bar looks like a mistake. */
+.table-footer:empty {
+    display: none;
+}
 .table-cards .table-footer {
     margin-top: 16px;
     padding: 0;

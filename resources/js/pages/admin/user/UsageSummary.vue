@@ -45,11 +45,11 @@
           </div>
         </td>
         <td class="px-4 py-3">
-          <p class="">{{ usage.last_deduct_at }}</p>
+          <p class="">{{ formatDate(usage.last_deduct_at) }}</p>
         </td>
         <td class="px-4 py-3">
           <div class="flex items-center whitespace-nowrap">
-            <span class="">{{ usage.created_at }}</span>
+            <span class="">{{ formatDate(usage.created_at) }}</span>
           </div>
         </td>
       </tr>

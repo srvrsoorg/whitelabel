@@ -30,7 +30,7 @@
             :disabled="isLoginDisabled || switchingAccount"
             @click="switchAccount()"
           >
-            <Icon name="switch_account" /> {{ switchingAccount ? "Logging in..." : "Log In" }}
+            <Icon name="switch_account" /> {{ switchingAccount ? "Logging in..." : "Log in as customer" }}
           </button>
         </div>
         <div :class="{ 'cursor-not-allowed': isDeleteDisabled }" v-tooltip="deleteDisabledTooltip">
@@ -47,7 +47,7 @@
       <Skeleton class="h-5 w-40" />
       <Skeleton class="w-52" />
     </div>
-    <Skeleton class="h-9 w-24 max-sm:hidden" />
+    <Skeleton class="h-9 w-44 max-sm:hidden" />
     <Skeleton class="h-9 w-36 max-sm:hidden" />
   </section>
   <router-view

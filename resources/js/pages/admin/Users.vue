@@ -55,7 +55,7 @@
                 ><Icon name="content_copy" :size="13" /></span>
               </div>
               <span class="text-sm text-muted-fg block mt-1">
-                {{ user.created_at }}
+                {{ formatDate(user.created_at) }}
               </span>
             </div>
           </div>

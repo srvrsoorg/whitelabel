@@ -58,9 +58,7 @@
         </td>
         <td class="whitespace-nowrap py-3 px-4">
           <p>
-            {{
-              user_transaction.created_at ? user_transaction.created_at : "-"
-            }}
+            {{ formatDate(user_transaction.created_at) }}
           </p>
         </td>
         <td class="whitespace-nowrap py-3 px-4">

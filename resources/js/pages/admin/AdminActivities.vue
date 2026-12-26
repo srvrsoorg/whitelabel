@@ -111,7 +111,7 @@
           {{ admin_activity.ip || "-" }}
         </td>
         <td class="whitespace-nowrap text-foreground py-3 px-4">
-          {{ admin_activity.created_at ? admin_activity.created_at : "-" }}
+          {{ formatDate(admin_activity.created_at) }}
         </td>
       </tr>
 

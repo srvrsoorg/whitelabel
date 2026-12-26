@@ -96,9 +96,9 @@
               <td class="whitespace-nowrap px-4 py-3 tabular-nums">{{ monthlyPrice(server) }}</td>
               <td
                 class="hidden whitespace-nowrap px-4 py-3 text-muted-fg min-[1400px]:table-cell"
-                v-tooltip="server.created_at"
+                v-tooltip="formatDate(server.created_at)"
               >
-                {{ server.created_at?.split(" ")[0] || "-" }}
+                {{ formatDay(server.created_at) }}
               </td>
               <td class="py-3 pl-2 pr-5">
                 <ServerActions
@@ -148,7 +148,7 @@
                   </div>
                   <div class="flex items-center justify-between gap-4">
                     <dt class="text-muted-fg">Created</dt>
-                    <dd>{{ server.created_at || "-" }}</dd>
+                    <dd>{{ formatDate(server.created_at) }}</dd>
                   </div>
                 </dl>
                 <ServerActions

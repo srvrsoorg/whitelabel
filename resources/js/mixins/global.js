@@ -1,4 +1,5 @@
 import toast from '@/plugins/toast-notification'
+import { formatDate, formatDay } from '@/formatDate'
 
 export default{
     data(){
@@ -15,6 +16,8 @@ export default{
         }
     },
     methods: {
+        formatDate,
+        formatDay,
         // Method to copy data to the clipboard
         copyToClipboard(dataToCopy) {
             var $temp = $("<input>");

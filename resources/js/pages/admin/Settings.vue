@@ -110,9 +110,9 @@
           <v-ace-editor
             v-model:value="payload[code]"
             lang="sh"
-            theme="terminal"
+            :theme="appTheme.dark ? 'tomorrow_night' : 'tomorrow'"
             :options="{ showPrintMargin: false, fontSize: '14px' }"
-            style="height: 260px; border-radius: 4px"
+            class="h-[260px] rounded-lg border border-field"
           />
           <small :id="`${code}_message`" class="error_message text-xs text-danger"></small>
         </div>
@@ -165,8 +165,11 @@ import "vue3-colorpicker/style.css";
 import modeShUrl from "ace-builds/src-noconflict/mode-sh?url";
 ace.config.setModuleUrl("ace/mode/sh", modeShUrl);
 
-import themeTerminalUrl from "ace-builds/src-noconflict/theme-terminal?url";
-ace.config.setModuleUrl("ace/theme/terminal", themeTerminalUrl);
+import lightThemeUrl from "ace-builds/src-noconflict/theme-tomorrow?url";
+ace.config.setModuleUrl("ace/theme/tomorrow", lightThemeUrl);
+import darkThemeUrl from "ace-builds/src-noconflict/theme-tomorrow_night?url";
+ace.config.setModuleUrl("ace/theme/tomorrow_night", darkThemeUrl);
+import { theme } from "@/theme";
 
 import siteMixin from "@/mixins/siteSettings";
 
@@ -179,6 +182,7 @@ export default {
   },
   data() {
     return {
+      appTheme: theme,
       breadcrumb: {
         icon: "settings_applications",
         pages: [

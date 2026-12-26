@@ -30,7 +30,7 @@
         </td>
         <td class="py-3 px-4">{{ promoCode.discount }}%</td>
         <td class="py-3 px-4">
-          {{ promoCode.expires_date ? promoCode.expires_date : "-" }}
+          {{ formatDay(promoCode.expires_date) }}
         </td>
 
         <td class="whitespace-nowrap py-3 px-4">

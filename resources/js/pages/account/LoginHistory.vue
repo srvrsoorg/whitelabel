@@ -22,7 +22,7 @@
         <td
           class="whitespace-nowrap py-3 px-4"
         >
-          {{ item.created_at ? item.created_at : "-" }}
+          {{ formatDate(item.created_at) }}
         </td>
       </tr>
       <template #pagination>

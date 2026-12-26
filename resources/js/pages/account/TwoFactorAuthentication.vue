@@ -87,8 +87,7 @@
           <dl class="divide-y divide-line rounded-2xl border border-line px-5 py-2 text-sm">
             <div
               v-for="item in [
-                { label: 'Generated On', value: generated_at.date },
-                { label: 'Time', value: generated_at.time },
+                { label: 'Generated On', value: generated_at.date ? formatDate(`${generated_at.date} ${generated_at.time}`) : '-' },
                 { label: 'Codes Used', value: backup_code.used },
                 { label: 'Codes Available', value: backup_code.available },
               ]"

@@ -40,13 +40,11 @@
         v-for="providerData in cloudPlatForms.data"
         :key="providerData.id"
       >
-        <td class="py-3 px-4 pl-5">
-          <img
-            v-if="CloudLogos"
-            :src="CloudLogos[providerData.provider].logo"
-            v-tooltip="CloudLogos[providerData.provider].title"
-            class="h-7 w-7"
-          />
+        <td class="card-title py-3 px-4 pl-5">
+          <div class="flex items-center gap-3">
+            <img :src="CloudLogos[providerData.provider].logo" alt="" class="h-7 w-7 flex-shrink-0" />
+            <span class="font-medium">{{ CloudLogos[providerData.provider].title }}</span>
+          </div>
         </td>
         <td class="whitespace-nowrap py-3 px-4 text-center" v-if="$route.name === 'integrateCloudPlatForms'">
           {{ providerData.active_plans }}

@@ -50,7 +50,7 @@
                 <td class="whitespace-nowrap py-3 px-3 max-w-60">
                     <div class="grid gap-1.5">
                         <Badge v-if="webhook.last_event" :badgeTitle="webhook.last_event" variant="dark" :rounded="true" class="w-fit"/>
-                        <span class="pl-1.5">{{ webhook?.last_hit || '-' }}</span>
+                        <span class="pl-1.5">{{ formatDate(webhook?.last_hit) }}</span>
                     </div>
                 </td>
                 <td class="whitespace-nowrap py-3 px-4 text-center">
