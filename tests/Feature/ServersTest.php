@@ -17,6 +17,7 @@ use App\Models\Server\Subscription;
 use App\Models\Ticket;
 use App\Models\User;
 use App\Rules\ServerNameRule;
+use App\Services\Server\InstallSteps;
 use App\Services\Server\RemoteInstall;
 use App\Services\Server\ServerCreation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -215,6 +216,82 @@ class ServersTest extends TestCase
         Mail::assertQueued(ServerCreated::class, fn (ServerCreated $mail) => ! str_contains($mail->render(), 'Password'));
     }
 
+    public function test_the_installation_page_lists_what_is_done_and_what_comes(): void
+    {
+        $server = $this->newServer(['sa_id_updated' => false]);
+        $steps = function (array $headers = []) use ($server) {
+            $answer = $this->as($this->ann)->patchJson("/api/servers/{$server->id}/update", [], $headers)->assertOk()->json('response');
+
+            return [array_column($answer['steps'], 'status'), array_column($answer['steps'], 'title'), $answer];
+        };
+        $list = fn (int $done, string $now) => array_merge(array_fill(0, $done, 'done'), [$now], array_fill(0, 9 - $done, 'waiting'));
+
+        [$status, $titles, $answer] = $steps();
+        $this->assertSame($list(0, 'running'), $status);
+        $this->assertSame(['Creating the machine', 'Connecting to the machine', 'Checking the server'], array_slice($titles, 0, 3));
+        $this->assertSame($server->created_at, now()->parse($answer['started_at'])->format('Y-m-d H:i:s'));
+
+        app(InstallSteps::class)->reached($server, InstallSteps::CONNECT);
+        $this->assertSame($list(1, 'running'), $steps()[0]);
+
+        $server->forceFill(['sa_id_updated' => true])->save();
+        $server->metas()->create(['name' => 'install_command', 'value' => 'x']);
+        $this->mock(RemoteInstall::class)->shouldReceive('start')->once();
+        app()->call([new InstanceInstall($server->fresh()), 'handle']);
+        $this->central = ['GET servers/3000' => 'down'];
+        $this->assertSame($list(2, 'running'), $steps()[0], 'the installer runs, nothing is heard yet');
+
+        $at = fn (int $part, int $total = 8) => $this->central = ['GET servers/3000' => [200, ['data' => ['status' => 'installing', 'installation' => ['step' => $part, 'total' => $total, 'title' => 'Setting up services']]]]];
+        $at(5);
+        $this->assertSame($list(6, 'running'), $steps()[0]);
+        $this->assertSame(json_decode(file_get_contents(lang_path('de.json')), true)['Setting up services'], $steps(['X-Language' => 'de'])[1][6]);
+        // A late report, no answer, and an installer that counts in another way: nothing goes back.
+        foreach ([fn () => $at(3), fn () => $this->central = ['GET servers/3000' => 'down'], fn () => $at(14, 22)] as $change) {
+            $change();
+            $this->assertSame($list(6, 'running'), $steps()[0]);
+        }
+
+        $this->central = ['GET servers/3000' => [200, ['data' => ['status' => 'failed', 'failure_message' => 'The disk is full.']]], 'DELETE servers/3000' => [204, []]];
+        $this->assertSame($list(6, 'failed'), $steps()[0], 'it says where it stopped');
+
+        $ready = $this->newServer(['name' => 'second', 'sa_server_id' => 3001, 'server_instance_id' => null]);
+        app(InstallSteps::class)->reached($ready, 9);
+        $this->central = ['GET servers/3001' => [200, ['data' => ['status' => 'ready']]]];
+        $this->patchJson("/api/servers/{$ready->id}/update")->assertOk()->assertJsonPath('response.status', 'completed')->assertJsonPath('response.steps.9.status', 'done');
+        $this->assertFalse($ready->metas()->where('name', InstallSteps::META)->exists());
+    }
+
+    public function test_an_installation_that_never_starts_ends(): void
+    {
+        $server = $this->newServer();
+        $waiting = ['GET servers/3000' => [200, ['data' => ['status' => 'pending', 'installation' => ['step' => null, 'total' => null, 'title' => null]]]], 'DELETE servers/3000' => [204, []]];
+        $status = fn () => $this->as($this->ann)->patchJson("/api/servers/{$server->id}/update")->assertOk()->json('response.status');
+
+        $this->central = $waiting;
+        $this->travel(44)->minutes();
+        $this->assertSame('installing', $status());
+        $this->travel(2)->minutes();
+        $this->central = ['GET servers/3000' => 'down'];
+        $this->assertSame('installing', $status(), 'no answer says nothing about the server');
+        $this->central = ['GET servers/3000' => [200, ['data' => ['status' => 'installing', 'installation' => ['step' => 1, 'total' => 8, 'title' => 'x']]]]];
+        $this->assertSame('installing', $status(), 'a slow one goes on');
+
+        $this->central = $waiting;
+        $this->assertSame('failed', $status());
+        $this->assertSame(0, DB::table('server_instances')->whereNull('deleted_at')->count());
+        $this->assertSame(0, Subscription::query()->count());
+        Mail::assertQueued(ServerCreationFailed::class, 1);
+    }
+
+    public function test_the_stacks_that_can_be_chosen(): void
+    {
+        BillingDetail::create(['billing_mode' => 'prepaid', 'currency' => 'USD', 'currency_symbol' => '$']);
+        foreach (['nginx' => true, 'apache2' => true, 'openlitespeed' => true, 'mern' => true, 'docker' => true, 'lemp' => false, 'iis' => false] as $stack => $isAllowed) {
+            $errors = $this->as($this->ann)->postJson('/api/servers', ['web_server' => $stack])->assertStatus(422)->json('errors');
+            $this->assertSame($isAllowed, ! isset($errors['web_server']), $stack);
+        }
+    }
+
     public function test_no_answer_deletes_nothing_while_a_server_is_made(): void
     {
         $server = $this->newServer();
@@ -300,7 +377,7 @@ class ServersTest extends TestCase
 
     public function test_every_web_server_has_its_stack(): void
     {
-        $this->assertSame(['nginx' => 'lemp', 'apache2' => 'lamp', 'openlitespeed' => 'ols', 'mern' => 'mern'], InstanceDetail::STACKS);
+        $this->assertSame(['nginx' => 'lemp', 'apache2' => 'lamp', 'openlitespeed' => 'ols', 'mern' => 'mern', 'docker' => 'docker'], InstanceDetail::STACKS);
     }
 
     // ---- Deleting ----------------------------------------------------------

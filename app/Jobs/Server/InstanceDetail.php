@@ -13,6 +13,7 @@ use App\Http\Utilities\Client;
 use App\Services\Central\CentralApi;
 use App\Services\Central\CentralException;
 use App\Services\Server\CentralServers;
+use App\Services\Server\InstallSteps;
 use App\Services\Server\ServerCreation;
 use Aws\Exception\AwsException;
 
@@ -21,7 +22,7 @@ class InstanceDetail implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     /** The web server chosen here => ServerAvatar's stack. */
-    public const STACKS = ['nginx' => 'lemp', 'apache2' => 'lamp', 'openlitespeed' => 'ols', 'mern' => 'mern'];
+    public const STACKS = ['nginx' => 'lemp', 'apache2' => 'lamp', 'openlitespeed' => 'ols', 'mern' => 'mern', 'docker' => 'docker'];
 
     public int $tries = 10;
 
@@ -145,6 +146,7 @@ class InstanceDetail implements ShouldQueue
             $server->save();
             
             // In ServerAvatar: the server and the command that installs it.
+            app(InstallSteps::class)->reached($server, InstallSteps::CONNECT);
             $added = $api->addServer($server->name, self::STACKS[$server->web_server]);
             $central->link($server, (int) $added['id']);
             $server->metas()->updateOrCreate(['name' => 'install_command'], ['value' => $added['install_command']]);

@@ -6,6 +6,7 @@ use App\Services\ActivityLog;
 use App\Services\LogLine;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use App\Models\Admin\Configuration\CloudProvider;
 use App\Models\Admin\BillingDetail;
 use App\Models\Server\Server;
@@ -21,6 +22,7 @@ use App\Rules\ServerNameRule;
 use App\Services\Central\CentralApi;
 use App\Services\Central\CentralException;
 use App\Services\Server\CentralServers;
+use App\Services\Server\InstallSteps;
 use App\Services\Server\ServerCreation;
 use App\Services\Server\ServerPage;
 use App\Services\Server\ServerRemoval;
@@ -238,7 +240,7 @@ class ServerController extends Controller
             "provider" => ["required", "in:" . implode(",", $providers)],
             "version" => "required|in:22,24,26",
             "name" => ['required', 'string', 'regex:/^[a-zA-Z0-9](?!.*--)(?!.*\.\.)[a-zA-Z0-9-\.]*$/', 'max:55', new ServerNameRule],
-            "web_server" => "required|in:apache2,nginx,openlitespeed,mern",
+            "web_server" => ["required", Rule::in(array_keys(InstanceDetail::STACKS))],
             "region" => "required|string",
             "availabilityZone" => "nullable|required_if:provider,lightsail|string",
             "sizeSlug" => "required",
@@ -786,7 +788,7 @@ class ServerController extends Controller
     }
 
     /** How far a new server is; its page asks every few seconds. Never deletes anything. */
-    public function serverUpdate(Server $server, ServerCreation $creation)
+    public function serverUpdate(Server $server, ServerCreation $creation, InstallSteps $steps)
     {
         try {
             $progress = $creation->refresh($server);
@@ -805,6 +807,8 @@ class ServerController extends Controller
             },
             'label' => $failed ? ($server->metas()->where('name', 'error_message')->value('value') ?? 'The server could not be created.') : $progress['label'],
             'configurationInPercentage' => $progress['percentage'],
+            'steps' => $steps->of($server),
+            'started_at' => now()->parse($server->getRawOriginal('created_at'))->toIso8601String(),
             'server' => $server->only(['id', 'name', 'ip', 'provider_name', 'version', 'web_server', 'agent_status']),
         ]]);
     }

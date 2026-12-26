@@ -56,6 +56,9 @@ class AnswerInTheUsersLanguage
         $this->sentence($data, 'error');
         // How far a new server is, and what an upgrade does.
         $this->sentence($data->response ?? null, 'label');
+        foreach ((array) ($data->response->steps ?? []) as $step) {
+            $this->sentence($step, 'title');
+        }
         $this->sentence($data->page->upgrade ?? null, 'message');
 
         if (json_encode($data) !== $before) {

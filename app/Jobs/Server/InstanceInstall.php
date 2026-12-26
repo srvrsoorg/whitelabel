@@ -3,6 +3,7 @@
 namespace App\Jobs\Server;
 
 use App\Models\Server\Server;
+use App\Services\Server\InstallSteps;
 use App\Services\Server\RemoteInstall;
 use App\Services\Server\ServerCreation;
 use Illuminate\Bus\Queueable;
@@ -37,6 +38,7 @@ class InstanceInstall implements ShouldQueue
         // Started once: a second run would find no command.
         $server->metas()->where('name', 'install_command')->delete();
         $server->update(['ssh_status' => 'installing', 'agent_status' => 'installing']);
+        app(InstallSteps::class)->reached($server, InstallSteps::CONNECT + 1);
         ServerUpdate::dispatch($server)->onQueue('server')->delay(now()->addMinute());
     }
 

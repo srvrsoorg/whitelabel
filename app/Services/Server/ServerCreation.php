@@ -21,7 +21,10 @@ use RuntimeException;
  */
 class ServerCreation
 {
-    public function __construct(private readonly CentralApi $api, private readonly CentralServers $central) {}
+    /** The installer reports its first step in the first minutes. After so many without one it never ran. */
+    private const STARTS = 45;
+
+    public function __construct(private readonly CentralApi $api, private readonly CentralServers $central, private readonly InstallSteps $steps) {}
 
     /** Connected ('1') or once connected ('0'); everything else is a server being made, or failed. */
     public static function isFinished(Server $server): bool
@@ -71,7 +74,13 @@ class ServerCreation
         }
 
         $step = (int) ($state['installation']['step'] ?? 0);
+        if ($step === 0 && now()->parse($server->getRawOriginal('created_at'))->lte(now()->subMinutes(self::STARTS))) {
+            $this->failed($server, 'The installation did not start on the new server. Please try again.');
+
+            return ['label' => 'Failed', 'percentage' => 100];
+        }
         $total = (int) ($state['installation']['total'] ?? 0);
+        $this->steps->reported($server, $step, $total);
 
         return [
             'label' => $state['installation']['title'] ?? $state['status_label'] ?? 'Creating Server',
@@ -111,7 +120,7 @@ class ServerCreation
                 ]);
             }
             $fresh->metas()->firstOrCreate(['name' => 'server_creation_mail_sent'], ['value' => true]);
-            $fresh->metas()->whereIn('name', ['install_command', 'monthly_price'])->delete();
+            $fresh->metas()->whereIn('name', ['install_command', 'monthly_price', InstallSteps::META])->delete();
             DB::afterCommit(function () use ($fresh): void {
                 ActivityLog::system($fresh->user, 'Server', 'Create', LogLine::of('Server :server is ready.', ['server' => ActivityLog::server($fresh)]));
                 Mail::to($fresh->user)->queue((new ServerCreated($fresh))->onQueue('server'));
