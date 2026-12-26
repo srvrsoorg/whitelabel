@@ -148,12 +148,13 @@ export default {
     statusServer() {
       this.$axios
         .patch(`/servers/${this.$route.params.server}/update`)
-        .then(({ data }) => {
+        .then(({ data, headers }) => {
           if (!data.response) {
             return this.serverShow();
           } else {
             this.response = data.response;
-            this.now = Date.now();
+            // The server's clock: the customer's own can be wrong, and "started" would be too.
+            this.now = Date.parse(headers?.date) || Date.now();
             // The API says 5% when it can't ask how far the server is; the bar must not jump back.
             this.percentage = Math.max(this.percentage, data.response.configurationInPercentage || 0);
             this.server = data.response.server;
