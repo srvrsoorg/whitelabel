@@ -6,354 +6,168 @@
       <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Update Profile") }}</h2>
     </div>
 
-    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
+    <div class="grid gap-x-6 gap-y-5 p-5 sm:grid-cols-2">
       <div>
-        <div class="space-y-1.5">
-          <div>
-            <label for="name"
-              class="font-medium sm:text-nowrap text-sm required"
-              >{{ $t("Full Name") }}</label
-            >
-          </div>
-          <div>
-            <input
-              v-model="userInfo.name"
-              type="text"
-              id="name"
-              :placeholder="$t('Enter Name')"
-              class="field"
-            />
-          </div>
-        </div>
-        <div class="space-y-1.5">
-          <div>
-            <small
-              id="name_message"
-              class="text-danger error_message text-xs"
-            ></small>
-          </div>
-        </div>
+        <label for="name" class="required mb-1.5 block text-sm font-medium">{{ $t("Full Name") }}</label>
+        <input
+          v-model="userInfo.name"
+          type="text"
+          id="name"
+          :placeholder="$t('Enter Name')"
+          class="field"
+        />
+        <small id="name_message" class="error_message text-xs text-danger"></small>
       </div>
       <div>
-        <div class="space-y-1.5">
-          <div>
-            <label for="email"
-              class="font-medium text-sm required"
-              >{{ $t("Email") }}</label
-            >
-          </div>
-          <div>
-            <input
-              v-model="userInfo.email"
-              type="text"
-              id="email"
-              :placeholder="$t('Enter Email')"
-              class="field"
-            />
-          </div>
-        </div>
-        <div class="space-y-1.5">
-          <div>
-            <small
-              id="email_message"
-              class="text-danger error_message text-xs"
-            ></small>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
-      <div>
-        <div class="space-y-1.5">
-          <div>
-            <label
-              for="country_name"
-              class="block text-sm sm:text-nowrap required text-foreground font-medium"
-            >
-              {{ $t("Credits") }}
-            </label>
-          </div>
-          <div>
-            <div class="flex">
-              <div
-                class="pointer-events-none flex items-center pl-3 pr-2 py-2 bg-muted text-muted-fg border border-line rounded-l-lg"
-              >
-                <span class="text-sm pr-0.5">{{
-                  siteSettings.currency_symbol
-                }}</span>
-              </div>
-              <input
-                v-model="userInfo.credits"
-                onwheel="this.blur()"
-                type="number"
-                id="credits"
-                placeholder="0"
-                class="field rounded-r-lg border-l-0"
-              />
-            </div>
-          </div>
-        </div>
-        <div class="space-y-1.5">
-          <div>
-            <small
-              id="credits_message"
-              class="text-danger error_message text-xs"
-            ></small>
-          </div>
-        </div>
+        <label for="email" class="required mb-1.5 block text-sm font-medium">{{ $t("Email") }}</label>
+        <input
+          v-model="userInfo.email"
+          type="text"
+          id="email"
+          :placeholder="$t('Enter Email')"
+          class="field"
+        />
+        <small id="email_message" class="error_message text-xs text-danger"></small>
       </div>
       <div>
-        <div class="space-y-1.5">
-          <div>
-            <label
-              for="Password"
-              class="block text-sm text-foreground font-medium"
-            >
-              {{ $t("Password") }}
-            </label>
-          </div>
-          <div>
-              <div class="relative">
-                <input
-                  id="password"
-                  name="password"
-                  :type="ConfirmPassword ? 'text' : 'password'"
-                  :placeholder="$t('Enter Password')"
-                  v-model="userInfo.password"
-                  :class="{ 'tracking-widest': !ConfirmPassword }"
-                  class="field placeholder:tracking-normal"
-                />
-                <PasswordVisibility
-                  :showPassword="ConfirmPassword"
-                  @toggle="ConfirmPassword = !ConfirmPassword"
-                />
-              </div>
-              <small
-                id="password_message"
-                class="error_message text-danger text-xs"
-              ></small>
-            </div>
-          </div>
-        <div class="space-y-1.5">
-          <div>
-            <small
-              id="password_message"
-              class="text-danger error_message text-xs"
-            ></small>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
-      <div>
-        <div class="space-y-1.5">
-          <div class="xl:col-span-3 2xl:col-span-2 col-span-3">
-            <label
-              for="Country"
-              class="block text-sm sm:text-nowrap required text-foreground font-medium"
-            >
-              {{ $t("Country") }}
-            </label>
-          </div>
-          <div>
-            <select
-              id="country_name"
-              v-model="userInfo.country_code"
-              @change="updateCountryName()"
-              :placeholder="$t('Select a Country')"
-              class="field"
-            >
-              <option value="" disabled>{{ $t("Select a Country") }}</option>
-              <template v-for="country in countries" :key="country.iso2">
-                <option :value="country.iso2">
-                  {{ country.country_name }}
-                </option>
-              </template>
-            </select>
-          </div>
-        </div>
-        <div class="space-y-1.5">
-          <div class="xl:col-span-3 2xl:col-span-2 col-span-3 xl:block hidden"></div>
-          <div>
-            <small
-              id="country_name_message"
-              class="text-danger error_message text-xs"
-            ></small>
-          </div>
-        </div>
-      </div>
-      <div>
-        <div class="space-y-1.5">
-          <div>
-            <label
-              for="region"
-              class="block text-sm sm:text-nowrap required text-foreground font-medium"
-            >
-              {{ $t("Region") }}
-            </label>
-          </div>
-          <div>
-            <select
-              id="region_name"
-              name="region_name"
-              @change="updateRegionName()"
-              v-model="userInfo.region_code"
-              :placeholder="$t('Select a Region')"
-              class="field"
-            >
-              <option value="" disabled>{{ $t("Select a Region") }}</option>
-              <template v-for="(region, key) in getRegions" :key="key">
-                <option :value="region.state_iso2">
-                  {{ region.state_name }}
-                </option>
-              </template>
-            </select>
-          </div>
-        </div>
-        <div class="space-y-1.5">
-          <div>
-            <small
-              id="region_name_message"
-              class="text-danger error_message text-xs"
-            ></small>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
-      <div>
-        <div class="space-y-1.5">
-          <div>
-            <label
-              for="status"
-              class="block text-sm required text-foreground font-medium"
-            >
-              {{ $t("Status") }}
-            </label>
-          </div>
-          <div>
-            <select
-              v-model="userInfo.status"
-              id="status"
-              name="status"
-              class="field"
-            >
-              <option
-                :value="status.name"
-                selected
-                v-for="status in filterstatus"
-                :key="status"
-              >
-                {{ $label(status.name.charAt(0).toUpperCase() + status.name.slice(1)) }}
-              </option>
-            </select>
-          </div>
-        </div>
-        <div class="space-y-1.5">
-          <div>
-            <small
-              id="status_message"
-              class="text-danger error_message text-xs"
-            ></small>
-          </div>
-        </div>
-      </div>
-      <div>
-        <div class="space-y-1.5">
-          <div class="xl:col-span-3 2xl:col-span-2 md:pt-0 pt-2 col-span-4">
-            <label
-              for="Timezone"
-              class="block sm:whitespace-nowrap text-sm required text-foreground font-medium"
-            >
-              {{ $t("Timezone") }}
-            </label>
-          </div>
-          <div>
-            <multiselect
-              :selectLabel="$t('Press enter to select')"
-              :selectedLabel="$t('Selected')"
-              :deselectLabel="$t('Press enter to remove')"
-              v-model="timezone"
-              :options="timezones"
-              :close-on-select="false"
-              :clear-on-select="false"
-              :searchable="true"
-              :hideSelected="true"
-              :closeOnSelect="true"
-              :placeholder="$t('Select Timezone')"
-              label="name"
-              track-by="value"
-            >
-              <template #caret="{ toggle }">
-                <div class="multiselect__select" @mousedown.prevent.stop="toggle">
-                  <span class="inline-flex mt-0.5"><Icon name="keyboard_arrow_down" :size="18" /></span>
-                </div>
-              </template>
-              <template #noResult>{{ $t("Nothing found. Please try another search.") }}</template>
-            </multiselect>
-          </div>
-        </div>
-        <div class="space-y-1.5">
-          <div class="xl:col-span-3 2xl:col-span-2 md:pt-0 pt-2 col-span-4 xl:block hidden"></div>
-          <div>
-            <small
-              id="timezone_message"
-              class="text-danger error_message text-xs"
-            ></small>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
-      <div class="space-y-1.5">
-        <div>
+        <label for="credits" class="required mb-1.5 block text-sm font-medium">{{ $t("Credits") }}</label>
+        <div class="flex">
           <div
-            class="grid grid-rows-2 grid-flow-col justify-between border-line border rounded-md p-3.5"
+            class="pointer-events-none flex items-center pl-3 pr-2 bg-muted text-muted-fg border border-line rounded-l-lg"
           >
-            <div>
-              <span class="block text-sm font-medium">
-                {{ $t("Email Verification") }}
-              </span>
-            </div>
-            <div class="row-span-2">
-              <span class="block text-sm text-muted-fg">{{ userInfo.isVerified ? $t("Verified") : $t("Not verified") }}</span>
-            </div>
-            <div class="row-span-3 xs:items-center flex">
-              <input
-                type="checkbox"
-                name="verified"
-                :aria-label="$t('Email Verification')"
-                v-model="userInfo.isVerified"
-                class="h-5 w-5 items-end rounded border-line cursor-pointer text-brand-text"
-              />
-            </div>
+            <span class="text-sm pr-0.5">{{
+              siteSettings.currency_symbol
+            }}</span>
           </div>
-        </div>
-      </div>
-      <div class="border-line border rounded-md bg-card-head p-3.5 sm:mt-0 mt-5">
-        <div class="flex justify-between items-center pb-2">
-          <span class="block text-[16px] font-medium">
-            {{ $t("Admin Access Control") }}
-          </span>
           <input
-            type="checkbox"
-            name="admin_access"
-            :aria-label="$t('Admin Access Control')"
-            v-model="userInfo.is_admin"
-            :disabled="user.id == $route.params.user"
-            class="h-5 w-5 items-end rounded border-line focus:ring-brand cursor-pointer text-brand-text"
+            v-model="userInfo.credits"
+            onwheel="this.blur()"
+            type="number"
+            id="credits"
+            placeholder="0"
+            class="field rounded-r-lg border-l-0"
           />
         </div>
-        <div class="xs:max-w-[90%]">
-          <span class="text-sm text-muted-fg">
-            {{ $t("Check this box to grant full admin rights, allowing the user to manage all system settings, tools and features.") }}
-          </span>
-        </div>
+        <small id="credits_message" class="error_message text-xs text-danger"></small>
       </div>
+      <div>
+        <label for="password" class="mb-1.5 block text-sm font-medium">{{ $t("Password") }}</label>
+        <div class="relative">
+          <input
+            id="password"
+            name="password"
+            :type="ConfirmPassword ? 'text' : 'password'"
+            :placeholder="$t('Enter Password')"
+            v-model="userInfo.password"
+            :class="{ 'tracking-widest': !ConfirmPassword }"
+            class="field placeholder:tracking-normal"
+          />
+          <PasswordVisibility
+            :showPassword="ConfirmPassword"
+            @toggle="ConfirmPassword = !ConfirmPassword"
+          />
+        </div>
+        <small id="password_message" class="error_message text-xs text-danger"></small>
+      </div>
+      <div>
+        <label for="country_name" class="required mb-1.5 block text-sm font-medium">{{ $t("Country") }}</label>
+        <select
+          id="country_name"
+          v-model="userInfo.country_code"
+          @change="updateCountryName()"
+          :placeholder="$t('Select a Country')"
+          class="field"
+        >
+          <option value="" disabled>{{ $t("Select a Country") }}</option>
+          <template v-for="country in countries" :key="country.iso2">
+            <option :value="country.iso2">
+              {{ country.country_name }}
+            </option>
+          </template>
+        </select>
+        <small id="country_name_message" class="error_message text-xs text-danger"></small>
+      </div>
+      <div>
+        <label for="region_name" class="required mb-1.5 block text-sm font-medium">{{ $t("Region") }}</label>
+        <select
+          id="region_name"
+          name="region_name"
+          @change="updateRegionName()"
+          v-model="userInfo.region_code"
+          :placeholder="$t('Select a Region')"
+          class="field"
+        >
+          <option value="" disabled>{{ $t("Select a Region") }}</option>
+          <template v-for="(region, key) in getRegions" :key="key">
+            <option :value="region.state_iso2">
+              {{ region.state_name }}
+            </option>
+          </template>
+        </select>
+        <small id="region_name_message" class="error_message text-xs text-danger"></small>
+      </div>
+      <div>
+        <label for="status" class="required mb-1.5 block text-sm font-medium">{{ $t("Status") }}</label>
+        <select
+          v-model="userInfo.status"
+          id="status"
+          name="status"
+          class="field"
+        >
+          <option
+            :value="status.name"
+            selected
+            v-for="status in filterstatus"
+            :key="status"
+          >
+            {{ $label(status.name.charAt(0).toUpperCase() + status.name.slice(1)) }}
+          </option>
+        </select>
+        <small id="status_message" class="error_message text-xs text-danger"></small>
+      </div>
+      <div>
+        <span class="required mb-1.5 block text-sm font-medium">{{ $t("Timezone") }}</span>
+        <multiselect
+          :selectLabel="$t('Press enter to select')"
+          :selectedLabel="$t('Selected')"
+          :deselectLabel="$t('Press enter to remove')"
+          v-model="timezone"
+          :options="timezones"
+          :close-on-select="false"
+          :clear-on-select="false"
+          :searchable="true"
+          :hideSelected="true"
+          :closeOnSelect="true"
+          :placeholder="$t('Select Timezone')"
+          label="name"
+          track-by="value"
+        >
+          <template #caret="{ toggle }">
+            <div class="multiselect__select" @mousedown.prevent.stop="toggle">
+              <span class="inline-flex mt-0.5"><Icon name="keyboard_arrow_down" :size="18" /></span>
+            </div>
+          </template>
+          <template #noResult>{{ $t("Nothing found. Please try another search.") }}</template>
+        </multiselect>
+        <small id="timezone_message" class="error_message text-xs text-danger"></small>
+      </div>
+      <label class="flex cursor-pointer items-start justify-between gap-4 rounded-lg border border-line p-4">
+        <span class="min-w-0 text-sm">
+          <span class="block font-medium">{{ $t("Email Verification") }}</span>
+          <span class="mt-0.5 block text-muted-fg">{{ userInfo.isVerified ? $t("Verified") : $t("Not verified") }}</span>
+        </span>
+        <input v-model="userInfo.isVerified" type="checkbox" name="verified" class="mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-line text-brand-text focus:ring-brand" />
+      </label>
+      <label class="flex cursor-pointer items-start justify-between gap-4 rounded-lg border border-line p-4">
+        <span class="min-w-0 text-sm">
+          <span class="block font-medium">{{ $t("Admin Access Control") }}</span>
+          <span class="mt-0.5 block text-muted-fg">{{ $t("Check this box to grant full admin rights, allowing the user to manage all system settings, tools and features.") }}</span>
+        </span>
+        <input v-model="userInfo.is_admin" type="checkbox" name="admin_access" :disabled="user.id == $route.params.user" class="mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-line text-brand-text focus:ring-brand" />
+      </label>
     </div>
 
-    <div class="panel-foot mt-2.5">
+    <div class="panel-foot">
       <Button :disabled="processing" @click="updateProfile">
         <Icon v-if="processing" name="spinner" class="animate-spin" />
         {{ processing ? $t("Please wait...") : $t("Update") }}

@@ -1,225 +1,38 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
   <PageLoading v-if="loading" />
-  <p class="text-2xl font-semibold tracking-tight text-foreground">{{ $t("SMTP") }}</p>
-
-  <div class="panel mt-5">
-    <div class="grid gap-x-6 gap-y-4 p-5 sm:grid-cols-2">
-      <div>
-        <div class="space-y-1.5">
-          <div>
-            <label
-              class="font-medium sm:text-nowrap text-sm required"
-              >{{ $t("Username") }}</label
-            >
-          </div>
-          <div>
-            <input
-              v-model="smtp.username"
-              type="text"
-              name="Username"
-              id="username"
-              placeholder="cyseFKDCsueSKJFHRfjrfk"
-              class="field"
-            />
-          </div>
-        </div>
-        <div class="space-y-1.5">
-          <div>
-            <small
-              id="username_message"
-              class="text-danger error_message text-xs"
-            ></small>
-          </div>
-        </div>
-      </div>
-      <div>
-        <div class="space-y-1.5">
-          <div>
-            <label
-              class="block font-medium text-sm required"
-              >{{ $t("Password") }}</label
-            >
-          </div>
-          <div>
-            <input
-              v-model="smtp.password"
-              type="password"
-              name="password"
-              id="password"
-              placeholder="********"
-              class="field"
-            />
-          </div>
-        </div>
-        <div class="space-y-1.5">
-          <div>
-            <small
-              id="password_message"
-              class="text-danger error_message text-xs"
-            ></small>
-          </div>
-        </div>
+  <h1 class="text-2xl font-semibold tracking-tight">{{ $t("SMTP") }}</h1>
+  <section class="panel mt-5">
+    <div class="panel-head">
+      <span class="icon-tile"><Icon name="mail" :size="18" /></span>
+      <div class="min-w-0">
+        <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Mail Server") }}</h2>
+        <p class="text-sm text-muted-fg">{{ $t("The server that sends the emails of this panel.") }}</p>
       </div>
     </div>
-    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
-      <div>
-        <div class="space-y-1.5">
-          <div>
-            <label
-              class="font-medium sm:text-nowrap text-sm required"
-              >{{ $t("Host") }}</label
-            >
-          </div>
-          <div>
-            <input
-              v-model="smtp.host"
-              type="text"
-              name="host"
-              id="host"
-              placeholder="sandbox.smtp.mailtrap.io"
-              class="field"
-            />
-          </div>
-        </div>
-        <div class="space-y-1.5">
-          <div>
-            <small
-              id="host_message"
-              class="text-danger error_message text-xs"
-            ></small>
-          </div>
-        </div>
-      </div>
-      <div>
-        <div class="space-y-1.5">
-          <div>
-            <label
-              class="block font-medium text-sm required"
-              >{{ $t("Port") }}</label
-            >
-          </div>
-          <div>
-            <input
-              v-model="smtp.port"
-              onwheel="this.blur()"
-              type="number"
-              name="Port"
-              id="port"
-              placeholder="2525"
-              class="field"
-            />
-          </div>
-        </div>
-        <div class="space-y-1.5">
-          <div>
-            <small
-              id="port_message"
-              class="text-danger error_message text-xs"
-            ></small>
-          </div>
-        </div>
+    <div class="grid gap-x-6 gap-y-5 p-5 sm:grid-cols-4">
+      <div v-for="field in fields" :key="field.key" :class="field.half ? '' : 'sm:col-span-2'">
+        <label :for="field.key" class="required block text-sm font-medium">{{ $label(field.label) }}</label>
+        <input
+          :id="field.key"
+          v-model="smtp[field.key]"
+          :type="field.type ?? 'text'"
+          :name="field.key"
+          :placeholder="field.placeholder"
+          class="field mt-1.5"
+          @wheel="$event.target.blur()"
+        />
+        <small :id="`${field.key}_message`" class="error_message text-xs text-danger"></small>
       </div>
     </div>
-    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
-      <div>
-        <div class="space-y-1.5">
-          <div>
-            <label
-              class="font-medium sm:text-nowrap text-sm required"
-              >{{ $t("From Name") }}</label
-            >
-          </div>
-          <div>
-            <input
-              v-model="smtp.from_name"
-              type="text"
-              name="fromname"
-              id="from_name"
-              class="field"
-              :placeholder="$t('Your company name')"
-            />
-          </div>
-        </div>
-        <div class="space-y-1.5">
-          <div class="pb-2"></div>
-          <div>
-            <small
-              id="from_name_message"
-              class="text-danger error_message text-xs"
-            ></small>
-          </div>
-        </div>
-      </div>
-      <div>
-        <div class="space-y-1.5">
-          <div>
-            <label
-              class="font-medium sm:whitespace-nowrap text-sm required"
-              >{{ $t("From Email") }}</label
-            >
-          </div>
-          <div>
-            <input
-              v-model="smtp.from_email"
-              type="text"
-              name="email"
-              id="from_email"
-              class="field"
-              placeholder="noreply@example.com"
-            />
-          </div>
-        </div>
-        <div class="space-y-1.5">
-          <div>
-            <small
-              id="from_email_message"
-              class="text-danger error_message text-xs"
-            ></small>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
-      <div>
-        <div class="space-y-1.5">
-          <div>
-            <label
-              class="block font-medium text-sm required"
-              >{{ $t("Encryption") }}
-            </label>
-          </div>
-          <div>
-            <input
-              v-model="smtp.encryption"
-              type="text"
-              name="encryption"
-              id="encryption"
-              class="field"
-              placeholder="tls"
-            />
-          </div>
-        </div>
-        <div class="space-y-1.5">
-          <div>
-            <small
-              id="encryption_message"
-              class="text-danger error_message text-xs"
-            ></small>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="panel-foot mt-2.5">
-      <Button @click="openUpdateSMTP"> {{ $t("Save Settings") }} </Button>
-      <Button :disabled="process" @click="sendMail">
+    <div class="panel-foot">
+      <Button type="button" variant="neutral" :disabled="process" @click="sendMail">
         <Icon v-if="process" name="spinner" class="animate-spin" />
         {{ process ? $t("Please wait...") : $t("Send Test Mail") }}
       </Button>
+      <Button @click="openUpdateSMTP"> {{ $t("Save Settings") }} </Button>
     </div>
-  </div>
+  </section>
 
   <Confirmation
     :show="openConfirmation"
@@ -287,6 +100,19 @@ export default {
         encryption: "",
       },
     };
+  },
+  computed: {
+    fields() {
+      return [
+        { key: "host", label: "Host", placeholder: "sandbox.smtp.mailtrap.io" },
+        { key: "port", label: "Port", placeholder: "2525", type: "number", half: true },
+        { key: "encryption", label: "Encryption", placeholder: "tls", half: true },
+        { key: "username", label: "Username", placeholder: "cyseFKDCsueSKJFHRfjrfk" },
+        { key: "password", label: "Password", placeholder: "********", type: "password" },
+        { key: "from_name", label: "From Name", placeholder: this.$t("Your company name") },
+        { key: "from_email", label: "From Email", placeholder: "noreply@example.com" },
+      ];
+    },
   },
   methods: {
     openUpdateSMTP() {

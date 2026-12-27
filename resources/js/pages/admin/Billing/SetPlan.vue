@@ -1,114 +1,33 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
   <PageLoading v-if="loading" />
-  <p class="text-2xl font-semibold tracking-tight pt-3 pb-5 text-foreground">{{ $t("Set Plans") }}</p>
-  <div class="w-fit">
-    <div
-      class="panel h-full flex items-center gap-7 px-5 py-3"
-      v-if="cloudProvider"
-    >
-      <div>
-        <h2 class="text-sm text-muted-fg">{{ $t("Cloud Provider") }}</h2>
-        <h5 class="text-lg font-medium">
-          {{ CloudLogos[cloudProvider.provider].title }}
-        </h5>
-      </div>
-      <img
-        v-if="CloudLogos"
-        :src="CloudLogos[cloudProvider.provider].logo"
-        class="h-10 w-10"
-        alt=""
-      />
+  <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Set Plans") }}</h1>
+  <section class="panel mt-5">
+    <div class="panel-head">
+      <img v-if="cloudProvider" :src="CloudLogos[cloudProvider.provider].logo" alt="" class="h-9 w-9 flex-shrink-0 object-contain" />
+      <Skeleton v-else class="h-9 w-9" />
+      <h2 v-if="cloudProvider" class="text-[15px] font-semibold tracking-tight">{{ CloudLogos[cloudProvider.provider].title }}</h2>
+      <Skeleton v-else class="h-4 w-16" />
     </div>
-    <div v-else-if="loading" class="panel flex items-center gap-7 px-5 py-3">
-      <div class="space-y-2"><Skeleton class="w-24" /><Skeleton class="h-6 w-32" /></div>
-      <Skeleton class="h-10 w-10" />
-    </div>
-  </div>
-  <div class="flex justify-end md:mt-0 mt-4" v-if="plans.region">
-    <label for="toggleAllSizes" class="flex items-center w-fit cursor-pointer bg-sa-50 px-4 py-2 rounded-lg border border-sa-200 hover:bg-sa-100 transition-colors duration-200">
-      <input
-          type="checkbox"
-          id="toggleAllSizes"
-          class="h-4 w-4 cursor-pointer rounded border-line focus:ring-0"
-          v-model="isAllSizesVisibleChecked"
-        />
-        <span class="ml-2 text-sm font-medium text-foreground">
-            {{ $t("Activate all sizes for {region}", { region: regions.find(r => r.value === plans.region)?.name }) }}
-        </span>
-    </label>
-  </div>
-  <div
-    class="grid md:grid-cols-2 grid-cols-1 my-5 mb-2 xl:gap-x-32 md:gap-x-20 gap-4"
-    v-if="loading || regions.length > 0"
-  >
-    <div class="space-y-1.5">
+    <div class="grid gap-x-6 gap-y-5 p-5 sm:grid-cols-2">
       <div>
-        <label
-          for="Server Location"
-          class="block text-sm sm:whitespace-nowrap required text-foreground font-medium"
-        >
-          {{ $t("Server Location") }}
-        </label>
-      </div>
-      <div>
-        <select
-          name=""
-          v-model="this.plans.region"
-          @change="fetchSizes"
-          id=""
-          class="field"
-        >
-          <option value="" disabled selected>{{ $t("Select Server Location") }}</option>
-          <option
-            :value="region.value"
-            v-for="region in regions"
-            :key="region"
-            :disabled="!region.available"
-          > 
-            {{ region.name }}
-            <span v-if="isInPlan(region.value)" class="text-brand-text"
-              >{{ $t("(in Plan)") }}</span
-            >
+        <label for="plan_region" class="block text-sm font-medium">{{ $t("Server Location") }}</label>
+        <select id="plan_region" v-model="plans.region" class="field mt-1.5" @change="fetchSizes">
+          <option value="" disabled>{{ $t("Select Server Location") }}</option>
+          <option v-for="region in regions" :key="region.value" :value="region.value" :disabled="!region.available">
+            {{ region.name }} {{ isInPlan(region.value) ? $t("(in Plan)") : "" }}
           </option>
         </select>
-        <small
-          id="region_name_message"
-          class="text-danger error_message text-xs"
-        ></small>
-      </div>
-    </div>
-    <div
-      v-if="sizes.length > 0"
-      class="space-y-1.5"
-    >
-      <div>
-        <label
-          for="Server Instance Size"
-          class="block text-sm sm:whitespace-nowrap required text-foreground font-medium"
-        >
-          {{ $t("Server Instance Type") }}
-        </label>
       </div>
       <div>
-        <select
-          name=""
-          v-model="this.currentTab"
-          id=""
-          class="field custom-select"
-        >
-          <option :value="size.name" v-for="size in sizes" :key="size">
-            {{ size.name }}
-          </option>
+        <label for="plan_type" class="block text-sm font-medium">{{ $t("Server Instance Type") }}</label>
+        <select id="plan_type" v-model="currentTab" class="field mt-1.5" :disabled="!sizes.length">
+          <option v-for="size in sizes" :key="size.name" :value="size.name">{{ size.name }}</option>
         </select>
-        <small
-          id="password_message"
-          class="text-danger error_message text-xs"
-        ></small>
       </div>
     </div>
-  </div>
-  <Table v-if="sizes.length > 0" :head="thead">
+  </section>
+  <Table v-if="sizes.length > 0" :head="thead" class="mt-5">
       <template #head="{ title }">
         <span v-if="title === amountTitle" class="flex items-center gap-1">
           {{ title }}
@@ -187,16 +106,20 @@
           </Switch>
         </td>
       </tr>
+    <template #pagination>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <label for="toggleAllSizes" class="flex cursor-pointer items-center gap-2 text-sm font-medium">
+          <input id="toggleAllSizes" v-model="isAllSizesVisibleChecked" type="checkbox" class="h-4 w-4 rounded border-line focus:ring-0" />
+          {{ $t("Activate all sizes for {region}", { region: regions.find((r) => r.value === plans.region)?.name }) }}
+        </label>
+        <Button class="ml-auto" :disabled="processing" @click="save">
+          <Icon v-if="processing" name="spinner" class="animate-spin" />
+          {{ processing ? $t("Please wait...") : $t("Save Settings") }}
+        </Button>
+      </div>
+    </template>
   </Table>
-  <div v-else class="mt-5">
-    <TableSkeleton :head="thead" v-if="refreshing" />
-  </div>
-  <div class="panel-bar" v-if="plans.region && sizes.length > 0">
-    <Button @click="save" :disabled="processing">
-      <Icon v-if="processing" name="spinner" class="animate-spin" />
-      {{ processing ? $t("Please wait...") : $t("Save") }}
-    </Button>
-  </div>
+  <TableSkeleton v-else-if="loading || refreshing" :head="thead" />
 </template>
 
 <script>
@@ -299,9 +222,7 @@ export default {
   },
   created() {
     this.fetchCloudProvider();
-    this.fetchPlans();
-    this.fetchRegions();
-    this.fetchSizes();
+    Promise.all([this.fetchPlans(), this.fetchRegions()]).then(this.openFirstRegion);
     this.currencySymbol = window?.siteSettings?.currency_symbol || '$';
   },
   methods: {
@@ -322,8 +243,15 @@ export default {
           this.$toast.error(response.data.message);
         })
     },
+    openFirstRegion() {
+      const open = this.regions.filter((region) => region.available);
+      const first = open.find((region) => this.isInPlan(region.value)) ?? open[0];
+      if (this.plans.region || !first) return;
+      this.plans.region = first.value;
+      this.fetchSizes();
+    },
     fetchPlans() {
-      this.$axios
+      return this.$axios
         .get(`/admin/cloud-providers/${this.cloudProviderId}/plans`)
         .then(({ data }) => {
           this.serverPlans = data.plans;
@@ -333,7 +261,7 @@ export default {
         })
     },
     fetchRegions() {
-      this.$axios
+      return this.$axios
         .get(`/admin/cloud-providers/${this.cloudProviderId}/regions`)
         .then(({ data }) => {
           this.regions = data;

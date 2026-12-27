@@ -1,112 +1,39 @@
 <template>
     <Breadcrumb :breadcrumb="breadcrumb" />
     <PageLoading v-if="loading" />
-    <div class="text-2xl sm:whitespace-nowrap text-foreground font-semibold tracking-tight my-2.5">
-        {{ $t("Other Settings") }}
-    </div>
+    <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Other Settings") }}</h1>
     <div class="panel mt-5">
         <div class="panel-head">
       <span class="icon-tile"><Icon name="link" :size="18" /></span>
       <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Links") }}</h2>
     </div>
-        <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
+        <div class="grid gap-x-6 gap-y-5 p-5 sm:grid-cols-2 xl:grid-cols-3">
             <div>
-                <div class="space-y-1.5">
-                    <div>
-                        <label class="font-medium sm:text-nowrap text-sm flex items-center gap-1">
-                            {{ $t("Terms Link") }}
-                            <span
-                                v-tooltip="$t('Add a link to your site’s Terms & Conditions. If set, it will appear on the Register page.')"
-                                class="text-brand-text inline-flex cursor-pointer"
-                            ><Icon name="info" :size="16" /></span>
-                        </label>
-                    </div>
-                    <div>
-                        <input
-                            v-model="payload.terms_condition"
-                            type="text"
-                            name="terms_condition"
-                            id="terms_condition"
-                            class="field"
-                            :placeholder="$t('Enter Terms Link')"
-                        />
-                    </div>
+                <div class="flex items-center gap-1">
+                    <label for="terms_condition" class="text-sm font-medium">{{ $t("Terms Link") }}</label>
+                    <span v-tooltip="$t('Add a link to your site’s Terms & Conditions. If set, it will appear on the Register page.')" class="inline-flex cursor-pointer text-brand-text"><Icon name="info" :size="16" /></span>
                 </div>
-                <div class="space-y-1.5">
-                    <div>
-                        <small
-                            id="terms_condition_message"
-                            class="text-danger error_message text-xs"
-                        ></small>
-                    </div>
-                </div>
+                <input id="terms_condition" v-model="payload.terms_condition" type="text" name="terms_condition" class="field mt-1.5" :placeholder="$t('Enter Terms Link')" />
+                <small id="terms_condition_message" class="error_message text-xs text-danger"></small>
             </div>
             <div>
-                <div class="space-y-1.5">
-                    <div>
-                        <label class="font-medium sm:text-nowrap text-sm flex items-center gap-1">
-                            {{ $t("Privacy Policy Link") }}
-                            <span
-                                v-tooltip="$t('Add a link to your site’s Privacy Policy. If set, it will appear on the Register page.')"
-                                class="text-brand-text inline-flex cursor-pointer"
-                            ><Icon name="info" :size="16" /></span>
-                        </label>
-                    </div>
-                    <div>
-                        <input
-                            v-model="payload.privacy_policy"
-                            type="text"
-                            name="privacy_policy"
-                            id="privacy_policy"
-                            class="field"
-                            :placeholder="$t('Enter Privacy Policy Link')"
-                        />
-                    </div>
+                <div class="flex items-center gap-1">
+                    <label for="privacy_policy" class="text-sm font-medium">{{ $t("Privacy Policy Link") }}</label>
+                    <span v-tooltip="$t('Add a link to your site’s Privacy Policy. If set, it will appear on the Register page.')" class="inline-flex cursor-pointer text-brand-text"><Icon name="info" :size="16" /></span>
                 </div>
-                <div class="space-y-1.5">
-                    <div>
-                        <small
-                            id="privacy_policy_message"
-                            class="text-danger error_message text-xs"
-                        ></small>
-                    </div>
+                <input id="privacy_policy" v-model="payload.privacy_policy" type="text" name="privacy_policy" class="field mt-1.5" :placeholder="$t('Enter Privacy Policy Link')" />
+                <small id="privacy_policy_message" class="error_message text-xs text-danger"></small>
+            </div>
+            <div>
+                <div class="flex items-center gap-1">
+                    <label for="refund_policy" class="text-sm font-medium">{{ $t("Refund Policy Link") }}</label>
+                    <span v-tooltip="$t('Add a link to your site’s Refund Policy. If set, it will appear on the Checkout page.')" class="inline-flex cursor-pointer text-brand-text"><Icon name="info" :size="16" /></span>
                 </div>
+                <input id="refund_policy" v-model="payload.refund_policy" type="text" name="refund_policy" class="field mt-1.5" :placeholder="$t('Enter Refund Policy Link')" />
+                <small id="refund_policy_message" class="error_message text-xs text-danger"></small>
             </div>
         </div>
-        <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
-            <div>
-                <div class="space-y-1.5">
-                    <div>
-                        <label class="font-medium sm:text-nowrap text-sm flex items-center gap-1">
-                            {{ $t("Refund Policy Link") }}
-                            <span
-                                v-tooltip="$t('Add a link to your site’s Refund Policy. If set, it will appear on the Checkout page.')"
-                                class="text-brand-text inline-flex cursor-pointer"
-                            ><Icon name="info" :size="16" /></span>
-                        </label>
-                    </div>
-                    <div>
-                        <input
-                            v-model="payload.refund_policy"
-                            type="text"
-                            name="refund_policy"
-                            id="refund_policy"
-                            class="field"
-                            :placeholder="$t('Enter Refund Policy Link')"
-                        />
-                    </div>
-                </div>
-                <div class="space-y-1.5">
-                    <div>
-                        <small
-                            id="refund_policy_message"
-                            class="text-danger error_message text-xs"
-                        ></small>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="panel-foot mt-2.5">
+        <div class="panel-foot">
             <Button :disabled="processing" @click="saveSettings">
             <Icon v-if="processing" name="spinner" class="animate-spin" />
                 {{ processing ? $t("Please wait...") : $t("Save Settings") }}

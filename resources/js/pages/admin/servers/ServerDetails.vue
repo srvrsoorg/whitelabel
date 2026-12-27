@@ -11,7 +11,7 @@
 
     <section class="panel p-5">
       <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Details") }}</h2>
-      <dl class="mt-4 grid gap-x-6 gap-y-5 min-[400px]:grid-cols-2 xl:grid-cols-4">
+      <dl class="mt-4 grid gap-x-6 gap-y-5 min-[400px]:grid-cols-2 lg:grid-cols-3">
         <div v-for="item in details" :key="item.label" class="min-w-0 text-sm">
           <dt class="text-muted-fg">{{ $t(item.label) }}</dt>
           <dd class="mt-1 flex h-6 items-center gap-2 font-medium">
@@ -38,10 +38,10 @@
           {{ $t("Change Price") }}
         </Button>
       </div>
-      <dl class="divide-y divide-line px-5 text-sm">
-        <div v-for="item in usage" :key="item.label" class="flex justify-between gap-4 py-3.5">
+      <dl class="grid gap-x-6 gap-y-5 p-5 text-sm min-[400px]:grid-cols-2 lg:grid-cols-4">
+        <div v-for="item in usage" :key="item.label" class="min-w-0">
           <dt class="text-muted-fg">{{ $t(item.label) }}</dt>
-          <dd class="skel font-medium tabular-nums">{{ item.value }}</dd>
+          <dd class="mt-1 font-medium tabular-nums"><span class="skel">{{ item.value }}</span></dd>
         </div>
       </dl>
     </section>

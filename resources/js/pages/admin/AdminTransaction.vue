@@ -2,10 +2,10 @@
   <Breadcrumb :breadcrumb="breadcrumb" />
   <div class="sm:flex justify-between items-center gap-4">
     <p class="text-2xl font-semibold tracking-tight">{{ $t("Transactions") }}</p>
-    <div class="flex flex-wrap justify-end sm:mt-0 mt-3 items-center gap-5">
-      <div class="relative xl:min-w-60 w-full">
+    <div class="flex sm:mt-0 mt-3 items-center gap-2">
+      <div class="min-w-0 flex-1 sm:w-48">
         <select
-        class="field min-w-40"
+        class="field"
         @change="fetchAdminTransaction(current_page)"
         v-model="filter.status"
       >

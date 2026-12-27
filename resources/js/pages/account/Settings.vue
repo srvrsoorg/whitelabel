@@ -48,7 +48,7 @@
             </button>
             <Button @click="updateTimer()" :disabled="updating">
                 <Icon v-if="updating" name="spinner" class="animate-spin" />
-                {{ updating ? $t("Please wait...") : $t("Update") }}
+                {{ updating ? $t("Please wait...") : $t("Save Settings") }}
             </Button>
         </div>
     </div>

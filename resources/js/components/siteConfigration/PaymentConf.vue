@@ -1,6 +1,6 @@
 <template>
-  <div class="panel p-5" v-if="payment">
-    <div class="flex items-center justify-between gap-4">
+  <section v-if="payment" class="panel mt-5">
+    <div :class="['panel-head justify-between', { 'rounded-b-2xl border-b-0 bg-card': !payment.enabled }]">
       <ThemedLogo
         :src="gatewayLogos[payment.provider]"
         :alt="payment.provider"
@@ -13,7 +13,7 @@
           payment.enabled
             ? 'bg-brand'
             : 'bg-field',
-          'skel relative inline-flex h-6 w-11 my-1 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-0',
+          'skel relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-0',
         ]"
       >
         <span class="sr-only">{{ $t("Enable {name} Payment Gateway", { name: payment.provider }) }}</span>
@@ -26,201 +26,101 @@
         />
       </Switch>
     </div>
-    <div class="xl:col-span-10">
-      <div class="">
-        <template v-if="payment.enabled">
-          <div
-            class="text-sm p-3 rounded-md my-5 text-brand-text bg-brand/10"
-            v-if="payment.provider === 'Stripe'"
-          >
-            <p>
-              <b class="font-medium">{{ $t("Note:") }}</b> {{ $t("Your Stripe keys decide if payments are real. With test keys, no real money is charged.") }}
-            </p>
+    <div v-if="payment.enabled" class="p-5">
+      <p v-if="payment.provider === 'Stripe'" class="mb-4 text-sm text-muted-fg">{{ $t("Your Stripe keys decide if payments are real. With test keys, no real money is charged.") }}</p>
+      <p v-else-if="payment.provider === 'Cashfree'" class="mb-4 text-sm text-muted-fg">{{ $t("Make sure the currency in your Cashfree account is the same as the billing currency set in your Reseller Panel.") }}</p>
+      <template v-else-if="payment.provider === 'Lemonsqueezy'">
+        <i18n-t keypath="The Variant ID must be for a product with a {fixed}. Do {not} use &quot;Let customers choose their price&quot; (Pay What You Want). The amount entered by the user at checkout will automatically override the variant's price. Add your webhook URL {url} in your LemonSqueezy dashboard under Settings → Webhooks, and select the {event} event." tag="p" class="mb-4 text-sm text-muted-fg" scope="global">
+          <template #fixed><b class="font-medium text-foreground">{{ $t("fixed price") }}</b></template>
+          <template #not><b class="font-medium text-foreground">{{ $t("NOT") }}</b></template>
+          <template #url><code class="break-all rounded bg-muted px-1 text-foreground">{{ appUrl }}/api/lemon-squeezy/webhook</code></template>
+          <template #event><b class="font-medium text-foreground">order_created</b></template>
+        </i18n-t>
+      </template>
+      <div class="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+          <div>
+            <label :for="`${payment.provider}_client_id`" class="required block text-sm font-medium">{{ payment.provider === 'Stripe' ? $t("Publishable Key") : payment.provider === 'Lemonsqueezy' ? $t("API Key") : $t("Client ID") }}</label>
+            <input
+              :id="`${payment.provider}_client_id`"
+              v-model="payment.client_id"
+              type="text"
+              name="client_id"
+              class="field mt-1.5"
+              :placeholder="$t('Enter Client ID')"
+            />
+            <small :id="`${payment.provider}_client_id_message`" class="error_message text-xs text-danger"></small>
           </div>
-          <div
-            class="text-sm p-3 rounded-md my-5 text-brand-text bg-brand/10"
-            v-if="payment.provider === 'Cashfree'"
-          >
-            <p>
-              <b class="font-medium">{{ $t("Note:") }}</b> {{ $t("Make sure the currency in your Cashfree account is the same as the billing currency set in your Reseller Panel.") }}
-            </p>
+          <div>
+            <label :for="`${payment.provider}_client_secret`" class="required block text-sm font-medium">{{ payment.provider === 'Stripe' ? $t("Secret Key") : payment.provider === 'Lemonsqueezy' ? $t("Webhook Secret") : $t("Client Secret") }}</label>
+            <input
+              :id="`${payment.provider}_client_secret`"
+              v-model="payment.client_secret"
+              type="text"
+              name="client_secret"
+              class="field mt-1.5"
+              :placeholder="$t('Enter Client Secret')"
+            />
+            <small :id="`${payment.provider}_client_secret_message`" class="error_message text-xs text-danger"></small>
+            <button v-if="payment.provider === 'Lemonsqueezy'" type="button" class="mt-1.5 flex items-center gap-1 text-xs text-brand-text" @click="generateSecret">
+              <Icon name="casino" :size="14" />
+              {{ $t("Generate Secret (Signing secret)") }}
+            </button>
           </div>
-          <div
-            class="text-sm p-3 rounded-md my-5 text-brand-text bg-brand/10"
-            v-if="payment.provider === 'Lemonsqueezy'"
-          >
-            <p>
-              <b class="font-medium">{{ $t("Note:") }}</b>
-              <i18n-t keypath="The Variant ID must be for a product with a {fixed}. Do {not} use &quot;Let customers choose their price&quot; (Pay What You Want). The amount entered by the user at checkout will automatically override the variant's price. Add your webhook URL {url} in your LemonSqueezy dashboard under Settings → Webhooks, and select the {event} event." tag="span" scope="global">
-                <template #fixed><b class="font-medium">{{ $t("fixed price") }}</b></template>
-                <template #not><b class="font-medium">{{ $t("NOT") }}</b></template>
-                <template #url><code class="bg-brand/10 px-1 rounded">{{ appUrl }}/api/lemon-squeezy/webhook</code></template>
-                <template #event><b class="font-medium">order_created</b></template>
-              </i18n-t>
-            </p>
+        <template v-if="payment.provider === 'Lemonsqueezy'">
+          <div>
+            <label :for="`${payment.provider}_mode`" class="required block text-sm font-medium">{{ $t("Store ID") }}</label>
+            <input
+              :id="`${payment.provider}_mode`"
+              v-model="payment.mode"
+              type="text"
+              name="mode"
+              class="field mt-1.5"
+              :placeholder="$t('Enter Store ID')"
+            />
+            <small :id="`${payment.provider}_mode_message`" class="error_message text-xs text-danger"></small>
           </div>
-          <div class="my-5 grid gap-x-6 gap-y-4 sm:grid-cols-2">
-            <div>
-              <div class="space-y-1.5">
-                <div>
-                  <label
-                    class="font-medium sm:whitespace-nowrap text-sm required"
-                  >
-                    {{ payment.provider === 'Stripe' ? $t("Publishable Key") : payment.provider === 'Lemonsqueezy' ? $t("API Key") : $t("Client ID") }}
-                  </label>
-                </div>
-                <div>
-                  <input
-                    v-model="payment.client_id"
-                    type="text"
-                    name="client_id"
-                    :id="`${payment.provider}_client_id`"
-                    class="field"
-                    :placeholder="$t('Enter Client ID')"
-                  />
-                </div>
-              </div>
-              <div class="space-y-1.5">
-                <div>
-                  <small
-                    class="text-danger error_message text-xs"
-                    :id="`${payment.provider}_client_id_message`"
-                  ></small>
-                </div>
-              </div>
-            </div>
-            <div>
-              <div class="space-y-1.5">
-                <div>
-                  <label
-                    class="font-medium sm:whitespace-nowrap text-sm required"
-                  >
-                    {{ payment.provider === 'Stripe' ? $t("Secret Key") : payment.provider === 'Lemonsqueezy' ? $t("Webhook Secret") : $t("Client Secret") }}
-                  </label>
-                </div>
-                <div>
-                  <input
-                    v-model="payment.client_secret"
-                    type="text"
-                    name="client_secret"
-                    :id="`${payment.provider}_client_secret`"
-                    class="field"
-                    :placeholder="$t('Enter Client Secret')"
-                  />
-                </div>
-              </div>
-              <div class="space-y-1.5">
-                <div>
-                  <div class="flex items-center justify-between">
-                    <small
-                      class="text-danger error_message text-xs"
-                      :id="`${payment.provider}_client_secret_message`"
-                    ></small>
-                    <button
-                      v-if="payment.provider === 'Lemonsqueezy'"
-                      type="button"
-                      @click="generateSecret"
-                      class="text-xs text-brand-text hover:text-brand-text mt-1.5 flex items-center gap-1 whitespace-nowrap"
-                    >
-                      <span class="inline-flex"><Icon name="casino" :size="14" /></span>
-                      {{ $t("Generate Secret (Signing secret)") }}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="my-5 grid gap-x-6 gap-y-4 sm:grid-cols-2" v-if="payment.provider === 'Lemonsqueezy'">
-            <div>
-              <div class="space-y-1.5">
-                <div>
-                  <label class="font-medium sm:whitespace-nowrap text-sm required">
-                    {{ $t("Store ID") }}
-                  </label>
-                </div>
-                <div>
-                  <input
-                    v-model="payment.mode"
-                    type="text"
-                    name="mode"
-                    :id="`${payment.provider}_mode`"
-                    class="field"
-                    :placeholder="$t('Enter Store ID')"
-                  />
-                </div>
-              </div>
-              <div class="space-y-1.5">
-                <div>
-                  <small class="text-danger error_message text-xs" :id="`${payment.provider}_mode_message`"></small>
-                </div>
-              </div>
-            </div>
-            <div>
-              <div class="space-y-1.5">
-                <div>
-                  <label class="font-medium sm:whitespace-nowrap text-sm required">
-                    {{ $t("Variant ID") }}
-                  </label>
-                </div>
-                <div>
-                  <input
-                    v-model="payment.variant_id"
-                    type="text"
-                    name="variant_id"
-                    :id="`${payment.provider}_variant_id`"
-                    class="field"
-                    :placeholder="$t('Enter Variant ID')"
-                  />
-                </div>
-              </div>
-              <div class="space-y-1.5">
-                <div>
-                  <small class="text-danger error_message text-xs" :id="`${payment.provider}_variant_id_message`"></small>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="mt-5" v-if="'Paypal Cashfree'.includes(payment.provider)">
-            <div
-              class="border border-line py-3.5 rounded-md flex justify-between items-start sm:items-center px-3"
-            >
-              <div class="flex items-center gap-2">
-                <Switch
-                  v-model="payment.isTestMode"
-                  :class="[
-                    payment.isTestMode
-                      ? 'bg-brand'
-                      : 'bg-field',
-                    'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-0',
-                  ]"
-                >
-                  <span class="sr-only">{{ $t("Test mode") }}</span>
-                  <span
-                    aria-hidden="true"
-                    :class="[
-                      payment.isTestMode ? 'translate-x-5' : 'translate-x-0',
-                      'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out',
-                    ]"
-                  />
-                </Switch>
-                <h2 class="text-sm">{{ $t("Test Mode") }}</h2>
-              </div>
-              <Badge
-                class="py-1.5"
-                variant="danger"
-                :badgeTitle="$t('Sandbox')"
-                v-if="payment.isTestMode"
-              />
-              <Badge :badgeTitle="$t('Production')" variant="success" v-else />
-            </div>
-          </div>
-          <div class="panel-foot -mx-5 -mb-5 mt-5">
-            <Button @click="updatePayment"> {{ $t("Save Settings") }} </Button>
+          <div>
+            <label :for="`${payment.provider}_variant_id`" class="required block text-sm font-medium">{{ $t("Variant ID") }}</label>
+            <input
+              :id="`${payment.provider}_variant_id`"
+              v-model="payment.variant_id"
+              type="text"
+              name="variant_id"
+              class="field mt-1.5"
+              :placeholder="$t('Enter Variant ID')"
+            />
+            <small :id="`${payment.provider}_variant_id_message`" class="error_message text-xs text-danger"></small>
           </div>
         </template>
       </div>
     </div>
-  </div>
+    <div v-if="payment.enabled" class="panel-foot">
+      <div v-if="'Paypal Cashfree'.includes(payment.provider)" class="mr-auto flex items-center gap-2">
+        <Switch
+          v-model="payment.isTestMode"
+          :class="[
+            payment.isTestMode
+              ? 'bg-brand'
+              : 'bg-field',
+            'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-0',
+          ]"
+        >
+          <span class="sr-only">{{ $t("Test mode") }}</span>
+          <span
+            aria-hidden="true"
+            :class="[
+              payment.isTestMode ? 'translate-x-5' : 'translate-x-0',
+              'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out',
+            ]"
+          />
+        </Switch>
+        <span class="text-sm">{{ $t("Test Mode") }}</span>
+        <Badge v-if="payment.isTestMode" variant="danger" :badgeTitle="$t('Sandbox')" />
+        <Badge v-else variant="success" :badgeTitle="$t('Production')" />
+      </div>
+      <Button @click="updatePayment"> {{ $t("Save Settings") }} </Button>
+    </div>
+  </section>
 
   <Confirmation
     :show="openConfirmation"

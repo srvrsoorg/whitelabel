@@ -1,7 +1,7 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
-  <div class="container-fluid mx-auto pb-6 sm:pb-8">
-    <div class="mb-6 sm:mb-7">
+  <div>
+    <div class="mb-5">
       <h1 class="text-foreground font-semibold tracking-tight text-2xl tracking-tight">{{ $t("Auto Recharge") }}</h1>
     </div>
 
@@ -20,18 +20,16 @@
       </div>
     </div>
 
-    <div v-else class="grid grid-cols-1 xl:grid-cols-12 gap-5 sm:gap-6 items-start">
-      <div class="panel xl:col-span-7 p-4 sm:p-6">
-        <div class="flex items-start gap-3 mb-4 sm:mb-5">
-          <div class="w-10 h-10 min-w-[40px] rounded-lg bg-muted border border-line flex items-center justify-center text-brand-text">
-            <span class="inline-flex"><Icon name="autorenew" :size="18" /></span>
-          </div>
+    <div v-else class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+      <div class="panel xl:col-span-7">
+        <div class="panel-head">
+          <span class="icon-tile"><Icon name="autorenew" :size="18" /></span>
           <div class="min-w-0 flex-1">
-            <p id="auto_recharge_label" class="font-medium text-base text-foreground">{{ $t("Enable Auto Recharge") }}</p>
-            <p class="text-xs sm:text-sm text-muted-fg mt-1">
+            <h2 id="auto_recharge_label" class="text-[15px] font-semibold tracking-tight">{{ $t("Enable Auto Recharge") }}</h2>
+            <p class="text-sm text-muted-fg">
               {{ $t("Your wallet is recharged when your credits fall below the amount you set.") }}
             </p>
-            <small id="auto_recharge_enabled_message" class="text-danger error_message text-xs mt-2 block"></small>
+            <small id="auto_recharge_enabled_message" class="text-danger error_message text-xs"></small>
           </div>
           <button
             v-if="!fetchingProviders"
@@ -50,7 +48,7 @@
         </div>
 
         <template v-if="fetchingProviders">
-          <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <div class="grid gap-x-6 gap-y-5 p-5 sm:grid-cols-2">
             <div>
               <Skeleton class="h-4 w-32 mb-1.5" />
               <Skeleton class="h-9" />
@@ -59,19 +57,19 @@
               <Skeleton class="h-4 w-32 mb-1.5" />
               <Skeleton class="h-9" />
             </div>
-            <div class="xl:col-span-2">
+            <div class="sm:col-span-2">
               <Skeleton class="h-4 w-32 mb-1.5" />
               <Skeleton class="h-9" />
             </div>
           </div>
-          <Skeleton class="h-10 w-36 mt-5" />
+          <div class="panel-foot"><Skeleton class="h-9 w-32" /></div>
         </template>
 
         <template v-else>
-          <div v-if="form.auto_recharge_enabled" class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <div v-if="form.auto_recharge_enabled" class="grid gap-x-6 gap-y-5 p-5 sm:grid-cols-2">
           <div>
-            <label class="text-xs font-medium text-muted-fg block mb-1.5">{{ $t("Minimum Threshold") }}</label>
-            <div class="flex items-center rounded-md">
+            <label class="mb-1.5 block text-sm font-medium">{{ $t("Minimum Threshold") }}</label>
+            <div class="flex">
               <div class="pointer-events-none bg-muted flex items-center px-3 border border-r-0 border-line rounded-l-lg">
                 <span class="text-sm font-medium text-foreground">{{ siteSettings.currency_symbol }}</span>
               </div>
@@ -82,12 +80,12 @@
                 :placeholder="$t('Enter minimum threshold')"
               >
             </div>
-            <small id="auto_recharge_minimum_credit_message" class="text-danger error_message text-xs mt-1.5 block"></small>
+            <small id="auto_recharge_minimum_credit_message" class="text-danger error_message text-xs"></small>
           </div>
 
           <div>
-            <label class="text-xs font-medium text-muted-fg block mb-1.5">{{ $t("Recharge Amount") }}</label>
-            <div class="flex items-center rounded-md">
+            <label class="mb-1.5 block text-sm font-medium">{{ $t("Recharge Amount") }}</label>
+            <div class="flex">
               <div class="pointer-events-none bg-muted flex items-center px-3 border border-r-0 border-line rounded-l-lg">
                 <span class="text-sm font-medium text-foreground">{{ siteSettings.currency_symbol }}</span>
               </div>
@@ -98,22 +96,22 @@
                 :placeholder="$t('Enter recharge amount')"
               >
             </div>
-            <small id="auto_recharge_amount_message" class="text-danger error_message text-xs mt-1.5 block"></small>
+            <small id="auto_recharge_amount_message" class="text-danger error_message text-xs"></small>
           </div>
 
-          <div class="xl:col-span-2">
-            <label class="text-xs font-medium text-muted-fg block mb-1.5">{{ $t("Payment Gateway") }}</label>
+          <div class="sm:col-span-2">
+            <label class="mb-1.5 block text-sm font-medium">{{ $t("Payment Gateway") }}</label>
             <input
               type="text"
               value="Stripe"
               disabled
               class="field bg-muted cursor-not-allowed"
             >
-            <small id="auto_recharge_payment_gateway_message" class="text-danger error_message text-xs mt-1.5 block"></small>
+            <small id="auto_recharge_payment_gateway_message" class="text-danger error_message text-xs"></small>
           </div>
           </div>
 
-          <div class="panel-foot -mx-4 -mb-4 mt-5 sm:-mx-6 sm:-mb-6 sm:px-6">
+          <div :class="['panel-foot', { 'border-t-0': !form.auto_recharge_enabled }]">
             <Button :disabled="savingSettings" @click="saveSettings">
               <Icon v-if="savingSettings" name="spinner" class="animate-spin" />
               {{ savingSettings ? $t("Please wait...") : $t("Save Settings") }}
@@ -122,20 +120,18 @@
         </template>
       </div>
 
-      <div class="panel xl:col-span-5 p-4 sm:p-6">
-        <div class="flex items-start gap-3 mb-4 sm:mb-5">
-          <div class="w-10 h-10 min-w-[40px] rounded-lg bg-muted border border-line flex items-center justify-center text-brand-text">
-            <span class="inline-flex"><Icon name="credit_card" :size="18" /></span>
-          </div>
+      <div class="panel xl:col-span-5">
+        <div class="panel-head">
+          <span class="icon-tile"><Icon name="credit_card" :size="18" /></span>
           <div>
-            <p class="font-medium text-base text-foreground">{{ $t("Default Payment Method") }}</p>
-            <p class="text-xs sm:text-sm text-muted-fg mt-1">
+            <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Default Payment Method") }}</h2>
+            <p class="text-sm text-muted-fg">
               {{ $t("Save a default Stripe card so auto recharge can run without manual checkout.") }}
             </p>
           </div>
         </div>
 
-        <div v-if="fetchingPaymentMethodStatus" class="space-y-3">
+        <div v-if="fetchingPaymentMethodStatus" class="space-y-3 p-5">
           <div class="rounded-lg border border-line p-3">
             <Skeleton class="h-4 w-1/2 mb-2" />
             <Skeleton class="h-4 w-4/5" />
@@ -146,7 +142,7 @@
           </div>
           <Skeleton class="h-10" />
         </div>
-        <div v-else>
+        <div v-else class="p-5">
           <div
             v-if="paymentMethodStatus.payment_methods && paymentMethodStatus.payment_methods.length"
             class="space-y-3 max-h-[280px] overflow-y-auto pr-1"
@@ -209,7 +205,7 @@
           </div>
         </div>
 
-        <div class="panel-foot -mx-4 -mb-4 mt-5 sm:-mx-6 sm:-mb-6 sm:px-6">
+        <div class="panel-foot">
           <p class="mr-auto min-w-0 flex-1 basis-48 text-xs text-muted-fg">
             {{ $t("You will be redirected to Stripe to securely save your card details.") }}
           </p>

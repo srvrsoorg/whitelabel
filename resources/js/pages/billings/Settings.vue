@@ -2,297 +2,108 @@
   <Breadcrumb :breadcrumb="breadcrumb" />
   <PageLoading v-if="loading" />
   <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Settings") }}</h1>
-  <div class="panel mt-5">
+  <section class="panel mt-5">
     <div class="panel-head">
       <span class="icon-tile"><Icon name="lab_profile" :size="18" /></span>
       <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Billing Details") }}</h2>
     </div>
-    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
+    <div class="grid gap-x-6 gap-y-5 p-5 sm:grid-cols-2">
       <div>
-        <div class="space-y-1.5">
-          <div>
-            <label for="name"
-              class="block font-medium text-sm required"
-              >{{ $t("Name") }}</label
-            >
-          </div>
-          <div>
-            <input
-              v-model="billingDetails.name"
-              type="text"
-              id="name"
-              :placeholder="$t('Enter Name')"
-              class="field"
-            />
-          </div>
-        </div>
-        <div class="space-y-1.5">
-          <div>
-            <small
-              id="name_message"
-              class="text-danger error_message text-xs"
-            ></small>
-          </div>
-        </div>
-      </div>
-
-      <div>
-        <div class="space-y-1.5">
-          <div>
-            <label
-              for="city"
-              class="block text-sm required font-medium"
-            >
-              {{ $t("City") }}
-            </label>
-          </div>
-
-          <div>
-            <input
-              v-model="billingDetails.city"
-              type="text"
-              name="city"
-              id="city"
-              class="field"
-              :placeholder="$t('Enter City')"
-            />
-          </div>
-        </div>
-        <div class="space-y-1.5">
-          <div>
-            <small
-              id="city_message"
-              class="text-danger error_message text-xs"
-            ></small>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
-      <div>
-        <div class="space-y-1.5">
-          <div>
-            <label for="email"
-              class="font-medium text-sm sm:whitespace-nowrap required"
-              >{{ $t("Email Address") }}</label
-            >
-          </div>
-          <div>
-            <input
-              v-model="billingDetails.email"
-              type="email"
-              id="email"
-              name="email"
-              :placeholder="$t('Enter Your Email Address')"
-              class="field"
-            />
-          </div>
-        </div>
-        <div class="space-y-1.5">
-          <div>
-            <small
-              id="email_message"
-              class="text-danger error_message text-xs"
-            ></small>
-          </div>
-        </div>
+        <label for="name" class="block required text-sm font-medium">{{ $t("Name") }}</label>
+        <input id="name" v-model="billingDetails.name" type="text" name="name" :placeholder="$t('Enter Name')" class="field mt-1.5" />
+        <small id="name_message" class="error_message text-xs text-danger"></small>
       </div>
       <div>
-        <div class="space-y-1.5">
-          <div>
-            <label
-              for="country"
-              class="block text-sm required font-medium"
-            >
-              {{ $t("Country") }}
-            </label>
-          </div>
-          <div>
-            <select
-              id="country_code"
-              v-model="billingDetails.country_code"
-              @change="updateCountryName()"
-              :placeholder="$t('Select a Country')"
-              class="field"
-            >
-              <option value="" disabled>{{ $t("Select a Country") }}</option>
-              <template v-for="country in countries" :key="country.iso2">
-                <option
-                  :value="country.iso2"
-                >
-                  {{ country.country_name }}
-                </option>
-              </template>
-            </select>
-          </div>
-        </div>
-        <div class="space-y-1.5">
-          <div>
-            <small
-              id="country_message"
-              class="text-danger error_message text-xs"
-            ></small>
-          </div>
-        </div>
+        <label for="email" class="block required text-sm font-medium">{{ $t("Email Address") }}</label>
+        <input id="email" v-model="billingDetails.email" type="email" name="email" :placeholder="$t('Enter Your Email Address')" class="field mt-1.5" />
+        <small id="email_message" class="error_message text-xs text-danger"></small>
       </div>
-    </div>
-
-    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
-      <div class="space-y-1.5">
-        <div>
-          <label for="address"
-            class="block font-medium text-sm required"
-            >{{ $t("Address") }}</label
+      <div class="sm:col-span-2">
+        <label for="address" class="block required text-sm font-medium">{{ $t("Address") }}</label>
+        <textarea id="address" v-model="billingDetails.address" rows="2" name="address" :placeholder="$t('Enter Your Address')" class="field mt-1.5 !h-auto py-2"></textarea>
+        <small id="address_message" class="error_message text-xs text-danger"></small>
+      </div>
+      <div>
+        <label for="city" class="block required text-sm font-medium">{{ $t("City") }}</label>
+        <input id="city" v-model="billingDetails.city" type="text" name="city" :placeholder="$t('Enter City')" class="field mt-1.5" />
+        <small id="city_message" class="error_message text-xs text-danger"></small>
+      </div>
+      <div>
+        <label for="postal_code" class="block required text-sm font-medium">{{ $t("Postal Code") }}</label>
+        <input id="postal_code" v-model="billingDetails.postal_code" type="text" name="postal_code" :placeholder="$t('Enter Postal Code')" class="field mt-1.5" />
+        <small id="postal_code_message" class="error_message text-xs text-danger"></small>
+      </div>
+      <div>
+        <label for="country_code" class="block required text-sm font-medium">{{ $t("Country") }}</label>
+        <select
+          id="country_code"
+          v-model="billingDetails.country_code"
+          @change="updateCountryName()"
+          :placeholder="$t('Select a Country')"
+          class="field mt-1.5"
+        >
+          <option value="" disabled>{{ $t("Select a Country") }}</option>
+          <template v-for="country in countries" :key="country.iso2">
+            <option
+              :value="country.iso2"
+            >
+              {{ country.country_name }}
+            </option>
+          </template>
+        </select>
+        <small id="country_code_message" class="error_message text-xs text-danger"></small>
+      </div>
+      <div>
+        <label for="region_code" class="block required text-sm font-medium">{{ $t("Region") }}</label>
+        <select
+          id="region_code"
+          name="region_code"
+          @change="updateRegionName()"
+          v-model="billingDetails.region_code"
+          :placeholder="$t('Select a Region')"
+          class="field mt-1.5"
+        >
+          <option value="" disabled>{{ $t("Select a Region") }}</option>
+          <template
+            v-for="(region, key) in getRegions"
+            :key="key"
           >
-        </div>
-        <div>
-          <textarea
-            v-model="billingDetails.address"
-            rows="4"
-            name="address"
-            id="address"
-            :placeholder="$t('Enter Your Address')"
-            class="field !h-auto py-2"
-          ></textarea>
-          <small
-            id="address_message"
-            class="text-danger error_message text-xs"
-          ></small>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 gap-x-5 gap-4">
-        <div class="space-y-1.5">
-          <div>
-            <label
-              for="region"
-              class="block text-sm required font-medium"
-            >
-              {{ $t("Region") }}
-            </label>
-          </div>
-          <div>
-            <select
-              id="region_code"
-              name="region_code"
-              @change="updateRegionName()"
-              v-model="billingDetails.region_code"
-              :placeholder="$t('Select a Region')"
-              class="field"
-            >
-              <option value="" disabled>{{ $t("Select a Region") }}</option>
-              <template
-                v-for="(region, key) in getRegions"
-                :key="key"
-              >
-                <option :value="region.state_iso2">
-                  {{ region.state_name }}
-                </option>
-              </template>
-            </select>
-            <small
-              id="region_code_message"
-              class="text-danger error_message text-xs"
-            ></small>
-          </div>
-        </div>
-        <div class="space-y-1.5">
-          <div>
-            <label
-              for="country"
-              class="block text-sm sm:whitespace-nowrap required font-medium"
-            >
-              {{ $t("Postal Code") }}
-            </label>
-          </div>
-          <div>
-            <input
-              v-model="billingDetails.postal_code"
-              onwheel="this.blur()"
-              type="text"
-              name="Postal code"
-              id="postal_code"
-              :placeholder="$t('Enter Postal Code')"
-              class="field"
-            />
-            <small
-              id="postal_code_message"
-              class="text-danger error_message text-xs"
-            ></small>
-          </div>
-        </div>
+            <option :value="region.state_iso2">
+              {{ region.state_name }}
+            </option>
+          </template>
+        </select>
+        <small id="region_code_message" class="error_message text-xs text-danger"></small>
       </div>
     </div>
-    <hr class="my-3" />
-    <div class="px-5 py-2">
-      <div class="xs:flex justify-between items-center gap-3">
-        <div class="">
-          <label for="other" class="block font-medium leading-6"
-            >{{ $t("Tax Identification Numbers") }}</label
-          >
-
-          <p class="text-sm text-muted-fg w-full">
-            {{ $t("Add your tax numbers here, for example GST number or VAT ID. They are shown on your invoices.") }}
-          </p>
-          <small
-            id="country_name_message"
-            class="text-danger error_message text-xs"
-          ></small>
+  </section>
+  <section class="panel mt-5">
+    <div class="panel-head">
+      <span class="icon-tile"><Icon name="contract" :size="18" /></span>
+      <div class="min-w-0">
+        <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Tax Identification Numbers") }}</h2>
+        <p class="text-sm text-muted-fg">{{ $t("Add your tax numbers here, for example GST number or VAT ID. They are shown on your invoices.") }}</p>
+      </div>
+      <Button type="button" variant="neutral" class="ml-auto" @click="addTax()"><Icon name="add" :size="18" /> {{ $t("Add") }}</Button>
+    </div>
+    <div v-if="billingDetails.tax_numbers.length" class="space-y-3 p-5">
+      <div v-for="(items, index) in billingDetails.tax_numbers" :key="index" class="flex items-end gap-3">
+        <div class="grid min-w-0 flex-1 gap-3 sm:grid-cols-2 sm:gap-x-6">
+          <div>
+            <label :for="`tax_name_${index}`" :class="['mb-1.5 block text-sm font-medium', { 'sm:sr-only': index }]">{{ $t("Label") }}</label>
+            <input :id="`tax_name_${index}`" v-model="items.name" type="text" :placeholder="$t('Enter Label')" class="field" />
+          </div>
+          <div>
+            <label :for="`tax_value_${index}`" :class="['mb-1.5 block text-sm font-medium', { 'sm:sr-only': index }]">{{ $t("Number") }}</label>
+            <input :id="`tax_value_${index}`" v-model="items.value" type="text" :placeholder="$t('Enter Number')" class="field" />
+          </div>
         </div>
-        <div>
-          <Button
-            type="button"
-            @click="addTax()"
-           variant="neutral" class="mt-3 sm:mt-0">
-            <Icon name="plus" />
-            {{ $t("Add") }}
-          </Button>
-        </div>
+        <button type="button" :aria-label="$t('Remove')" class="btn-row btn-row-danger h-9 w-9" @click="removeTax(index)"><Icon name="delete" /></button>
       </div>
     </div>
-    <div
-      v-for="(items, index) in billingDetails.tax_numbers"
-      :key="index"
-      class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2"
-    >
-      <div class="space-y-1.5">
-        <div>
-          <label class="font-medium sm:text-nowrap text-sm">{{ $t("Label") }}</label>
-        </div>
-        <div>
-          <input
-            v-model="items.name"
-            type="text"
-            :placeholder="$t('Enter Label')"
-            class="field"
-          />
-          <small
-            id="Label_message"
-            class="text-danger error_message text-xs"
-          ></small>
-        </div>
-      </div>
-
-      <div class="space-y-1.5">
-        <div>
-          <label class="font-medium text-sm">{{ $t("Number") }}</label>
-        </div>
-        <div class="flex gap-5">
-          <input
-            v-model="items.value"
-            type="text"
-            class="field"
-            :placeholder="$t('Enter Number')"
-          />
-          <button type="button" :aria-label="$t('Remove')" @click="removeTax(index)">
-            <Icon name="delete" class="text-danger" />
-          </button>
-        </div>
-      </div>
-    </div>
-    <div class="panel-foot mt-2.5">
-      <Button :disabled="processing" @click="openBillingUpdate"> {{ $t("Save") }} </Button>
-    </div>
+  </section>
+  <div class="mt-5 flex justify-end">
+    <Button :disabled="processing" @click="openBillingUpdate"> {{ $t("Save Settings") }} </Button>
   </div>
 
   <Confirmation

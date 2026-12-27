@@ -6,12 +6,12 @@
       <SearchInput v-model="search" :placeholder="$t('Search User')" class="w-full sm:w-72" @search="handleSearch()" @clear="clearSearch" />
       <div class="flex flex-wrap justify-end gap-5 items-center mt-5 xs:mt-0">
         <RefreshButton :loading="refreshing" @click="getUsers(pagination.current_page)" />
-        <Button @click="openModal"> {{ $t("Create") }} </Button>
-        <Button @click="exportUsers()" :disabled="exporting"> 
+        <Button variant="neutral" @click="exportUsers()" :disabled="exporting"> 
           <span class="inline-flex" v-if="!exporting"><Icon name="download" :size="20" /></span>
           <Icon v-if="exporting" name="spinner" class="animate-spin" />
           {{ $t("Export Users") }}
         </Button>
+        <Button @click="openModal"> {{ $t("Create") }} </Button>
       </div>
     </div>
   </div>

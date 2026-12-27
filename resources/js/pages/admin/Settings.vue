@@ -79,47 +79,40 @@
 
   <section class="panel mt-5">
     <div class="panel-head">
-      <span class="icon-tile"><Icon name="groups" :size="18" /></span>
-      <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Organization") }}</h2>
-    </div>
-    <div class="grid items-center gap-x-6 gap-y-3 p-5 sm:grid-cols-2">
-      <p class="text-sm text-muted-fg">{{ $t("All servers of this panel are created in this organization.") }}</p>
-      <p v-if="matchingOrganization" class="flex h-9 items-center rounded-lg border border-line bg-muted px-3 text-sm">
-        {{ matchingOrganization.name }}
-      </p>
-      <select v-else id="sa_org_id" v-model="payload.sa_org_id" :aria-label="$t('Organization')" class="field">
-        <option v-for="organize in organization" :key="organize.id" :value="organize.id">{{ organize.name }}</option>
-      </select>
-      <small id="sa_org_id_message" class="error_message text-xs text-danger"></small>
-    </div>
-  </section>
-
-  <section class="panel mt-5">
-    <div class="panel-head">
       <span class="icon-tile"><Icon name="manufacturing" :size="18" /></span>
       <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Advanced Settings") }}</h2>
     </div>
-    <div class="grid gap-5 p-5 xl:grid-cols-2">
-        <div class="space-y-1.5 xl:col-span-2 xl:max-w-md">
-          <label for="analytics" class="text-sm font-medium">{{ $t("Google Analytics ID") }}</label>
+    <div class="grid gap-x-6 gap-y-5 p-5 sm:grid-cols-2">
+        <div class="space-y-1.5">
+          <component :is="matchingOrganization ? 'p' : 'label'" :for="matchingOrganization ? undefined : 'sa_org_id'" class="block text-sm font-medium">{{ $t("Organization") }}</component>
+          <p v-if="matchingOrganization" class="flex h-9 items-center rounded-lg border border-line bg-muted px-3 text-sm">
+            {{ matchingOrganization.name }}
+          </p>
+          <select v-else id="sa_org_id" v-model="payload.sa_org_id" class="field">
+            <option v-for="organize in organization" :key="organize.id" :value="organize.id">{{ organize.name }}</option>
+          </select>
+          <p class="text-xs text-muted-fg">{{ $t("All servers of this panel are created in this organization.") }}</p>
+          <small id="sa_org_id_message" class="error_message text-xs text-danger"></small>
+        </div>
+        <div class="space-y-1.5">
+          <label for="analytics" class="block text-sm font-medium">{{ $t("Google Analytics ID") }}</label>
           <input id="analytics" v-model="payload.analytics" type="text" class="field" :placeholder="$t('Enter Google Analytics ID')" />
           <small id="analytics_message" class="error_message text-xs text-danger"></small>
         </div>
-        <div v-for="code in ['header', 'footer']" :key="code" class="min-w-0 space-y-1.5">
+        <div v-for="code in ['header', 'footer']" :key="code" class="min-w-0 space-y-1.5 sm:max-xl:col-span-2">
           <p class="text-sm font-medium">{{ code === "header" ? $t("Header Code") : $t("Footer Code") }}</p>
           <v-ace-editor
             v-model:value="payload[code]"
             lang="sh"
             :theme="appTheme.dark ? 'tomorrow_night' : 'tomorrow'"
             :options="{ showPrintMargin: false, fontSize: '14px' }"
-            class="h-[260px] rounded-lg border border-field"
+            class="h-40 rounded-lg border border-field"
           />
           <small :id="`${code}_message`" class="error_message text-xs text-danger"></small>
         </div>
     </div>
   </section>
-
-  <div class="panel-bar">
+  <div class="mt-5 flex justify-end">
     <Button type="button" @click="openConfirmationModal">{{ $t("Save Settings") }}</Button>
   </div>
 

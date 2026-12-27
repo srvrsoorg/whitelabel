@@ -3,189 +3,97 @@
   <PageLoading v-if="loading" />
   <h1 class="text-2xl text-foreground font-semibold tracking-tight">{{ $t("Profile") }}</h1>
   <div class="panel mt-5">
-    <div class="grid gap-x-6 gap-y-4 p-5 sm:grid-cols-2">
+    <div class="grid gap-x-6 gap-y-5 p-5 sm:grid-cols-2">
       <div>
-        <div class="space-y-1.5">
-          <div>
-            <label for="name"
-              class="font-medium sm:text-nowrap text-sm required"
-              >{{ $t("Full Name") }}</label
-            >
-          </div>
-          <div>
-            <input
-              v-model="userInfo.name"
-              type="text"
-              id="name"
-              :placeholder="$t('Enter Name')"
-              class="field"
-            />
-          </div>
-        </div>
-        <div class="space-y-1.5">
-          <div>
-            <small
-              id="name_message"
-              class="text-danger error_message text-xs"
-            ></small>
-          </div>
-        </div>
-      </div>
-
-      <div>
-        <div class="space-y-1.5">
-          <div>
-            <label for="email"
-              class="font-medium text-sm required"
-              >{{ $t("Email") }}</label
-            >
-          </div>
-          <div>
-            <input
-              v-model="userInfo.email"
-              readonly
-              type="text"
-              name="email"
-              id="email"
-              :placeholder="$t('Enter Email')"
-              class="field"
-            />
-          </div>
-        </div>
-        <div class="space-y-1.5">
-          <div>
-            <small
-              id="email_message"
-              class="text-danger error_message text-xs"
-            ></small>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
-      <div>
-        <div class="space-y-1.5">
-          <div>
-            <label
-              for="country_name"
-              class="block text-sm required text-foreground font-medium"
-            >
-              {{ $t("Country") }}
-            </label>
-          </div>
-          <div>
-            <select
-              id="country_name"
-              v-model="userInfo.country_code"
-              @change="updateCountryName()"
-              :placeholder="$t('Select a Country')"
-              class="field"
-            >
-              <option value="" disabled>{{ $t("Select a Country") }}</option>
-              <template v-for="country in countries" :key="country.iso2">
-                <option :value="country.iso2">
-                  {{ country.country_name }}
-                </option>
-              </template>
-            </select>
-          </div>
-        </div>
-        <div class="space-y-1.5">
-          <div>
-            <small
-              id="country_name_message"
-              class="text-danger error_message text-xs"
-            ></small>
-          </div>
-        </div>
+        <label for="name" class="required mb-1.5 block text-sm font-medium">{{ $t("Full Name") }}</label>
+        <input
+          v-model="userInfo.name"
+          type="text"
+          id="name"
+          :placeholder="$t('Enter Name')"
+          class="field"
+        />
+        <small id="name_message" class="error_message text-xs text-danger"></small>
       </div>
       <div>
-        <div class="space-y-1.5">
-          <div>
-            <label
-              for="region_name"
-              class="block text-sm required text-foreground font-medium"
-            >
-              {{ $t("Region") }}
-            </label>
-          </div>
-          <div>
-            <select
-              id="region_name"
-              name="region_name"
-              @change="updateRegionName()"
-              v-model="userInfo.region_code"
-              :placeholder="$t('Select a Region')"
-              class="field"
-            >
-              <option value="" disabled>{{ $t("Select a Region") }}</option>
-              <template v-for="(region, key) in getRegions" :key="key">
-                <option :value="region.state_iso2">
-                  {{ region.state_name }}
-                </option>
-              </template>
-            </select>
-          </div>
-        </div>
-        <div class="space-y-1.5">
-
-          <div>
-            <small
-              id="region_name_message"
-              class="text-danger error_message text-xs"
-            ></small>
-          </div>
-        </div>
+        <label for="email" class="required mb-1.5 block text-sm font-medium">{{ $t("Email") }}</label>
+        <input
+          v-model="userInfo.email"
+          readonly
+          type="text"
+          name="email"
+          id="email"
+          :placeholder="$t('Enter Email')"
+          class="field"
+        />
+        <small id="email_message" class="error_message text-xs text-danger"></small>
       </div>
-    </div>
-    <div class="grid gap-x-6 gap-y-4 px-5 py-2.5 sm:grid-cols-2">
       <div>
-        <div class="space-y-1.5">
-          <div>
-            <label
-              for="region_name"
-              class="block text-sm required font-medium"
-              >{{ $t("Timezone") }}</label
-            >
-          </div>
-          <div>
-            <multiselect
-              :selectLabel="$t('Press enter to select')"
-              :selectedLabel="$t('Selected')"
-              :deselectLabel="$t('Press enter to remove')"
-              v-model="timezone"
-              :options="timezones"
-              :close-on-select="false"
-              :clear-on-select="false"
-              :searchable="true"
-              :hideSelected="true"
-              :closeOnSelect="true"
-              :placeholder="$t('Select Timezone')"
-              label="name"
-              track-by="value"
-            >
-              <template  #caret="{ toggle }">
-                <div class="multiselect__select" @mousedown.prevent.stop="toggle">
-                  <span class="inline-flex mt-0.5"><Icon name="keyboard_arrow_down" :size="18" /></span>
-                </div>
-              </template>
-              <template #noResult>{{ $t("Nothing found. Please try another search.") }}</template>
-            </multiselect>
-          </div>
-        </div>
-        <div class="space-y-1.5">
-
-          <div>
-            <small
-              id="timezone_message"
-              class="text-danger error_message text-xs"
-            ></small>
-          </div>
-        </div>
+        <label for="country_name" class="required mb-1.5 block text-sm font-medium">{{ $t("Country") }}</label>
+        <select
+          id="country_name"
+          v-model="userInfo.country_code"
+          @change="updateCountryName()"
+          :placeholder="$t('Select a Country')"
+          class="field"
+        >
+          <option value="" disabled>{{ $t("Select a Country") }}</option>
+          <template v-for="country in countries" :key="country.iso2">
+            <option :value="country.iso2">
+              {{ country.country_name }}
+            </option>
+          </template>
+        </select>
+        <small id="country_name_message" class="error_message text-xs text-danger"></small>
+      </div>
+      <div>
+        <label for="region_name" class="required mb-1.5 block text-sm font-medium">{{ $t("Region") }}</label>
+        <select
+          id="region_name"
+          name="region_name"
+          @change="updateRegionName()"
+          v-model="userInfo.region_code"
+          :placeholder="$t('Select a Region')"
+          class="field"
+        >
+          <option value="" disabled>{{ $t("Select a Region") }}</option>
+          <template v-for="(region, key) in getRegions" :key="key">
+            <option :value="region.state_iso2">
+              {{ region.state_name }}
+            </option>
+          </template>
+        </select>
+        <small id="region_name_message" class="error_message text-xs text-danger"></small>
+      </div>
+      <div>
+        <span class="required mb-1.5 block text-sm font-medium">{{ $t("Timezone") }}</span>
+        <multiselect
+          :selectLabel="$t('Press enter to select')"
+          :selectedLabel="$t('Selected')"
+          :deselectLabel="$t('Press enter to remove')"
+          v-model="timezone"
+          :options="timezones"
+          :close-on-select="false"
+          :clear-on-select="false"
+          :searchable="true"
+          :hideSelected="true"
+          :closeOnSelect="true"
+          :placeholder="$t('Select Timezone')"
+          label="name"
+          track-by="value"
+        >
+          <template  #caret="{ toggle }">
+            <div class="multiselect__select" @mousedown.prevent.stop="toggle">
+              <span class="inline-flex mt-0.5"><Icon name="keyboard_arrow_down" :size="18" /></span>
+            </div>
+          </template>
+          <template #noResult>{{ $t("Nothing found. Please try another search.") }}</template>
+        </multiselect>
+        <small id="timezone_message" class="error_message text-xs text-danger"></small>
       </div>
     </div>
 
-    <div v-if="user" class="panel-foot mt-2.5">
+    <div v-if="user" class="panel-foot">
       <Button :disabled="processing" @click="updateProfile">
         <Icon v-if="processing" name="spinner" class="animate-spin" />
         {{ processing ? $t("Please wait...") : $t("Update") }}
