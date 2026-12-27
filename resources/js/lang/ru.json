@@ -457,6 +457,7 @@
     "Enter Tax Label": "Введите название налога",
     "All Regions": "Все регионы",
     "Delete Country": "Удалить страну",
+    "The tax for {country} and its regions will be deleted. After that, the default tax applies there. Other changes on this page are saved too.": "Налоги для страны «{country}» и её регионов будут удалены. После этого там будет действовать налог по умолчанию. Другие изменения на этой странице тоже сохранятся.",
     "Add Region": "Добавить регион",
     "Add Country": "Добавить страну",
     "Add New Country": "Добавить новую страну",

@@ -457,6 +457,7 @@
     "Enter Tax Label": "税の表示名を入力",
     "All Regions": "すべての地域",
     "Delete Country": "国を削除",
+    "The tax for {country} and its regions will be deleted. After that, the default tax applies there. Other changes on this page are saved too.": "{country}とその地域の税設定を削除します。削除後はデフォルトの税が適用されます。このページのほかの変更も保存されます。",
     "Add Region": "地域を追加",
     "Add Country": "国を追加",
     "Add New Country": "新しい国を追加",

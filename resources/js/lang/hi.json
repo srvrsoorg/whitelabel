@@ -457,6 +457,7 @@
     "Enter Tax Label": "टैक्स का लेबल डालें",
     "All Regions": "सभी क्षेत्र",
     "Delete Country": "देश डिलीट करें",
+    "The tax for {country} and its regions will be deleted. After that, the default tax applies there. Other changes on this page are saved too.": "{country} और उसके क्षेत्रों के टैक्स हटा दिए जाएँगे। इसके बाद वहाँ डिफ़ॉल्ट टैक्स लागू होगा। इस पेज पर किए गए बाकी बदलाव भी सेव हो जाएँगे।",
     "Add Region": "क्षेत्र जोड़ें",
     "Add Country": "देश जोड़ें",
     "Add New Country": "नया देश जोड़ें",

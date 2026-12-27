@@ -457,6 +457,7 @@
     "Enter Tax Label": "Steuerbezeichnung eingeben",
     "All Regions": "Alle Regionen",
     "Delete Country": "Land löschen",
+    "The tax for {country} and its regions will be deleted. After that, the default tax applies there. Other changes on this page are saved too.": "Die Steuern für {country} und die Regionen des Landes werden gelöscht. Danach gilt dort die Standardsteuer. Andere Änderungen auf dieser Seite werden ebenfalls gespeichert.",
     "Add Region": "Region hinzufügen",
     "Add Country": "Land hinzufügen",
     "Add New Country": "Neues Land hinzufügen",

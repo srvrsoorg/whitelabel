@@ -32,7 +32,7 @@
       <h2 class="text-[15px] font-semibold tracking-tight">{{ country.country }}</h2>
       <div class="ml-auto flex flex-wrap justify-end gap-2">
         <Button type="button" variant="neutral" @click="addRegion(country.country_code)"><Icon name="add" :size="18" /> {{ $t("Add Region") }}</Button>
-        <Button type="button" variant="danger" @click="removeCountry(country_index)"><Icon name="delete" /> {{ $t("Delete Country") }}</Button>
+        <Button type="button" variant="danger" @click="askDeleteCountry(country)"><Icon name="delete" /> {{ $t("Delete Country") }}</Button>
       </div>
     </div>
     <div class="space-y-5 p-5 sm:space-y-3">
@@ -152,6 +152,22 @@
       </Button>
     </div>
   </Modal>
+
+  <Confirmation
+    :show="confirmDelete"
+    :showLoader="processing"
+    :confirmationTitle="$t('Delete Country')"
+    :submitBtnTitle="$t('Yes, I\'m sure')"
+    @confirm="removeCountry"
+    @closeModal="confirmDelete = false"
+  >
+    <template #icon><Icon name="delete" :size="18" /></template>
+    <template #content>
+      <p class="text-sm">
+        {{ $t("The tax for {country} and its regions will be deleted. After that, the default tax applies there. Other changes on this page are saved too.", { country: countryToDelete?.country }) }}
+      </p>
+    </template>
+  </Confirmation>
 </template>
 <script>
 export default {
@@ -161,6 +177,8 @@ export default {
       loading: true,
       open: false,
       processing: false,
+      confirmDelete: false,
+      countryToDelete: null,
       breadcrumb: {
         title: "Billing",
         icon: "lab_profile",
@@ -256,8 +274,13 @@ export default {
     removeRegion(countryIndex, regionIndex) {
       this.tax.country[countryIndex].regions.splice(regionIndex, 1);
     },
-    removeCountry(countryIndex) {
-      this.tax.country.splice(countryIndex, 1);
+    askDeleteCountry(country) {
+      this.countryToDelete = country;
+      this.confirmDelete = true;
+    },
+    removeCountry() {
+      this.confirmDelete = false;
+      this.tax.country = this.tax.country.filter((country) => country !== this.countryToDelete);
       this.saveTaxes();
     },
     saveCountry() {

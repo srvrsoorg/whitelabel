@@ -457,6 +457,7 @@
     "Enter Tax Label": "Informe o nome do imposto",
     "All Regions": "Todas as regiões",
     "Delete Country": "Excluir país",
+    "The tax for {country} and its regions will be deleted. After that, the default tax applies there. Other changes on this page are saved too.": "Os impostos de {country} e de suas regiões serão excluídos. Depois disso, o imposto padrão será aplicado. As outras alterações desta página também serão salvas.",
     "Add Region": "Adicionar região",
     "Add Country": "Adicionar país",
     "Add New Country": "Adicionar novo país",
