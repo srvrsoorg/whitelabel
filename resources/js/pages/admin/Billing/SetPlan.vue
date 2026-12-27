@@ -222,7 +222,10 @@ export default {
   },
   created() {
     this.fetchCloudProvider();
-    Promise.all([this.fetchPlans(), this.fetchRegions()]).then(this.openFirstRegion);
+    Promise.all([this.fetchPlans(), this.fetchRegions()])
+      .then(() => this.savedPlans)
+      .then(this.openFirstRegion)
+      .catch(() => {});
     this.currencySymbol = window?.siteSettings?.currency_symbol || '$';
   },
   methods: {
@@ -251,14 +254,14 @@ export default {
       this.fetchSizes();
     },
     fetchPlans() {
-      return this.$axios
+      this.savedPlans = this.$axios
         .get(`/admin/cloud-providers/${this.cloudProviderId}/plans`)
         .then(({ data }) => {
           this.serverPlans = data.plans;
-        })
-        .catch(({ response }) => {
-          this.$toast.error(response.data.message);
-        })
+        });
+      return this.savedPlans.catch(({ response }) => {
+        this.$toast.error(response.data.message);
+      });
     },
     fetchRegions() {
       return this.$axios
@@ -277,11 +280,18 @@ export default {
       this.currentTab = "";
       this.sizes = [];
       this.refreshing = true
-      this.$axios
-        .get(
+      // Only the newest request may fill the table: saving would store another location's sizes.
+      const request = (this.sizesRequest = (this.sizesRequest ?? 0) + 1);
+      const outdated = () => request !== this.sizesRequest;
+      // Without the saved plans every size looks switched off, so wait for them too.
+      Promise.all([
+        this.$axios.get(
           `/admin/cloud-providers/${this.cloudProviderId}/sizes?region=${this.plans.region}`
-        )
-        .then(({ data }) => {
+        ),
+        this.savedPlans,
+      ])
+        .then(([{ data }]) => {
+          if (outdated()) return;
           this.currency = data.currency ?? 'USD'
           var region = this.serverPlans.find((row) => {
             return row.region == this.plans.region;
@@ -340,10 +350,10 @@ export default {
           }
         })
         .catch(({ response }) => {
-          this.$toast.error(response.data.message);
+          if (!outdated()) this.$toast.error(response.data.message);
         })
         .finally(() => {
-          this.refreshing = false
+          if (!outdated()) this.refreshing = false
         });
     },
     save() {
