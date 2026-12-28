@@ -320,6 +320,8 @@ export default {
           this.replyData = data.replies.replies;
         })
         .catch(({ response }) => {
+          // The request for the ticket has already said it.
+          if (response.status === 403) return;
           this.$toast.error(response.data.message);
         })
         .finally(() => {

@@ -395,6 +395,7 @@ export default {
           this.$router.push({ name: "customerServers" });
           return;
         }
+        if (response?.status === 403) return this.showError(response);
       } finally {
         this.loading = false;
       }

@@ -32,12 +32,16 @@ instance.interceptors.response.use(
             status: 0,
             data: { message: t("No connection. Please try again.") },
         };
-        if (error.response.status === 401 || error.response.status === 403) {
-            // Log out the user in case of unauthorized (401) or forbidden (403) responses.
+        if (error.response.status === 401) {
             useAuthStore().authLogout();
-                Router.push({
-                    name: "login",
-                });
+            Router.push({ name: "login" });
+        } else if (error.response.status === 403 && useAuthStore().authenticated) {
+            // Somebody else's ticket or server: the login itself is still good.
+            error.response.data = {
+                message: t("You are not authorized to access this page!"),
+                ...error.response.data,
+            };
+            Router.push({ name: "dashboard" });
         }
         throw error;
     }
