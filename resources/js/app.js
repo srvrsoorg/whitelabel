@@ -10,6 +10,7 @@ import TableSkeleton from "@/components/uiElements/TableSkeleton.vue";
 import ThemedLogo from "@/components/uiElements/ThemedLogo.vue";
 import GuestCard from "@/components/layout/GuestCard.vue";
 import { initTheme } from "@/theme";
+import { reloadAfterUpdate } from "@/afterUpdate";
 import VTooltip from "v-tooltip";
 import Router from "@/router";
 import Toast, { POSITION } from "vue-toastification";
@@ -196,6 +197,8 @@ axios.interceptors.response.use(
         return Promise.reject(error);
     }
 );
+
+reloadAfterUpdate(Router);
 
 // The router opens the first page at once, and its requests need the language.
 initLanguage().then(() => {
