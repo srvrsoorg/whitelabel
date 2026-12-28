@@ -219,7 +219,7 @@
       :server="server"
       :show="dialog === 'delete'"
       @close="dialog = null"
-      @deleted="$router.push({ name: 'dashboard' })"
+      @deleted="$router.push({ name: 'customerServers' })"
     />
   </div>
 </template>
@@ -256,7 +256,7 @@ export default {
       breadcrumb: {
         icon: "dns",
         pages: [
-          { name: "Servers", path: { name: "dashboard" } },
+          { name: "Servers", path: { name: "customerServers" } },
           { name: "Details" },
         ],
       },
@@ -394,7 +394,7 @@ export default {
       } catch ({ response }) {
         if (response?.status === 404) {
           this.$toast.error(this.$t("This server does not exist any more."));
-          this.$router.push({ name: "dashboard" });
+          this.$router.push({ name: "customerServers" });
           return;
         }
       } finally {

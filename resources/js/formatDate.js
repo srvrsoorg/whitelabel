@@ -30,3 +30,10 @@ export function formatDate(value) {
     if (!parts || parts[3] === undefined) return formatDay(value);
     return `${formatDay(value)}, ${two(parts[3])}:${two(parts[4])}`;
 }
+
+// "December 2026"; only the year or only the month when the other one is empty.
+export function formatMonth(year, month) {
+    if (!month) return year ? String(year) : "";
+    return new Intl.DateTimeFormat(language.value, { month: "long", ...(year && { year: "numeric" }), timeZone: "UTC" })
+        .format(new Date(Date.UTC(year || 2024, month - 1, 1)));
+}

@@ -200,7 +200,7 @@ import { mapState } from "pinia";
 import { useAuthStore } from "@/store/auth";
 
 export default {
-  name: "Dashboard",
+  name: "Servers",
   components: {
     CloudPlatformInfo,
     ConnectServer,

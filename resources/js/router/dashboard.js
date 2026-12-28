@@ -3,12 +3,23 @@ export default [
     {
         path: "/",
         name: "dashboard",
-        component: () => import("@/pages/Dashboard.vue"),
+        component: () => import("@/pages/Overview.vue"),
         meta: {
             middleware: ["auth"],
-            title: `Dashboard`, // Title for the route
+            title: `Overview`,
             layout: userLayout,
             setupReqiures: true,
         },
-    }
+    },
+    {
+        path: "/servers",
+        name: "customerServers",
+        component: () => import("@/pages/Servers.vue"),
+        meta: {
+            middleware: ["auth"],
+            title: `Servers`,
+            layout: userLayout,
+            setupReqiures: true,
+        },
+    },
 ];

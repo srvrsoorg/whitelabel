@@ -130,7 +130,7 @@
     "Enter Server Name": "Saisissez le nom du serveur",
     "Root Password": "Mot de passe root",
     "Note: Create a strong password with a mix of uppercase and lowercase letters, numbers, and symbols. Avoid dictionary words, repeated characters (aaa), sequences (abcd), and common patterns (qwerty).": "Conseil : créez un mot de passe robuste avec des majuscules, des minuscules, des chiffres et des symboles. Évitez les mots du dictionnaire, les répétitions (aaa), les suites (abcd) et les combinaisons courantes (qwerty).",
-    "Create Server": "Créer le serveur",
+    "Create Server": "Créer un serveur",
     "{n} Core · {ram} GB RAM | {n} Cores · {ram} GB RAM": "{n} cœur · {ram} Go de RAM | {n} cœurs · {ram} Go de RAM",
     "{disk} GB storage, {traffic} TB traffic": "{disk} Go de stockage, {traffic} To de trafic",
     "Apps in containers": "Applications dans des conteneurs",
@@ -771,5 +771,10 @@
     "Enter Current Password": "Saisissez le mot de passe actuel",
     "The account and its credits will be lost. This can't be undone.": "Le compte et son crédit seront définitivement perdus.",
     "All data of this account will be deleted. This can't be undone.": "Toutes les données de ce compte seront définitivement supprimées.",
-    "How long you must wait before you can confirm an action in a popup.": "Temps d’attente avant de pouvoir confirmer une action dans une fenêtre de confirmation."
+    "How long you must wait before you can confirm an action in a popup.": "Temps d’attente avant de pouvoir confirmer une action dans une fenêtre de confirmation.",
+    "Overview": "Vue d’ensemble",
+    "View all": "Tout voir",
+    "{n} failed": "{n} en échec",
+    "{n} installing": "{n} en cours d’installation",
+    "All connected": "Tous connectés"
 }

@@ -1,8 +1,14 @@
 export default [
     {
+        id: "0",
+        name: "Overview",
+        url: "/",
+        icon: "grid_view",
+    },
+    {
         id: "1",
         name: "Servers",
-        url: "/",
+        url: "/servers",
         icon: "dns",
     },
     {
@@ -16,6 +22,12 @@ export default [
                 id: 1,
                 name: "Wallet",
                 url: "/billing/wallet",
+                parentId: 2,
+            },
+            {
+                id: 5,
+                name: "Usage Summary",
+                url: "/billing/usage-summary",
                 parentId: 2,
             },
             {

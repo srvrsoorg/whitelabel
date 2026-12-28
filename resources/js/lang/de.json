@@ -771,5 +771,10 @@
     "Enter Current Password": "Aktuelles Passwort eingeben",
     "The account and its credits will be lost. This can't be undone.": "Das Konto und das gesamte Guthaben gehen unwiderruflich verloren.",
     "All data of this account will be deleted. This can't be undone.": "Alle Daten dieses Kontos werden unwiderruflich gelöscht.",
-    "How long you must wait before you can confirm an action in a popup.": "So lange musst du warten, bevor du eine Aktion im Bestätigungsfenster bestätigen kannst."
+    "How long you must wait before you can confirm an action in a popup.": "So lange musst du warten, bevor du eine Aktion im Bestätigungsfenster bestätigen kannst.",
+    "Overview": "Übersicht",
+    "View all": "Alle anzeigen",
+    "{n} failed": "{n} fehlgeschlagen",
+    "{n} installing": "{n} in Installation",
+    "All connected": "Alle verbunden"
 }

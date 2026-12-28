@@ -771,5 +771,10 @@
     "Enter Current Password": "現在のパスワードを入力",
     "The account and its credits will be lost. This can't be undone.": "アカウントが削除され、クレジット残高も失われます。この操作は取り消せません。",
     "All data of this account will be deleted. This can't be undone.": "このアカウントのすべてのデータが削除されます。この操作は取り消せません。",
-    "How long you must wait before you can confirm an action in a popup.": "確認画面で操作を確定できるようになるまでの待ち時間です。"
+    "How long you must wait before you can confirm an action in a popup.": "確認画面で操作を確定できるようになるまでの待ち時間です。",
+    "Overview": "概要",
+    "View all": "すべて表示",
+    "{n} failed": "{n}台が失敗",
+    "{n} installing": "{n}台をインストール中",
+    "All connected": "すべて接続済み"
 }

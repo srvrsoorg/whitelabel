@@ -771,5 +771,10 @@
     "Enter Current Password": "Digite a senha atual",
     "The account and its credits will be lost. This can't be undone.": "Você perderá a conta e todo o saldo dela. Essa ação não pode ser desfeita.",
     "All data of this account will be deleted. This can't be undone.": "Todos os dados desta conta serão excluídos. Essa ação não pode ser desfeita.",
-    "How long you must wait before you can confirm an action in a popup.": "Tempo de espera antes de poder confirmar uma ação em uma janela de confirmação."
+    "How long you must wait before you can confirm an action in a popup.": "Tempo de espera antes de poder confirmar uma ação em uma janela de confirmação.",
+    "Overview": "Visão geral",
+    "View all": "Ver tudo",
+    "{n} failed": "{n} com falha",
+    "{n} installing": "{n} em instalação",
+    "All connected": "Todos conectados"
 }

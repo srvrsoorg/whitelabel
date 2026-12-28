@@ -49,7 +49,7 @@
         </div>
         <div class="panel-foot">
           <p class="mr-auto min-w-0 flex-1 basis-56 text-sm text-muted-fg">{{ $t("You can close this page, the installation will continue.") }}</p>
-          <router-link :to="{ name: 'dashboard' }" class="btn btn-neutral">{{ $t("Back to Servers") }}</router-link>
+          <router-link :to="{ name: 'customerServers' }" class="btn btn-neutral">{{ $t("Back to Servers") }}</router-link>
         </div>
       </template>
     </section>
@@ -58,7 +58,7 @@
     :server="server"
     :show="deleting"
     @close="deleting = false"
-    @deleted="$router.push({ name: 'dashboard' })"
+    @deleted="$router.push({ name: 'customerServers' })"
   />
 </template>
 
@@ -82,7 +82,7 @@ export default {
         pages: [
           {
             name: "Servers",
-            path:{name : 'dashboard'}
+            path:{name : 'customerServers'}
           },
           {
             name: "Installation",
@@ -168,14 +168,14 @@ export default {
             clearInterval(this.statusTimer);
             this.redirectToHostingPanel();
             this.$router.push({
-              name: "dashboard",
+              name: "customerServers",
             });
           }
         })
         .catch(({ response }) => {
           if (response.status === 404) {
             this.$router.push({
-              name: "dashboard",
+              name: "customerServers",
             });
           }
           this.$toast.error(response.data.message);
@@ -193,7 +193,7 @@ export default {
         .catch(({ response }) => {
           if (response.status === 404) {
             this.$router.push({
-              name: "dashboard",
+              name: "customerServers",
             });
           }
         });

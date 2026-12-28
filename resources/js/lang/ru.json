@@ -771,5 +771,10 @@
     "Enter Current Password": "Введите текущий пароль",
     "The account and its credits will be lost. This can't be undone.": "Аккаунт будет удалён, а средства на балансе будут потеряны. Это действие нельзя отменить.",
     "All data of this account will be deleted. This can't be undone.": "Все данные этого аккаунта будут удалены. Это действие нельзя отменить.",
-    "How long you must wait before you can confirm an action in a popup.": "Сколько нужно ждать, прежде чем можно будет подтвердить действие в окне подтверждения."
+    "How long you must wait before you can confirm an action in a popup.": "Сколько нужно ждать, прежде чем можно будет подтвердить действие в окне подтверждения.",
+    "Overview": "Обзор",
+    "View all": "Показать все",
+    "{n} failed": "С ошибкой: {n}",
+    "{n} installing": "Устанавливается: {n}",
+    "All connected": "Все подключены"
 }

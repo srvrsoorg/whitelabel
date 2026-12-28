@@ -12,6 +12,17 @@ export default [
         },
     },
     {
+        name: "customerUsage",
+        path: "/billing/usage-summary",
+        component: () => import("@/pages/billings/UsageSummary.vue"),
+        meta: {
+            middleware: ["auth"],
+            title: `Usage Summary | Billing`,
+            layout: userLayout,
+            setupReqiures: true,
+        },
+    },
+    {
         name: "checkout",
         path: "/billing/checkout",
         component: () => import("@/pages/billings/Checkout.vue"),

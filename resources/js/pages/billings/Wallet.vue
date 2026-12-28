@@ -83,79 +83,6 @@
         </form>
       </section>
     </div>
-
-    <section class="mt-8">
-      <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <h2 class="text-lg font-semibold tracking-tight">{{ $t("Usage Summary") }}</h2>
-        <div class="flex w-full items-center gap-2 sm:w-auto">
-          <select
-            v-model="selectedMonth"
-            :aria-label="$t('Month')"
-            class="field sm:!w-36"
-            @change="fetchUsageSummary(pagination.current_page)"
-          >
-            <option value="">{{ $t("Select Month") }}</option>
-            <option v-for="months in month" :key="months.id" :value="months.id">{{ $label(months.name) }}</option>
-          </select>
-          <select
-            v-model="selectedYear"
-            :aria-label="$t('Year')"
-            class="field sm:!w-28"
-            @change="fetchUsageSummary(pagination.current_page)"
-          >
-            <option value="">{{ $t("Select Year") }}</option>
-            <option v-for="years in year" :key="years" :value="years">{{ years }}</option>
-          </select>
-          <button
-            type="button"
-            :aria-label="$t('Refresh')"
-            v-tooltip="$t('Refresh')"
-            class="btn btn-neutral btn-icon"
-            @click="fetchUsageSummary(pagination.current_page)"
-          >
-            <Icon name="refresh" :class="{ 'animate-spin': refreshing }" />
-          </button>
-        </div>
-      </div>
-
-      <div class="panel mt-4 flex items-center justify-between gap-4 px-5 py-4">
-        <div class="flex min-w-0 items-center gap-3">
-          <span class="icon-tile"><Icon name="calendar" :size="18" /></span>
-          <p class="min-w-0 font-medium">{{ $t("Current Month Usage") }}</p>
-        </div>
-        <Skeleton v-if="refreshing" class="h-7 w-24" />
-        <p v-else class="text-xl font-semibold tabular-nums">{{ formatCurrency(monthlyAmount) }}</p>
-      </div>
-
-      <TableSkeleton v-if="refreshing && !summary.length" :head="thead" />
-      <Table v-else :head="thead" margin="mt-4" :busy="refreshing">
-        <tr v-for="(item, index) in summary" :key="index" class="transition-colors hover:bg-muted/50">
-          <td class="py-3 pl-5 pr-4 text-muted-fg">#{{ item.id }}</td>
-          <td class="px-4 py-3">
-            <p class="max-w-[220px] truncate font-medium" v-tooltip="item.server_name">{{ item.server_name }}</p>
-            <p class="font-mono text-xs text-muted-fg">{{ item.server_ip }}</p>
-          </td>
-          <td class="whitespace-nowrap px-4 py-3 tabular-nums">
-            {{ item.subscription ? formatMonthlyPrice(item.subscription.monthly_price) : "-" }}
-          </td>
-          <td class="whitespace-nowrap px-4 py-3 tabular-nums">{{ formatCurrency(item.deduct_amount) }}</td>
-          <td class="whitespace-nowrap px-4 py-3 tabular-nums">{{ item.hours }}</td>
-          <td class="whitespace-nowrap px-4 py-3 text-muted-fg">{{ formatDate(item.last_deduct_at) }}</td>
-        </tr>
-        <tr v-if="!summary.length">
-          <td colspan="6" class="px-6 py-3 text-center text-muted-fg">{{ $t("No usage yet") }}</td>
-        </tr>
-        <template #pagination>
-        <Pagination
-          v-model:perPage="per_page"
-          :pagination="pagination"
-          :busy="refreshing"
-          @page-change="handlePageChange"
-          @per-page-change="handlePerPageChange"
-        />
-      </template>
-      </Table>
-    </section>
   </div>
 </template>
 
@@ -175,88 +102,12 @@ export default {
       },
       amount: "",
       errorMessage: "",
-      pagination: {
-        current_page: 1,
-        last_page: 1,
-        per_page: 10,
-        total: 0,
-        next_page_url: null,
-        prev_page_url: null,
-      },
-      monthlyAmount: 0,
-      per_page: 10,
-      refreshing: false,
-      transactions: [],
-      thead: [
-        { title: "ID", classes: "pl-5" },
-        { title: "Server Details" },
-        { title: "Price per Month" },
-        { title: "Usage" },
-        { title: "Hours" },
-        { title: "Last Deducted At" },
-      ],
-      summary: [],
-      month: [
-        {
-          id: 1,
-          name: "January",
-        },
-        {
-          id: 2,
-          name: "February",
-        },
-        {
-          id: 3,
-          name: "March",
-        },
-        {
-          id: 4,
-          name: "April",
-        },
-        {
-          id: 5,
-          name: "May",
-        },
-        {
-          id: 6,
-          name: "June",
-        },
-        {
-          id: 7,
-          name: "July",
-        },
-        {
-          id: 8,
-          name: "August",
-        },
-        {
-          id: 9,
-          name: "September",
-        },
-        {
-          id: 10,
-          name: "October",
-        },
-        {
-          id: 11,
-          name: "November",
-        },
-        {
-          id: 12,
-          name: "December",
-        },
-      ],
       minimumCreditReminder: {
         processing: false,
         hasSavedValue: false,
       },
-      selectedMonth: new Date().getMonth() + 1,
-      year: [],
-      processing: false,
-      selectedYear: new Date().getFullYear(),
       minimumAmount: 0,
       paymentGateways: [],
-      summary: [],
       fetchingProviders: false,
     };
   },
@@ -291,7 +142,6 @@ export default {
 },
   created() {
     this.getUser();
-    this.fetchUsageSummary();
     this.fetchMinAmount();
     if (this.user) {
         this.minimumCreditReminder.hasSavedValue = !this.isEmpty(this.user.reminder_minimum_credit)
@@ -320,39 +170,6 @@ export default {
           this.errorMessage = "";
         }
       }
-    },
-    fetchUsageSummary(page = "") {
-      this.refreshing = true;
-      const month = this.selectedMonth;
-      const year = this.selectedYear;
-      let url = `usage-summaries?month=${month}&year=${year}&page=${page}&per_page=${this.per_page}`;
-
-      this.$axios
-        .get(url)
-        .then((response) => {
-          this.monthlyAmount = response.data.monthly_deducted_amount;
-          this.summary = response.data.usageSummaries.data;
-          this.pagination = {
-            current_page: response.data.usageSummaries.current_page,
-            last_page: response.data.usageSummaries.last_page,
-            per_page: response.data.usageSummaries.per_page,
-            total: response.data.usageSummaries.total,
-            next_page_url: response.data.usageSummaries.next_page_url,
-            prev_page_url: response.data.usageSummaries.prev_page_url,
-          };
-        })
-        .catch((error) => {
-          this.$toast.error(error.response.data.message);
-        })
-        .finally(() => {
-          this.refreshing = false;
-        });
-    },
-    handlePageChange(newPage) {
-      this.fetchUsageSummary(newPage);
-    },
-    handlePerPageChange() {
-      this.fetchUsageSummary(1);
     },
     async fetchMinAmount() {
       this.fetchingProviders = true;
@@ -394,16 +211,6 @@ export default {
 			this.minimumCreditReminder.processing = false; 
         });
     },
-    getYear() {
-      const startYear = 2024;
-      const currentYear = new Date().getFullYear();
-      for (let year = startYear; year <= currentYear; year++) {
-        this.year.push(year);
-      }
-    },
-  },
-  mounted() {
-    this.getYear();
   },
 };
 </script>

@@ -771,5 +771,10 @@
     "Enter Current Password": "मौजूदा पासवर्ड डालें",
     "The account and its credits will be lost. This can't be undone.": "खाता डिलीट हो जाएगा और उसके सभी क्रेडिट हमेशा के लिए चले जाएँगे।",
     "All data of this account will be deleted. This can't be undone.": "इस खाते का सारा डेटा हमेशा के लिए डिलीट हो जाएगा। आप इसे वापस नहीं पा सकेंगे।",
-    "How long you must wait before you can confirm an action in a popup.": "पॉपअप में किसी कार्रवाई की पुष्टि करने से पहले आपको कितनी देर इंतज़ार करना होगा।"
+    "How long you must wait before you can confirm an action in a popup.": "पॉपअप में किसी कार्रवाई की पुष्टि करने से पहले आपको कितनी देर इंतज़ार करना होगा।",
+    "Overview": "ओवरव्यू",
+    "View all": "सभी देखें",
+    "{n} failed": "{n} विफल",
+    "{n} installing": "इंस्टॉल हो रहे: {n}",
+    "All connected": "सभी कनेक्टेड"
 }

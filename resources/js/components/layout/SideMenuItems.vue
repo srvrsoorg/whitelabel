@@ -76,7 +76,7 @@ export default {
     // The longest menu address the current page is under.
     activeUrl() {
       const path = this.$route.path.replace(/\/$/, "") || "/";
-      if (path.startsWith("/server")) return "/";
+      if (path.startsWith("/server")) return "/servers";
       return this.menuList
         .flatMap((link) => link.children?.map((child) => child.url) ?? [link.url])
         .filter((url) => path === url || (url !== "/" && url !== "/admin" && path.startsWith(`${url}/`)))
