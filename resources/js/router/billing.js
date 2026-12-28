@@ -39,7 +39,7 @@ export default [
         component: () => import("@/pages/billings/Transactions.vue"),
         meta: {
             middleware: ["auth"],
-            title: `Transaction | Billing`, // Title for the route
+            title: `Transactions | Billing`, // Title for the route
             layout: userLayout,
             setupReqiures: true,
         },

@@ -8,7 +8,7 @@
       <SearchInput v-model="search" :placeholder="$t('Search')" class="w-full sm:w-72" @search="handleSearch()" @clear="clearSearch" />
       <div class="flex flex-wrap items-center justify-end gap-5 mt-5 sm:mt-0">
         <RefreshButton :loading="refreshing" @click="fetchTicket(pagination.current_page)" />
-        <Button @click="openModal"> {{ $t("Create") }} </Button>
+        <Button @click="openModal"><Icon name="plus" /> {{ $t("Create") }}</Button>
       </div>
     </div>
   </div>
