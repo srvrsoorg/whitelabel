@@ -11,6 +11,7 @@ use App\Models\Admin\Configuration\CloudProvider;
 use App\Models\Admin\BillingDetail;
 use App\Models\Server\Server;
 use App\Models\Server\ServerUpgrade;
+use App\Models\User;
 use App\Enums\CloudProvider as CloudProviderEnum;
 use App\Enums\RemovalReason;
 use App\Jobs\Server\InstanceDetail;
@@ -77,7 +78,7 @@ class ServerController extends Controller
             ->paginate(request()->input('per_page'));
 
             // Return JSON response with the paginated servers
-            return response()->json(['servers' => $servers], 200);
+            return response()->json(['servers' => $servers, 'counts' => $this->counts($user)], 200);
         } catch (Exception $e) {
             // Log the exception
             report($e);
@@ -85,6 +86,26 @@ class ServerController extends Controller
             // Return JSON response with error message
             return response()->json(['message' => "The servers could not be loaded. Please try again."], 500);
         }
+    }
+
+    /**
+     * All servers of the customer by state, whatever page or search the list shows. As stored:
+     * "connected" is a finished installation, not a check. Only a server from v7 can be "disconnected".
+     *
+     * @return array{connected: int, disconnected: int, installing: int, failed: int, total: int}
+     */
+    private function counts(User $user): array
+    {
+        $states = $user->servers()->toBase()
+            ->selectRaw("case agent_status when '1' then 'connected' when '0' then 'disconnected' when 'failed' then 'failed' else 'installing' end as state, count(*) as total")
+            ->groupBy('state')->pluck('total', 'state');
+
+        $counts = [];
+        foreach (['connected', 'disconnected', 'installing', 'failed'] as $state) {
+            $counts[$state] = (int) ($states[$state] ?? 0);
+        }
+
+        return [...$counts, 'total' => array_sum($counts)];
     }
 
     /**

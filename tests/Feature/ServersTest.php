@@ -109,6 +109,27 @@ class ServersTest extends TestCase
         $this->assertStringNotContainsString('secret', $response->getContent().$details->getContent());
     }
 
+    public function test_the_list_counts_all_own_servers_by_state(): void
+    {
+        foreach (['1', '1', '1', '0', 'installing', 'inspecting', 'failed'] as $state) {
+            $this->serverOf($this->ann, ['agent_status' => $state]);
+        }
+        $this->serverOf($this->ann, ['agent_status' => 'failed'])->delete();
+        $this->serverOf($this->bob, ['agent_status' => 'failed']);
+        $all = ['connected' => 3, 'disconnected' => 1, 'installing' => 2, 'failed' => 1, 'total' => 7];
+
+        // Whatever the list itself shows: one page, a search, nothing found.
+        $this->as($this->ann)->getJson('/api/servers')->assertOk()->assertJsonPath('servers.total', 7)->assertJsonPath('counts', $all);
+        $this->getJson('/api/servers?per_page=1&page=2')->assertOk()->assertJsonCount(1, 'servers.data')->assertJsonPath('counts', $all);
+        $this->getJson('/api/servers?search=no-such-server')->assertOk()->assertJsonCount(0, 'servers.data')->assertJsonPath('counts', $all);
+    }
+
+    public function test_the_list_counts_nothing_for_a_customer_without_servers(): void
+    {
+        $this->serverOf($this->bob);
+        $this->as($this->ann)->getJson('/api/servers')->assertOk()->assertJsonPath('counts', ['connected' => 0, 'disconnected' => 0, 'installing' => 0, 'failed' => 0, 'total' => 0]);
+    }
+
     public function test_a_ticket_names_only_an_own_server(): void
     {
         $ticket = ['title' => 'Help', 'department' => 'x', 'description' => 'x'];
