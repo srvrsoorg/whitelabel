@@ -56,7 +56,7 @@
                 <input
                   type="file"
                   class="sr-only"
-                  accept=".png,.jpg,.jpeg,.ico"
+                  accept=".png,.jpg,.jpeg"
                   :aria-label="$t('Upload {name}', { name: $t(image.title) })"
                   @change="choosePicture(image.key, $event)"
                 />
@@ -228,10 +228,10 @@ export default {
               this.pictures[key] = data[key] == "null" ? null : data[key];
             });
             this.payload.tag_line = data.tag_line == null ? "" : data.tag_line;
-            this.payload.analytics =
-              data.analytics == "null" ? "" : data.analytics;
-            this.payload.header = data.header == "null" ? "" : data.header;
-            this.payload.footer = data.footer == "null" ? "" : data.footer;
+            // An empty value is null; sent as it is, it would be saved as the word "null".
+            ["analytics", "header", "footer"].forEach((key) => {
+              this.payload[key] = data[key] == null || data[key] == "null" ? "" : data[key];
+            });
           }
         })
         .catch(({ response }) => {
