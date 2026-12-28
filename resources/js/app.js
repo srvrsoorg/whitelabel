@@ -129,13 +129,12 @@ app.config.globalProperties.$axios = axios;
 // Use Apexcharts for charts
 app.use(VueApexCharts);
 
-if (
-    window.siteSettings &&
-    (window.siteSettings.analytics || window.siteSettings.analytics != "null")
-) {
+// Older saves stored an empty ID as the word "null".
+const analyticsId = window.siteSettings?.analytics;
+if (analyticsId && analyticsId !== "null") {
     app.use(VueGtag, {
         config: {
-            id: window.siteSettings.analytics,
+            id: analyticsId,
             params: {
                 send_page_view: false, // disable automatic page view tracking
             },
