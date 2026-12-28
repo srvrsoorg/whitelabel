@@ -1,78 +1,49 @@
 <template>
-  <GuestCard>
-      <h2 class="text-2xl font-semibold tracking-tight">{{ $t("Forgot Password") }}</h2>
-      <p class="text-xs mt-1 font-light text-muted-fg">
-        {{ $t("Enter your email and we’ll send you a link to reset your password.") }}
-      </p>
-      <form
-        class="space-y-4 mt-5"
-        action="javascript:void(0)"
-        @submit="forgotPassword()"
-      >
-        <div>
-          <label
-            for="email"
-            class="block text-sm text-foreground required font-medium"
-          >
-            {{ $t("Email Address") }}
-          </label>
-          <div class="mt-1.5">
-            <input
-              id="email"
-              name="email"
-              type="email"
-              :placeholder="$t('Enter Your Email')"
-              v-model="email"
-              class="field"
-            />
-            <small
-              id="email_message"
-              class="error_message text-danger"
-            ></small>
-          </div>
-        </div>
-        <div>
-          <Button
-            :disabled="processing"
-            @click="handleSend" class="w-full mt-2">
-            <Icon v-if="processing" name="spinner" class="animate-spin" />
-            {{ processing ? $t("Please wait...") : $t("Send") }}
-          </Button>
-
-          <div class="text-center w-full mt-3">
-            <div class="text-sm leading-6 text-muted-fg">
-              <router-link
-                :to="{ name: 'login' }"
-                class="text-brand-text hover:text-brand-text font-medium"
-              >
-                {{ $t("Back to login") }}
-              </router-link>
-            </div>
-          </div>
-        </div>
-      </form>
+  <GuestCard v-if="sentTo" icon="mail" :title="$t('Check your email')" :text="$t('You will get a link at {email} in a moment. It works for 60 minutes.', { email: sentTo })">
+    <template #foot>
+      <router-link :to="{ name: 'login' }" class="guest-link inline-flex items-center gap-1.5">
+        <Icon name="back" /> {{ $t("Back to login") }}
+      </router-link>
+    </template>
+  </GuestCard>
+  <GuestCard v-else :title="$t('Forgot your password?')" :text="$t('We will email you a link to set a new one.')">
+    <form class="mt-6 space-y-5" action="javascript:void(0)" @submit="forgotPassword()">
+      <GuestField v-model="email" name="email" type="email" :label="$t('Email')" :placeholder="$t('Enter Your Email')" autocomplete="username" autofocus />
+      <Button :disabled="processing" class="w-full">
+        <Icon v-if="processing" name="spinner" class="animate-spin" />
+        {{ processing ? $t("Please wait...") : $t("Send Link") }}
+      </Button>
+    </form>
+    <template #foot>
+      <router-link :to="{ name: 'login' }" class="guest-link inline-flex items-center gap-1.5">
+        <Icon name="back" /> {{ $t("Back to login") }}
+      </router-link>
+    </template>
   </GuestCard>
 </template>
 
 <script>
+import GuestField from "@/components/layout/GuestField.vue";
+
 export default {
+  components: { GuestField },
   data() {
     return {
       email: "",
       processing: false,
-      lastClicked: null,
+      sentTo: null,
     };
   },
   methods: {
     forgotPassword() {
       this.hideError();
+      this.processing = true;
       this.$axios
         .post("/forgot-password", {
           email: this.email,
         })
-        .then(({ data }) => {
-          this.$toast.success(data.message);
-          this.email = "";
+        .then(() => {
+          this.sentTo = this.email;
         })
         .catch((error) => {
           if (error.response !== undefined) {

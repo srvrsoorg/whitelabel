@@ -1,12 +1,7 @@
 <template>
-  <GuestCard>
-    <div role="status" class="py-6 text-center">
-      <span class="icon-tile mx-auto h-12 w-12"><Icon name="spinner" :size="24" class="animate-spin" /></span>
-      <h1 class="mt-5 text-xl font-semibold tracking-tight">{{ $t("Verifying your email address...") }}</h1>
-      <p class="mt-2 text-sm text-muted-fg">{{ $t("This may take a few seconds.") }}</p>
-    </div>
-  </GuestCard>
+  <GuestCard role="status" icon="spinner" :title="$t('Verifying your email address...')" :text="$t('This may take a few seconds.')" />
 </template>
+
 <script>
 import { useAuthStore } from "@/store/auth";
 import { mapState, mapActions } from "pinia";

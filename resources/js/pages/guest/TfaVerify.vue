@@ -1,91 +1,43 @@
 <template>
-  <GuestCard>
-      <div class="flex items-center gap-3">
-        <span class="icon-tile"><Icon name="verified_user" :size="18" /></span>
-        <h2 class="text-xl font-semibold tracking-tight">{{ $t("Two Factor Authentication") }}</h2>
-      </div>
-      <!-- With a code by email, the address is in the text below the code. -->
-      <template v-if="user && (useBackupcode || user.google2fa_enable)">
-        <p class="mt-3 text-sm text-muted-fg">{{ $t("You're logging in as") }}</p>
-        <p class="mt-0.5 text-sm font-bold text-muted-fg">{{ user.email }}</p>
-      </template>
-      <form class="mt-5" action="javascript:void(0)" @submit="verifyCode()">
-        <div>
-          <div class="flex justify-between">
-            <label
-              for="code"
-              class="block text-sm text-foreground font-medium"
-            >
-              {{ useBackupcode ? $t("Enter Backup Code") : $t("Enter Verification Code") }}
-            </label>
-            <button
-              v-if="!useBackupcode && user && !user.google2fa_enable"
-              type="button"
-              class="text-brand-text text-sm disabled:cursor-not-allowed disabled:opacity-50"
-              :disabled="resendProcessing || timer != 60"
-              @click="resendCode()"
-            >
-              {{
-                resendProcessing
-                  ? $t("Please wait...")
-                  : $t("Resend Code") + (timer != 60 ? ` (${timer})` : "")
-              }}
-            </button>
-          </div>
-          <div class="form-group mt-3">
-            <v-otp-input
-              v-if="!useBackupcode"
-              ref="otpInput"
-              input-classes="otp-input"
-              :conditionalClass="['one', 'two', 'three', 'four']"
-              separator=" "
-              inputType="letter-numeric"
-              :num-inputs="6"
-              v-model:value="code"
-              @on-complete="verifyCode()"
-              :should-auto-focus="true"
-              :should-focus-order="true"
-            />
-            <input
-              v-else
-              type="text"
-              class="field"
-              v-model="code"
-            />
-            <small class="text-danger error-message" id="code_error"></small>
-          </div>
-        </div>
-        <p
-          class="text-xs text-muted-fg mt-2 inline-block"
-          v-if="!useBackupcode && user && !user.google2fa_enable"
-        >
-          {{ $t("Please enter the 6-digit code sent to {email}", { email: user.email }) }}
-        </p>
-        <p
-          class="text-xs text-muted-fg mt-2"
-          v-else-if="!useBackupcode && user && user.google2fa_enable"
-        >
-          {{ $t("Enter the 6-digit code from your authenticator app.") }}
-        </p>
-        <Button :disabled="processing || code == ''" class="w-full mt-3">
-          <Icon v-if="processing" name="spinner" class="animate-spin" />
-          {{ processing ? $t("Please wait...") : $t("Confirm") }}
-        </Button>
-        <div class="mt-2 text-xs text-muted-fg" v-if="!useBackupcode">
-          <i18n-t keypath="If you're unable to receive a security code, use one of your {link}." tag="span" scope="global">
-            <template #link>
-              <button type="button" class="text-brand-text" @click="useBackupcode = true; code = '';">{{ $t("backup codes") }}</button>
-            </template>
-          </i18n-t>
-        </div>
-        <p class="mt-2 text-xs text-muted-fg" v-else>
-          <i18n-t keypath="Do you have a {link}?" tag="span" scope="global">
-            <template #link>
-              <button type="button" class="text-brand-text" @click="useBackupcode = false">{{ $t("verification code") }}</button>
-            </template>
-          </i18n-t>
-        </p>
-      </form>
+  <GuestCard icon="verified_user" :title="$t('Two Factor Authentication')" :text="intro">
+    <form class="mt-6 space-y-5" action="javascript:void(0)" @submit="verifyCode()">
+      <v-otp-input
+        v-if="!useBackupcode"
+        ref="otpInput"
+        class="mx-auto"
+        input-classes="otp-input"
+        separator=" "
+        inputType="letter-numeric"
+        :num-inputs="6"
+        v-model:value="code"
+        @on-complete="verifyCode()"
+        :should-auto-focus="true"
+        :should-focus-order="true"
+      />
+      <GuestField v-else v-model="code" name="code" :label="$t('Enter Backup Code')" :required="false" autocomplete="off" autofocus />
+      <Button :disabled="processing || code == ''" class="w-full">
+        <Icon v-if="processing" name="spinner" class="animate-spin" />
+        {{ processing ? $t("Please wait...") : $t("Confirm") }}
+      </Button>
+    </form>
+    <div class="mt-5 space-y-2 text-center text-sm text-muted-fg">
+      <button v-if="byEmail" type="button" class="guest-link disabled:cursor-not-allowed disabled:opacity-50" :disabled="resendProcessing || timer != 60" @click="resendCode()">
+        {{ resendProcessing ? $t("Please wait...") : $t("Resend Code") + (timer != 60 ? ` (${timer})` : "") }}
+      </button>
+      <p class="text-balance">
+        <i18n-t v-if="!useBackupcode" keypath="If you're unable to receive a security code, use one of your {link}." tag="span" scope="global">
+          <template #link><button type="button" class="guest-link" @click="switchTo(true)">{{ $t("backup codes") }}</button></template>
+        </i18n-t>
+        <i18n-t v-else keypath="Do you have a {link}?" tag="span" scope="global">
+          <template #link><button type="button" class="guest-link" @click="switchTo(false)">{{ $t("verification code") }}</button></template>
+        </i18n-t>
+      </p>
+    </div>
+    <template #foot>
+      <router-link :to="{ name: 'login' }" class="guest-link inline-flex items-center gap-1.5">
+        <Icon name="back" /> {{ $t("Back to login") }}
+      </router-link>
+    </template>
   </GuestCard>
 </template>
 
@@ -93,6 +45,7 @@
 import { useAuthStore } from "@/store/auth";
 import { mapState, mapActions } from "pinia";
 import VOtpInput from "vue3-otp-input";
+import GuestField from "@/components/layout/GuestField.vue";
 
 export default {
   data() {
@@ -106,19 +59,28 @@ export default {
   },
   components: {
     VOtpInput,
+    GuestField,
   },
   computed: {
     ...mapState(useAuthStore, ["user", "login_token"]),
+    byEmail() {
+      return !this.useBackupcode && this.user && !this.user.google2fa_enable;
+    },
+    intro() {
+      if (this.useBackupcode || !this.user) return null;
+      return this.byEmail
+        ? this.$t("Please enter the 6-digit code sent to {email}", { email: this.user.email })
+        : this.$t("Enter the 6-digit code from your authenticator app.");
+    },
   },
   mounted() {
     this.startTimer();
   },
   methods: {
     ...mapActions(useAuthStore, ["setAccessToken", "setAuthenticated", "setUser", "setIsAdmin"]),
-    complete(e) {
-      if (e) {
-        this.verifyCode();
-      }
+    switchTo(backup) {
+      this.useBackupcode = backup;
+      this.code = "";
     },
     startTimer() {
       let app = this;
