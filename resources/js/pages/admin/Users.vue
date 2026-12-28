@@ -66,18 +66,18 @@
         <td class="whitespace-nowrap py-3 px-4">
           {{ user.servers_count }}
         </td>
-        <td class="whitespace-nowrap py-3 px-4 text-center">
+        <td class="whitespace-nowrap py-3 px-4">
           <span v-if="user.email_verified_at" class="text-success">
             {{ $t("Yes") }}
           </span>
           <span v-else class="text-danger"> {{ $t("No") }} </span>
         </td>
 
-        <td class="whitespace-nowrap py-3 font-medium pl-5">
+        <td class="whitespace-nowrap py-3 px-4 font-medium">
           <UserStatus :status="user.status" />
         </td>
-        <td class="whitespace-nowrap py-3 px-4 h-full text-center">
-          <div class="flex items-center gap-4 justify-center">
+        <td class="whitespace-nowrap py-3 pl-2 pr-5">
+          <div class="flex items-center justify-end gap-2">
             <router-link
               :to="{
                 name: 'userProfile',
@@ -459,15 +459,15 @@ export default {
         },
         {
           title: "Verified",
-          classes: "text-center font-medium",
+          classes: "font-medium",
         },
         {
           title: "Status",
-          classes: "font-medium pl-5",
+          classes: "font-medium",
         },
         {
           title: "Actions",
-          classes: "text-center font-medium",
+          classes: "pl-2 pr-5 text-right",
         },
       ],
       pagination: {

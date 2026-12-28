@@ -2,7 +2,7 @@
   <Breadcrumb :breadcrumb="breadcrumb" />
   <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Security") }}</h1>
   <section class="panel mt-5">
-    <div :class="['flex items-start gap-4 p-5', { 'border-b border-line': tfa }]">
+    <div :class="['flex items-start gap-4 p-5 sm:items-center', { 'border-b border-line': tfa }]">
       <span class="icon-tile"><Icon name="verified_user" :size="18" /></span>
       <div class="min-w-0 flex-1 space-y-1">
         <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Two Factor Authentication") }}</h2>
@@ -16,7 +16,7 @@
         @click="toggleTwoFa"
         :class="[
           tfa ? 'bg-brand' : 'bg-field',
-          'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand',
+          'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand max-sm:mt-1.5',
         ]"
       >
         <span

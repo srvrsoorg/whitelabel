@@ -103,8 +103,8 @@
         <td class="whitespace-nowrap py-2 px-4">
           <ServerResources :plan="server.plan" />
         </td>
-        <td class="py-2 px-4 text-center">
-          <div class="flex justify-center" v-if="service">
+        <td class="py-2 px-4">
+          <div class="flex" v-if="service">
             <img
               v-tooltip="service[server.web_server].title"
               :src="service[server.web_server].logo"
@@ -112,8 +112,8 @@
             />
           </div>
         </td>
-        <td class="whitespace-nowrap py-2 px-4 text-center cursor-pointer">
-          <div class="flex items-center justify-center gap-3">
+        <td class="whitespace-nowrap py-2 pl-2 pr-5">
+          <div class="flex items-center justify-end gap-2">
             <router-link
               :to="{
                 name: 'serverDetails',
@@ -235,11 +235,11 @@ export default {
         },
         {
           title: "Web Server",
-          classes: "text-center",
+          classes: "whitespace-nowrap",
         },
         {
           title: "Actions",
-          classes: "text-center",
+          classes: "pl-2 pr-5 text-right",
         },
       ],
     };

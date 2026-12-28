@@ -54,7 +54,7 @@
         </td>
         <td class="whitespace-nowrap py-3 px-4 items-center">
           <div
-            class="text-sm cursor-pointer inline-flex"
+            class="text-sm cursor-pointer inline-flex items-center"
             @click="copyToClipboard(server.ip)"
           >
             <span v-tooltip="server.ip">
@@ -66,8 +66,8 @@
           </div>
         </td>
 
-        <td class="whitespace-nowrap py-3 px-4 text-center">
-          <div class="flex justify-center" v-if="service">
+        <td class="whitespace-nowrap py-3 px-4">
+          <div class="flex" v-if="service">
             <img
               v-tooltip="service[server.web_server].title"
               :src="service[server.web_server].logo"
@@ -77,8 +77,8 @@
         </td>
         <td class="whitespace-nowrap px-4 py-3"><ServerStatus :value="server.agent_status" /></td>
 
-        <td class="whitespace-nowrap py-3 px-4 text-center">
-          <div class="flex justify-center items-cener gap-3">
+        <td class="whitespace-nowrap py-3 pl-2 pr-5">
+          <div class="flex items-center justify-end gap-2">
             <router-link
               :to="{
                 name: 'serverDetails',
@@ -199,7 +199,7 @@ export default {
         },
         {
           title: "Web Server",
-          classes: "text-center whitespace-nowrap",
+          classes: "whitespace-nowrap",
         },
         {
           title: "Status",
@@ -207,7 +207,7 @@ export default {
         },
         {
           title: "Actions",
-          classes: "text-center",
+          classes: "pl-2 pr-5 text-right",
         },
       ],
     };

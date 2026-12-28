@@ -31,7 +31,7 @@
         <td class="whitespace-nowrap py-3 px-4">
           <TransactionStatus :status="transaction.status" />
         </td>
-        <td class="whitespace-nowrap py-3 px-4 text-center">
+        <td class="whitespace-nowrap py-3 pl-2 pr-5 text-right">
           <button
             :disabled="isProcessing && activeTransactionKey === transaction.key"
             @click="executePayment(transaction)"
@@ -124,7 +124,7 @@ export default {
         { title: "Discount" },
         { title: "Date & Time" },
         { title: "Status" },
-        { title: "Actions", classes: ["text-center"] },
+        { title: "Actions", classes: "pl-2 pr-5 text-right" },
       ],
     };
   },

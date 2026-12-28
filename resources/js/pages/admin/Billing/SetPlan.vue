@@ -92,7 +92,7 @@
               size.is_visible
                 ? 'bg-brand'
                 : 'bg-field',
-              'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-0',
+              'relative inline-flex align-middle h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-0',
             ]"
           >
             <span class="sr-only">{{ $t("Active") }}</span>

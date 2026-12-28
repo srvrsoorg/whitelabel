@@ -19,7 +19,7 @@
                 v-for="webhook in webhooks"
                 :key="webhook.id"
             >
-                <td class="py-3 px-4 font-medium">#{{ webhook.id }}</td>
+                <td class="py-3 pl-5 pr-4 font-medium">#{{ webhook.id }}</td>
                 <td class="whitespace-nowrap py-3 px-4 max-w-44 truncate" >
                     <span v-tooltip="webhook.name">{{ webhook.name }}</span>
                 </td>
@@ -45,13 +45,13 @@
                         </template>
                     </div>
                 </td>
-                <td class="whitespace-nowrap py-3 px-3 max-w-60">
+                <td class="whitespace-nowrap py-3 px-4 max-w-60">
                     <div class="grid gap-1.5">
                         <Badge v-if="webhook.last_event" :badgeTitle="webhook.last_event" variant="dark" :rounded="true" class="w-fit"/>
-                        <span class="pl-1.5">{{ formatDate(webhook?.last_hit) }}</span>
+                        <span>{{ formatDate(webhook?.last_hit) }}</span>
                     </div>
                 </td>
-                <td class="whitespace-nowrap py-3 px-4 text-center">
+                <td class="whitespace-nowrap py-3 px-4">
                     <Switch
                         @update:modelValue="toggleWebhook(webhook.id, $event)"
                         v-model="webhook.status"
@@ -59,7 +59,7 @@
                             webhook.status
                                 ? 'bg-brand'
                                 : 'bg-field',
-                            'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-0',
+                            'relative inline-flex align-middle h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-0',
                         ]"
                     >
                         <span class="sr-only">{{ $t("Active") }}</span>
@@ -72,8 +72,8 @@
                         />
                     </Switch>
                 </td>
-                <td class="whitespace-nowrap py-3 px-4 text-center">
-                    <div class="flex items-center gap-2 justify-center">
+                <td class="whitespace-nowrap py-3 pl-2 pr-5">
+                    <div class="flex items-center justify-end gap-2">
                         <router-link :to="{
                             name: 'WebhookHistory',
                             params: {
@@ -84,12 +84,7 @@
                             v-tooltip="webhook.status === 1 ? $t('Send Test') : $t('Enable webhook to trigger.')"
                             @click="sendTest(webhook.id)"
                             :disabled="webhook.status !== 1"
-                            :class="[
-                              'rounded-md p-1.5 text-[20px] ',
-                                webhook.status === 1
-                                ? 'bg-brand/10 text-brand-text cursor-pointer'
-                                : 'bg-brand/10 text-brand-text opacity-50 cursor-not-allowed'
-                            ]"
+                            :class="['btn-row w-8 !bg-brand/10 !text-brand-text', { 'opacity-50 cursor-not-allowed': webhook.status !== 1 }]"
                           ><Icon name="arrow_outward" /></button>
                         <button v-tooltip="$t('Update')" @click="openUpdateWebhookModal(webhook)" class="btn-row w-8"><Icon name="edit_square" /></button>
                          <button v-tooltip="$t('Delete')" @click="openWebhookDeleteConfirmation(webhook)" class="btn-row w-8 btn-row-danger"><Icon name="delete" /></button>
@@ -307,7 +302,7 @@ export default {
                 ]
             },
             refreshing: false,
-            thead: ['ID', 'Name', 'URL', 'Events','Last Sent', {title: 'Status', classes: 'text-center'}, {title: 'Actions', classes: 'text-center'}],
+            thead: [{title: 'ID', classes: 'pl-5'}, 'Name', 'URL', 'Events','Last Sent', 'Status', {title: 'Actions', classes: "pl-2 pr-5 text-right"}],
             webhooks: [],
             pagination: null,
             per_page: 10,

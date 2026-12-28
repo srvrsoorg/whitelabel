@@ -137,7 +137,7 @@
         v-if="tickets && tickets.status !== 'closed'"
         class="panel mt-4 flex items-end gap-2 p-3"
       >
-        <div class="flex items-start gap-2">
+        <div class="flex items-end gap-2">
           <div class="relative cursor-pointer">
             <input
               @change="handleFileUpload"
@@ -157,12 +157,12 @@
           <div v-if="fileURL" class="flex flex-col ml-2">
             <div class="relative max-w-24">
               <button
+                type="button"
+                :aria-label="$t('Remove')"
+                class="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full border border-line bg-card text-danger hover:bg-muted"
                 @click="removeAttachment"
-                class="absolute -top-3 -right-3"
               >
-                <span
-                  class="inline-flex text-danger"
-                ><Icon name="close" :size="14" /></span>
+                <Icon name="close" :size="12" />
               </button>
               <img
                 :src="fileURL"
@@ -184,7 +184,7 @@
             @keydown="checkCtrlEnter"
             :placeholder="$t('Type your message...')"
             :aria-label="$t('Message')"
-            class="auto-resize !h-auto w-full rounded-md bg-transparent py-2 text-sm placeholder:text-muted-fg focus:ring-0"
+            class="auto-resize block w-full rounded-md bg-transparent py-2 text-sm placeholder:truncate placeholder:text-muted-fg focus:ring-0"
             style="border: none; outline: none"
           ></textarea>
         </div>

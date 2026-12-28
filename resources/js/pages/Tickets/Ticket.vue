@@ -21,7 +21,7 @@
             tab.status === status
               ? 'border-b-2 text-brand-text border-brand'
               : '',
-            'whitespace-nowrap text-sm flex gap-2 px-1.5 py-2 font-medium',
+            'whitespace-nowrap text-sm flex items-center gap-2 px-1.5 py-2 font-medium',
           ]"
         >
           <span>{{ $label(tab.name) }}</span>
@@ -77,8 +77,8 @@
         <td class="whitespace-nowrap text-left py-3 px-4 text-sm">
           {{ ticket.formatted_created_at }}
         </td>
-        <td class="whitespace-nowrap text-center py-3 px-4 text-sm">
-          <div class="flex items-center gap-2">
+        <td class="whitespace-nowrap py-3 pl-2 pr-5">
+          <div class="flex items-center justify-end gap-2">
             <router-link
               :aria-label="$t('View')" :to="{ name: 'ticketshow', params: { id: ticket.id } }" class="btn-row w-8">
               <span
@@ -210,8 +210,8 @@
       ></small>
     </div>
     <div class="panel-foot justify-between">
-      <div>
-        <div class="relative inline-block cursor-pointer">
+      <div class="min-w-0">
+        <div class="relative flex w-fit cursor-pointer">
           <input
             @change="handleFileUpload"
             type="file"
@@ -220,28 +220,30 @@
             class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
           />
           <button
-            class="flex justify-center text-sm items-center gap-1 cursor-pointer text-brand-text"
+            class="flex h-9 cursor-pointer items-center gap-1.5 text-sm font-medium text-brand-text"
           >
             <span class="inline-flex"><Icon name="upload" :size="18" /></span>
             <span class="whitespace-nowrap">{{ $t("Add Attachment") }}</span>
           </button>
         </div>
-        <div v-if="fileURL" class="flex flex-col">
-          <div class="flex items-center">
-            <p class="text-sm inline">{{ $t("Selected file: {name}", { name: fileName }) }}</p>
-            <button @click="removeAttachment">
-              <span
-                class="inline-flex text-danger"
-              ><Icon name="close" :size="14" /></span>
-            </button>
-          </div>
+        <div v-if="fileURL" class="flex items-center gap-1.5 text-sm">
+          <p class="min-w-0 truncate" v-tooltip="fileName">{{ $t("Selected file: {name}", { name: fileName }) }}</p>
+          <button
+            type="button"
+            :aria-label="$t('Remove')"
+            v-tooltip="$t('Remove')"
+            class="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-sm text-danger hover:bg-danger/10"
+            @click="removeAttachment"
+          >
+            <Icon name="close" :size="14" />
+          </button>
         </div>
         <small
           id="attachment_message"
           class="text-danger error_message text-xs block"
         ></small>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="ml-auto flex items-center gap-2">
       <button @click="closeModal" type="button" class="btn btn-neutral">
         {{ $t("Cancel") }}
       </button>
@@ -298,7 +300,7 @@ export default {
       { title: "Department" },
       { title: "Last Response", classes: "whitespace-nowrap" },
       { title: "Created At", classes: "whitespace-nowrap" },
-      { title: "Actions", classes: "text-end" },
+      { title: "Actions", classes: "pl-2 pr-5 text-right" },
     ],
     ticketData: [],
     pagination: {

@@ -156,14 +156,14 @@
           <span class="block font-medium">{{ $t("Email Verification") }}</span>
           <span class="mt-0.5 block text-muted-fg">{{ userInfo.isVerified ? $t("Verified") : $t("Not verified") }}</span>
         </span>
-        <input v-model="userInfo.isVerified" type="checkbox" name="verified" class="mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-line text-brand-text focus:ring-brand" />
+        <input v-model="userInfo.isVerified" type="checkbox" name="verified" class="h-5 w-5 flex-shrink-0 cursor-pointer rounded border-line text-brand-text focus:ring-brand" />
       </label>
       <label class="flex cursor-pointer items-start justify-between gap-4 rounded-lg border border-line p-4">
         <span class="min-w-0 text-sm">
           <span class="block font-medium">{{ $t("Admin Access Control") }}</span>
           <span class="mt-0.5 block text-muted-fg">{{ $t("Check this box to grant full admin rights, allowing the user to manage all system settings, tools and features.") }}</span>
         </span>
-        <input v-model="userInfo.is_admin" type="checkbox" name="admin_access" :disabled="user.id == $route.params.user" class="mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-line text-brand-text focus:ring-brand" />
+        <input v-model="userInfo.is_admin" type="checkbox" name="admin_access" :disabled="user.id == $route.params.user" class="h-5 w-5 flex-shrink-0 cursor-pointer rounded border-line text-brand-text focus:ring-brand" />
       </label>
     </div>
 

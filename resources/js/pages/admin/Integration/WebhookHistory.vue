@@ -9,21 +9,21 @@
         <RefreshButton :loading="refreshing" @click="fetchLogs(pagination.current_page)" />
     </div>
     <div class="h-full border rounded-md border-line w-full p-4 px-5 space-y-4 my-4">
-        <div class="grid grid-cols-1 sm:grid-cols-12 xl:gap-5 gap-x-14">
+        <div class="grid grid-cols-1 sm:grid-cols-[7rem_minmax(0,1fr)] gap-x-5">
             <label class="text-muted-fg text-sm font-medium">{{ $t("Name") }}</label>
-              <div class="sm:col-span-11 text-sm font-medium break-words">
+              <div class="text-sm font-medium break-words">
                 <span v-tooltip="webhook.name">{{ webhook.name }}</span>
               </div>
           </div>
-        <div class="grid grid-cols-1 sm:grid-cols-12 xl:gap-5 gap-x-14">
+        <div class="grid grid-cols-1 sm:grid-cols-[7rem_minmax(0,1fr)] gap-x-5">
           <label class="text-muted-fg text-sm font-medium">{{ $t("URL") }}</label>
-        <div class="sm:col-span-10 text-sm font-medium break-all">
+        <div class="text-sm font-medium break-all">
           <span v-tooltip="webhook.url">{{ webhook.url }}</span>
         </div>
     </div>
-        <div class="grid grid-cols-1 sm:grid-cols-12 xl:gap-5 gap-x-14">
+        <div class="grid grid-cols-1 sm:grid-cols-[7rem_minmax(0,1fr)] gap-x-5">
           <label class="text-muted-fg text-sm font-medium sm:mb-0 mb-2">{{ $t("Events") }}</label>
-            <div class="sm:col-span-11 text-sm font-medium flex flex-wrap gap-2">
+            <div class="text-sm font-medium flex flex-wrap gap-2">
               <template v-if="displayedEvents.length > 0">
                   <template v-for="event in displayedEvents" :key="event.id">
                     <Badge :badgeTitle="event.name" variant="dark" :rounded="true"/>
@@ -56,19 +56,19 @@
                 v-for="log in logs"
                 :key="log.id"
             >
-                <td class="whitespace-nowrap py-3 px-4">
+                <td class="whitespace-nowrap py-3 pl-5 pr-4">
                     <Badge :badgeTitle="log?.payload?.event?.name || '-'" variant="dark" :rounded="true"/>
                 </td>
                 <td class="whitespace-nowrap py-3 px-4">
                     {{ formatDate(log.delivered_at) }}
                 </td>
-                <td class="whitespace-nowrap py-3 px-4 flex gap-2">
+                <td class="whitespace-nowrap py-3 px-4">
                     {{ log.response_code }}
                 </td>
                 <td class="whitespace-nowrap py-3 px-4 capitalize">
                     <span :class="log.status == 'success' ? 'text-success' : 'text-danger'">{{ log.status == 'success' ? $t("Success") : $t("Failed") }}</span>
                 </td>
-                <td class="whitespace-nowrap py-3 px-4 text-center">
+                <td class="whitespace-nowrap py-3 pl-2 pr-5 text-right">
                     <button class="underline text-brand-text" @click="openLogDetailsModal(log)">{{ $t("View Details") }}</button>
                 </td>
             </tr>
@@ -220,7 +220,7 @@ export default {
             webhook: {
               events: []
             },
-            thead: ['Event','Attempted Time', 'Response Code', 'Status', {title: 'Delivery Details', classes: 'text-center'}],
+            thead: [{title: 'Event', classes: 'pl-5'},'Attempted Time', 'Response Code', 'Status', {title: 'Delivery Details', classes: 'pl-2 pr-5 text-right'}],
             logs: [],
             pagination: null,
             per_page: 10,

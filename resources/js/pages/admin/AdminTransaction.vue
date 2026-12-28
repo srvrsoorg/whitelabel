@@ -97,15 +97,17 @@
         <td class="whitespace-nowrap py-3 px-4">
           {{ formatDate(admin_transaction.created_at) }}
         </td>
-        <td class="whitespace-nowrap cursor-pointer py-3 px-4 text-center">
+        <td class="whitespace-nowrap py-3 pl-2 pr-5">
+          <div class="flex items-center justify-end gap-2">
           <button
             v-if="admin_transaction.user"
             v-tooltip="$t('Update')"
             @click="openModalWithTransactionData(admin_transaction)" class="btn-row w-8"><Icon name="edit_square" /></button>
-          <span v-else class="text-[20px] p-2 mr-1">-</span>
+          <span v-else class="w-8 text-center">-</span>
           <button
             v-tooltip="$t('View')"
-            @click="openViewTransactionDetail(admin_transaction)" class="btn-row w-8 ml-2"><Icon name="visibility" /></button>
+            @click="openViewTransactionDetail(admin_transaction)" class="btn-row w-8"><Icon name="visibility" /></button>
+          </div>
         </td>
       </tr>
       <template #pagination>
@@ -555,7 +557,7 @@ export default {
           title: "Created At",
           classes: "font-medium whitespace-nowrap",
         },
-        { title: "Actions", classes: "font-medium text-center" },
+        { title: "Actions", classes: "pl-2 pr-5 text-right" },
       ],
       pagination: {
         current_page: 1,

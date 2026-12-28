@@ -16,7 +16,7 @@
         :key="step.key"
         class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4"
       >
-        <div class="flex min-w-0 items-start gap-3">
+        <div class="flex min-w-0 items-start gap-3 sm:items-center">
           <span class="icon-tile"><Icon :name="step.icon" :size="18" /></span>
           <div class="min-w-0">
             <p class="flex items-center gap-1.5 font-medium">

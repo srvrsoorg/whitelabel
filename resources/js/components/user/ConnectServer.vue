@@ -37,7 +37,7 @@
             <div class="mt-3 grid gap-3 sm:grid-cols-2">
               <RadioGroupOption v-for="service in services" :key="service.id" v-slot="{ checked }" as="template" :value="service.value">
                 <div :class="[tileClass, 'flex items-start gap-3 p-3', checked ? chosenClass : idleClass]">
-                  <img :src="service.img" alt="" class="mt-0.5 h-6 w-6 flex-shrink-0 object-contain" />
+                  <img :src="service.img" alt="" class="-mt-0.5 h-6 w-6 flex-shrink-0 object-contain" />
                   <div class="min-w-0">
                     <p class="flex items-center gap-2 text-sm font-medium">{{ $label(service.title) }} <Badge v-if="service.beta" :badgeTitle="$t('BETA')" /></p>
                     <p class="mt-0.5 text-xs leading-relaxed text-muted-fg">{{ service.features.map((feature) => $label(feature)).join(" · ") }}</p>

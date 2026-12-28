@@ -39,17 +39,17 @@
             >{{ $t("For New Customers") }}</span
           >
         </td>
-        <td class="whitespace-nowrap justify-center flex py-3 px-4">
-          <div class="flex items-center gap-3">
+        <td class="whitespace-nowrap py-3 pl-2 pr-5">
+          <div class="flex items-center justify-end gap-2">
             <button
               v-tooltip="$t('Update')"
               @click="openModal('update', promoCode)" class="btn-row w-8">
-              <span class="inline-flex"><Icon name="edit_square" :size="20" /></span>
+              <Icon name="edit_square" />
             </button>
             <button
               v-tooltip="$t('Delete')"
               @click="openConfirmation(promoCode.id)" class="btn-row btn-row-danger w-8">
-              <span class="inline-flex"><Icon name="delete" :size="20" /></span>
+              <Icon name="delete" />
             </button>
           </div>
         </td>
@@ -309,7 +309,7 @@ export default {
         },
         {
           title: "Actions",
-          classes: "text-center",
+          classes: "pl-2 pr-5 text-right",
         },
       ],
       modalTitle: null,

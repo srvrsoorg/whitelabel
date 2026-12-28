@@ -32,14 +32,14 @@
             <span class="font-medium">{{ CloudLogos[providerData.provider].title }}</span>
           </div>
         </td>
-        <td class="whitespace-nowrap py-3 px-4 text-center" v-if="$route.name === 'integrateCloudPlatForms'">
+        <td class="whitespace-nowrap py-3 px-4" v-if="$route.name === 'integrateCloudPlatForms'">
           {{ providerData.active_plans }}
         </td>
-        <td class="whitespace-nowrap py-3 px-4 text-center" v-if="$route.name === 'integrateCloudPlatForms'">
+        <td class="whitespace-nowrap py-3 px-4" v-if="$route.name === 'integrateCloudPlatForms'">
           {{ providerData.plans_count }}
         </td>
         <td
-          class="whitespace-nowrap text-center py-3 px-4"
+          class="whitespace-nowrap py-3 px-4"
           v-if="$route.name === 'integrateCloudPlatForms'"
         >
           <router-link
@@ -66,7 +66,7 @@
               providerData.visible
                 ? 'bg-brand'
                 : 'bg-field',
-              'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-0',
+              'relative inline-flex align-middle h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-0',
             ]"
           >
             <span class="sr-only">{{ $t("Active") }}</span>
@@ -79,17 +79,17 @@
             />
           </Switch>
         </td>
-        <td class="whitespace-nowrap py-3 px-4">
-          <div class="flex items-center justify-center gap-3">
+        <td class="whitespace-nowrap py-3 pl-2 pr-5">
+          <div class="flex items-center justify-end gap-2">
             <button
               v-tooltip="$t('Update')"
               @click="openModal('update', providerData)" class="btn-row w-8">
-              <span class="inline-flex"><Icon name="edit_square" :size="20" /></span>
+              <Icon name="edit_square" />
             </button>
             <button
               v-tooltip="$t('Delete')"
               @click="deleteCloud(providerData)" class="btn-row btn-row-danger w-8">
-              <span class="inline-flex"><Icon name="delete" :size="20" /></span>
+              <Icon name="delete" />
             </button>
           </div>
         </td>
@@ -309,15 +309,15 @@ export default {
           },
           {
             title: "Active Plans",
-            classes: "text-center font-medium",
+            classes: "font-medium",
           },
           {
             title: "Total Plans",
-            classes: "text-center font-medium",
+            classes: "font-medium",
           },
           {
             title: "Plans",
-            classes: "text-center font-medium",
+            classes: "font-medium",
           },
           {
             title: "Active",
@@ -325,7 +325,7 @@ export default {
           },
           {
             title: "Actions",
-            classes: "text-center font-medium",
+            classes: "pl-2 pr-5 text-right",
           },
         ],
         data: [],

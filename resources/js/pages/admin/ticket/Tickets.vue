@@ -20,7 +20,7 @@
             tab.status === status
               ? 'border-b-2 text-brand-text border-brand'
               : '',
-            'whitespace-nowrap text-sm flex gap-2 px-1.5 py-2 font-medium',
+            'whitespace-nowrap text-sm flex items-center gap-2 px-1.5 py-2 font-medium',
           ]"
         >
           <span>{{ $label(tab.name) }}</span>
@@ -48,7 +48,7 @@
           #{{ ticket.id }}
         </td>
         <td
-          class="whitespace-nowrap py-3 px-4 text-sm truncate max-w-[300px] flex items-center"
+          class="whitespace-nowrap py-3 px-4 text-sm max-w-[300px] truncate"
         >
           <span v-tooltip="ticket.title" class="truncate">
             {{ ticket.title }}
@@ -75,8 +75,8 @@
         <td class="whitespace-nowrap text-left py-3 px-4 text-sm">
           {{ ticket.formatted_created_at }}
         </td>
-        <td class="whitespace-nowrap text-center py-3 px-4 text-sm">
-          <div class="flex items-center gap-2">
+        <td class="whitespace-nowrap py-3 pl-2 pr-5">
+          <div class="flex items-center justify-end gap-2">
             <router-link
               :aria-label="$t('View')" :to="{ name: 'adminTicketShow', params: { id: ticket.id } }"
               v-tooltip="$t('View')" class="btn-row w-8">
@@ -163,7 +163,7 @@ export default {
       { title: "Department" },
       { title: "Last Response", classes: "whitespace-nowrap" },
       { title: "Created At", classes: "whitespace-nowrap" },
-      { title: "Actions", classes: "text-end" },
+      { title: "Actions", classes: "pl-2 pr-5 text-right" },
     ],
     ticketData: [],
     pagination: {
