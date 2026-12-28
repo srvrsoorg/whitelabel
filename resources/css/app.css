@@ -115,6 +115,9 @@
     .dark .field option { background-color: var(--popover); }
 
     .panel { @apply min-w-0 rounded-2xl border border-line bg-card shadow-card; }
+    /* A card that is a link. The colour is solid: a see-through one shows the page behind it, which in dark looks like the card itself. */
+    .panel-link { @apply block outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand; }
+    .panel-link:hover { background-color: color-mix(in oklab, var(--muted) 75%, var(--card)); }
     .panel-head { @apply flex items-center gap-3 rounded-t-2xl border-b border-line bg-card-head px-5 py-4; }
     /* The buttons of a card or dialog, in a bar at its bottom edge. */
     .panel-foot { @apply flex flex-wrap items-center justify-end gap-2 rounded-b-2xl border-t border-line bg-muted/30 px-5 py-3; }

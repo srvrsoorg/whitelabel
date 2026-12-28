@@ -17,7 +17,7 @@
     <li v-for="card in cards" :key="card.title">
       <router-link
         :to="{ name: card.page }"
-        class="panel block h-full p-5 outline-none transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-brand"
+        class="panel panel-link h-full p-5"
       >
         <span class="flex items-center justify-between gap-3">
           <span class="text-sm font-medium text-muted-fg">{{ $t(card.title) }}</span>
