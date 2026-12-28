@@ -76,10 +76,6 @@ const Breadcrumb = defineAsyncComponent(() =>
     import("@/components/uiElements/Breadcrumb.vue")
 );
 
-const CustomScrollbar = defineAsyncComponent(() => 
-    import('@/components/uiElements/CustomScrollbar.vue'))
-
-
 import { i18n, initLanguage, label } from "@/language";
 
 initTheme();
@@ -116,7 +112,6 @@ app.component("Confirmation", Confirmation);
 app.component("Table", Table);
 app.component("TableSkeleton", TableSkeleton);
 app.component("Pagination", Pagination);
-app.component('CustomScrollbar', CustomScrollbar);
 
 // Create Pinia store
 const pinia = createPinia();
