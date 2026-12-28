@@ -2,25 +2,24 @@
   <Breadcrumb :breadcrumb="breadcrumb" />
 
   <div v-if="!server && loading" role="status" :aria-label="$t('Loading server')" class="space-y-5">
-    <div :class="[cardClass, 'flex flex-wrap items-center justify-between gap-5']">
-      <div class="flex items-center gap-4">
-        <Skeleton class="h-12 w-12 flex-shrink-0" />
-        <div class="space-y-2"><Skeleton class="h-5 w-40" /><Skeleton class="w-28" /></div>
+    <div class="panel">
+      <div class="flex flex-wrap items-center justify-between gap-5 p-5">
+        <div class="flex items-center gap-4">
+          <Skeleton class="h-12 w-12 flex-shrink-0" />
+          <div class="space-y-2"><Skeleton class="h-5 w-40" /><Skeleton class="w-28" /></div>
+        </div>
+        <div class="flex gap-3"><Skeleton class="h-9 w-28" /><Skeleton class="h-9 w-32" /></div>
       </div>
-      <div class="flex gap-3"><Skeleton class="h-9 w-28" /><Skeleton class="h-9 w-32" /></div>
+      <div :class="factsClass">
+        <div v-for="n in 3" :key="n" :class="[factClass, 'sm:space-y-2.5']"><Skeleton class="w-20" /><Skeleton class="w-28" /></div>
+      </div>
     </div>
     <div class="grid gap-5 md:grid-cols-2">
-      <div v-for="card in 2" :key="card" :class="cardClass">
-        <Skeleton class="my-2 h-5 w-28" />
-        <div class="mt-4 grid grid-cols-3 gap-4">
-          <div v-for="n in 3" :key="n" class="space-y-2.5"><Skeleton class="w-14" /><Skeleton class="h-5 w-20" /></div>
+      <div v-for="card in 2" :key="card" class="panel">
+        <div class="panel-head"><Skeleton class="h-9 w-9" /><Skeleton class="h-5 w-28" /></div>
+        <div class="grid grid-cols-3 gap-4 p-5">
+          <div v-for="n in 3" :key="n" class="space-y-2.5"><Skeleton class="w-14" /><Skeleton class="h-6 w-20 max-w-full" /></div>
         </div>
-      </div>
-    </div>
-    <div :class="cardClass">
-      <Skeleton class="h-5 w-20" />
-      <div class="mt-4 grid min-[360px]:grid-cols-2 xl:grid-cols-4 gap-x-4 gap-y-5">
-        <div v-for="n in 8" :key="n" class="space-y-2.5"><Skeleton class="w-20" /><Skeleton class="w-28" /></div>
       </div>
     </div>
   </div>
@@ -34,82 +33,93 @@
   </div>
 
   <div v-else class="space-y-5">
-    <section
-      :class="[cardClass, 'flex flex-col md:flex-row md:items-center justify-between gap-5']"
-    >
-      <div class="flex items-center gap-4 min-w-0">
-        <span
-          class="flex h-12 w-12 flex-shrink-0 items-center justify-center"
-          v-tooltip="provider?.title"
-        >
-          <img v-if="provider" :src="provider.logo" :alt="provider.title" class="h-9 w-9" />
-          <span v-else class="inline-flex text-muted-fg"><Icon name="dns" :size="20" /></span>
-        </span>
-        <div class="min-w-0">
-          <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h1 class="max-w-full truncate text-xl font-semibold tracking-tight" v-tooltip="server.name">
-              {{ server.name }}
-            </h1>
-            <Badge
-              :badgeTitle="status.label"
-              :variant="status.variant"
-              class="flex-shrink-0 whitespace-nowrap"
-            />
+    <section class="panel">
+      <div class="flex flex-col justify-between gap-5 p-5 md:flex-row md:items-center">
+        <div class="flex items-center gap-4 min-w-0">
+          <span class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl border border-line bg-card">
+            <img v-if="provider" :src="provider.logo" alt="" class="h-7 w-7 object-contain" />
+            <Icon v-else name="dns" :size="20" class="text-muted-fg" />
+          </span>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <h1 class="max-w-full truncate text-xl font-semibold tracking-tight" v-tooltip="server.name">
+                {{ server.name }}
+              </h1>
+              <Badge
+                :badgeTitle="status.label"
+                :variant="status.variant"
+                class="flex-shrink-0 whitespace-nowrap"
+              />
+            </div>
+            <p class="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-sm text-muted-fg">
+              <template v-if="server.provider_name">{{ provider?.title || server.provider_name }} <span aria-hidden="true">·</span></template>
+              <span class="flex items-center gap-1.5">
+                {{ server.ip || $t("No IP address yet") }}
+                <button
+                  v-if="server.ip"
+                  type="button"
+                  :aria-label="$t('Copy IP address')"
+                  class="flex h-6 w-6 items-center justify-center rounded-sm hover:bg-muted hover:text-foreground"
+                  @click="copyToClipboard(server.ip)"
+                >
+                  <Icon name="copy" :size="14" />
+                </button>
+              </span>
+            </p>
           </div>
-          <p class="mt-0.5 flex items-center gap-1.5 text-sm text-muted-fg">
-            {{ server.ip || $t("No IP address yet") }}
+        </div>
+
+        <div class="flex flex-wrap gap-3 flex-shrink-0 max-sm:[&>*]:flex-auto">
+          <router-link
+            v-if="isCreating"
+            :to="{ name: 'InstallationStatus', params: { server: server.id } }"
+            class="btn btn-brand"
+          >
+            {{ $t("Installation Status") }}
+          </router-link>
+          <template v-else>
             <button
-              v-if="server.ip"
+              v-if="page.status === 'offline'"
               type="button"
-              :aria-label="$t('Copy IP address')"
-              class="flex h-6 w-6 items-center justify-center rounded-sm hover:bg-muted hover:text-foreground"
-              @click="copyToClipboard(server.ip)"
+              class="btn btn-neutral"
+              :disabled="reconnecting"
+              @click="reconnect"
             >
-              <Icon name="copy" :size="14" />
+              <Icon name="reconnect" />
+              {{ $t("Reconnect") }}
             </button>
-          </p>
+            <button
+              type="button"
+              class="btn btn-neutral"
+              :disabled="!page.can.restart"
+              @click="dialog = 'restart'"
+            >
+              <Icon name="restart_alt" />
+              {{ $t("Restart") }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-brand"
+              :disabled="!page.can.open || opening"
+              @click="openPanel"
+            >
+              <Icon name="readiness_score" />
+              {{ $t("Server Panel") }}
+            </button>
+          </template>
         </div>
       </div>
-
-      <div class="flex flex-wrap gap-3 flex-shrink-0 max-sm:[&>*]:flex-auto">
-        <router-link
-          v-if="isCreating"
-          :to="{ name: 'InstallationStatus', params: { server: server.id } }"
-          class="btn btn-brand"
-        >
-          {{ $t("Installation Status") }}
-        </router-link>
-        <template v-else>
-          <button
-            v-if="page.status === 'offline'"
-            type="button"
-            class="btn btn-neutral"
-            :disabled="reconnecting"
-            @click="reconnect"
-          >
-            <Icon name="reconnect" />
-            {{ $t("Reconnect") }}
-          </button>
-          <button
-            type="button"
-            class="btn btn-neutral"
-            :disabled="!page.can.restart"
-            @click="dialog = 'restart'"
-          >
-            <Icon name="restart_alt" />
-            {{ $t("Restart") }}
-          </button>
-          <button
-            type="button"
-            class="btn btn-brand"
-            :disabled="!page.can.open || opening"
-            @click="openPanel"
-          >
-            <Icon name="readiness_score" />
-            {{ $t("Server Panel") }}
-          </button>
-        </template>
-      </div>
+      <dl :class="factsClass">
+        <div v-for="item in details" :key="item.label" :class="factClass">
+          <dt class="flex-shrink-0 text-muted-fg">{{ $t(item.label) }}</dt>
+          <dd class="flex min-h-6 min-w-0 items-center gap-2 font-medium text-foreground sm:mt-1">
+            <img v-if="item.logo" :src="item.logo" alt="" class="h-4 w-4 flex-shrink-0 object-contain" />
+            <Icon v-else-if="item.icon" :name="item.icon" class="text-muted-fg" />
+            <Skeleton v-if="item.loading" class="w-20" />
+            <span v-else class="min-w-0 break-words">{{ item.value }}</span>
+          </dd>
+        </div>
+      </dl>
     </section>
 
     <div role="status" :class="notices.length ? 'space-y-3' : '!mt-0'">
@@ -132,9 +142,10 @@
     </div>
 
     <div class="grid md:grid-cols-2 gap-5">
-      <section v-for="card in cards" :key="card.title" :class="cardClass">
-        <div class="flex h-9 items-center justify-between gap-3">
-          <h2 class="text-[15px] font-semibold tracking-tight">{{ $t(card.title) }}</h2>
+      <section v-for="card in cards" :key="card.title" class="panel">
+        <div class="panel-head flex-wrap">
+          <span class="icon-tile"><Icon :name="card.icon" :size="18" /></span>
+          <h2 class="flex-auto text-[15px] font-semibold tracking-tight">{{ $t(card.title) }}</h2>
           <button
             v-if="card.canUpgrade"
             type="button"
@@ -146,10 +157,13 @@
           </button>
           <span v-else-if="card.note" class="text-sm text-muted-fg">{{ card.note }}</span>
         </div>
-        <dl class="mt-4 grid grid-cols-3 gap-4">
+        <dl class="grid grid-cols-3 gap-2 p-5 min-[360px]:gap-4">
           <div v-for="item in card.items" :key="item.label" class="min-w-0">
-            <dt class="text-sm text-muted-fg">{{ $t(item.label) }}</dt>
-            <dd class="mt-1 truncate text-base sm:text-lg font-medium text-foreground">
+            <dt class="flex items-center gap-1.5 text-sm text-muted-fg">
+              <Icon v-if="item.icon" :name="item.icon" :size="14" class="hidden min-[360px]:block" />
+              {{ $t(item.label) }}
+            </dt>
+            <dd class="mt-1 break-words text-sm font-semibold tabular-nums tracking-tight text-foreground min-[360px]:text-base xl:text-xl">
               {{ item.value }}
             </dd>
           </div>
@@ -157,22 +171,8 @@
       </section>
     </div>
 
-    <section :class="cardClass">
-      <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Details") }}</h2>
-      <dl class="mt-4 grid min-[360px]:grid-cols-2 xl:grid-cols-4 gap-x-4 gap-y-5">
-        <div v-for="item in details" :key="item.label" class="min-w-0">
-          <dt class="text-sm text-muted-fg">{{ $t(item.label) }}</dt>
-          <dd class="mt-1 flex h-6 items-center gap-2 text-sm font-medium text-foreground">
-            <img v-if="item.logo" :src="item.logo" alt="" class="h-5 w-auto flex-shrink-0" />
-            <Skeleton v-if="item.loading" class="w-20" />
-            <span v-else class="truncate" v-tooltip="item.value">{{ item.value }}</span>
-          </dd>
-        </div>
-      </dl>
-    </section>
-
     <section
-      :class="[cardClass, 'flex flex-col sm:flex-row sm:items-center justify-between gap-4']"
+      class="panel flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
     >
       <div>
         <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Delete server") }}</h2>
@@ -270,7 +270,8 @@ export default {
       reconnecting: false,
       restarting: false,
       timer: null,
-      cardClass: "panel p-5",
+      factsClass: "grid gap-x-4 gap-y-3 border-t border-line px-5 py-4 sm:grid-cols-3",
+      factClass: "flex min-w-0 items-center justify-between gap-4 text-sm sm:block",
     };
   },
   computed: {
@@ -335,15 +336,17 @@ export default {
       return [
         {
           title: "Plan",
+          icon: "server",
           canUpgrade: can.upgrade,
           items: [
-            { label: "CPU", value: plan ? this.$t("{n} Core | {n} Cores", plan.cores) : "-" },
-            { label: "RAM", value: plan ? `${Number((plan.ram_mb / 1024).toFixed(1))} GB` : "-" },
-            { label: "Disk", value: plan ? `${plan.disk_gb} GB` : "-" },
+            { label: "CPU", icon: "cpu", value: plan ? this.$t("{n} Core | {n} Cores", plan.cores) : "-" },
+            { label: "RAM", icon: "memory", value: plan ? `${Number((plan.ram_mb / 1024).toFixed(1))} GB` : "-" },
+            { label: "Disk", icon: "disk", value: plan ? `${plan.disk_gb} GB` : "-" },
           ],
         },
         {
           title: "Cost",
+          icon: "wallet",
           note: cost.since ? this.$t("Since {date}", { date: this.formatDay(cost.since) }) : "",
           items: [
             // null: nothing is charged yet. 0 is a real price.
@@ -360,12 +363,7 @@ export default {
     details() {
       const webServer = Services[this.server.web_server];
       return [
-        {
-          label: "Provider",
-          value: this.provider?.title || this.server.provider_name || "-",
-          logo: this.provider?.logo,
-        },
-        { label: "Location", value: this.location, loading: this.city === null },
+        { label: "Location", icon: "location_on", value: this.location, loading: this.city === null },
         {
           label: "Operating System",
           value: this.server.version ? `Ubuntu ${this.server.version}` : "-",
