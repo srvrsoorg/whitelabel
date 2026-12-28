@@ -741,7 +741,7 @@
     "Save Password": "Enregistrer le mot de passe",
     "Enter Backup Code": "Saisissez un code de secours",
     "Resend Code": "Renvoyer le code",
-    "Please enter the 6-digit code sent to {email}": "Saisissez le code à 6 chiffres envoyé à {email}",
+    "Please enter the 6-character code sent to {email}": "Saisissez le code à 6 caractères envoyé à {email}",
     "Enter the 6-digit code from your authenticator app.": "Saisissez le code à 6 chiffres de votre application d’authentification.",
     "Confirm": "Confirmer",
     "If you're unable to receive a security code, use one of your {link}.": "Si vous ne recevez pas de code de sécurité, utilisez l’un de vos {link}.",

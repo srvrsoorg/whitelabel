@@ -741,7 +741,7 @@
     "Save Password": "पासवर्ड सेव करें",
     "Enter Backup Code": "बैकअप कोड डालें",
     "Resend Code": "कोड फिर से भेजें",
-    "Please enter the 6-digit code sent to {email}": "{email} पर भेजा गया 6 अंकों का कोड डालें",
+    "Please enter the 6-character code sent to {email}": "{email} पर भेजा गया 6 अक्षरों/अंकों का कोड डालें",
     "Enter the 6-digit code from your authenticator app.": "अपने ऑथेंटिकेटर ऐप में दिख रहा 6 अंकों का कोड डालें।",
     "Confirm": "पुष्टि करें",
     "If you're unable to receive a security code, use one of your {link}.": "अगर आपको सुरक्षा कोड नहीं मिल रहा है, तो अपने किसी एक {link} का इस्तेमाल करें।",

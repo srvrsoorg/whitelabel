@@ -741,7 +741,7 @@
     "Save Password": "Сохранить пароль",
     "Enter Backup Code": "Введите резервный код",
     "Resend Code": "Отправить код повторно",
-    "Please enter the 6-digit code sent to {email}": "Введите шестизначный код, отправленный на адрес {email}",
+    "Please enter the 6-character code sent to {email}": "Введите код из 6 символов, отправленный на адрес {email}",
     "Enter the 6-digit code from your authenticator app.": "Введите шестизначный код из приложения для аутентификации.",
     "Confirm": "Подтвердить",
     "If you're unable to receive a security code, use one of your {link}.": "Если не удаётся получить код подтверждения, используйте один из {link}.",

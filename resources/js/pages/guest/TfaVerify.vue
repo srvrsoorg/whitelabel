@@ -8,6 +8,7 @@
         input-classes="otp-input"
         separator=" "
         inputType="letter-numeric"
+        :inputmode="byEmail ? 'text' : 'numeric'"
         :num-inputs="6"
         v-model:value="code"
         @on-complete="verifyCode()"
@@ -15,7 +16,7 @@
         :should-focus-order="true"
       />
       <GuestField v-else v-model="code" name="code" :label="$t('Enter Backup Code')" :required="false" autocomplete="off" autofocus />
-      <Button :disabled="processing || code == ''" class="w-full">
+      <Button :disabled="processing || (useBackupcode ? !code : code.length < 6)" class="w-full">
         <Icon v-if="processing" name="spinner" class="animate-spin" />
         {{ processing ? $t("Please wait...") : $t("Confirm") }}
       </Button>
@@ -69,7 +70,7 @@ export default {
     intro() {
       if (this.useBackupcode || !this.user) return null;
       return this.byEmail
-        ? this.$t("Please enter the 6-digit code sent to {email}", { email: this.user.email })
+        ? this.$t("Please enter the 6-character code sent to {email}", { email: this.user.email })
         : this.$t("Enter the 6-digit code from your authenticator app.");
     },
   },
@@ -93,6 +94,7 @@ export default {
       }, 1000);
     },
     async verifyCode() {
+      if (this.processing) return;
       this.processing = true;
       await this.$axios
         .post(`/two-fa/verify`, {
@@ -110,6 +112,8 @@ export default {
         .catch(({ response: { data } }) => {
           this.processing = false;
           this.$toast.error(data.message);
+          // Full boxes would send the next code after every single key.
+          this.$refs.otpInput?.clearInput();
         });
     },
     async resendCode() {
