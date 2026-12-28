@@ -71,6 +71,7 @@ export default {
   computed: {
     ...mapState(useAuthStore, ["user"]),
     cards() {
+      // The server counts months in UTC, so the name must not come from the local clock.
       const today = new Date();
       const days = this.user?.credits_days_left;
       const { failed, installing } = this.servers?.counts ?? {};
@@ -89,7 +90,7 @@ export default {
           icon: "calendar",
           page: "customerUsage",
           value: this.shown(this.usage, (usage) => this.formatCurrency(usage.monthly_deducted_amount)),
-          note: formatMonth(today.getFullYear(), today.getMonth() + 1),
+          note: formatMonth(today.getUTCFullYear(), today.getUTCMonth() + 1),
         },
         {
           title: "Servers",

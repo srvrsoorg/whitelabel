@@ -67,6 +67,7 @@ const FIRST_YEAR = 2024;
 export default {
   name: "UsageSummary",
   data() {
+    // The server counts months in UTC, so the chosen month must not come from the local clock.
     const today = new Date();
     return {
       breadcrumb: {
@@ -85,9 +86,9 @@ export default {
         "January", "February", "March", "April", "May", "June",
         "July", "August", "September", "October", "November", "December",
       ],
-      years: Array.from({ length: today.getFullYear() - FIRST_YEAR + 1 }, (_, index) => FIRST_YEAR + index),
-      month: today.getMonth() + 1,
-      year: today.getFullYear(),
+      years: Array.from({ length: today.getUTCFullYear() - FIRST_YEAR + 1 }, (_, index) => FIRST_YEAR + index),
+      month: today.getUTCMonth() + 1,
+      year: today.getUTCFullYear(),
       usage: [],
       amount: 0,
       pagination: { current_page: 1, last_page: 1, per_page: 10, total: 0, next_page_url: null, prev_page_url: null },
