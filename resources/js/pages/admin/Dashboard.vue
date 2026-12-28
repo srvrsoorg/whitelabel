@@ -2,7 +2,12 @@
   <Breadcrumb :breadcrumb="breadcrumb" />
   <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Dashboard") }}</h1>
 
-  <section v-if="setup && !isSetupComplete" class="panel mt-5">
+  <div v-if="isSetUp === null" role="status" :aria-label="$t('Loading')" class="panel mt-5 space-y-3 p-5">
+    <Skeleton class="h-5 w-40" />
+    <Skeleton class="w-72 max-w-full" />
+  </div>
+
+  <section v-else-if="!isSetUp" class="panel mt-5" :aria-busy="!setup">
     <div class="panel-head">
       <span class="icon-tile"><Icon name="rocket_launch" :size="18" /></span>
       <div>
@@ -35,8 +40,12 @@
             <p class="text-sm text-muted-fg">{{ $t(step.text) }}</p>
           </div>
         </div>
-        <Badge v-if="setup[step.key]" :badgeTitle="$t('Done')" variant="success" />
-        <router-link v-else :to="{ name: step.page }" class="btn btn-brand">{{ $t(step.button) }}</router-link>
+        <!-- As high as the button in every state, so nothing moves on phones. -->
+        <div class="flex min-h-9 items-center">
+          <Skeleton v-if="!setup" class="h-9 w-32" />
+          <Badge v-else-if="setup[step.key]" :badgeTitle="$t('Done')" variant="success" />
+          <router-link v-else :to="{ name: step.page }" class="btn btn-brand">{{ $t(step.button) }}</router-link>
+        </div>
       </li>
     </ol>
   </section>
@@ -147,6 +156,8 @@ const SECTIONS = [
   { key: "ticket", title: "Tickets", chart: "Tickets Overview", icon: "confirmation_number" },
 ];
 
+const KEY = "dashboard-set-up";
+
 export default {
   name: "Dashboard",
   components: {
@@ -160,6 +171,8 @@ export default {
         pages: [{ name: "Dashboard" }],
       },
       setup: null,
+      // Which of the two views to show. null: not known yet in this browser.
+      isSetUp: null,
       steps: [
         {
           key: "application_setup",
@@ -227,9 +240,6 @@ export default {
     };
   },
   computed: {
-    isSetupComplete() {
-      return Boolean(this.setup) && Object.values(this.setup).every((value) => value === true);
-    },
     sections() {
       return SECTIONS.map((section) => ({
         ...section,
@@ -246,14 +256,19 @@ export default {
       ];
     },
   },
-  mounted() {
+  watch: {
+    isSetUp(isSetUp) {
+      if (isSetUp) this.fetchStatistics();
+    },
+  },
+  created() {
+    // Start with the view of the last visit, so the page doesn't change once the answer is here.
+    try {
+      this.isSetUp = JSON.parse(localStorage.getItem(KEY));
+    } catch {
+      // Not readable: wait for the answer.
+    }
     this.fetchSetup();
-    this.fetchUserCountryCount();
-    this.fetchConnectedServer();
-    SECTIONS.forEach(({ key }) => {
-      this.fetchSummary(key);
-      this.fetchChart(key);
-    });
   },
   methods: {
     amount({ money }, value) {
@@ -263,6 +278,14 @@ export default {
       this.tabs[key] = range;
       this.fetchChart(key);
     },
+    fetchStatistics() {
+      this.fetchUserCountryCount();
+      this.fetchConnectedServer();
+      SECTIONS.forEach(({ key }) => {
+        this.fetchSummary(key);
+        this.fetchChart(key);
+      });
+    },
     async load(url, use) {
       await this.$axios
         .get(url)
@@ -271,10 +294,18 @@ export default {
           this.$toast.error(response.data.message);
         });
     },
-    fetchSetup() {
-      this.load("/admin/setup", (data) => {
-        this.setup = data.setup;
+    async fetchSetup() {
+      await this.load("/admin/setup", ({ setup }) => {
+        this.setup = setup;
+        this.isSetUp = Object.values(setup).every((value) => value === true);
+        try {
+          localStorage.setItem(KEY, this.isSetUp);
+        } catch {
+          // Not saved: the next visit waits for the answer again.
+        }
       });
+      // No answer: the statistics are more useful than a list that never loads.
+      if (!this.setup) this.isSetUp = true;
     },
     fetchSummary(key) {
       this.load(`/admin/dashboard/summary/${key}`, (data) => {
