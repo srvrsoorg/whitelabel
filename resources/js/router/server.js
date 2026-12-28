@@ -8,7 +8,7 @@ export default [
             middleware: ["auth"],
             title: `Connect | Server`,
             layout: userLayout,
-            setupReqires: true,
+            setupReqiures: true,
         },
     },
     {
@@ -30,7 +30,7 @@ export default [
                   middleware: ["auth"],
                   title: `Installation Status | Server`,
                   layout: userLayout,
-                  setupRequires: true,
+                  setupReqiures: true,
                 },
       },
     

@@ -9,7 +9,7 @@ export default [
             middleware: ["auth", "admin"],
             title: "Tickets",
             layout: AdminLayout,
-            requiresAuth: true,
+            setupReqiures: true,
         },
     },
     {
@@ -20,7 +20,7 @@ export default [
             middleware: ["auth", "admin"],
             title: "Tickets",
             layout: AdminLayout,
-            requiresAuth: true,
+            setupReqiures: true,
         },
     },
 ];

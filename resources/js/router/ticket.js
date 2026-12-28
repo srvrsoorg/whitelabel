@@ -5,9 +5,10 @@ export default [
         name: "tickets",
         component: () => import("@/pages/Tickets/Ticket.vue"),
         meta: {
+            middleware: ["auth"],
             layout: userLayout,
             title: "Tickets",
-            requiresAuth: true,
+            setupReqiures: true,
         },
     },
     {
@@ -15,9 +16,10 @@ export default [
         name: "ticketshow",
         component: () => import("@/pages/Tickets/TicketShow.vue"),
         meta: {
+            middleware: ["auth"],
             layout: userLayout,
             title: "Ticket",
-            requiresAuth: true,
+            setupReqiures: true,
         },
     },
 ];
