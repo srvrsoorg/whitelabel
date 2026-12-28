@@ -767,6 +767,7 @@
     "Overview": "Resumen",
     "View all": "Ver todo",
     "{n} failed": "{n} con error",
+    "{n} disconnected": "{n} sin conexión",
     "{n} installing": "{n} en instalación",
     "All connected": "Todos conectados",
     "Welcome back": "Te damos la bienvenida",

@@ -767,6 +767,7 @@
     "Overview": "概要",
     "View all": "すべて表示",
     "{n} failed": "{n}台が失敗",
+    "{n} disconnected": "{n}台が未接続",
     "{n} installing": "{n}台をインストール中",
     "All connected": "すべて接続済み",
     "Welcome back": "おかえりなさい",

@@ -767,6 +767,7 @@
     "Overview": "Обзор",
     "View all": "Показать все",
     "{n} failed": "С ошибкой: {n}",
+    "{n} disconnected": "Отключено: {n}",
     "{n} installing": "Устанавливается: {n}",
     "All connected": "Все подключены",
     "Welcome back": "С возвращением",

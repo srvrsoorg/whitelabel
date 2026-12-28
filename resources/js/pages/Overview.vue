@@ -74,7 +74,7 @@ export default {
       // The server counts months in UTC, so the name must not come from the local clock.
       const today = new Date();
       const days = this.user?.credits_days_left;
-      const { failed, installing } = this.servers?.counts ?? {};
+      const { failed, disconnected, installing } = this.servers?.counts ?? {};
       const reply = this.tickets?.tickets.data[0]?.latest_reply;
       return [
         {
@@ -97,8 +97,8 @@ export default {
           icon: "dns",
           page: "customerServers",
           value: this.shown(this.servers, (servers) => servers.total),
-          note: failed ? this.$t("{n} failed", failed) : installing ? this.$t("{n} installing", installing) : this.servers?.counts && this.servers.total ? this.$t("All connected") : "",
-          tone: failed ? "text-danger" : undefined,
+          note: failed ? this.$t("{n} failed", failed) : disconnected ? this.$t("{n} disconnected", disconnected) : installing ? this.$t("{n} installing", installing) : this.servers?.counts && this.servers.total ? this.$t("All connected") : "",
+          tone: failed || disconnected ? "text-danger" : undefined,
         },
         {
           title: "Open Tickets",

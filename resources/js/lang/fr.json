@@ -767,6 +767,7 @@
     "Overview": "Vue d’ensemble",
     "View all": "Tout voir",
     "{n} failed": "{n} en échec",
+    "{n} disconnected": "{n} hors connexion",
     "{n} installing": "{n} en cours d’installation",
     "All connected": "Tous connectés",
     "Welcome back": "Bon retour parmi nous",
