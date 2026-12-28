@@ -1,12 +1,10 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
-  <div class="sm:flex items-center gap-3 justify-between">
+  <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
     <p class="text-2xl font-semibold tracking-tight text-foreground">{{ $t("Servers") }}</p>
-    <div class="mt-3 sm:mt-0 flex items-center gap-5">
-      <SearchInput v-model="search" :placeholder="$t('Search')" class="w-full sm:w-72" @search="handleSearch()" @clear="clearSearch" />
-      <div class="flex items-center gap-5">
-        <RefreshButton :loading="refreshing" @click="fetchServers(pagination.current_page)" />
-      </div>
+    <div class="flex w-full items-center gap-2 sm:w-auto">
+      <SearchInput v-model="search" :placeholder="$t('Search')" class="flex-1 sm:w-72" @search="handleSearch()" @clear="clearSearch" />
+      <RefreshButton :loading="refreshing" @click="fetchServers(pagination.current_page)" />
     </div>
   </div>
 

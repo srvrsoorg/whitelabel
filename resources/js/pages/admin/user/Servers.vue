@@ -1,13 +1,8 @@
 <template>
-  <div class="sm:flex gap-3 justify-between items-center pt-5">
-    <h1
-      class="text-2xl flex gap-3 justify-between text-foreground items-center font-semibold tracking-tight"
-    >
-      {{ $t("Servers") }}
-    </h1>
-    <div class="flex gap-5 mt-2 sm:mt-0">
-      <SearchInput v-model="search" class="w-full sm:w-72" @search="handleSearch()" @clear="clearSearch" />
-
+  <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pt-5">
+    <h1 class="text-2xl font-semibold tracking-tight text-foreground">{{ $t("Servers") }}</h1>
+    <div class="flex w-full items-center gap-2 sm:w-auto">
+      <SearchInput v-model="search" class="flex-1 sm:w-72" @search="handleSearch()" @clear="clearSearch" />
       <RefreshButton :loading="refreshing" @click="fetchServers(pagination.current_page)" />
     </div>
   </div>

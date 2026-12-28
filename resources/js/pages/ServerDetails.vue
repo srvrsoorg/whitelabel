@@ -8,7 +8,7 @@
           <Skeleton class="h-12 w-12 flex-shrink-0" />
           <div class="space-y-2"><Skeleton class="h-5 w-40" /><Skeleton class="w-28" /></div>
         </div>
-        <div class="flex gap-3"><Skeleton class="h-9 w-28" /><Skeleton class="h-9 w-32" /></div>
+        <div class="flex gap-2"><Skeleton class="h-9 w-28" /><Skeleton class="h-9 w-32" /></div>
       </div>
       <div :class="factsClass">
         <div v-for="n in 3" :key="n" :class="[factClass, 'sm:space-y-2.5']"><Skeleton class="w-20" /><Skeleton class="w-28" /></div>
@@ -69,7 +69,7 @@
           </div>
         </div>
 
-        <div class="flex flex-wrap gap-3 flex-shrink-0 max-sm:[&>*]:flex-auto">
+        <div class="flex flex-wrap gap-2 flex-shrink-0 max-sm:[&>*]:flex-auto">
           <router-link
             v-if="isCreating"
             :to="{ name: 'InstallationStatus', params: { server: server.id } }"

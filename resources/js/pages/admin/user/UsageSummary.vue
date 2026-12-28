@@ -5,9 +5,7 @@
     >
       {{ $t("Usage Summary") }}
     </h1>
-    <div class="flex gap-5">
-      <RefreshButton :loading="refreshing" @click="fetchUsageSummary(pagination.current_page)" />
-    </div>
+    <RefreshButton :loading="refreshing" @click="fetchUsageSummary(pagination.current_page)" />
   </div>
   <div class="h-full mt-5">
     <Table :head="thead" v-if="usageSummary.length > 0" :busy="refreshing">

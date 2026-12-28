@@ -1,24 +1,15 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
-  <div class="sm:flex justify-between items-center gap-4">
+  <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
     <p class="text-2xl font-semibold tracking-tight">{{ $t("Transactions") }}</p>
-    <div class="flex sm:mt-0 mt-3 items-center gap-2">
-      <div class="min-w-0 flex-1 sm:w-48">
-        <select
-        class="field"
-        @change="fetchAdminTransaction(current_page)"
-        v-model="filter.status"
-      >
+    <div class="flex w-full items-center gap-2 sm:w-auto">
+      <select class="field sm:!w-48" @change="fetchAdminTransaction(current_page)" v-model="filter.status">
         <option value="0">{{ $t("Failed") }}</option>
         <option value="1">{{ $t("Success") }}</option>
         <option value="2">{{ $t("Pending") }}</option>
         <option value="3">{{ $t("Refunded") }}</option>
       </select>
-       
-      </div>
-      <div class="flex flex-wrap justify-end gap-5 items-center">
-        <RefreshButton :loading="refreshing" @click="fetchAdminTransaction(pagination.current_page)" />
-      </div>
+      <RefreshButton :loading="refreshing" @click="fetchAdminTransaction(pagination.current_page)" />
     </div>
   </div>
 

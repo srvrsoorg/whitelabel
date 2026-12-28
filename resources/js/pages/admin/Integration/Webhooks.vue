@@ -1,17 +1,15 @@
 <template>
     <Breadcrumb :breadcrumb="breadcrumb" />
-    <div class="sm:flex justify-between items-center gap-5">
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div class="flex items-center gap-1">
             <h1 class="text-2xl font-semibold tracking-tight text-foreground flex items-center">
                 {{ $t("Webhooks") }}
             </h1>
             <span v-tooltip="$t('Set up a webhook URL to receive instant notifications for key events like user actions, transactions, and ticket updates — delivered as structured JSON payloads to your system.')" class="inline-flex text-brand-text cursor-pointer"><Icon name="info" :size="18" /></span>
         </div>
-        <div class="flex flex-wrap justify-end gap-5 items-center mt-3 sm:mt-0">
-            <Button @click="openCreateWebhookModal"> {{ $t("Create") }} </Button>
-            <div class="flex items-center gap-5 sm:mt-0">
-                <RefreshButton :loading="refreshing" @click="fetchWebhooks(pagination.current_page)" />
-            </div>
+        <div class="flex items-center gap-2">
+            <RefreshButton :loading="refreshing" @click="fetchWebhooks(pagination.current_page)" />
+            <Button @click="openCreateWebhookModal"><Icon name="plus" /> {{ $t("Create") }}</Button>
         </div>
     </div>
     <div class="h-full mt-5">

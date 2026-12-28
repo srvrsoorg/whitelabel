@@ -1,17 +1,11 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
-  <div class="sm:flex justify-between items-center gap-5">
-    <h1 class="text-2xl text-foreground sm:whitespace-nowrap font-semibold tracking-tight">
-      {{ $t("Promo Codes") }}
-    </h1>
-    <div class="xs:flex justify-end sm:mt-0 mt-3 items-center gap-5">
-      <SearchInput v-model="search" :placeholder="$t('Search')" class="w-full sm:w-72" @search="handleSearch(current_page)" @clear="clearSearch" />
-      <div class="flex flex-wrap justify-end gap-5 mt-5 xs:mt-0">
-        <Button @click="openModal('create')" type="button">
-          {{ $t("Create") }}
-        </Button>
-        <RefreshButton :loading="refreshing" @click="fetchPromoCodes(pagination.current_page)" />
-      </div>
+  <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+    <h1 class="text-2xl font-semibold tracking-tight text-foreground">{{ $t("Promo Codes") }}</h1>
+    <div class="flex w-full items-center gap-2 sm:w-auto">
+      <SearchInput v-model="search" :placeholder="$t('Search')" class="flex-1 sm:w-72" @search="handleSearch(current_page)" @clear="clearSearch" />
+      <RefreshButton :loading="refreshing" @click="fetchPromoCodes(pagination.current_page)" />
+      <Button @click="openModal('create')" type="button"><Icon name="plus" /> {{ $t("Create") }}</Button>
     </div>
   </div>
   <div class="h-full mt-5">

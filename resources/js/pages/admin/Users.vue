@@ -1,17 +1,17 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
-  <div class="md:flex justify-between items-center gap-4">
+  <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
     <p class="text-2xl font-semibold tracking-tight">{{ $t("Users") }}</p>
-    <div class="flex-1 xs:flex justify-end md:mt-0 mt-3 items-center gap-5">
-      <SearchInput v-model="search" :placeholder="$t('Search User')" class="w-full sm:w-72" @search="handleSearch()" @clear="clearSearch" />
-      <div class="flex flex-wrap justify-end gap-5 items-center mt-5 xs:mt-0">
+    <div class="flex w-full flex-wrap items-center justify-end gap-2 md:w-auto">
+      <SearchInput v-model="search" :placeholder="$t('Search User')" class="w-full xs:w-auto xs:flex-1 md:w-72" @search="handleSearch()" @clear="clearSearch" />
+      <div class="flex flex-wrap items-center justify-end gap-2">
         <RefreshButton :loading="refreshing" @click="getUsers(pagination.current_page)" />
         <Button variant="neutral" @click="exportUsers()" :disabled="exporting"> 
-          <span class="inline-flex" v-if="!exporting"><Icon name="download" :size="20" /></span>
+          <span class="inline-flex" v-if="!exporting"><Icon name="download" /></span>
           <Icon v-if="exporting" name="spinner" class="animate-spin" />
           {{ $t("Export Users") }}
         </Button>
-        <Button @click="openModal"> {{ $t("Create") }} </Button>
+        <Button @click="openModal"><Icon name="plus" /> {{ $t("Create") }}</Button>
       </div>
     </div>
   </div>

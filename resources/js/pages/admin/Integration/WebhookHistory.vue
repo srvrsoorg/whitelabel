@@ -1,16 +1,12 @@
 <template>
     <Breadcrumb :breadcrumb="breadcrumb" />
-    <div class="sm:flex justify-between items-center gap-5">
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div class="flex flex-col gap-1">
             <h1 class="text-2xl font-semibold tracking-tight text-foreground">
                 {{ $t("Webhook Detail") }}
             </h1>
         </div>
-        <div class="flex gap-5 items-center mt-4 sm:mt-0">
-            <div class="flex items-center gap-5 sm:mt-0">
-                <RefreshButton :loading="refreshing" @click="fetchLogs(pagination.current_page)" />
-            </div>
-        </div>
+        <RefreshButton :loading="refreshing" @click="fetchLogs(pagination.current_page)" />
     </div>
     <div class="h-full border rounded-md border-line w-full p-4 px-5 space-y-4 my-4">
         <div class="grid grid-cols-1 sm:grid-cols-12 xl:gap-5 gap-x-14">

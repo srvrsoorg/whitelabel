@@ -1,71 +1,37 @@
 <template>
-  <div class="xl:flex gap-3 justify-between items-center my-5">
-    <h1
-      class="text-2xl flex gap-3 text-foreground xl:w-2/5 justify-between font-semibold tracking-tight"
-    >
-      {{ $t("Activities") }}
-    </h1>
-    <div class="flex-1 xl:mt-0 mt-5">
-      <div class="sm:flex gap-5">
-        <div class="flex-1">
-          <div class="grid sm:grid-cols-2 grid-cols-1 gap-5">
-            <div class="">
-              <select
-                class="field"
-                v-model="current.type"
-              >
-                <option value="">{{ $t("All types") }}</option>
-                <option
-                  :value="type_value"
-                  v-for="(type_value, type_key) in types"
-                  :key="type_key"
-                >
-                  {{ names[type_value] ?? type_value }}
-                </option>
-              </select>
-            </div>
-            <div class="">
-              <select
-                class="field"
-                v-model="current.action"
-              >
-                <option value="">{{ $t("All actions") }}</option>
-                <option
-                  :value="action"
-                  v-for="(action, key) in actions"
-                  :key="key"
-                >
-                  {{ names[action] ?? action }}
-                </option>
-              </select>
-            </div>
-          </div>
-        </div>
-        <div class="flex flex-wrap justify-end gap-5 sm:mt-0 mt-5">
-          <div>
-            <button
-              v-tooltip="$t('Filter')"
-              type="button"
-              @click="
-                pagination.current_page = 1;
-                fetchActivity(pagination.current_page);
-              " class="btn btn-neutral">
-              <span class="inline-flex"><Icon name="filter_alt" :size="18" /></span>
-            </button>
-          </div>
-          <div v-if="current.type || current.action">
-            <button
-              v-tooltip="$t('Clear Filter')"
-              @click="clearFilter()"
-              type="button" class="btn btn-neutral">
-              <span class="inline-flex"><Icon name="filter_alt_off" :size="18" /></span>
-            </button>
-          </div>
-          <div>
-            <RefreshButton :loading="refreshing" @click="fetchActivity(pagination.current_page)" />
-          </div>
-        </div>
+  <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pt-5">
+    <h1 class="text-2xl font-semibold tracking-tight text-foreground">{{ $t("Activities") }}</h1>
+    <div class="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
+      <div class="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+        <select v-model="current.type" :aria-label="$t('Type')" class="field sm:!w-44">
+          <option value="">{{ $t("All types") }}</option>
+          <option :value="type" v-for="(type, key) in types" :key="key">{{ names[type] ?? type }}</option>
+        </select>
+        <select v-model="current.action" :aria-label="$t('Action')" class="field sm:!w-44">
+          <option value="">{{ $t("All actions") }}</option>
+          <option :value="action" v-for="(action, key) in actions" :key="key">{{ names[action] ?? action }}</option>
+        </select>
       </div>
+      <button
+        type="button"
+        :aria-label="$t('Filter')"
+        v-tooltip="$t('Filter')"
+        class="btn btn-neutral btn-icon"
+        @click="fetchActivity(1)"
+      >
+        <Icon name="filter_alt" />
+      </button>
+      <button
+        v-if="current.type || current.action"
+        type="button"
+        :aria-label="$t('Clear Filter')"
+        v-tooltip="$t('Clear Filter')"
+        class="btn btn-neutral btn-icon"
+        @click="clearFilter"
+      >
+        <Icon name="filter_alt_off" />
+      </button>
+      <RefreshButton :loading="refreshing" @click="fetchActivity(pagination.current_page)" />
     </div>
   </div>
 

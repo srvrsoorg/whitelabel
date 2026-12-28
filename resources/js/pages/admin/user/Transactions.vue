@@ -6,11 +6,9 @@
       {{ $t("Transactions") }}
     </h1>
 
-    <div class="flex gap-5">
+    <div class="flex items-center gap-2">
       <RefreshButton :loading="refreshing" @click="fetchTransaction(pagination.current_page)" />
-      <Button @click="openModal('create')">
-        {{ $t("Create") }}
-      </Button>
+      <Button @click="openModal('create')"><Icon name="plus" /> {{ $t("Create") }}</Button>
     </div>
   </div>
 

@@ -13,7 +13,7 @@
         <span>{{ $t("Back to Tickets") }}</span>
       </router-link>
     </div>
-    <div class="flex flex-wrap items-center justify-end mt-2 xs:mt-0 gap-5">
+    <div class="flex flex-wrap items-center justify-end mt-2 xs:mt-0 gap-2">
       <Button v-if="tickets"
         @click="openConfirmation(tickets)"
        :variant="tickets.status === 'open' ? 'danger' : 'neutral'">

@@ -9,23 +9,11 @@
       </p>
     </div>
   </template>
-  <div class="xs:flex justify-between items-center gap-5">
-    <div
-      class="text-2xl flex items-center sm:whitespace-nowrap text-foreground font-semibold tracking-tight"
-    >
-      {{ $t("Cloud Providers") }}
-    </div>
-
-    <div class="flex flex-wrap gap-5 justify-end mt-2 xs:mt-0">
-      <Button
-        @click="openModal('create')"
-        v-if="!isAllProviderSet">
-        <span class="inline-flex"><Icon name="add" :size="20" /></span>
-        <span>{{ $t("Add") }}</span>
-      </Button>
-      <div>
-        <RefreshButton :loading="refreshing" @click="fetchCloudPlatforms()" />
-      </div>
+  <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+    <div class="text-2xl font-semibold tracking-tight text-foreground">{{ $t("Cloud Providers") }}</div>
+    <div class="flex items-center gap-2">
+      <RefreshButton :loading="refreshing" @click="fetchCloudPlatforms()" />
+      <Button @click="openModal('create')" v-if="!isAllProviderSet"><Icon name="plus" /> {{ $t("Add") }}</Button>
     </div>
   </div>
   <div class="h-full mt-5">
