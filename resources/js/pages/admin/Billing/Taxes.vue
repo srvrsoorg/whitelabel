@@ -60,7 +60,7 @@
     </div>
   </section>
   <div class="mt-5 flex justify-end">
-    <Button :disabled="processing" @click="saveTaxes">
+    <Button :disabled="processing" @click="saveTaxes()">
       <Icon v-if="processing" name="spinner" class="animate-spin" />
       {{ processing ? $t("Please wait...") : $t("Save Settings") }}
     </Button>
@@ -280,8 +280,9 @@ export default {
     },
     removeCountry() {
       this.confirmDelete = false;
-      this.tax.country = this.tax.country.filter((country) => country !== this.countryToDelete);
-      this.saveTaxes();
+      const deleted = this.countryToDelete;
+      this.tax.country = this.tax.country.filter((country) => country !== deleted);
+      this.saveTaxes(deleted);
     },
     saveCountry() {
       this.hideError();
@@ -353,7 +354,7 @@ export default {
           this.$toast.error(response.data.message);
         });
     },
-    async saveTaxes() {
+    async saveTaxes(deleted = null) {
       this.processing = true;
       this.hideError();
 
@@ -384,6 +385,8 @@ export default {
         })
         .catch(({ response }) => {
           if (response.status === 422) {
+            // Nothing was deleted. Last in the list, so the errors stay at the right countries.
+            if (deleted) this.tax.country.push(deleted);
             this.displayError(response.data);
           } else {
             this.$toast.error(response.data.message);
