@@ -34,7 +34,7 @@
                 v-tooltip="$t('Help')"
                 class="text-muted-fg hover:text-foreground"
               >
-                <Icon name="help" :size="15" />
+                <Icon name="help" :size="14" />
               </a>
             </p>
             <p class="text-sm text-muted-fg">{{ $t(step.text) }}</p>

@@ -31,7 +31,7 @@
       <template #head="{ title }">
         <span v-if="title === amountTitle" class="flex items-center gap-1">
           {{ title }}
-          <span class="text-brand-text cursor-pointer inline-flex" v-tooltip="$t('This input field allows setting a custom price that users will be charged when they create a server. The value entered here will be shown to users instead of the actual provider price and will be used for billing purposes.')"><Icon name="info" :size="16" /></span>
+          <span class="text-muted-fg hover:text-foreground cursor-pointer inline-flex" v-tooltip="$t('This input field allows setting a custom price that users will be charged when they create a server. The value entered here will be shown to users instead of the actual provider price and will be used for billing purposes.')"><Icon name="info" :size="14" /></span>
         </span>
         <template v-else-if="title === 'Active'">
           <label for="toggleAllPlan" class="cursor-pointer">{{ $t("Active") }}</label>

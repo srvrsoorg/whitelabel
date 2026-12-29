@@ -11,7 +11,7 @@
             <div>
                 <div class="flex items-center gap-1">
                     <label for="terms_condition" class="text-sm font-medium">{{ $t("Terms Link") }}</label>
-                    <span v-tooltip="$t('Add a link to your site’s Terms & Conditions. If set, it will appear on the Register page.')" class="inline-flex cursor-pointer text-brand-text"><Icon name="info" :size="16" /></span>
+                    <span v-tooltip="$t('Add a link to your site’s Terms & Conditions. If set, it will appear on the Register page.')" class="inline-flex cursor-pointer text-muted-fg hover:text-foreground"><Icon name="info" :size="14" /></span>
                 </div>
                 <input id="terms_condition" v-model="payload.terms_condition" type="text" name="terms_condition" class="field mt-1.5" :placeholder="$t('Enter Terms Link')" />
                 <small id="terms_condition_message" class="error_message text-xs text-danger"></small>
@@ -19,7 +19,7 @@
             <div>
                 <div class="flex items-center gap-1">
                     <label for="privacy_policy" class="text-sm font-medium">{{ $t("Privacy Policy Link") }}</label>
-                    <span v-tooltip="$t('Add a link to your site’s Privacy Policy. If set, it will appear on the Register page.')" class="inline-flex cursor-pointer text-brand-text"><Icon name="info" :size="16" /></span>
+                    <span v-tooltip="$t('Add a link to your site’s Privacy Policy. If set, it will appear on the Register page.')" class="inline-flex cursor-pointer text-muted-fg hover:text-foreground"><Icon name="info" :size="14" /></span>
                 </div>
                 <input id="privacy_policy" v-model="payload.privacy_policy" type="text" name="privacy_policy" class="field mt-1.5" :placeholder="$t('Enter Privacy Policy Link')" />
                 <small id="privacy_policy_message" class="error_message text-xs text-danger"></small>
@@ -27,7 +27,7 @@
             <div>
                 <div class="flex items-center gap-1">
                     <label for="refund_policy" class="text-sm font-medium">{{ $t("Refund Policy Link") }}</label>
-                    <span v-tooltip="$t('Add a link to your site’s Refund Policy. If set, it will appear on the Checkout page.')" class="inline-flex cursor-pointer text-brand-text"><Icon name="info" :size="16" /></span>
+                    <span v-tooltip="$t('Add a link to your site’s Refund Policy. If set, it will appear on the Checkout page.')" class="inline-flex cursor-pointer text-muted-fg hover:text-foreground"><Icon name="info" :size="14" /></span>
                 </div>
                 <input id="refund_policy" v-model="payload.refund_policy" type="text" name="refund_policy" class="field mt-1.5" :placeholder="$t('Enter Refund Policy Link')" />
                 <small id="refund_policy_message" class="error_message text-xs text-danger"></small>

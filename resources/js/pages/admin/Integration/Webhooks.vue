@@ -5,7 +5,7 @@
             <h1 class="text-2xl font-semibold tracking-tight text-foreground flex items-center">
                 {{ $t("Webhooks") }}
             </h1>
-            <span v-tooltip="$t('Set up a webhook URL to receive instant notifications for key events like user actions, transactions, and ticket updates — delivered as structured JSON payloads to your system.')" class="inline-flex text-brand-text cursor-pointer"><Icon name="info" :size="18" /></span>
+            <span v-tooltip="$t('Set up a webhook URL to receive instant notifications for key events like user actions, transactions, and ticket updates — delivered as structured JSON payloads to your system.')" class="inline-flex text-muted-fg hover:text-foreground cursor-pointer"><Icon name="info" :size="14" /></span>
         </div>
         <div class="flex items-center gap-2">
             <RefreshButton :loading="refreshing" @click="fetchWebhooks(pagination.current_page)" />

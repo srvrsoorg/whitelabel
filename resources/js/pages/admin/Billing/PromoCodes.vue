@@ -112,8 +112,8 @@
           </label>
           <span
             v-tooltip="$t('All Customers: everyone can use this code. New Customers Only: users who signed up within the last 30 days and have not used any promo code yet.')"
-            class="inline-flex text-muted-fg cursor-pointer"
-          ><Icon name="info" :size="16" /></span>
+            class="inline-flex text-muted-fg hover:text-foreground cursor-pointer"
+          ><Icon name="info" :size="14" /></span>
         </div>
         <select
           v-model="promoCode.customer_type"
