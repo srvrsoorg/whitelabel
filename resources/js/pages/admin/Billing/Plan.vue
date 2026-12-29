@@ -10,7 +10,7 @@
     </div>
   </template>
   <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-    <div class="text-2xl font-semibold tracking-tight text-foreground">{{ $t("Cloud Providers") }}</div>
+    <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Cloud Providers & Plans") }}</h1>
     <div class="flex items-center gap-2">
       <RefreshButton :loading="refreshing" @click="fetchCloudPlatforms()" />
       <Button @click="openModal('create')" v-if="!isAllProviderSet"><Icon name="plus" /> {{ $t("Add") }}</Button>
@@ -276,7 +276,7 @@ export default {
             name: "Integrations",
           },
           {
-            name: "Cloud Providers",
+            name: "Cloud Providers & Plans",
           },
         ],
       },

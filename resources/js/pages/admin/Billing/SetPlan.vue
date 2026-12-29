@@ -143,7 +143,7 @@ export default {
             name: "Integrations",
           },
           {
-            name: "Cloud Providers",
+            name: "Cloud Providers & Plans",
             path: { name: "integrateCloudPlatForms" }
           },
           {

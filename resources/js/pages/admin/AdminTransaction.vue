@@ -512,11 +512,10 @@ export default {
   data() {
     return {
       breadcrumb: {
-        // title: "User Management",
-        icon: "groups",
+        icon: "lab_profile",
         pages: [
           {
-            name: "User Management",
+            name: "Billing",
           },
           {
             name: "Transactions",

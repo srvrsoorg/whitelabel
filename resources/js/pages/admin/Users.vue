@@ -402,9 +402,6 @@ export default {
         icon: "groups",
         pages: [
           {
-            name: "User Management",
-          },
-          {
             name: "Users",
           },
         ],

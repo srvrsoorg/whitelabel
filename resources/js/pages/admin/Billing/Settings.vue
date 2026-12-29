@@ -1,7 +1,7 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
   <PageLoading v-if="loading" />
-  <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Settings") }}</h1>
+  <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Billing Settings") }}</h1>
   <section class="panel mt-5">
     <div class="panel-head">
       <span class="icon-tile"><Icon name="prescriptions" :size="18" /></span>
@@ -80,7 +80,7 @@
   <section class="panel mt-5">
     <div class="panel-head">
       <span class="icon-tile"><Icon name="settings_applications" :size="18" /></span>
-      <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Billing Settings") }}</h2>
+      <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Currency & Credits") }}</h2>
     </div>
     <div class="grid gap-x-6 gap-y-5 p-5 sm:grid-cols-2">
       <div>
@@ -256,7 +256,7 @@ export default {
           {
             name: "Billing",
           },
-          { name: "Settings" }],
+          { name: "Billing Settings" }],
       },
       currencies: [],
       localeOptions: [],

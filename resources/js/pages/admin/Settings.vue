@@ -178,6 +178,9 @@ export default {
         icon: "settings_applications",
         pages: [
           {
+            name: "Settings",
+          },
+          {
             name: "Site Settings",
           },
         ],

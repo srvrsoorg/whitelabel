@@ -6,7 +6,7 @@ export default [
         component: () => import("@/pages/admin/Billing/Plan.vue"),
         meta: {
             middleware: ["auth", "admin"],
-            title: "Cloud Providers",
+            title: "Cloud Providers & Plans | Integrations",
             setupReqiures: true,
             layout: AdminLayout,
         },

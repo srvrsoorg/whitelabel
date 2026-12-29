@@ -39,7 +39,7 @@ export const routes = [
             component: () => import("@/pages/admin/AdminActivities.vue"),
             meta: {
                 middleware: ["auth", "admin"],
-                title: "Activity | Admin",
+                title: "Admin Activities | Admin",
                 setupReqiures: true,
                 layout: AdminLayout,
             },
@@ -50,7 +50,7 @@ export const routes = [
             component: () => import("@/pages/admin/AdminTransaction.vue"),
             meta: {
                 middleware: ["auth", "admin"],
-                title: "Transaction | Admin",
+                title: "Transactions | Billing",
                 setupReqiures: true,
                 layout: AdminLayout,
             },
@@ -61,7 +61,7 @@ export const routes = [
             component: () => import("@/pages/admin/OtherSettings.vue"),
             meta: {
                 middleware: ["auth", "admin"],
-                title: "Other Settings | Admin",
+                title: "Legal Links | Settings",
                 setupReqiures: true,
                 layout: AdminLayout,
             },

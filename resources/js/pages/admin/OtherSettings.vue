@@ -1,7 +1,7 @@
 <template>
     <Breadcrumb :breadcrumb="breadcrumb" />
     <PageLoading v-if="loading" />
-    <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Other Settings") }}</h1>
+    <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Legal Links") }}</h1>
     <div class="panel mt-5">
         <div class="panel-head">
       <span class="icon-tile"><Icon name="link" :size="18" /></span>
@@ -50,7 +50,10 @@ export default {
                 icon: "settings",
                 pages: [
                     {
-                        name: "Other Settings",
+                        name: "Settings",
+                    },
+                    {
+                        name: "Legal Links",
                     },
                 ],
             },

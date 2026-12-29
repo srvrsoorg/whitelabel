@@ -18,7 +18,7 @@ export default [
         component: () => import("@/pages/admin/Billing/Settings.vue"),
         meta: {
             middleware: ["auth", "admin"],
-            title: "Settings | Billing",
+            title: "Billing Settings | Billing",
             setupReqiures: true,
             layout: AdminLayout,
         },

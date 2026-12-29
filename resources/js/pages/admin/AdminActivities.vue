@@ -105,14 +105,10 @@ export default {
   data() {
     return {
       breadcrumb: {
-        // title: "User Management",
-        icon: "groups",
+        icon: "history",
         pages: [
           {
-            name: "User Management",
-          },
-          {
-            name: "Activities",
+            name: "Admin Activities",
           },
         ],
       },

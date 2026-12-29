@@ -6,7 +6,7 @@ export default [
         component: () => import("@/pages/admin/Settings.vue"),
         meta: {
             middleware: ["auth", "admin"],
-            title: "Settings | Billing",
+            title: "Site Settings | Settings",
             setupReqiures: true,
             layout: AdminLayout,
             isAdminPage: true,
