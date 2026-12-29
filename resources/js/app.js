@@ -131,12 +131,14 @@ app.use(VueApexCharts);
 
 // Older saves stored an empty ID as the word "null".
 const analyticsId = window.siteSettings?.analytics;
-if (analyticsId && analyticsId !== "null") {
+// These addresses hold secret codes, and Google would get the whole address.
+const hasSecret = /\/reset-password\/|\/verify|session_id=/.test(location.href);
+if (analyticsId && analyticsId !== "null" && !hasSecret) {
     app.use(VueGtag, {
         config: {
             id: analyticsId,
             params: {
-                send_page_view: false, // disable automatic page view tracking
+                send_page_view: true, // the first page; Google counts the next ones itself
             },
         },
     });
