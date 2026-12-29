@@ -1,4 +1,5 @@
 import toast from "@/plugins/toast-notification";
+import { reloadWithLastMessage } from "@/plugins/reload-with-message";
 import { t } from "@/language";
 
 const appFile = (page) =>
@@ -29,7 +30,7 @@ export function reloadAfterUpdate(router) {
             const current = answer.ok && appFile(new DOMParser().parseFromString(await answer.text(), "text/html"));
             if (current && current !== loaded) {
                 if (target) window.history.pushState(null, "", target);
-                return window.location.reload();
+                return reloadWithLastMessage();
             }
             toast.error(t("Something went wrong. Please try again."));
         } catch {

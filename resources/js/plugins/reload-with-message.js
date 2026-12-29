@@ -9,6 +9,19 @@ export function reloadWithMessage(message, type = "success") {
     location.reload();
 }
 
+// After an update of the panel, a tab reloads by itself when it opens the next page. That is
+// often right after saving, so a message that is still on the screen comes along.
+let last = null;
+export function rememberMessage(shown) {
+    last = { message: shown.content, type: shown.type, until: Date.now() + (shown.timeout || 5000) };
+    return shown;
+}
+
+export function reloadWithLastMessage() {
+    if (last?.until > Date.now()) reloadWithMessage(last.message, last.type);
+    else location.reload();
+}
+
 export function showMessageAfterReload() {
     const waiting = sessionStorage.getItem(KEY);
     if (!waiting) return;

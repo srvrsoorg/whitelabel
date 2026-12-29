@@ -154,10 +154,11 @@ app.use(ColorPicker);
 
 // Use Toastification for toast messages
 import toast from "@/plugins/toast-notification";
-import { showMessageAfterReload } from "@/plugins/reload-with-message";
+import { rememberMessage, showMessageAfterReload } from "@/plugins/reload-with-message";
 app.config.globalProperties.$toast = toast;
 app.use(Toast, {
     position: POSITION.TOP_RIGHT,
+    filterBeforeCreate: rememberMessage,
 });
 
 //Use VTooltip for tooltips

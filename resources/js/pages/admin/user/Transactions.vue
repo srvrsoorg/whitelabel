@@ -688,9 +688,7 @@ export default {
           this.closeModal();
         })
         .catch((error) => {
-          if (error.response && error.response.status === 422) {
-            this.displayError(error.response.data);
-          }
+          this.$toast.error(error.response.data.message);
           this.closeModal();
         });
     },

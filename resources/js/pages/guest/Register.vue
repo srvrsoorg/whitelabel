@@ -52,6 +52,7 @@
 <script>
 import { mapActions } from "pinia";
 import { useAuthStore } from "@/store/auth";
+import { reloadWithMessage } from "@/plugins/reload-with-message";
 import GuestField from "@/components/layout/GuestField.vue";
 
 export default {
@@ -122,12 +123,11 @@ export default {
       await this.$axios
         .post("/register", this.admin)
         .then(({ data }) => {
-          this.$toast.success(data.message);
           this.setAccessToken(data.token);
           this.setUser(data.user);
           this.setIsAdmin(data.is_admin);
           this.setAuthenticated(true);
-          location.reload();
+          reloadWithMessage(data.message);
         })
         .catch(({ response }) => {
           if (response !== undefined) {

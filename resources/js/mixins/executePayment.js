@@ -15,27 +15,29 @@ export default {
     },
     methods: {
         ...mapActions(useAuthStore, ["getUser"]),
-        // Execute Payment
+        // Execute Payment. Answers true when the customer can pay now.
         async executePayment(transaction) {
             this.activeTransactionKey = transaction.key;
             let url = `/user/transactions/execute/${transaction.key}`;
             this.isProcessing = true;
-            await this.$axios
+            return this.$axios
                 .post(url)
-                .then(({ data }) => {
+                .then(async ({ data }) => {
                     if (data.transaction.payment_gateway == "Razorpay") {
                         this.razorpay_order_id = data.transaction.payment_link;
-                        this.razorpayPayment(transaction, data.order);
+                        return await this.razorpayPayment(transaction, data.order);
                     } else {
                         if (typeof this.paying !== undefined) {
                             this.paying = false;
                         }
                         window.location.href = data.transaction.payment_link;
                     }
+                    return true;
                 })
                 .catch((error) => {
                     this.paying = false
-                    this.$toast.error(error.response.data.message);
+                    this.$toast.error(error.response?.data?.message ?? this.$t("Something went wrong. Please try again."));
+                    return false;
                 })
                 .finally(() => {
                     this.isProcessing = false;
@@ -47,7 +49,7 @@ export default {
             const result = await this.loadRazorPay();
             if (!result) {
                 this.$toast.error(this.$t("Failed to load razorpay script"));
-                return;
+                return false;
             }
             const options = {
                 key: this.razorpay_key,
@@ -68,6 +70,7 @@ export default {
             };
             const paymentObject = new window.Razorpay(options);
             paymentObject.open();
+            return true;
         },
         async loadRazorPay() {
             return new Promise((resolve) => {

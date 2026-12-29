@@ -393,8 +393,9 @@ export default {
             this.$router.push("/billing/wallet");
             this.$toast.error(data.message);
           } else {
-            await this.executePayment(data.transaction);
-            this.$toast.success(data.message);
+            if (await this.executePayment(data.transaction)) {
+              this.$toast.success(data.message);
+            }
             this.displayError;
             if (payload.payment_gateway == "Razorpay") {
               this.paying = false;
