@@ -110,10 +110,7 @@
             class="text-sm font-medium required"
             >{{ $t("Customer Type") }}
           </label>
-          <span
-            v-tooltip="$t('All Customers: everyone can use this code. New Customers Only: users who signed up within the last 30 days and have not used any promo code yet.')"
-            class="inline-flex text-muted-fg hover:text-foreground cursor-pointer"
-          ><Icon name="info" :size="14" /></span>
+          <InfoTip :text="$t('All Customers: everyone can use this code. New Customers Only: users who signed up within the last 30 days and have not used any promo code yet.')" />
         </div>
         <select
           v-model="promoCode.customer_type"

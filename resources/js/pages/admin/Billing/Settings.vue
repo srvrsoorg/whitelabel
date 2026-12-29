@@ -86,7 +86,7 @@
       <div>
         <div class="flex items-center gap-1">
           <label for="currency" class="required text-sm font-medium">{{ $t("Currency") }}</label>
-          <span v-tooltip="$t('Select your preferred currency from the dropdown. The chosen currency symbol will be displayed across the panel, and all payments will be processed in that currency.')" class="inline-flex cursor-pointer text-muted-fg hover:text-foreground"><Icon name="info" :size="14" /></span>
+          <InfoTip :text="$t('Select your preferred currency from the dropdown. The chosen currency symbol will be displayed across the panel, and all payments will be processed in that currency.')" />
         </div>
         <select
           id="currency"
@@ -110,7 +110,7 @@
       <div>
         <div class="flex items-center gap-1">
           <label for="currency_locale" class="text-sm font-medium">{{ $t("Currency Format") }}</label>
-          <span v-tooltip="$t('Select a Currency Format (locale) for number/currency display. If not selected, billing country locale will be used automatically.')" class="inline-flex cursor-pointer text-muted-fg hover:text-foreground"><Icon name="info" :size="14" /></span>
+          <InfoTip :text="$t('Select a Currency Format (locale) for number/currency display. If not selected, billing country locale will be used automatically.')" />
         </div>
         <select
           id="currency_locale"
@@ -131,7 +131,7 @@
       <div class="sm:col-span-2">
         <div class="flex items-center gap-1">
           <span class="required text-sm font-medium">{{ $t("Billing Mode") }}</span>
-          <span v-tooltip="$t('Select the billing mode between prepaid or postpaid. Prepaid requires >0 credits, either free sign up credits or paid credits. Postpaid allows users to pay on the monthly basis after the services have been used.')" class="inline-flex cursor-pointer text-muted-fg hover:text-foreground"><Icon name="info" :size="14" /></span>
+          <InfoTip :text="$t('Select the billing mode between prepaid or postpaid. Prepaid requires >0 credits, either free sign up credits or paid credits. Postpaid allows users to pay on the monthly basis after the services have been used.')" />
         </div>
         <div class="mt-2.5 flex gap-6">
           <label for="postpaid" class="flex items-center gap-2 text-sm">
@@ -148,7 +148,7 @@
       <div>
         <div class="flex items-center gap-1">
           <label for="new_registration_free_credits" class="required text-sm font-medium">{{ $t("Free Signup Credit") }}</label>
-          <span v-tooltip="$t('This option allows you to offer a specific amount of free credit to new users who registered for the service. This can be used as an incentive to encourage users to signup and experience the service.')" class="inline-flex cursor-pointer text-muted-fg hover:text-foreground"><Icon name="info" :size="14" /></span>
+          <InfoTip :text="$t('This option allows you to offer a specific amount of free credit to new users who registered for the service. This can be used as an incentive to encourage users to signup and experience the service.')" />
         </div>
         <div class="mt-1.5 flex">
           <span class="flex items-center rounded-l-lg border border-line bg-muted px-3 text-sm text-muted-fg">{{ currencySymbol }}</span>
@@ -159,7 +159,7 @@
       <div>
         <div class="flex items-center gap-1">
           <label for="minimum_recharge_amount" class="required text-sm font-medium">{{ $t("Min. Recharge") }}</label>
-          <span v-tooltip="$t('Specify the minimum amount that users must recharge their account with to access the service. This ensures that users have a certain level of investment in the service and users cannot add less than the designated amount to their balance.')" class="inline-flex cursor-pointer text-muted-fg hover:text-foreground"><Icon name="info" :size="14" /></span>
+          <InfoTip :text="$t('Specify the minimum amount that users must recharge their account with to access the service. This ensures that users have a certain level of investment in the service and users cannot add less than the designated amount to their balance.')" />
         </div>
         <div class="mt-1.5 flex">
           <span class="flex items-center rounded-l-lg border border-line bg-muted px-3 text-sm text-muted-fg">{{ currencySymbol }}</span>
@@ -170,7 +170,7 @@
       <div>
         <div class="flex items-center gap-1">
           <label for="due_days" class="required text-sm font-medium">{{ $t("Payment Due (days)") }}</label>
-          <span v-tooltip="$t('Number of days customers have to add credits after their balance runs out. After that, they can\'t open the panels of their servers.')" class="inline-flex cursor-pointer text-muted-fg hover:text-foreground"><Icon name="info" :size="14" /></span>
+          <InfoTip :text="$t('Number of days customers have to add credits after their balance runs out. After that, they can\'t open the panels of their servers.')" />
         </div>
         <input id="due_days" v-model="billingDetails.due_days" type="number" name="due_days" placeholder="3" class="field mt-1.5" />
         <small id="due_days_message" class="error_message text-xs text-danger"></small>
@@ -178,7 +178,7 @@
       <div>
         <div class="flex items-center gap-1">
           <label for="retention_period" class="required text-sm font-medium">{{ $t("Retention Time (days)") }}</label>
-          <span v-tooltip="$t('Number of days the servers are kept after the payment is due. After that, they are deleted permanently.')" class="inline-flex cursor-pointer text-muted-fg hover:text-foreground"><Icon name="info" :size="14" /></span>
+          <InfoTip :text="$t('Number of days the servers are kept after the payment is due. After that, they are deleted permanently.')" />
         </div>
         <input id="retention_period" v-model="billingDetails.retention_period" type="number" name="retention_period" placeholder="5" class="field mt-1.5" />
         <small id="retention_period_message" class="error_message text-xs text-danger"></small>
