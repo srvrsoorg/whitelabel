@@ -1,56 +1,61 @@
 <template>
-  <apexchart type="area" height="220" :options="options" :series="series" />
+  <apexchart type="bar" height="100%" :options="options" :series="series" />
 </template>
 
 <script>
-import { language } from "@/language";
+import { formatDays } from "@/formatDate";
 import { theme } from "@/theme";
+
+// The top of the axis and its lines, in round numbers.
+function scale(highest) {
+  const rough = highest / 4;
+  const power = 10 ** Math.floor(Math.log10(rough));
+  const step = [1, 2, 2.5, 5, 10].find((size) => size * power >= rough) * power;
+  const lines = Math.ceil(highest / step);
+  return { step, lines, max: step * lines };
+}
 
 export default {
   name: "OverviewChart",
   props: {
     title: { type: String, required: true },
+    // { from, to, value }: one bar each
     rows: { type: Array, required: true },
-    money: Boolean,
   },
   computed: {
     series() {
-      return [
-        {
-          name: this.title,
-          data: this.rows.map((row) => [row.date, this.money ? row.total_amount : row.count]),
-        },
-      ];
+      return [{ name: this.title, data: this.rows.map(({ value }) => value) }];
     },
     options() {
-      const format = (value) => (this.money ? this.formatCurrency(value) : Number(value).toFixed(0));
-      const month = new Intl.DateTimeFormat(language.value, { month: "short", timeZone: "UTC" });
-      const shortMonths = Array.from({ length: 12 }, (_, i) => month.format(Date.UTC(2026, i)));
-      const day = language.value === "ja" ? "MMMd日" : "d MMM";
-      const grey = theme.dark ? "#8b9096" : "#696f68";
+      const { step, lines, max } = scale(Math.max(...this.rows.map(({ value }) => value)));
+      // As many dates as fit next to each other.
+      const every = Math.ceil(this.rows.length / (window.innerWidth < 360 ? 3 : window.innerWidth < 640 ? 4 : 10));
       return {
         chart: {
           background: "transparent",
           fontFamily: "inherit",
-          foreColor: grey,
+          foreColor: theme.dark ? "#8b9096" : "#696f68",
           toolbar: { show: false },
           zoom: { enabled: false },
-          locales: [{ name: "page", options: { shortMonths } }],
-          defaultLocale: "page",
+          animations: { enabled: false },
         },
         theme: { mode: theme.dark ? "dark" : "light" },
         colors: [`#${this.color_code}`],
         dataLabels: { enabled: false },
-        stroke: { curve: "smooth", width: 2 },
-        fill: { type: "gradient", gradient: { opacityFrom: 0.25, opacityTo: 0.02 } },
-        markers: { size: 0, hover: { size: 5 } },
-        grid: { borderColor: theme.dark ? "#2b2e31" : "#e1e4e0" },
-        tooltip: { x: { format: language.value === "ja" ? `yyyy年${day}` : `${day} yyyy` }, y: { formatter: format } },
-        yaxis: { min: 0, labels: { formatter: (value) => Number(value).toFixed(0) } },
+        legend: { show: false },
+        plotOptions: { bar: { columnWidth: this.rows.length > 7 ? "65%" : "45%", borderRadius: 3, borderRadiusApplication: "end" } },
+        grid: { borderColor: theme.dark ? "#2b2e31" : "#e1e4e0", padding: { left: 8, right: 20, bottom: -8 } },
+        tooltip: {
+          x: { formatter: (_, { dataPointIndex }) => formatDays(this.rows[dataPointIndex].from, this.rows[dataPointIndex].to) },
+          y: { formatter: (value) => this.formatCurrency(value, 2) },
+        },
+        yaxis: { min: 0, max, tickAmount: lines, labels: { formatter: (value) => this.formatCurrency(value, step % 1 ? 2 : 0) } },
         xaxis: {
-          type: "datetime",
+          categories: this.rows.map(({ from }, i) => (i % every ? "" : formatDays(from, from, false))),
           axisBorder: { show: false },
-          labels: { format: day, datetimeUTC: false },
+          axisTicks: { show: false },
+          labels: { rotate: 0, hideOverlappingLabels: false },
+          tooltip: { enabled: false },
         },
       };
     },

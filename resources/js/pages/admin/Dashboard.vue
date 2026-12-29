@@ -1,6 +1,9 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
-  <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Dashboard") }}</h1>
+  <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+    <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Dashboard") }}</h1>
+    <RefreshButton v-if="isSetUp" :loading="refreshing" @click="fetchStatistics" />
+  </div>
 
   <div v-if="isSetUp === null" role="status" :aria-label="$t('Loading')" class="panel mt-5 space-y-3 p-5">
     <Skeleton class="h-5 w-40" />
@@ -51,110 +54,148 @@
   </section>
 
   <template v-else>
-    <section v-for="section in sections" :key="section.key" class="mt-7 first-of-type:mt-5">
-      <h2 class="flex items-center gap-3 text-lg font-semibold tracking-tight">
-        <span class="icon-tile"><Icon :name="section.icon" :size="18" /></span>
-        {{ $t(section.title) }}
-      </h2>
-      <dl class="panel mt-3 grid grid-cols-2 gap-px overflow-hidden bg-line md:grid-cols-3 xl:grid-cols-5">
-        <div v-for="period in periods" :key="period.key" class="min-w-0 bg-card px-5 py-4 last:col-span-2 md:last:col-span-1">
-          <dt class="text-sm text-muted-fg">{{ $t(period.title) }}</dt>
-          <dd v-if="section.summary" class="mt-1 flex flex-wrap items-center justify-between gap-2">
-            <span class="min-w-0 truncate text-xl font-semibold tabular-nums tracking-tight">
-              {{ amount(section, section.summary[`${section.key}_${period.key}`]) }}
-            </span>
-            <Trend
-              v-if="section.trend && period.key !== 'total'"
-              :value="section.summary[`${section.key}_${period.key}_percentage`]"
-            />
-          </dd>
-          <Skeleton v-else class="mt-1 h-7 w-24" />
-        </div>
-      </dl>
+    <!-- Title, number and note are rows of the list, so they stay level when one card needs two lines. -->
+    <ul class="mt-1 grid grid-cols-2 gap-x-4 md:grid-cols-6 xl:grid-cols-5">
+      <li
+        v-for="card in cards"
+        :key="card.title"
+        class="row-span-3 mt-4 grid min-w-0 grid-rows-subgrid first:col-span-2 md:col-span-2 md:first:col-span-3 md:[&:nth-child(2)]:col-span-3 xl:!col-span-1"
+      >
+        <router-link :to="{ name: card.page }" class="panel panel-link row-span-3 !grid grid-rows-subgrid p-4">
+          <span class="flex items-center justify-between gap-2">
+            <span class="min-w-0 break-words text-sm font-medium text-muted-fg">{{ $t(card.title) }}</span>
+            <span class="icon-tile !h-8 !w-8 max-sm:hidden"><Icon :name="card.icon" :size="16" /></span>
+          </span>
+          <Skeleton v-if="card.value === undefined" class="mt-1 h-8 w-24" />
+          <span v-else class="mt-1 block truncate text-2xl font-semibold tabular-nums tracking-tight max-sm:text-xl" :title="card.value">
+            {{ card.value }}
+          </span>
+          <span class="mt-1 block min-h-4 text-xs tabular-nums text-muted-fg">{{ card.note }}</span>
+        </router-link>
+      </li>
+    </ul>
 
-      <div :class="['mt-4 grid gap-4', { 'xl:grid-cols-3': section.aside }]">
-        <div :class="['panel p-5', { 'xl:col-span-2': section.aside }]">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <h3 class="text-[15px] font-semibold tracking-tight">{{ $t(section.chart) }}</h3>
-            <div class="flex gap-1 rounded-lg bg-muted p-1" role="group" :aria-label="$t(section.chart)">
-              <button
-                v-for="range in ranges"
-                :key="range.key"
-                type="button"
-                :aria-pressed="tabs[section.key] === range.key"
-                :class="[
-                  'rounded-md px-2.5 py-1 text-sm font-medium transition-colors',
-                  tabs[section.key] === range.key
-                    ? 'bg-card text-foreground shadow-card'
-                    : 'text-muted-fg hover:text-foreground',
-                ]"
-                @click="showRange(section.key, range.key)"
-              >
-                {{ $t(range.title) }}
-              </button>
-            </div>
+    <div class="mt-4 grid gap-4 xl:grid-cols-3">
+      <section class="panel flex flex-col xl:col-span-2">
+        <div class="panel-head flex-wrap">
+          <span class="icon-tile"><Icon name="attach_money" :size="18" /></span>
+          <h2 class="min-w-0 flex-1 text-[15px] font-semibold tracking-tight">{{ $t("Earnings") }}</h2>
+          <div class="flex gap-1 rounded-lg bg-muted p-1 max-sm:w-full" role="group" :aria-label="$t('Earnings')">
+            <button
+              v-for="item in ranges"
+              :key="item.key"
+              type="button"
+              :aria-pressed="range === item.key"
+              :class="[
+                'rounded-md px-2.5 py-1 text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand max-sm:flex-1 max-sm:px-1.5 max-sm:text-xs sm:text-sm',
+                range === item.key ? 'bg-card text-foreground shadow-card' : 'text-muted-fg hover:text-foreground',
+              ]"
+              @click="showRange(item.key)"
+            >
+              {{ $t(item.title) }}
+            </button>
           </div>
-          <OverviewChart
-            v-if="section.rows"
-            class="mt-3"
-            :title="$t(section.title)"
-            :rows="section.rows"
-            :money="section.money"
-          />
-          <Skeleton v-else class="mt-3 h-[220px] w-full" />
         </div>
+        <div class="px-5 pt-4">
+          <Skeleton v-if="earned === undefined" class="h-7 w-28" />
+          <p v-else class="text-xl font-semibold tabular-nums tracking-tight">{{ earned }}</p>
+        </div>
+        <!-- As high as the cards beside it. -->
+        <div class="relative mx-3 mb-2 mt-1 min-h-[230px] flex-1">
+          <Skeleton v-if="rows === undefined" class="absolute inset-2 !h-auto" />
+          <p v-else-if="!hasNumbers" class="absolute inset-0 flex items-center justify-center text-sm text-muted-fg">
+            {{ rows ? $t("Nothing in this period") : "-" }}
+          </p>
+          <OverviewChart v-else class="absolute inset-0" :title="$t('Earnings')" :rows="rows" />
+        </div>
+      </section>
 
-        <div v-if="section.aside === 'countries'" class="panel p-5">
-          <h3 class="text-[15px] font-semibold tracking-tight">{{ $t("Users by Country") }}</h3>
-          <div v-if="!userCountryCount" class="mt-4 space-y-5">
-            <div v-for="n in 5" :key="n" class="space-y-2">
-              <div class="flex justify-between"><Skeleton class="w-28" /><Skeleton class="w-8" /></div>
-              <Skeleton class="h-1.5 w-full" />
+      <div class="grid gap-4 md:max-xl:grid-cols-2 xl:flex xl:flex-col">
+        <section class="panel">
+          <CardHead icon="dns" :title="$t('Server Status')" page="servers" />
+          <div class="px-5 py-4">
+            <div class="flex h-2 gap-0.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+              <template v-for="state in connections" :key="state.title">
+                <span v-if="state.count" :class="state.color" :style="{ flexGrow: state.count }" class="min-w-1"></span>
+              </template>
             </div>
+            <dl class="mt-3 space-y-2 text-sm">
+              <div v-for="state in connections" :key="state.title" class="flex items-center justify-between gap-3">
+                <dt class="flex items-center gap-2">
+                  <span :class="['h-2 w-2 flex-shrink-0 rounded-full', state.color]" aria-hidden="true"></span>
+                  {{ $t(state.title) }}
+                </dt>
+                <Skeleton v-if="servers === undefined" class="h-5 w-8" />
+                <dd v-else class="font-semibold tabular-nums">{{ servers ? state.count : "-" }}</dd>
+              </div>
+            </dl>
           </div>
-          <p v-else-if="!userCountryCount.length" class="mt-4 text-sm text-muted-fg">{{ $t("No users yet") }}</p>
-          <ul v-else class="mt-4 space-y-4">
-            <li v-for="country in userCountryCount.slice(0, 5)" :key="country.country_name" class="text-sm">
+        </section>
+        <section class="panel xl:flex-1">
+          <CardHead icon="settings_applications" :title="$t('Users by Country')" page="adminUsers" />
+          <div v-if="countries === undefined" class="space-y-3 px-5 py-4">
+            <Skeleton v-for="n in 3" :key="n" class="h-5 w-full" />
+          </div>
+          <ul v-else-if="countries?.length" class="space-y-3 px-5 py-4 text-sm">
+            <li v-for="country in countries.slice(0, 5)" :key="country.country_name">
               <p class="flex justify-between gap-3">
-                <span class="truncate" v-tooltip="country.country_name">{{ country.country_name }}</span>
-                <span class="tabular-nums text-muted-fg">{{ country.total }}</span>
+                <span class="min-w-0 break-words">{{ country.country_name || "-" }}</span>
+                <span class="flex-shrink-0 font-semibold tabular-nums">{{ country.total }}</span>
               </p>
-              <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted">
+              <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
                 <div class="h-full rounded-full bg-brand" :style="{ width: country.percentage + '%' }"></div>
               </div>
             </li>
           </ul>
-        </div>
-
-        <div v-else-if="section.aside === 'connections'" class="panel p-5">
-          <h3 class="text-[15px] font-semibold tracking-tight">{{ $t("Connection") }}</h3>
-          <dl class="mt-2 divide-y divide-line">
-            <div v-for="item in connections" :key="item.title" class="flex items-center justify-between gap-3 py-3.5">
-              <dt class="flex items-center gap-2.5 text-sm">
-                <span :class="['h-2 w-2 flex-shrink-0', item.color]" aria-hidden="true"></span>
-                {{ $t(item.title) }}
-              </dt>
-              <dd v-if="serverCounts" class="text-xl font-semibold tabular-nums">{{ item.count }}</dd>
-              <Skeleton v-else class="h-7 w-10" />
-            </div>
-          </dl>
-        </div>
+          <p v-else class="px-5 py-4 text-sm text-muted-fg">{{ countries ? $t("No users yet") : "-" }}</p>
+        </section>
       </div>
-    </section>
+    </div>
+
+    <div class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <section v-for="list in lists" :key="list.title" class="panel md:max-xl:first:col-span-2">
+        <CardHead :icon="list.icon" :title="$t(list.title)" :page="list.page" />
+        <div v-if="list.rows === undefined" class="space-y-4 p-5">
+          <Skeleton v-for="n in 5" :key="n" class="h-9 w-full" />
+        </div>
+        <ul v-else-if="list.rows?.length" class="divide-y divide-line text-sm">
+          <li v-for="row in list.rows" :key="row.id">
+            <component
+              :is="row.to ? 'router-link' : 'div'"
+              :to="row.to"
+              :class="[
+                'flex items-center gap-3 px-5 py-2.5 outline-none',
+                { 'transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand': row.to },
+              ]"
+            >
+              <UserAvatar :src="row.user?.avatar" :name="row.user?.name" class="h-8 w-8 text-xs max-[359px]:hidden xl:max-[1399px]:hidden" />
+              <span class="min-w-0 flex-1">
+                <span class="block truncate font-medium" :title="row.title">{{ row.title }}</span>
+                <span class="block truncate text-xs text-muted-fg" :title="row.text">{{ row.text }}</span>
+              </span>
+              <span class="flex flex-shrink-0 flex-col items-end gap-0.5">
+                <span :class="row.amount ? 'font-semibold tabular-nums' : 'text-xs leading-5 text-muted-fg'">{{ row.amount ?? row.date }}</span>
+                <TransactionStatus v-if="row.amount" :status="row.status" />
+                <UserStatus v-else-if="list.page === 'adminUsers'" :status="row.status" />
+                <Badge v-else-if="row.status === 'open'" :badgeTitle="$t('Open')" variant="success" />
+                <Badge v-else :badgeTitle="$t('Closed')" variant="dark" />
+              </span>
+            </component>
+          </li>
+        </ul>
+        <p v-else class="px-5 py-8 text-center text-sm text-muted-fg">{{ list.rows ? $t(list.empty) : "-" }}</p>
+      </section>
+    </div>
   </template>
 </template>
 
 <script>
+import { mapState } from "pinia";
 import { defineAsyncComponent } from "vue";
-import Trend from "@/components/admin/Trend.vue";
-
-const SECTIONS = [
-  { key: "user", title: "Users", chart: "Users Overview", icon: "groups", trend: true, aside: "countries" },
-  { key: "transaction", title: "Earnings", chart: "Earnings Overview", icon: "attach_money", trend: true, money: true },
-  { key: "server", title: "Servers", chart: "Servers Overview", icon: "dns", aside: "connections" },
-  { key: "subscription", title: "Subscriptions", chart: "Subscriptions Overview", icon: "loyalty", money: true },
-  { key: "ticket", title: "Tickets", chart: "Tickets Overview", icon: "confirmation_number" },
-];
+import { useAuthStore } from "@/store/auth";
+import { formatDay } from "@/formatDate";
+import CardHead from "@/components/admin/CardHead.vue";
+import UserStatus from "@/components/admin/UserStatus.vue";
 
 const KEY = "dashboard-set-up";
 
@@ -162,7 +203,8 @@ export default {
   name: "Dashboard",
   components: {
     OverviewChart: defineAsyncComponent(() => import("@/components/admin/charts/OverviewChart.vue")),
-    Trend,
+    CardHead,
+    UserStatus,
   },
   data() {
     return {
@@ -220,39 +262,130 @@ export default {
           button: "Plan Management",
         },
       ],
-      periods: [
-        { key: "today", title: "Today" },
-        { key: "last7Days", title: "Last 7 Days" },
-        { key: "last30Days", title: "Last 30 Days" },
-        { key: "last6Months", title: "Last 6 Months" },
-        { key: "total", title: "Total" },
-      ],
+      // The API has two names for the same period: in the numbers and for the chart.
       ranges: [
-        { key: "sevenDay", title: "Week" },
-        { key: "last30Days", title: "Month" },
-        { key: "thisYear", title: "Year" },
+        { key: "last7Days", title: "Last 7 Days", chart: "sevenDay" },
+        { key: "last30Days", title: "Last 30 Days", chart: "last30Days" },
+        { key: "last6Months", title: "Last 6 Months", chart: "sixMonth" },
       ],
-      tabs: Object.fromEntries(SECTIONS.map(({ key }) => [key, "sevenDay"])),
+      range: "last30Days",
+      refreshing: false,
+      // undefined: still loading. null: could not be loaded.
       summaries: {},
       charts: {},
-      userCountryCount: null,
-      serverCounts: null,
+      countries: undefined,
+      servers: undefined,
+      transactions: undefined,
+      users: undefined,
+      tickets: undefined,
+      ticketCounts: undefined,
     };
   },
   computed: {
-    sections() {
-      return SECTIONS.map((section) => ({
-        ...section,
-        summary: this.summaries[section.key],
-        rows: this.charts[section.key],
-      }));
+    ...mapState(useAuthStore, ["user"]),
+    chart() {
+      return this.ranges.find(({ key }) => key === this.range).chart;
+    },
+    // Everything there is; the note says how much of it is new.
+    cards() {
+      const numbers = (key) => {
+        const recent = this.number(key, "last30Days");
+        return { value: this.number(key, "total"), note: recent && `${this.$t("Last 30 Days")}: ${recent}` };
+      };
+      const { open, all } = this.ticketCounts ?? {};
+      return [
+        { title: "Total Earnings", icon: "attach_money", page: "adminTransaction", ...numbers("transaction") },
+        { title: "Total Subscriptions", icon: "loyalty", page: "servers", ...numbers("subscription") },
+        { title: "Total Users", icon: "groups", page: "adminUsers", ...numbers("user") },
+        { title: "Total Servers", icon: "dns", page: "servers", ...numbers("server") },
+        {
+          title: "Open Tickets",
+          icon: "confirmation_number",
+          page: "admintickets",
+          value: this.ticketCounts ? this.count(open) : this.ticketCounts === null ? "-" : undefined,
+          note: this.ticketCounts && `${this.$t("All Tickets")}: ${this.count(all)}`,
+        },
+      ];
+    },
+    earned() {
+      return this.number("transaction", this.range);
+    },
+    // One bar for each day; in the long period for each week, counted back from today.
+    rows() {
+      const days = this.charts[this.chart];
+      if (!days) return days;
+      const size = this.range === "last6Months" ? 7 : 1;
+      const rows = [];
+      for (let end = days.length; end > 0; end -= size) {
+        const part = days.slice(Math.max(0, end - size), end);
+        rows.unshift({
+          from: part[0].date,
+          to: part.at(-1).date,
+          value: part.reduce((sum, day) => sum + Number(day.total_amount), 0),
+        });
+      }
+      return rows;
+    },
+    hasNumbers() {
+      return this.rows?.some(({ value }) => value > 0);
     },
     connections() {
-      const { connected = 0, disconnected = 0, installing = 0 } = this.serverCounts ?? {};
+      const { connected = 0, disconnected = 0, installing = 0 } = this.servers ?? {};
       return [
-        { title: "Connected Servers", count: connected, color: "bg-success" },
-        { title: "Disconnected Servers", count: disconnected, color: "bg-danger" },
-        { title: "Installing Servers", count: installing, color: "bg-muted-fg" },
+        { title: "Connected", count: connected, color: "bg-success" },
+        { title: "Disconnected", count: disconnected, color: "bg-danger" },
+        { title: "Installing", count: installing, color: "bg-muted-fg" },
+      ];
+    },
+    lists() {
+      const profile = (user) => user && { name: "userProfile", params: { user: user.id } };
+      return [
+        {
+          title: "Latest Transactions",
+          icon: "attach_money",
+          page: "adminTransaction",
+          empty: "No Transactions Found",
+          rows: this.transactions && this.transactions.map(({ id, user, final_amount, payment_gateway, status, created_at }) => ({
+            id,
+            user,
+            status,
+            to: profile(user),
+            title: user?.name || "-",
+            text: [formatDay(created_at), payment_gateway].filter(Boolean).join(" · "),
+            amount: this.formatCurrency(final_amount, 2),
+          })),
+        },
+        {
+          title: "New Users",
+          icon: "groups",
+          page: "adminUsers",
+          empty: "No Users Found",
+          // The number of users is without the administrator too.
+          rows: this.users && this.users.filter(({ id }) => id !== this.user?.id).slice(0, 5).map((user) => ({
+            id: user.id,
+            user,
+            status: user.status,
+            to: profile(user),
+            title: user.name || "-",
+            text: user.email,
+            date: formatDay(user.created_at),
+          })),
+        },
+        {
+          title: "Latest Tickets",
+          icon: "confirmation_number",
+          page: "admintickets",
+          empty: "No Tickets Found",
+          rows: this.tickets && this.tickets.map(({ id, user, title, status, created_at }) => ({
+            id,
+            user,
+            status,
+            to: { name: "adminTicketShow", params: { id } },
+            title,
+            text: user?.name || "-",
+            date: formatDay(created_at),
+          })),
+        },
       ];
     },
   },
@@ -271,64 +404,82 @@ export default {
     this.fetchSetup();
   },
   methods: {
-    amount({ money }, value) {
-      return money ? this.formatCurrency(value) : value;
+    count(value) {
+      return value.toLocaleString(window.siteSettings?.locale ?? "en-US");
     },
-    showRange(key, range) {
-      this.tabs[key] = range;
-      this.fetchChart(key);
+    number(key, name) {
+      const summary = this.summaries[key];
+      if (!summary) return summary === null ? "-" : undefined;
+      const value = summary[`${key}_${name}`];
+      return ["transaction", "subscription"].includes(key) ? this.formatCurrency(value, 2) : this.count(value);
     },
-    fetchStatistics() {
-      this.fetchUserCountryCount();
-      this.fetchConnectedServer();
-      SECTIONS.forEach(({ key }) => {
-        this.fetchSummary(key);
-        this.fetchChart(key);
-      });
+    showRange(range) {
+      this.range = range;
+      this.showChart();
     },
-    async load(url, use) {
-      await this.$axios
-        .get(url)
-        .then(({ data }) => use(data))
+    async showChart() {
+      if (!this.charts[this.chart]) this.report([await this.fetchChart(this.chart)]);
+    },
+    async fetchStatistics() {
+      this.refreshing = true;
+      const { chart } = this;
+      this.report(
+        await Promise.all([
+          ...["transaction", "subscription", "user", "server"].map((key) => this.part(`dashboard/summary/${key}`, (data) => (this.summaries[key] = data), this.summaries[key])),
+          this.fetchChart(chart),
+          this.part("dashboard/users-by-country", (data) => (this.countries = data && data.usersByCountry), this.countries),
+          this.part("dashboard/server-connection-counts", (data) => (this.servers = data && data.serverStatusCounts), this.servers),
+          this.part("transactions?page=1&per_page=5", (data) => (this.transactions = data && data.transactions.data), this.transactions),
+          this.part("users?page=1&per_page=6", (data) => (this.users = data && data.users.data), this.users),
+          this.part(
+            "tickets?page=1&per_page=5",
+            (data) => {
+              this.tickets = data && data.tickets.data;
+              this.ticketCounts = data && { open: data.open_tickets_count, all: data.open_tickets_count + data.closed_tickets_count };
+            },
+            this.tickets,
+          ),
+        ]),
+      );
+      // The other charts are from before.
+      this.charts = { [chart]: this.charts[chart] };
+      this.refreshing = false;
+      // Another one was chosen in the meantime.
+      if (chart !== this.chart) this.showChart();
+    },
+    fetchChart(chart) {
+      return this.part(`dashboard/chart/transaction/${chart}`, (data) => (this.charts[chart] = data && data.Transaction_chart_data), this.charts[chart]);
+    },
+    // Gives the message of an error. What was there before stays.
+    part(url, use, old) {
+      return this.$axios
+        .get(`/admin/${url}`)
+        .then(({ data }) => void use(data))
         .catch(({ response }) => {
-          this.$toast.error(response.data.message);
+          if (!old) use(null);
+          return response?.data?.message;
         });
     },
+    // One part that fails must not hide the others, and several get one message.
+    report(errors) {
+      const error = errors.find(Boolean);
+      if (error) this.$toast.error(error);
+    },
     async fetchSetup() {
-      await this.load("/admin/setup", ({ setup }) => {
-        this.setup = setup;
-        this.isSetUp = Object.values(setup).every((value) => value === true);
+      try {
+        const { data } = await this.$axios.get("/admin/setup");
+        this.setup = data.setup;
+        this.isSetUp = Object.values(data.setup).every((value) => value === true);
         try {
           localStorage.setItem(KEY, this.isSetUp);
         } catch {
           // Not saved: the next visit waits for the answer again.
         }
-      });
+      } catch ({ response }) {
+        this.report([response?.data?.message]);
+      }
       // No answer: the statistics are more useful than a list that never loads.
       if (!this.setup) this.isSetUp = true;
-    },
-    fetchSummary(key) {
-      this.load(`/admin/dashboard/summary/${key}`, (data) => {
-        this.summaries[key] = data;
-      });
-    },
-    fetchChart(key) {
-      const range = this.tabs[key];
-      this.load(`/admin/dashboard/chart/${key}/${range}`, (data) => {
-        // A slow answer for a range that was left must not replace the new one.
-        if (this.tabs[key] !== range) return;
-        this.charts[key] = data[`${key.charAt(0).toUpperCase()}${key.slice(1)}_chart_data`];
-      });
-    },
-    fetchUserCountryCount() {
-      this.load("/admin/dashboard/users-by-country", (data) => {
-        this.userCountryCount = data.usersByCountry;
-      });
-    },
-    fetchConnectedServer() {
-      this.load("/admin/dashboard/server-connection-counts", (data) => {
-        this.serverCounts = data.serverStatusCounts ?? {};
-      });
     },
   },
 };

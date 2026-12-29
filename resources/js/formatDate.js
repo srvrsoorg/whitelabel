@@ -31,6 +31,13 @@ export function formatDate(value) {
     return `${formatDay(value)}, ${two(parts[3])}:${two(parts[4])}`;
 }
 
+// "23 – 29 Dec 2026". From and to are plain dates; without the year for a short text.
+export function formatDays(from, to = from, year = true) {
+    const options = { day: "numeric", month: "short", ...(year && { year: "numeric" }), timeZone: "UTC" };
+    return new Intl.DateTimeFormat(language.value === "en" ? "en-GB" : language.value, options)
+        .formatRange(new Date(from), new Date(to));
+}
+
 // "December 2026"; only the year or only the month when the other one is empty.
 export function formatMonth(year, month) {
     if (!month) return year ? String(year) : "";
