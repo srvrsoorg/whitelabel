@@ -376,14 +376,15 @@ export default {
           icon: "confirmation_number",
           page: "admintickets",
           empty: "No Tickets Found",
-          rows: this.tickets && this.tickets.map(({ id, user, title, status, created_at }) => ({
+          rows: this.tickets && this.tickets.map(({ id, user, title, status, created_at, latest_reply }) => ({
             id,
             user,
             status,
             to: { name: "adminTicketShow", params: { id } },
             title,
             text: user?.name || "-",
-            date: formatDay(created_at),
+            // The API sorts by the last reply.
+            date: formatDay(latest_reply?.created_at ?? created_at),
           })),
         },
       ];
