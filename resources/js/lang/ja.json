@@ -734,6 +734,8 @@
     "Do you have a {link}?": "{link}をお持ちですか？",
     "verification code": "確認コード",
     "Checking your payment": "支払いを確認しています",
+    "Your payment could not be loaded": "お支払いを読み込めませんでした",
+    "Go to Transactions": "取引一覧へ",
     "Please wait while we verify the transaction and update your account. This may take a few seconds.": "取引を確認し、アカウントに反映しています。数秒かかる場合がありますので、しばらくお待ちください。",
     "Verifying your email address...": "メールアドレスを確認しています…",
     "This may take a few seconds.": "数秒かかる場合があります。",

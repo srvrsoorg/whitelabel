@@ -734,6 +734,8 @@
     "Do you have a {link}?": "क्या आपके पास {link} है?",
     "verification code": "वेरिफ़िकेशन कोड",
     "Checking your payment": "आपके भुगतान की जाँच हो रही है",
+    "Your payment could not be loaded": "आपका भुगतान लोड नहीं हो सका",
+    "Go to Transactions": "लेनदेन पर जाएँ",
     "Please wait while we verify the transaction and update your account. This may take a few seconds.": "कृपया इंतज़ार करें। हम आपके लेनदेन की पुष्टि करके आपका खाता अपडेट कर रहे हैं। इसमें कुछ सेकंड लग सकते हैं।",
     "Verifying your email address...": "आपके ईमेल पते की पुष्टि हो रही है...",
     "This may take a few seconds.": "इसमें कुछ सेकंड लग सकते हैं।",

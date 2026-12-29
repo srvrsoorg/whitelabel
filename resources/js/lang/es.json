@@ -734,6 +734,8 @@
     "Do you have a {link}?": "¿Tienes un {link}?",
     "verification code": "código de verificación",
     "Checking your payment": "Comprobando tu pago",
+    "Your payment could not be loaded": "No se ha podido cargar tu pago",
+    "Go to Transactions": "Ir a las transacciones",
     "Please wait while we verify the transaction and update your account. This may take a few seconds.": "Espera mientras verificamos la transacción y actualizamos tu cuenta. Puede tardar unos segundos.",
     "Verifying your email address...": "Verificando tu dirección de correo electrónico…",
     "This may take a few seconds.": "Puede tardar unos segundos.",

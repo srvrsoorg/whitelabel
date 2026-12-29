@@ -734,6 +734,8 @@
     "Do you have a {link}?": "У вас есть {link}?",
     "verification code": "код подтверждения",
     "Checking your payment": "Проверяем платёж",
+    "Your payment could not be loaded": "Не удалось загрузить данные платежа",
+    "Go to Transactions": "К транзакциям",
     "Please wait while we verify the transaction and update your account. This may take a few seconds.": "Подождите, пока мы проверим транзакцию и обновим данные вашего аккаунта. Это может занять несколько секунд.",
     "Verifying your email address...": "Подтверждаем адрес электронной почты...",
     "This may take a few seconds.": "Это может занять несколько секунд.",

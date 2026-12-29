@@ -1,5 +1,10 @@
 <template>
+  <GuestCard v-if="error" role="alert" icon="warning" :title="$t('Your payment could not be loaded')" :text="error">
+    <Button type="button" class="mt-6 w-full" @click="getTransaction()">{{ $t("Try Again") }}</Button>
+    <router-link :to="{ name: 'transactions' }" class="btn btn-neutral mt-3 w-full">{{ $t("Go to Transactions") }}</router-link>
+  </GuestCard>
   <GuestCard
+    v-else
     role="status"
     icon="spinner"
     :title="$t('Checking your payment')"
@@ -13,7 +18,8 @@ import { mapActions, mapState } from 'pinia'
 export default {
     data(){
         return{
-            transaction: null
+            transaction: null,
+            error: null
         }
     },
     computed: {
@@ -25,12 +31,18 @@ export default {
     methods:{
         ...mapActions(useAuthStore, ['getUser']),
         async getTransaction() {
+            this.error = null
             await this.$axios.get(`/user/transactions/${this.$route.params.key}`)
                 .then(({ data }) => {
                     this.transaction = data.transaction
                     this.verifyPayment()
-                }).catch(({ response: { data } }) => {
-                    this.$toast.error(data.message)
+                }).catch(({ response: { status, data } }) => {
+                    // These two already open another page.
+                    if (status === 401 || status === 403) {
+                        this.$toast.error(data.message)
+                    } else {
+                        this.error = data.message || this.$t('Something went wrong. Please try again.')
+                    }
                 })
         },
         async verifyPayment(){
