@@ -93,10 +93,11 @@ export const useAuthStore = defineStore({
         },
         async getUser(){
             const { default: axios } = await import('@/plugins/axios')
-            await axios.get('/me').then(({data}) => {
+            return axios.get('/me').then(({data}) => {
                 this.user = data.user
                 this.useSavedTheme()
                 this.useSavedLanguage()
+                return true
             }).catch(({ response:{data} }) => {
                 toast.error(data.message);
             })

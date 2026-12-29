@@ -2,7 +2,7 @@
   <Breadcrumb :breadcrumb="breadcrumb" />
   <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Security") }}</h1>
   <section class="panel mt-5">
-    <div :class="['head-row flex items-center gap-x-3 gap-y-2 p-5 sm:gap-4', { 'border-b border-line': tfa }]">
+    <div :class="['head-row flex items-center gap-x-3 gap-y-2 p-5 sm:gap-4', { 'border-b border-line': tfa && !loading }]">
       <span class="icon-tile"><Icon name="verified_user" :size="18" /></span>
       <div class="head-text min-w-0 flex-1 sm:space-y-1">
         <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Two Factor Authentication") }}</h2>
@@ -11,15 +11,18 @@
         </p>
       </div>
       <Switch
-        v-model="tfa"
+        :model-value="tfa"
+        :disabled="loading || saving"
         :aria-label="$t('Two Factor Authentication')"
-        @click="toggleTwoFa"
+        @update:model-value="toggleTwoFa"
         :class="[
           tfa ? 'bg-brand' : 'bg-field',
+          { skeleton: loading },
           'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand',
         ]"
       >
         <span
+          v-if="!loading"
           aria-hidden="true"
           :class="[
             tfa ? 'translate-x-5' : 'translate-x-0',
@@ -28,7 +31,7 @@
         />
       </Switch>
     </div>
-    <div v-if="tfa" class="p-5">
+    <div v-if="tfa && !loading" class="p-5">
       <div class="mb-5 flex flex-wrap gap-1 rounded-lg bg-muted p-1 sm:w-fit" role="tablist">
         <button
           v-for="tab in tabs"
@@ -101,7 +104,7 @@
             </p>
           </div>
           
-          <template v-if="!authenticatorApp.enable">
+          <template v-if="!appOn">
             <p class="text-muted-fg text-sm mt-3 font-medium">
               {{ $t("Two-Factor Authentication adds an additional layer of security to the authentication process, making it harder for attackers to gain access to a person's devices or online accounts. Even if the victim's password is hacked, a password alone is not enough to pass the authentication check.") }}
             </p>
@@ -139,7 +142,7 @@
                 </div>
                 <div class="mt-5">
                   <Button
-                    @click="toggleGoogle2fa"
+                    @click="toggleGoogle2fa(true)"
                     type="submit"
                     :disabled="authenticatorApp.processing">
                     <Icon v-if="authenticatorApp.processing" name="spinner" class="animate-spin" />
@@ -150,7 +153,7 @@
             </div>
           </template>
 
-          <template v-if="authenticatorApp.enable">
+          <template v-if="appOn">
             <div
               class="mt-5 inline-block rounded-lg bg-success/10 px-4 py-3 text-sm text-success"
             >
@@ -162,7 +165,7 @@
             <div class="mt-4">
               <button
                 type="submit"
-                @click="toggleGoogle2fa"
+                @click="toggleGoogle2fa(false)"
                 :disabled="authenticatorApp.processing" class="btn btn-danger">
                 <Icon v-if="authenticatorApp.processing" name="spinner" class="animate-spin" />
                 {{ authenticatorApp.processing ? $t("Please wait...") : $t("Disable") }}
@@ -261,9 +264,9 @@ export default {
         { name: "Authenticator App", value: "authenticator_app" },
       ],
       currentTab: "",
-      processing: false,
+      loading: true,
+      saving: false,
       process: false,
-      tfa: false,
       backupCodes: [],
       generated_at: {},
       regenerateCode: false,
@@ -288,48 +291,57 @@ export default {
       authenticatorApp: {
         verify_code: "",
         processing: false,
-        enable: false,
         qrCode: "",
       },
     };
   },
   computed: {
     ...mapState(useAuthStore, ["user"]),
+    tfa() {
+      return Boolean(this.user?.two_fa_enable);
+    },
+    appOn() {
+      return Boolean(this.user?.google2fa_enable);
+    },
   },
   components: {
     Switch,
     VOtpInput,
   },
-  created() {
-    // this.getUser();
-    this.tfa = this.user && this.user.two_fa_enable;
-    this.authenticatorApp.enable = this.user && this.user.google2fa_enable;
-    this.currentTab =
-      this.user && this.user.google2fa_enable
-        ? "authenticator_app"
-        : "recovery_code";
-    if (this.tfa) {
-      this.getBackupCode();
-      this.getGoogle2FaQrCode();
-    }
+  watch: {
+    tfa: {
+      handler(on) {
+        if (!on) return;
+        this.getBackupCode();
+        this.getGoogle2FaQrCode();
+      },
+      immediate: true,
+    },
+  },
+  async created() {
+    // It may have been changed in another browser since this user was saved.
+    await this.getUser();
+    this.currentTab = this.appOn ? "authenticator_app" : "recovery_code";
+    this.loading = false;
   },
   methods: {
     ...mapActions(useAuthStore, ["getUser", "authLogout"]),
-    async toggleTwoFa() {
-      await this.$axios
-        .patch(`/toggle-two-fa`)
-        .then(({ data }) => {
-          this.$toast.success(data.message);
-          this.getUser();
-
-          if (data.two_fa) {
-            this.getBackupCode();
-            this.getGoogle2FaQrCode();
-          }
-        })
-        .catch(({ response: { data } }) => {
-          this.$toast.error(data.message);
-        });
+    async toggleTwoFa(on) {
+      this.saving = true;
+      // The API switches to the other state, whatever it is, so check the current one first.
+      if ((await this.getUser()) && this.tfa !== on) {
+        await this.$axios
+          .patch(`/toggle-two-fa`)
+          .then(({ data }) => {
+            this.$toast.success(data.message);
+            this.user.two_fa_enable = data.two_fa;
+            if (!data.two_fa) this.user.google2fa_enable = false;
+          })
+          .catch(({ response: { data } }) => {
+            this.$toast.error(data.message);
+          });
+      }
+      this.saving = false;
     },
     async getBackupCode() {
       await this.$axios
@@ -358,15 +370,19 @@ export default {
           this.$toast.error(data.message);
         });
     },
-    async toggleGoogle2fa() {
+    async toggleGoogle2fa(on) {
       this.authenticatorApp.processing = true;
+      if (!(await this.getUser()) || !this.tfa || this.appOn === on) {
+        this.authenticatorApp.processing = false;
+        return;
+      }
       await this.$axios
         .post(`toggle-google-twofa`, {
           verify_code: this.authenticatorApp.verify_code,
         })
         .then(({ data }) => {
           this.authenticatorApp.verify_code = "";
-          this.authenticatorApp.enable = !this.authenticatorApp.enable;
+          this.user.google2fa_enable = on;
           this.$toast.success(data.message);
         })
         .catch(({ response }) => {

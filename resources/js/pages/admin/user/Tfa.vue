@@ -7,9 +7,10 @@
         <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Two Factor Authentication") }}</h2>
       </div>
       <Switch
-        v-model="tfa"
+        :model-value="tfa"
+        :disabled="saving"
         :aria-label="$t('Two Factor Authentication')"
-        @click="toggleTwoFa"
+        @update:model-value="toggleTwoFa"
         :class="[
           tfa ? 'bg-brand' : 'bg-field',
           'skel relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand',
@@ -85,6 +86,7 @@ export default {
         pages: [{ name: "Security" }],
       },
       tfa: false,
+      saving: false,
       backupCodes: [],
       generated_at: {},
       regenerateCode: false,
@@ -119,20 +121,23 @@ export default {
     this.$emit("pass-breadcrumb", this.breadcrumb);
   },
   methods: {
-    async toggleTwoFa() {
-      await this.$axios
-        .patch(`/admin/users/${this.$route.params.user}/toggle-two-fa`)
-        .then(({ data }) => {
+    async toggleTwoFa(on) {
+      const url = `/admin/users/${this.$route.params.user}`;
+      this.saving = true;
+      try {
+        // The API switches to the other state, whatever it is, so check the current one first.
+        const { data } = await this.$axios.get(url);
+        this.tfa = data.user.two_fa_enable;
+        if (this.tfa !== on) {
+          const { data } = await this.$axios.patch(`${url}/toggle-two-fa`);
+          this.tfa = data.two_fa;
           this.$toast.success(data.message);
-          this.$emit("refresh-user");
-
-          if (data.two_fa) {
-            this.getBackupCode();
-          }
-        })
-        .catch(({ response: { data } }) => {
-          this.$toast.error(data.message);
-        });
+        }
+        this.$emit("refresh-user");
+      } catch ({ response: { data } }) {
+        this.$toast.error(data.message);
+      }
+      this.saving = false;
     },
     async getBackupCode() {
       await this.$axios
