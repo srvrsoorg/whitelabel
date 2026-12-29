@@ -338,7 +338,7 @@ export default {
       ];
     },
     lists() {
-      const profile = (user) => user && { name: "userProfile", params: { user: user.id } };
+      const userPage = (name, user) => user && { name, params: { user: user.id } };
       return [
         {
           title: "Latest Transactions",
@@ -349,7 +349,7 @@ export default {
             id,
             user,
             status,
-            to: profile(user),
+            to: userPage("userTransactions", user),
             title: user?.name || "-",
             text: [formatDay(created_at), payment_gateway].filter(Boolean).join(" · "),
             amount: this.formatCurrency(final_amount, 2),
@@ -365,7 +365,7 @@ export default {
             id: user.id,
             user,
             status: user.status,
-            to: profile(user),
+            to: userPage("userProfile", user),
             title: user.name || "-",
             text: user.email,
             date: formatDay(user.created_at),
