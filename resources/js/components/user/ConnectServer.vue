@@ -56,7 +56,7 @@
               <RadioGroupOption v-for="version in offeredVersions" :key="version.value" v-slot="{ checked }" as="template" :value="version.value">
                 <div :class="[tileClass, 'flex items-center gap-2.5 p-3 max-sm:flex-col max-sm:gap-1.5 max-sm:px-1 max-sm:text-center', checked ? chosenClass : idleClass]">
                   <img src="/logo/ubuntu.svg" alt="" class="h-6 w-6 flex-shrink-0" />
-                  <span class="text-sm font-medium leading-tight">{{ version.title }}</span>
+                  <span class="text-sm font-medium leading-tight max-sm:w-min">{{ version.title }}</span>
                 </div>
               </RadioGroupOption>
             </div>
