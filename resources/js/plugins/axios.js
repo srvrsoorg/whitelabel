@@ -33,6 +33,10 @@ instance.interceptors.response.use(
             data: { message: t("No connection. Please try again.") },
         };
         if (error.response.status === 401) {
+            // The API's own word for it in English; its other messages with a 401 stay.
+            if (error.response.data?.message === "Unauthenticated.") {
+                error.response.data.message = t("Please log in to continue.");
+            }
             useAuthStore().authLogout();
             Router.push({ name: "login" });
         } else if (error.response.status === 403 && useAuthStore().authenticated) {
