@@ -245,6 +245,8 @@
   </Confirmation>
 </template>
 <script>
+import { reloadWithMessage } from "@/plugins/reload-with-message";
+
 export default {
   name: "Settings",
   data() {
@@ -348,11 +350,6 @@ export default {
     },
   },
   async mounted() {
-    const saved = sessionStorage.getItem("billing_settings_saved");
-    if (saved) {
-      sessionStorage.removeItem("billing_settings_saved");
-      this.$toast.success(saved);
-    }
     await Promise.all([
       this.fetchBillingManagement(),
       this.fetchCurrency(),
@@ -493,10 +490,7 @@ export default {
         .post(`/admin/billing-details`, final)
         .then(({ data }) => {
           this.closeModal();
-          // The currency is part of the page itself, so it only changes with a reload.
-          // The message is shown after that, or nobody would see it.
-          sessionStorage.setItem("billing_settings_saved", data.message);
-          location.reload();
+          reloadWithMessage(data.message);
         })
         .catch(({ response }) => {
           if (response.status === 422) {

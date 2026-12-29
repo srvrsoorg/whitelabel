@@ -1,3 +1,5 @@
+import { reloadWithMessage } from "@/plugins/reload-with-message";
+
 export default {
     data() {
         return {
@@ -42,8 +44,7 @@ export default {
             await this.$axios
                 .post("/admin/site-setting/copy-brand")
                 .then(({ data }) => {
-                    this.$toast[data.missing?.length ? "warning" : "success"](data.message);
-                    setTimeout(() => location.reload(), data.missing?.length ? 4000 : 1000);
+                    reloadWithMessage(data.message, data.missing?.length ? "warning" : "success");
                 })
                 .catch(({ response }) => {
                     this.$toast.error(response?.data?.message ?? this.$t("Something went wrong. Please try again."));
@@ -88,8 +89,7 @@ export default {
                 })
                 .then(({ data }) => {
                     this.closeModal();
-                    this.$toast.success(data.message);
-                    location.reload();
+                    reloadWithMessage(data.message);
                 })
                 .catch(({ response }) => {
                     if (response !== undefined) {

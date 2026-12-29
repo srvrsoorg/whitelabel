@@ -154,6 +154,7 @@ app.use(ColorPicker);
 
 // Use Toastification for toast messages
 import toast from "@/plugins/toast-notification";
+import { showMessageAfterReload } from "@/plugins/reload-with-message";
 app.config.globalProperties.$toast = toast;
 app.use(Toast, {
     position: POSITION.TOP_RIGHT,
@@ -207,4 +208,5 @@ reloadAfterUpdate(Router);
 initLanguage().then(() => {
     app.use(Router);
     app.mount("#app");
+    showMessageAfterReload();
 });
