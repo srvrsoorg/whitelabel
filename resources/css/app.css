@@ -426,6 +426,9 @@ input[type="number"] {
 .table-cards td .truncate {
     white-space: normal;
 }
+.table-cards td .break-words {
+    overflow-wrap: anywhere;
+}
 .table-cards td[data-label=""]::before {
     content: none;
 }
