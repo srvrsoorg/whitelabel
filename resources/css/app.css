@@ -454,6 +454,37 @@ input[type="number"] {
     text-align: center;
 }
 
+/* A list inside a card with a title: the card is the frame, and on phones the rows are parts of it. */
+.card-list > [data-list] {
+    /* Its border lies on the border of the card. */
+    margin: 0 -1px -1px;
+}
+.card-list > [data-list] > div {
+    @apply rounded-t-none border-t-0 shadow-none;
+}
+.card-list > [data-list] > .table-cards tbody {
+    gap: 0;
+    grid-template-columns: minmax(0, 1fr);
+}
+.card-list > [data-list] > .table-cards tr {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+}
+.card-list > [data-list] > .table-cards td {
+    padding-left: 20px;
+    padding-right: 20px;
+}
+.card-list > [data-list] > .table-cards tr + tr {
+    border-top: 1px solid var(--border);
+}
+.card-list > [data-list] > .table-cards .table-footer {
+    margin-top: 0;
+    padding: 12px 20px;
+    border-top: 1px solid var(--border);
+}
+
 .custom-scrollbar::-webkit-scrollbar {
     width: 6px;
     height: 6px;

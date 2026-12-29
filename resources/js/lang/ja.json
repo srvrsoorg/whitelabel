@@ -778,5 +778,13 @@
     "Total Subscriptions": "サブスクリプションの合計",
     "Total Users": "ユーザーの合計",
     "Total Servers": "サーバーの合計",
-    "All Tickets": "すべてのチケット"
+    "All Tickets": "すべてのチケット",
+    "Upgrades": "アップグレード",
+    "Old Plan": "旧プラン",
+    "New Plan": "新プラン",
+    "Finished": "完了",
+    "Charges": "請求履歴",
+    "Charged Since": "課金開始日",
+    "No charges yet": "請求はまだありません",
+    "No upgrades yet": "アップグレードはまだありません"
 }

@@ -778,5 +778,13 @@
     "Total Subscriptions": "Всего по подпискам",
     "Total Users": "Всего пользователей",
     "Total Servers": "Всего серверов",
-    "All Tickets": "Все обращения"
+    "All Tickets": "Все обращения",
+    "Upgrades": "Повышения тарифа",
+    "Old Plan": "Старый тариф",
+    "New Plan": "Новый тариф",
+    "Finished": "Завершено",
+    "Charges": "Списания",
+    "Charged Since": "Списания с",
+    "No charges yet": "Списаний пока нет",
+    "No upgrades yet": "Повышений тарифа пока нет"
 }

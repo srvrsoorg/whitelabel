@@ -778,5 +778,13 @@
     "Total Subscriptions": "कुल सब्सक्रिप्शन",
     "Total Users": "कुल यूज़र",
     "Total Servers": "कुल सर्वर",
-    "All Tickets": "सभी टिकट"
+    "All Tickets": "सभी टिकट",
+    "Upgrades": "अपग्रेड",
+    "Old Plan": "पुराना प्लान",
+    "New Plan": "नया प्लान",
+    "Finished": "पूरा हुआ",
+    "Charges": "शुल्क",
+    "Charged Since": "शुल्क की शुरुआत",
+    "No charges yet": "अभी तक कोई शुल्क नहीं",
+    "No upgrades yet": "अभी तक कोई अपग्रेड नहीं"
 }

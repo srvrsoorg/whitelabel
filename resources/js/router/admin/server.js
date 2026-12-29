@@ -34,6 +34,33 @@ export default [
                     title: "Server | Admin",
                 },
             },
+            {
+                path: "billing",
+                name: "serverBilling",
+                component: () => import("@/pages/admin/servers/ServerBilling.vue"),
+                meta: {
+                    middleware: ["auth", "admin"],
+                    title: "Billing | Server | Admin",
+                },
+            },
+            {
+                path: "upgrades",
+                name: "serverUpgrades",
+                component: () => import("@/pages/admin/servers/ServerUpgrades.vue"),
+                meta: {
+                    middleware: ["auth", "admin"],
+                    title: "Upgrades | Server | Admin",
+                },
+            },
+            {
+                path: "tickets",
+                name: "serverTickets",
+                component: () => import("@/pages/admin/servers/ServerTickets.vue"),
+                meta: {
+                    middleware: ["auth", "admin"],
+                    title: "Tickets | Server | Admin",
+                },
+            },
         ],
     },
 ];

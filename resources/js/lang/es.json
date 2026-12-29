@@ -778,5 +778,13 @@
     "Total Subscriptions": "Total de suscripciones",
     "Total Users": "Total de usuarios",
     "Total Servers": "Total de servidores",
-    "All Tickets": "Todos los tickets"
+    "All Tickets": "Todos los tickets",
+    "Upgrades": "Ampliaciones",
+    "Old Plan": "Plan anterior",
+    "New Plan": "Plan nuevo",
+    "Finished": "Finalizado",
+    "Charges": "Cargos",
+    "Charged Since": "Cobrado desde",
+    "No charges yet": "Aún no hay cargos",
+    "No upgrades yet": "Aún no hay ampliaciones"
 }

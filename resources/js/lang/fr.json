@@ -778,5 +778,13 @@
     "Total Subscriptions": "Total des abonnements",
     "Total Users": "Total des utilisateurs",
     "Total Servers": "Total des serveurs",
-    "All Tickets": "Tous les tickets"
+    "All Tickets": "Tous les tickets",
+    "Upgrades": "Changements de forfait",
+    "Old Plan": "Ancien forfait",
+    "New Plan": "Nouveau forfait",
+    "Finished": "Terminé",
+    "Charges": "Débits",
+    "Charged Since": "Facturé depuis",
+    "No charges yet": "Aucun débit pour le moment",
+    "No upgrades yet": "Aucun changement de forfait pour le moment"
 }
