@@ -1,6 +1,7 @@
 import axios from "axios";
 import { useAuthStore } from "@/store/auth";
 import Router from '@/router'
+import { rememberLoginMessage } from "@/plugins/login-message";
 import { language, t } from "@/language";
 
 // Create an Axios instance with the base URL for the API
@@ -37,6 +38,7 @@ instance.interceptors.response.use(
             if (error.response.data?.message === "Unauthenticated.") {
                 error.response.data.message = t("Please log in to continue.");
             }
+            rememberLoginMessage(error.response.data?.message);
             useAuthStore().authLogout();
             Router.push({ name: "login" });
         } else if (error.response.status === 403 && useAuthStore().authenticated) {

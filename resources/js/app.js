@@ -155,10 +155,12 @@ app.use(ColorPicker);
 // Use Toastification for toast messages
 import toast from "@/plugins/toast-notification";
 import { rememberMessage, showMessageAfterReload } from "@/plugins/reload-with-message";
+import { isRepeatedLoginMessage } from "@/plugins/login-message";
 app.config.globalProperties.$toast = toast;
 app.use(Toast, {
     position: POSITION.TOP_RIGHT,
-    filterBeforeCreate: rememberMessage,
+    filterBeforeCreate: (message, onScreen) =>
+        isRepeatedLoginMessage(message, onScreen) ? false : rememberMessage(message),
 });
 
 //Use VTooltip for tooltips
