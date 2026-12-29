@@ -8,9 +8,9 @@
   </div>
 
   <section v-else-if="!isSetUp" class="panel mt-5" :aria-busy="!setup">
-    <div class="panel-head">
+    <div class="panel-head head-row">
       <span class="icon-tile"><Icon name="rocket_launch" :size="18" /></span>
-      <div>
+      <div class="head-text min-w-0">
         <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Getting Started") }}</h2>
         <p class="text-sm text-muted-fg">{{ $t("Complete these steps before your customers use the panel.") }}</p>
       </div>
@@ -41,7 +41,7 @@
           </div>
         </div>
         <!-- As high as the button in every state, so nothing moves on phones. -->
-        <div class="flex min-h-9 items-center">
+        <div class="flex min-h-9 items-center max-sm:ml-12">
           <Skeleton v-if="!setup" class="h-9 w-32" />
           <Badge v-else-if="setup[step.key]" :badgeTitle="$t('Done')" variant="success" />
           <router-link v-else :to="{ name: step.page }" class="btn btn-brand">{{ $t(step.button) }}</router-link>

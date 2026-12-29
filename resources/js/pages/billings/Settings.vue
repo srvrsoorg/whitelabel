@@ -78,27 +78,29 @@
     </div>
   </section>
   <section class="panel mt-5">
-    <div class="panel-head">
+    <div class="panel-head head-row">
       <span class="icon-tile"><Icon name="contract" :size="18" /></span>
-      <div class="min-w-0">
+      <div class="head-text min-w-0">
         <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Tax Identification Numbers") }}</h2>
         <p class="text-sm text-muted-fg">{{ $t("Add your tax numbers here, for example GST number or VAT ID. They are shown on your invoices.") }}</p>
       </div>
-      <Button type="button" variant="neutral" class="ml-auto" @click="addTax()"><Icon name="add" :size="18" /> {{ $t("Add") }}</Button>
+      <Button type="button" variant="neutral" class="head-action ml-auto" @click="addTax()"><Icon name="add" :size="18" /> {{ $t("Add") }}</Button>
     </div>
-    <div v-if="billingDetails.tax_numbers.length" class="space-y-3 p-5">
-      <div v-for="(items, index) in billingDetails.tax_numbers" :key="index" class="flex items-end gap-3">
-        <div class="grid min-w-0 flex-1 gap-3 sm:grid-cols-2 sm:gap-x-6">
-          <div>
-            <label :for="`tax_name_${index}`" :class="['mb-1.5 block text-sm font-medium', { 'sm:sr-only': index }]">{{ $t("Label") }}</label>
-            <input :id="`tax_name_${index}`" v-model="items.name" type="text" :placeholder="$t('Enter Label')" class="field" />
-          </div>
-          <div>
-            <label :for="`tax_value_${index}`" :class="['mb-1.5 block text-sm font-medium', { 'sm:sr-only': index }]">{{ $t("Number") }}</label>
-            <input :id="`tax_value_${index}`" v-model="items.value" type="text" :placeholder="$t('Enter Number')" class="field" />
-          </div>
+    <div v-if="billingDetails.tax_numbers.length" class="space-y-5 p-5 sm:space-y-3">
+      <div
+        v-for="(items, index) in billingDetails.tax_numbers"
+        :key="index"
+        :class="['grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 sm:grid-cols-[1fr_1fr_auto] sm:gap-x-6', { 'max-sm:border-t max-sm:border-line max-sm:pt-5': index }]"
+      >
+        <div class="max-sm:col-span-2">
+          <label :for="`tax_name_${index}`" :class="['mb-1.5 block text-sm font-medium', { 'sm:sr-only': index }]">{{ $t("Label") }}</label>
+          <input :id="`tax_name_${index}`" v-model="items.name" type="text" :placeholder="$t('Enter Label')" class="field" />
         </div>
-        <button type="button" :aria-label="$t('Remove')" class="btn-row btn-row-danger h-9 w-9" @click="removeTax(index)"><Icon name="delete" /></button>
+        <div>
+          <label :for="`tax_value_${index}`" :class="['mb-1.5 block text-sm font-medium', { 'sm:sr-only': index }]">{{ $t("Number") }}</label>
+          <input :id="`tax_value_${index}`" v-model="items.value" type="text" :placeholder="$t('Enter Number')" class="field" />
+        </div>
+        <button type="button" :aria-label="$t('Remove')" class="btn-row btn-row-danger h-9 w-9 sm:-ml-3" @click="removeTax(index)"><Icon name="delete" /></button>
       </div>
     </div>
   </section>

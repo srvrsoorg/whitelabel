@@ -172,7 +172,7 @@
             </div>
           </div>
         </div>
-        <div class="flex-1">
+        <div class="min-w-0 flex-1">
           <textarea
             id="attachment"
             name="attachment"
@@ -194,7 +194,7 @@
             :disabled="!isFormValid || processing"
             @click="sendMessage">
             <Icon :name="processing ? 'spinner' : 'send'" :class="{ 'animate-spin': processing }" />
-            {{ processing ? $t("Please wait") : $t("Send") }}
+            <span class="max-xs:sr-only">{{ processing ? $t("Please wait") : $t("Send") }}</span>
           </Button>
         </div>
       </div>

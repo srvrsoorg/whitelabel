@@ -12,7 +12,7 @@
   </div>
   <div class="border-b border-line my-4">
     <nav class="flex gap-8" :aria-label="$t('Tabs')">
-      <div class="border-line text-sm flex max-xs:flex-wrap xs:space-x-4 space-x-2 xl:space-x-7">
+      <div class="flex gap-2 text-sm max-xs:w-full xs:gap-5 sm:gap-7">
         <button
           @click="changeStatus(tab)"
           v-for="tab in tabs"
@@ -21,7 +21,7 @@
             tab.status === status
               ? 'border-b-2 text-brand-text border-brand'
               : '',
-            'whitespace-nowrap text-sm flex items-center gap-2 px-1.5 py-2 font-medium',
+            'flex items-center justify-center gap-1.5 px-1 py-2 text-sm font-medium max-xs:flex-auto xs:gap-2 xs:whitespace-nowrap xs:px-1.5',
           ]"
         >
           <span>{{ $label(tab.name) }}</span>
@@ -30,7 +30,7 @@
               tab.status === status
                 ? 'bg-brand text-brand-fg'
                 : 'bg-muted text-muted-fg',
-              'rounded-full  px-2.5 py-[1px]  text-[12px] flex items-center',
+              'flex items-center rounded-full px-2 py-px text-[12px] xs:px-2.5',
             ]"
             >{{ tab.count }}</span
           >

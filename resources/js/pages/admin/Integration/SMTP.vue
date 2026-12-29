@@ -3,9 +3,9 @@
   <PageLoading v-if="loading" />
   <h1 class="text-2xl font-semibold tracking-tight">{{ $t("SMTP") }}</h1>
   <section class="panel mt-5">
-    <div class="panel-head">
+    <div class="panel-head head-row">
       <span class="icon-tile"><Icon name="mail" :size="18" /></span>
-      <div class="min-w-0">
+      <div class="head-text min-w-0">
         <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Mail Server") }}</h2>
         <p class="text-sm text-muted-fg">{{ $t("The server that sends the emails of this panel.") }}</p>
       </div>

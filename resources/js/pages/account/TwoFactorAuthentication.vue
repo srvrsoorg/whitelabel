@@ -2,9 +2,9 @@
   <Breadcrumb :breadcrumb="breadcrumb" />
   <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Security") }}</h1>
   <section class="panel mt-5">
-    <div :class="['flex items-start gap-4 p-5 sm:items-center', { 'border-b border-line': tfa }]">
+    <div :class="['head-row flex items-center gap-x-3 gap-y-2 p-5 sm:gap-4', { 'border-b border-line': tfa }]">
       <span class="icon-tile"><Icon name="verified_user" :size="18" /></span>
-      <div class="min-w-0 flex-1 space-y-1">
+      <div class="head-text min-w-0 flex-1 sm:space-y-1">
         <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Two Factor Authentication") }}</h2>
         <p class="max-w-3xl text-sm text-muted-fg">
           {{ $t("When this is on, you get a code by email each time you log in. To use an app instead, turn it on and open the \"Authenticator App\" tab.") }}
@@ -16,7 +16,7 @@
         @click="toggleTwoFa"
         :class="[
           tfa ? 'bg-brand' : 'bg-field',
-          'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand max-sm:mt-1.5',
+          'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand',
         ]"
       >
         <span
@@ -29,7 +29,7 @@
       </Switch>
     </div>
     <div v-if="tfa" class="p-5">
-      <div class="mb-5 flex w-fit flex-wrap gap-1 rounded-lg bg-muted p-1" role="tablist">
+      <div class="mb-5 flex flex-wrap gap-1 rounded-lg bg-muted p-1 sm:w-fit" role="tablist">
         <button
           v-for="tab in tabs"
           :key="tab.name"
@@ -37,7 +37,7 @@
           role="tab"
           :aria-selected="currentTab == tab.value"
           :class="[
-            'rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
+            'flex-auto rounded-md px-1.5 py-1.5 text-[13px] font-medium transition-colors sm:px-3 sm:text-sm',
             currentTab == tab.value ? 'bg-card text-foreground shadow-card' : 'text-muted-fg hover:text-foreground',
           ]"
           @click="currentTab = tab.value"
@@ -51,20 +51,20 @@
           {{ $t("If you can't get a code, log in with one of these backup codes. Each code works once. Keep them in a safe place.") }}
         </p>
         <div class="grid gap-5 xl:grid-cols-3">
-          <div class="rounded-2xl border border-line p-5 xl:col-span-2">
-            <ul class="grid grid-cols-1 gap-3 xs:grid-cols-2 sm:grid-cols-3">
+          <div class="rounded-2xl border border-line p-4 sm:p-5 xl:col-span-2">
+            <ul class="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
               <li
                 v-for="(code, key) in backupCodes"
                 :key="key"
                 :class="[
                   code.used ? 'bg-danger/10 text-danger' : 'bg-success/10 text-success',
-                  'rounded-sm px-3 py-1.5 text-center font-mono text-sm',
+                  'rounded-sm px-1 py-1.5 text-center font-mono text-sm sm:px-3',
                 ]"
               >
                 {{ showCodes ? code.backup_code : "********" }}
               </li>
             </ul>
-            <div class="mt-5 flex flex-wrap gap-2 border-t border-line pt-5">
+            <div class="mt-5 flex flex-wrap gap-2 border-t border-line pt-5 max-sm:[&>.btn]:flex-auto">
               <button type="button" class="btn btn-neutral" @click="showCodes = !showCodes">
                 <Icon :name="showCodes ? 'visibility_off' : 'visibility'" /> {{ showCodes ? $t("Hide Codes") : $t("Show Codes") }}
               </button>

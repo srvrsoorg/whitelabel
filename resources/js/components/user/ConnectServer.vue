@@ -49,25 +49,22 @@
           <small id="web_server_message" class="error_message text-xs text-danger"></small>
         </section>
 
+        <section class="p-5">
+          <RadioGroup v-model="server.version">
+            <RadioGroupLabel as="h2" :class="titleClass">{{ $t("Operating System") }}</RadioGroupLabel>
+            <div class="mt-3 grid grid-cols-3 gap-2 sm:gap-3">
+              <RadioGroupOption v-for="version in offeredVersions" :key="version.value" v-slot="{ checked }" as="template" :value="version.value">
+                <div :class="[tileClass, 'flex items-center gap-2.5 p-3 max-sm:flex-col max-sm:gap-1.5 max-sm:px-1 max-sm:text-center', checked ? chosenClass : idleClass]">
+                  <img src="/logo/ubuntu.svg" alt="" class="h-6 w-6 flex-shrink-0" />
+                  <span class="text-sm font-medium leading-tight">{{ version.title }}</span>
+                </div>
+              </RadioGroupOption>
+            </div>
+          </RadioGroup>
+          <small id="version_message" class="error_message text-xs text-danger"></small>
+        </section>
+
         <section class="grid gap-5 p-5 md:grid-cols-2">
-          <div class="min-w-0">
-            <RadioGroup v-model="server.version">
-              <RadioGroupLabel as="h2" :class="titleClass">{{ $t("Operating System") }}</RadioGroupLabel>
-              <div class="mt-3 flex rounded-lg bg-muted p-1 sm:gap-1">
-                <RadioGroupOption v-for="version in offeredVersions" :key="version.value" v-slot="{ checked }" as="template" :value="version.value">
-                  <div
-                    :class="[
-                      'flex h-7 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-md text-xs font-medium outline-none sm:px-1 sm:text-[13px] transition-colors focus-visible:ring-2 focus-visible:ring-brand',
-                      checked ? 'bg-card text-foreground shadow-card' : 'text-muted-fg hover:text-foreground',
-                    ]"
-                  >
-                    {{ version.title }}
-                  </div>
-                </RadioGroupOption>
-              </div>
-            </RadioGroup>
-            <small id="version_message" class="error_message text-xs text-danger"></small>
-          </div>
           <div>
             <h2 :class="titleClass"><label for="region">{{ $t("Location") }}</label></h2>
             <select id="region" v-model="server.region" name="region" :class="['field mt-3', { 'skeleton-field': fetchingRegions }]" :disabled="fetchingRegions">
@@ -76,7 +73,7 @@
             </select>
             <small id="region_message" class="error_message text-xs text-danger"></small>
           </div>
-          <div v-if="selectPlan.length && server.provider === 'lightsail'" class="md:col-start-2">
+          <div v-if="selectPlan.length && server.provider === 'lightsail'">
             <h2 :class="titleClass"><label for="availabilityZone">{{ $t("Availability Zone") }}</label></h2>
             <select id="availabilityZone" v-model="server.availabilityZone" name="location" class="field mt-3">
               <option :value="null">{{ $t("Select an availability zone") }}</option>
@@ -104,7 +101,7 @@
             <small id="plan_message" class="error_message text-xs text-danger"></small>
             <RadioGroup v-model="server.sizeSlug" class="mt-3 overflow-hidden rounded-lg border border-line text-sm">
               <RadioGroupLabel class="sr-only">{{ $t("Select a Plan") }}</RadioGroupLabel>
-              <div aria-hidden="true" :class="[rowClass, 'bg-card-head py-2 text-xs font-medium text-muted-fg max-md:hidden']">
+              <div aria-hidden="true" :class="[rowClass, 'h-11 bg-card-head font-medium text-muted-fg max-md:hidden']">
                 <span></span><span v-if="named">{{ $t("Name") }}</span><span>{{ $t("Core(s)") }}</span><span>{{ $t("Memory") }}</span><span>{{ $t("Storage") }}</span><span>{{ $t("Bandwidth") }}</span><span class="text-right">{{ $t("Price per Month") }}</span>
               </div>
               <RadioGroupOption v-for="size in sizes" :key="size.slug" v-slot="{ checked, disabled }" as="template" :value="size.slug" :disabled="size.price > credits">
@@ -150,7 +147,7 @@
         </section>
       </div>
 
-      <aside class="panel z-30 max-xl:sticky max-xl:bottom-4 max-xl:shadow-float xl:sticky xl:top-[5.5rem]">
+      <aside class="panel z-30 max-xl:sticky max-xl:bottom-4 max-xl:shadow-float max-sm:bottom-0 max-sm:-mx-4 max-sm:-mb-8 max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 xl:sticky xl:top-[5.5rem]">
         <div class="hidden xl:block">
           <h2 class="rounded-t-2xl border-b border-line bg-card-head px-5 py-3.5 text-[15px] font-semibold tracking-tight">{{ $t("Summary") }}</h2>
           <dl class="space-y-2.5 p-5 text-sm">
@@ -160,7 +157,7 @@
             </div>
           </dl>
         </div>
-        <div class="flex items-center justify-between gap-4 px-5 py-3 xl:block xl:border-t xl:border-line xl:py-5">
+        <div class="flex items-center justify-between gap-4 px-5 py-3 max-sm:px-4 xl:block xl:border-t xl:border-line xl:py-5">
           <div v-if="size" class="xl:flex xl:items-baseline xl:justify-between xl:gap-4">
             <p class="text-xs text-muted-fg xl:text-sm">{{ $t("Price per Month") }}</p>
             <p class="text-lg font-semibold tabular-nums tracking-tight xl:text-xl">{{ formatMonthlyPrice(size.price) }}</p>
@@ -199,7 +196,7 @@ export default {
     },
     rowClass() {
       return [
-        "grid grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-3 px-3.5",
+        "grid grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-3 px-4",
         this.named ? "md:grid-cols-[16px_minmax(0,1.6fr)_repeat(4,minmax(0,1fr))_minmax(0,1.3fr)]" : "md:grid-cols-[16px_repeat(4,minmax(0,1fr))_minmax(0,1.3fr)]",
       ];
     },

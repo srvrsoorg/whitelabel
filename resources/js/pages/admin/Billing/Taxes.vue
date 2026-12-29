@@ -6,9 +6,9 @@
     <Button type="button" variant="neutral" @click="openModal"><Icon name="add" :size="18" /> {{ $t("Add Country") }}</Button>
   </div>
   <section class="panel mt-5">
-    <div class="panel-head">
+    <div class="panel-head head-row">
       <span class="icon-tile"><Icon name="contract" :size="18" /></span>
-      <div class="min-w-0">
+      <div class="head-text min-w-0">
         <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Default Tax") }}</h2>
         <p class="text-sm text-muted-fg">{{ $t("For all countries that have no tax of their own.") }}</p>
       </div>
@@ -30,7 +30,7 @@
     <div class="panel-head flex-wrap">
       <span class="icon-tile"><Icon name="contract" :size="18" /></span>
       <h2 class="text-[15px] font-semibold tracking-tight">{{ country.country }}</h2>
-      <div class="ml-auto flex flex-wrap justify-end gap-2">
+      <div class="ml-auto flex flex-wrap justify-end gap-2 max-sm:w-full max-sm:[&>.btn]:flex-auto">
         <Button type="button" variant="neutral" @click="addRegion(country.country_code)"><Icon name="add" :size="18" /> {{ $t("Add Region") }}</Button>
         <Button type="button" variant="danger" @click="askDeleteCountry(country)"><Icon name="delete" /> {{ $t("Delete Country") }}</Button>
       </div>

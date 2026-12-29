@@ -119,8 +119,20 @@
     .panel-link { @apply block outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand; }
     .panel-link:hover { background-color: color-mix(in oklab, var(--muted) 75%, var(--card)); }
     .panel-head { @apply flex items-center gap-3 rounded-t-2xl border-b border-line bg-card-head px-5 py-4; }
+    /* On phones the text under a card's title gets the full width, not the narrow space beside the icon and the button. */
+    @media (max-width: 639px) {
+        .head-row:has(> .head-text) { @apply flex-wrap; }
+        .head-text { display: contents; }
+        .head-text > :first-child { @apply min-w-0 flex-1; }
+        .head-text > :not(:first-child) { @apply order-1 basis-full; }
+        .head-text > :empty { display: none; }
+        .head-action { @apply order-2 w-full; }
+    }
     /* The buttons of a card or dialog, in a bar at its bottom edge. */
     .panel-foot { @apply flex flex-wrap items-center justify-end gap-2 rounded-b-2xl border-t border-line bg-muted/30 px-5 py-3; }
+    @media (max-width: 479px) {
+        .panel-foot > .btn + .btn, .panel-foot > .btn:has(+ .btn) { @apply flex-auto; }
+    }
     .modal .panel-foot { @apply -mx-5 -mb-5 mt-5; }
     .icon-tile {
         @apply flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl text-brand-text;

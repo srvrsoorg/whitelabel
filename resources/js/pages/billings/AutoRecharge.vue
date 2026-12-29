@@ -22,9 +22,9 @@
 
     <div v-else class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
       <div class="panel xl:col-span-7">
-        <div class="panel-head">
+        <div class="panel-head head-row">
           <span class="icon-tile"><Icon name="autorenew" :size="18" /></span>
-          <div class="min-w-0 flex-1">
+          <div class="head-text min-w-0 flex-1">
             <h2 id="auto_recharge_label" class="text-[15px] font-semibold tracking-tight">{{ $t("Enable Auto Recharge") }}</h2>
             <p class="text-sm text-muted-fg">
               {{ $t("Your wallet is recharged when your credits fall below the amount you set.") }}
@@ -121,9 +121,9 @@
       </div>
 
       <div class="panel xl:col-span-5">
-        <div class="panel-head">
+        <div class="panel-head head-row">
           <span class="icon-tile"><Icon name="credit_card" :size="18" /></span>
-          <div>
+          <div class="head-text min-w-0">
             <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Default Payment Method") }}</h2>
             <p class="text-sm text-muted-fg">
               {{ $t("Save a default Stripe card so auto recharge can run without manual checkout.") }}

@@ -22,7 +22,7 @@
           </p>
         </div>
       </div>
-      <div class="flex flex-wrap gap-2">
+      <div class="flex flex-wrap gap-2 max-sm:w-full max-sm:[&>*]:flex-auto max-sm:[&_.btn]:w-full">
         <div v-if="!isOwnAccount" :class="{ 'cursor-not-allowed': isLoginDisabled }" v-tooltip="loginTooltip">
           <button
             type="button"
