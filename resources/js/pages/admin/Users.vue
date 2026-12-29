@@ -1,7 +1,7 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
   <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-    <p class="text-2xl font-semibold tracking-tight">{{ $t("Users") }}</p>
+    <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Users") }}</h1>
     <div class="flex w-full flex-wrap items-center justify-end gap-2 md:w-auto">
       <SearchInput v-model="search" :placeholder="$t('Search User')" class="w-full xs:w-auto xs:flex-1 md:w-72" @search="handleSearch()" @clear="clearSearch" />
       <div class="flex flex-wrap items-center justify-end gap-2">

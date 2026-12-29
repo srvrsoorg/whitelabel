@@ -1,9 +1,7 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
   <PageLoading v-if="loading" />
-  <div class="">
-    <span class="text-foreground text-2xl font-semibold tracking-tight">{{ $t("Payment Integration") }}</span>
-  </div>
+  <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Payment Integration") }}</h1>
   <div class="my-5 rounded-md border border-brand/30 bg-brand/10 px-4 py-3 text-sm text-brand-text">
     <b class="font-medium">{{ $t("Auto Recharge Note:") }}</b> {{ $t("Auto recharge only works with Stripe. Customers with a billing address in India can't use it, because of the RBI rules for recurring payments.") }}
   </div>

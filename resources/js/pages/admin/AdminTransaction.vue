@@ -1,7 +1,7 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
   <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-    <p class="text-2xl font-semibold tracking-tight">{{ $t("Transactions") }}</p>
+    <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Transactions") }}</h1>
     <div class="flex w-full items-center gap-2 sm:w-auto">
       <select class="field sm:!w-48" @change="fetchAdminTransaction(current_page)" v-model="filter.status">
         <option value="0">{{ $t("Failed") }}</option>

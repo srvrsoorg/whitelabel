@@ -444,7 +444,7 @@
     "Number": "番号",
     "Enter Number": "番号を入力",
     "Remove": "削除",
-    "Update Billing Management": "請求設定を更新",
+    "Update Billing Settings": "請求設定を更新",
     "The changes for billing settings will be applied to all the users. Kindly review the details carefully before saving the updates.": "変更した請求設定はすべてのユーザーに適用されます。保存する前に内容をよくご確認ください。",
     "Default Tax": "デフォルトの税",
     "For all countries that have no tax of their own.": "個別の税が設定されていないすべての国に適用されます。",

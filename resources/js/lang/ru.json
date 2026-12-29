@@ -444,7 +444,7 @@
     "Number": "Номер",
     "Enter Number": "Введите номер",
     "Remove": "Убрать",
-    "Update Billing Management": "Обновить настройки расчётов",
+    "Update Billing Settings": "Обновить настройки счетов",
     "The changes for billing settings will be applied to all the users. Kindly review the details carefully before saving the updates.": "Изменения в настройках выставления счетов коснутся всех пользователей. Внимательно проверьте данные перед сохранением.",
     "Default Tax": "Налог по умолчанию",
     "For all countries that have no tax of their own.": "Для всех стран, у которых нет отдельного налога.",

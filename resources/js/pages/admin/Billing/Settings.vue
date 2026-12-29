@@ -219,7 +219,7 @@
     @closeModal="closeModal"
     :show="openConfirmation"
     :showLoader="showLoader"
-    :confirmationTitle="$t('Update Billing Management')"
+    :confirmationTitle="$t('Update Billing Settings')"
     :btnBgColor="'bg-warning'"
     :submitBtnTitle="$t('Yes, I\'m sure')"
     @confirm="saveData"
@@ -348,6 +348,11 @@ export default {
     },
   },
   async mounted() {
+    const saved = sessionStorage.getItem("billing_settings_saved");
+    if (saved) {
+      sessionStorage.removeItem("billing_settings_saved");
+      this.$toast.success(saved);
+    }
     await Promise.all([
       this.fetchBillingManagement(),
       this.fetchCurrency(),
@@ -487,12 +492,11 @@ export default {
       this.$axios
         .post(`/admin/billing-details`, final)
         .then(({ data }) => {
-          this.$toast.success(data.message);
           this.closeModal();
+          // The currency is part of the page itself, so it only changes with a reload.
+          // The message is shown after that, or nobody would see it.
+          sessionStorage.setItem("billing_settings_saved", data.message);
           location.reload();
-          setTimeout(() => {
-            this.fetchBillingManagement();
-          }, 600);
         })
         .catch(({ response }) => {
           if (response.status === 422) {

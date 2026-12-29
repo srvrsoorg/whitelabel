@@ -444,7 +444,7 @@
     "Number": "Nummer",
     "Enter Number": "Nummer eingeben",
     "Remove": "Entfernen",
-    "Update Billing Management": "Abrechnungseinstellungen aktualisieren",
+    "Update Billing Settings": "Abrechnungseinstellungen aktualisieren",
     "The changes for billing settings will be applied to all the users. Kindly review the details carefully before saving the updates.": "Die Änderungen an den Abrechnungseinstellungen gelten für alle Nutzer. Prüfe die Angaben vor dem Speichern sorgfältig.",
     "Default Tax": "Standardsteuer",
     "For all countries that have no tax of their own.": "Für alle Länder ohne eigene Steuer.",
