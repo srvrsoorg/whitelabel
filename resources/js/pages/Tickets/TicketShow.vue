@@ -279,7 +279,6 @@ export default {
       openConfirmModal: false,
       showLoader: false,
       confirmationTitle: "",
-      processing: false,
       interval: null,
       refreshing: false,
       loadingTicket: true,
@@ -336,7 +335,7 @@ export default {
       }
       await this.$axios
         .post(`/user/tickets/${this.$route.params.id}/reply`, formData)
-        .then(({ data }) => {
+        .then(() => {
           this.removeAttachment();
           this.sendReply.reply = "";
           this.fetchMessage();

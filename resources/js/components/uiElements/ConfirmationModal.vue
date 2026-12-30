@@ -40,7 +40,7 @@
               <slot name="content"></slot>
             </div>
             <div class="panel-foot">
-              <button type="button" class="btn btn-neutral" @click="closeModal" ref="cancelButtonRef">
+              <button type="button" class="btn btn-neutral" @click="closeModal">
                 {{ $label(cancelBtnTitle) }}
               </button>
               <button

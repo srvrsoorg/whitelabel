@@ -124,13 +124,7 @@
 
 <script>
 import CloudLogos from "@/CloudProviders";
-import {
-  Switch,
-  RadioGroup,
-  RadioGroupLabel,
-  RadioGroupOption,
-} from "@headlessui/vue";
-import { CheckCircleIcon } from "@heroicons/vue/20/solid";
+import { Switch } from "@headlessui/vue";
 
 export default {
   name:"setPlan",
@@ -165,14 +159,7 @@ export default {
       currencySymbol:'$'
     };
   },
-  components: {
-    CloudLogos,
-    RadioGroup,
-    RadioGroupLabel,
-    RadioGroupOption,
-    CheckCircleIcon,
-    Switch,
-  },
+  components: { Switch },
   computed: {
     amountTitle() {
       return this.$t("Amount ({currency})", { currency: this.currencySymbol });

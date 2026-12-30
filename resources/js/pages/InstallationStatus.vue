@@ -127,13 +127,6 @@ export default {
       );
     },
   },
-  props: {
-    serverId: {
-      type: String,
-      required: true,
-    },
-  },
-
   mounted() {
     this.statusServer();
     this.statusTimer = setInterval(this.statusServer, 10000);

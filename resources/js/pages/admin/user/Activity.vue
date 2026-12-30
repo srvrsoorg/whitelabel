@@ -91,7 +91,6 @@ export default {
         icon: "groups",
         pages: [{ name: "Activities" }],
       },
-      processing: false,
       thead: [
         { title: "IP Address", classes: "whitespace-nowrap pl-5" },
         "Type",
@@ -102,12 +101,7 @@ export default {
       activities: [],
       names: {},
       types: [],
-      users: [],
       actions: [],
-      filter: {
-        types: "",
-        action: "",
-      },
       current: {
         type: "",
         action: "",
@@ -122,7 +116,6 @@ export default {
       },
       per_page: 10,
       refreshing: false,
-      open: false,
     };
   },
   methods: {

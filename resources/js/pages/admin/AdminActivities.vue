@@ -112,8 +112,6 @@ export default {
           },
         ],
       },
-      pagination: null,
-      processing: false,
       thead: [
         {
           title: "User",
@@ -149,11 +147,6 @@ export default {
         type: "",
         action: "",
         user: "",
-      },
-      filter: {
-        user: "",
-        type: "",
-        action: "",
       },
       pagination: {
         current_page: 1,

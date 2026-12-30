@@ -255,9 +255,6 @@ export default {
   },
   computed: {
     ...mapState(useAuthStore, ["user"]),
-    stripeAutoRechargeGateways() {
-      return (this.paymentGateways || []).filter((gateway) => gateway === "Stripe");
-    },
     stripeEnabled() {
       return this.paymentGateways.includes("Stripe");
     },

@@ -281,7 +281,6 @@ export default {
       imageUrl: null,
       tickets: null,
       replyData: [],
-      open: false,
       sendReply: {
         reply: "",
         attachment: null,
@@ -292,7 +291,6 @@ export default {
       openConfirmModal: false,
       showLoader: false,
       confirmationTitle: "",
-      processing: false,
       interval: null,
       user: "",
       refreshing: false,
@@ -349,7 +347,7 @@ export default {
       }
       await this.$axios
         .post(`/admin/tickets/${this.$route.params.id}/reply`, formData)
-        .then(({ data }) => {
+        .then(() => {
           this.removeAttachment();
           this.sendReply.reply = "";
           this.fetchMessage();

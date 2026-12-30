@@ -265,18 +265,9 @@ export default {
       isOpenConfirmation: false,
       showLoader: false,
       isOpenModal: false,
-      pagination: null,
       processing: false,
       search: "",
       sort: "",
-      filterSorting: [
-        { title: "Usage (Descending)", value: "usage-desc" },
-        { title: "Usage (Ascending)", value: "usage-asc" },
-        { title: "Code (Descending)", value: "code-desc" },
-        { title: "Code (Ascending)", value: "code-asc" },
-        { title: "Discount (Descending)", value: "discount-desc" },
-        { title: "Discount (Ascending)", value: "discount-asc" },
-      ],
       thead: [
         {
           title: "ID",
@@ -367,19 +358,6 @@ export default {
             this.$refs.promoCode.disabled = true;
           }
         });
-      }
-    },
-
-    toggleNewCustomer() {
-      this.promoCode.for_new_customers !== this.promoCode.for_new_customers;
-      if (this.promoCode.for_new_customers) {
-        this.promoCode.for_all_customers = false;
-      }
-    },
-    toggleAllCustomer() {
-      this.promoCode.for_all_customers !== this.promoCode.for_all_customers;
-      if (this.promoCode.for_all_customers) {
-        this.promoCode.for_new_customers = false;
       }
     },
 

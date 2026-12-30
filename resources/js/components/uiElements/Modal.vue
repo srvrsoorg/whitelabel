@@ -73,13 +73,6 @@ export default {
       type: String,
       default: "",
     },
-    titleClass: {
-      type: Array,
-      default: "",
-    },
-    removeBorder: {
-      type: String,
-    },
   },
   components: {
     Dialog,

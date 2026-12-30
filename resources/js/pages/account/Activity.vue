@@ -106,10 +106,6 @@ export default {
         type: "",
         action: "",
       },
-      filter: {
-        type: "",
-        action: "",
-      },
       pagination: {
         current_page: 1,
         last_page: 1,
@@ -121,12 +117,6 @@ export default {
       per_page: 10,
       refreshing: false,
     };
-  },
-
-  computed: {
-    isFilterActive() {
-      return this.current.type !== "" || this.current.action !== "";
-    },
   },
 
   methods: {

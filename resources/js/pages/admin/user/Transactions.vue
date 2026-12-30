@@ -106,7 +106,6 @@
     :show="isOpenModal"
     :modelIcon="'universal_currency'"
     :modalTitle="modalTitle"
-    :titleClass="'text-lg font-font-semibold border-b'"
     :customClass="['md:max-w-2xl']"
     @closeModal="closeModal"
   >
@@ -464,7 +463,6 @@ export default {
       refreshing: false,
       isOpenModal: false,
       userTransaction: [],
-      modelTitle: "",
       thead: [
         {
           title: "ID",

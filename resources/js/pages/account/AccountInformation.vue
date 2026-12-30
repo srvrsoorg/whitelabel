@@ -180,7 +180,6 @@ export default {
       },
       loading: true,
       processing: false,
-      id: "",
       openConfirmation: false,
       showLoader: false,
       message: "",

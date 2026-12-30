@@ -85,7 +85,6 @@ export default {
           { name: "SMTP" }],
       },
       loading: true,
-      processing: false,
       openConfirmation: false,
       showLoader: false,
       process: false,

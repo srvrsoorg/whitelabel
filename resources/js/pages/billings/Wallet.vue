@@ -180,8 +180,7 @@ export default {
             : 1;
           this.paymentGateways = data.payment;
         })
-        .catch((error) => {
-        })
+        .catch(() => {})
         .finally(() => {
           this.fetchingProviders = false;
         });

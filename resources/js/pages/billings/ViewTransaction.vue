@@ -264,11 +264,6 @@ export default {
       },
       transaction: null,
       loading: true,
-      thead: [
-        "#",
-        "Description",
-        { title: "Net Amount", classes: ["text-right"] },
-      ],
     };
   },
   computed: {

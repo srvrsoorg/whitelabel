@@ -23,23 +23,12 @@
   </div>
 </template>
 <script>
-import { useAuthStore } from "@/store/auth.js";
-import { mapState } from "pinia";
 export default {
   name: "VerifyEmailNotice",
-  setup(){
-    const authStore = useAuthStore()
-    return {authStore};
-  },
   data() {
     return {
       processing: false,
     };
-  },
-  computed: {
-    user(){
-      return this.authStore.user
-    },
   },
   methods: {
     async sendLink() {

@@ -237,7 +237,6 @@
                     track-by="id"
                     class="mt-1"
                     :value="event => event.id"
-                    ref="multiselect"
                 >
                     <template #caret="{ toggle }">
                         <div class="multiselect__select"  @mousedown.prevent.stop="toggle">
@@ -308,7 +307,6 @@ export default {
             per_page: 10,
             showEventsModal: false,
             currentWebhook: null,
-            fetchingEvents: false,
             showCreateOrUpdateWebhookModal: false,
             events: [],
             webhook: {

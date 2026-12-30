@@ -124,7 +124,6 @@
                 <div class="mt-4">
                   <div class="form-group">
                     <v-otp-input
-                      ref="otpInput"
                       input-classes="otp-input"
                       :conditionalClass="['one', 'two', 'three', 'four']"
                       separator=" "
@@ -275,8 +274,6 @@ export default {
         used: 0,
         available: 0,
       },
-      deleting: false,
-      password: "",
       ChangePassword: {
         current_password: "",
         new_password: "",
@@ -286,7 +283,6 @@ export default {
       showNewConfirmPassword: false,
       showNewPassword: false,
       changeProcess: false,
-      process: false,
       authenticatorApp: {
         verify_code: "",
         processing: false,

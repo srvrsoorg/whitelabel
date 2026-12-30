@@ -418,17 +418,6 @@ export default {
       open: false,
       processing: false,
       per_page: 10,
-      userInfo: {
-        name: "",
-        email: "",
-        password: "",
-        password_confirmation: "",
-        country_name: "",
-        country_code: "",
-        region_name: "",
-        region_code: "",
-        timezone: "",
-      },
       showPassword: false,
       Password: false,
       userInfo: {
@@ -475,9 +464,7 @@ export default {
         next_page_url: null,
         prev_page_url: null,
       },
-      per_page: 10,
       refreshing: false,
-      open: false,
       exporting: false
     };
   },

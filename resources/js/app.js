@@ -23,7 +23,7 @@ import VueGtag from "vue-gtag";
 
 import { registerSW } from "virtual:pwa-register";
 
-const updateSW = registerSW({
+registerSW({
     immediate: true,
     onRegistered(r) {
         r &&

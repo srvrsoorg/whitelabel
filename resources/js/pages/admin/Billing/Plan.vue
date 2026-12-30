@@ -114,7 +114,6 @@
     :show="isOpenModal"
     :modelIcon="'cloud_download'"
     :modalTitle="modelTitle"
-    :titleClass="'border-b text-xl'"
     @closeModal="closeModal"
   >
     <div v-if="modalType === 'update'">
@@ -281,21 +280,10 @@ export default {
         ],
       },
       CloudLogos: CloudLogos,
-      pagination: null,
-      pagination: {
-        current_page: 1,
-        last_page: 1,
-        per_page: 10,
-        total: 0,
-        next_page_url: null,
-        prev_page_url: null,
-      },
-      per_page: 10,
       isOpenModal: false,
       processing: false,
       modelTitle: "",
       modalType: "",
-      visible: false,
       createCloud: {
         provider: "",
         access_key: "",
@@ -352,7 +340,6 @@ export default {
           value: "hetzner",
         },
       ],
-      pagination: null,
       refreshing: false,
       providerId: null,
       providerData: null,
@@ -427,13 +414,6 @@ export default {
         .finally(() => {
           this.refreshing = false;
         });
-    },
-
-    handlePageChange(newPage) {
-      this.getUsers(newPage);
-    },
-    handlePerPageChange() {
-      this.getUsers(1);
     },
 
     async cloudPlateForm() {

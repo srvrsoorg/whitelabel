@@ -344,7 +344,7 @@ export default {
         }).format(123456.789);
 
         return formattedAmount.replace(currencyCode, this.currencySymbol).replace(/\s+/g, "");
-      } catch (error) {
+      } catch {
         return "$123,456.789";
       }
     },

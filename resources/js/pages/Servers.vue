@@ -260,10 +260,6 @@ export default {
         prev_page_url: null,
       },
       per_page: 10,
-      whitelabel: {
-        key: "",
-        domain: "whitelabel.serveravatar.test",
-      },
       // null: not known, because the request failed. Then nothing is missing.
       providerList: null,
       isSetBilling: null,

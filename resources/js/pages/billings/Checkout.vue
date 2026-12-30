@@ -173,9 +173,7 @@
 </template>
 
 <script>
-import { useAuthStore } from "@/store/auth";
-import { mapState, mapActions } from "pinia";
-import { RadioGroup, RadioGroupLabel, RadioGroupOption } from "@headlessui/vue";
+import { RadioGroup, RadioGroupOption } from "@headlessui/vue";
 import executePayment from "@/mixins/executePayment";
 import gatewayLogos from "@/PaymentGateways";
 
@@ -214,7 +212,6 @@ export default {
       },
       promoCode: "",
       enabledPaymentProviders: [],
-      showMinTranRequired: false,
       processing: false,
       calculating: false,
       paying: false,
@@ -225,7 +222,6 @@ export default {
   },
   components: {
     RadioGroup,
-    RadioGroupLabel,
     RadioGroupOption,
   },
   watch: {
@@ -253,21 +249,12 @@ export default {
       },
     },
     "payload.gateway": {
-      handler(val) {
+      handler() {
         if (this.checkout.final_amount < this.minimumAmount) {
           this.promoCode = "";
           this.payload.promo_code = null;
         }
       },
-    },
-  },
-
-  computed: {
-    ...mapState(useAuthStore, ["user"]),
-    totalTaxPer() {
-      return this.checkout.tax_detail.reduce((total, item) => {
-        return total + item.tax;
-      }, 0);
     },
   },
 

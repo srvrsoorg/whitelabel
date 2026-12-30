@@ -176,15 +176,6 @@ export default {
     },
     refreshing: false,
     per_page: 10,
-    open: false,
-    department: [
-      { name: "Account", value: "account" },
-      { name: "Billing", value: "billing" },
-      { name: "Technical", value: "technical" },
-      { name: "Bug", value: "bug" },
-    ],
-    serverData: [],
-    processing: false,
     openConfirmation: false,
     showLoader: false,
     ticketId: null,
@@ -253,12 +244,6 @@ export default {
       this.showLoader = false;
       this.ticketId = null;
       this.ticketStatus = null;
-    },
-    removeAttachment() {
-      this.attachment = null;
-      this.fileURL = null;
-      this.fileName = "";
-      this.ticket.attachment = null;
     },
     async updateTicketStatus() {
       this.showLoader = true;

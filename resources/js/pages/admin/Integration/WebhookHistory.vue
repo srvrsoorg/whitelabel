@@ -233,17 +233,6 @@ export default {
         }
     },
     computed: {
-        responseBodyDisplay() {
-            const raw = this.currentLog?.response_body ?? '';
-            return raw.replace(/^\s*\n/, ''); 
-        },
-        payloadDisplay() {
-            try {
-                return JSON.stringify(this.currentLog?.payload ?? {}, null, 2);
-            } catch {
-                return String(this.currentLog?.payload ?? '');
-            }
-        },
         displayedEvents() {
             if (this.windowWidth < 640) {
               return this.webhook.events.slice(0, 5);

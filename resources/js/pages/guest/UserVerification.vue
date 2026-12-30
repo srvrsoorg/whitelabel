@@ -11,7 +11,7 @@ export default {
     return {};
   },
   computed: {
-    ...mapState(useAuthStore, ["user", "authenticated"]),
+    ...mapState(useAuthStore, ["authenticated"]),
   },
   methods: {
     ...mapActions(useAuthStore, ["getUser"]),

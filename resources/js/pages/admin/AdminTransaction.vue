@@ -137,7 +137,6 @@
     @closeModal="closeModal"
     :modalTitle="$t('Update Transaction')"
     :modelIcon="'universal_currency'"
-    :titleClass="'text-lg font-font-semibold border-b'"
     :customClass="['md:max-w-2xl']"
   >
     <form>
@@ -525,10 +524,7 @@ export default {
       },
       openModal: false,
       processing: false,
-      credit: false,
-      isOpenModal: false,
       current_page: 1,
-      open: false,
       AdminTransaction: "",
       userId: null,
       transaction_id: null,
@@ -632,9 +628,6 @@ export default {
     openViewTransactionDetail(transaction) {
       this.viewTransaction = transaction;
       this.viewTransactionModal = true;
-    },
-    clearFilter() {
-      this.fetchAdminTransaction();
     },
     closeModal() {
       this.userConfirmation = false;

@@ -206,8 +206,6 @@ export default {
       openConfirmation: false,
       showLoader: false,
       serverData: null,
-      pagination: null,
-      processing: false,
       servers: [],
       CloudLogos: CloudLogo,
       service: service,
@@ -220,7 +218,6 @@ export default {
         next_page_url: null,
         prev_page_url: null,
       },
-      current_page: 1,
       per_page: 10,
       thead: [
         {

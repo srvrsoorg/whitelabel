@@ -60,7 +60,6 @@ export default {
         pages: [{ name: "Login History" }],
       },
       refreshing: false,
-      openConfirmation: false,
       pagination: {
         current_page: 1,
         last_page: 1,

@@ -104,7 +104,6 @@ export default {
         pages: [{ name: "Billing"},{ name: "Transactions"}],
       },
       transactions: [],
-      pagination: null,
       isProcessing: false,
       refreshing: false,
       enabledPaymentProviders: [],
@@ -149,7 +148,6 @@ export default {
     },
 
     async fetchTransactions(page = 1) {
-      const id = this.$route.params.user;
       this.refreshing = true;
       let url = `/user/transactions?page=${page}&per_page=${this.per_page}`;
       await this.$axios
