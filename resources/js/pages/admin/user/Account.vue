@@ -348,6 +348,7 @@ export default {
           // The same change must not count twice if the next load fails.
           this.userInfo.credits_shown = this.userInfo.credits;
           this.fetchUser();
+          this.$emit("refresh-user");
         })
         .catch(({ response }) => {
           if (response.status !== 422) {

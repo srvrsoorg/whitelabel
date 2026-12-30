@@ -112,6 +112,8 @@ export default {
       if (newUser && this.breadcrumb && !this.breadcrumbUpdated) {
         this.breadcrumb.pages.unshift({ name: "User", path: { name: "adminUsers" } }, { name: newUser.name });
         this.breadcrumbUpdated = true;
+      } else if (newUser && this.breadcrumbUpdated) {
+        this.breadcrumb.pages[1].name = newUser.name;
       }
     },
   },
