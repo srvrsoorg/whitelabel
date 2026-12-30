@@ -2,7 +2,11 @@
     <Breadcrumb :breadcrumb="breadcrumb" />
     <PageLoading v-if="loading" />
     <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Legal Links") }}</h1>
-    <div class="panel mt-5">
+    <section v-if="error" class="panel mt-5 px-6 py-10 text-center">
+        <p class="text-sm text-muted-fg">{{ error }}</p>
+        <Button type="button" class="mt-4" @click="load">{{ $t("Try Again") }}</Button>
+    </section>
+    <div v-else class="panel mt-5">
         <div class="panel-head">
       <span class="icon-tile"><Icon name="link" :size="18" /></span>
       <h2 class="text-[15px] font-semibold tracking-tight">{{ $t("Links") }}</h2>
@@ -63,28 +67,35 @@ export default {
                 refund_policy: ''
             },
             loading: true,
+            error: "",
             processing: false
         }
     },
-    async mounted(){
-        await this.fetchData()
-        this.loading = false
+    mounted(){
+        this.load()
     },
     methods: {
+        // Without the saved links there is no form: saving it would empty them.
+        async load(){
+            this.loading = true
+            this.error = ""
+            await this.fetchData().catch(({ response }) => {
+                this.error = response.data?.message || this.$t("Something went wrong. Please try again.")
+            })
+            this.loading = false
+        },
         async fetchData(){
             await this.$axios.get(`/admin/links`).then(({data}) => {
                 this.payload.terms_condition = data.terms_condition
                 this.payload.privacy_policy = data.privacy_policy
                 this.payload.refund_policy = data.refund_policy
-            }).catch(({ response }) => {
-                this.$toast.error(response.data.message);
             });
         },
         async saveSettings(){
             this.processing = true
             await this.$axios.post(`/admin/links`, this.payload).then(({data}) => {
                 this.$toast.success(data.message)
-                this.fetchData()
+                this.fetchData().catch(({ response }) => this.$toast.error(response.data.message))
             }).catch(({ response }) => {
                 if(response.status === 422) {
                     this.displayError(response.data);

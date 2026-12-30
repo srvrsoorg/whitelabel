@@ -3,8 +3,13 @@
   <PageLoading v-if="loading" />
   <div class="flex flex-wrap items-center justify-between gap-3">
     <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Taxes") }}</h1>
-    <Button type="button" variant="neutral" @click="openModal"><Icon name="add" :size="18" /> {{ $t("Add Country") }}</Button>
+    <Button v-if="!error" type="button" variant="neutral" @click="openModal"><Icon name="add" :size="18" /> {{ $t("Add Country") }}</Button>
   </div>
+  <section v-if="error" class="panel mt-5 px-6 py-10 text-center">
+    <p class="text-sm text-muted-fg">{{ error }}</p>
+    <Button type="button" class="mt-4" @click="load">{{ $t("Try Again") }}</Button>
+  </section>
+  <template v-else>
   <section class="panel mt-5">
     <div class="panel-head head-row">
       <span class="icon-tile"><Icon name="contract" :size="18" /></span>
@@ -65,6 +70,7 @@
       {{ processing ? $t("Please wait...") : $t("Save Settings") }}
     </Button>
   </div>
+  </template>
 
   <Modal
     :show="open"
@@ -175,6 +181,7 @@ export default {
   data() {
     return {
       loading: true,
+      error: "",
       open: false,
       processing: false,
       confirmDelete: false,
@@ -216,11 +223,19 @@ export default {
       return this.tax.country.map((country) => country.country_code);
     },
   },
-  async created() {
-    await Promise.all([this.getCountries(), this.getTaxes()]);
-    this.loading = false;
+  created() {
+    this.load();
   },
   methods: {
+    // Without the saved taxes there is no form: saving it would delete them.
+    async load() {
+      this.loading = true;
+      this.error = "";
+      await Promise.all([this.getCountries(), this.getTaxes()]).catch(({ response }) => {
+        this.error = response?.data?.message || this.$t("Something went wrong. Please try again.");
+      });
+      this.loading = false;
+    },
     openModal() {
       this.open = true;
     },
@@ -289,13 +304,13 @@ export default {
       if (
         this.payload.country == "" ||
         this.payload.country_code == "" ||
-        this.payload.tax == "" ||
+        this.payload.tax === "" ||
         this.payload.label == ""
       ) {
         if (this.payload.country == "" || this.payload.country_code == "") {
           $(`#country_message`).html(this.$t("Country field is required.")).fadeIn();
         }
-        if (this.payload.tax == "") {
+        if (this.payload.tax === "") {
           $(`#tax_message`).html(this.$t("Default Tax field is required.")).fadeIn();
         }
         if (this.payload.label == "") {
@@ -334,9 +349,6 @@ export default {
         .get(`/countries`)
         .then(({ data }) => {
           this.countries = data.countries;
-        })
-        .catch(({ response }) => {
-          this.$toast.error(response.data.message);
         });
     },
     async getTaxes() {
@@ -349,10 +361,12 @@ export default {
           if (data.tax.country && data.tax.country.length) {
             this.tax.country = data.tax.country;
           }
-        })
-        .catch(({ response }) => {
-          this.$toast.error(response.data.message);
         });
+    },
+    refreshTaxes() {
+      return this.getTaxes().catch(({ response }) => {
+        this.$toast.error(response.data.message);
+      });
     },
     async saveTaxes(deleted = null) {
       this.processing = true;
@@ -379,18 +393,18 @@ export default {
           tax: this.tax,
         })
         .then(({ data }) => {
-          this.getTaxes();
+          this.refreshTaxes();
           this.resetData();
           this.$toast.success(data.message);
         })
         .catch(({ response }) => {
+          // Nothing was deleted. Last in the list, so the errors stay at the right countries.
+          if (deleted) this.tax.country.push(deleted);
           if (response.status === 422) {
-            // Nothing was deleted. Last in the list, so the errors stay at the right countries.
-            if (deleted) this.tax.country.push(deleted);
             this.displayError(response.data);
           } else {
             this.$toast.error(response.data.message);
-            this.getTaxes();
+            this.refreshTaxes();
           }
         })
         .finally(() => {
