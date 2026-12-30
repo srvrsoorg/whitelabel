@@ -14,11 +14,12 @@
     </div>
   </template>
   <template v-else>
-    <template v-if="!servers.length && !isSearching && (!providerList.length || !isSetBilling) && search == ''">
+    <template v-if="!servers.length && !isSearching && (providerList?.length === 0 || isSetBilling === false) && search == ''">
       <Breadcrumb :breadcrumb="breadcrumb" />
+      <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Servers") }}</h1>
       <CloudPlatformInfo
-        :isSetProviders="providerList.length"
-        :isSetBilling="isSetBilling"
+        :isSetProviders="providerList?.length !== 0"
+        :isSetBilling="isSetBilling !== false"
       />
     </template>
     <div :class="[user && user.email_verified_at === null ? 'opacity-50 pointer-events-none select-none' : '']" v-else-if="!servers.length && search == '' && !isSearching">
@@ -264,8 +265,9 @@ export default {
         key: "",
         domain: "whitelabel.serveravatar.test",
       },
-      providerList: [],
-      isSetBilling: false,
+      // null: not known, because the request failed. Then nothing is missing.
+      providerList: null,
+      isSetBilling: null,
       isProcessing: false,
     };
   },
@@ -294,7 +296,7 @@ export default {
       await this.$axios
         .get("/enable-providers")
         .then(({ data }) => {
-          this.isSetBilling = data.basic_details ? true : false;
+          this.isSetBilling = data.basic_details !== null;
         })
         .catch((error) => {
           this.$toast.error(error.response.data.message);

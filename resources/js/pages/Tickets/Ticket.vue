@@ -509,6 +509,10 @@ export default {
     this.handleSearch = this.$debounce(this.fetchTicket, 1000);
     this.fetchTicket();
     this.fetchServerData();
+    if (this.$route.query.create) {
+      this.openModal();
+      this.$router.replace({ name: "tickets" });
+    }
   },
 };
 </script>

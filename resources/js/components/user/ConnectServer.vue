@@ -1,6 +1,6 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
-  <h1 v-if="fetchingProviders || isSetUp" class="text-2xl font-semibold tracking-tight">{{ $t("Create a Server") }}</h1>
+  <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Create a Server") }}</h1>
   <div v-if="fetchingProviders" role="status" :aria-label="$t('Loading')" class="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_19rem]">
     <div class="panel divide-y divide-line">
       <div v-for="count in [5, 4, 3, 4]" :key="count" class="p-5">
@@ -171,7 +171,11 @@
       </aside>
     </div>
   </template>
-  <CloudPlatformInfo v-else :isSetProviders="providerList.length" :isSetBilling="isSetBilling" />
+  <section v-else-if="error" class="panel mt-5 px-6 py-10 text-center">
+    <p class="text-sm text-muted-fg">{{ error }}</p>
+    <Button type="button" class="mt-4" @click="load">{{ $t("Try Again") }}</Button>
+  </section>
+  <CloudPlatformInfo v-else :isSetProviders="providerList.length > 0" :isSetBilling="isSetBilling" />
 </template>
 
 <script>
@@ -189,7 +193,7 @@ export default {
   },
   computed: {
     isSetUp() {
-      return this.providerList.length > 0 && this.isSetBilling;
+      return !this.error && this.providerList.length > 0 && this.isSetBilling;
     },
     unverified() {
       return this.user?.email_verified_at === null;
@@ -263,6 +267,7 @@ export default {
       providerId: null,
       providerList: [],
       isSetBilling: true,
+      error: "",
       selectRegion: [],
       selectPlan: [],
       selectAvailability: [],
@@ -367,11 +372,18 @@ export default {
     },
   },
 
-  async mounted() {
-    await Promise.all([this.getProviders(), this.getBilling()]);
-    this.fetchingProviders = false;
+  mounted() {
+    this.load();
   },
   methods: {
+    async load() {
+      this.fetchingProviders = true;
+      this.error = "";
+      await Promise.all([this.getProviders(), this.getBilling()]).catch(({ response }) => {
+        this.error = response?.data?.message || this.$t("Something went wrong. Please try again.");
+      });
+      this.fetchingProviders = false;
+    },
     gb: (amount) => Number(Number(amount).toFixed(1)),
     describe({ cpu_core, ram_size_in_mb }) {
       return this.$t("{n} Core · {ram} GB RAM | {n} Cores · {ram} GB RAM", { ram: this.gb(ram_size_in_mb / 1024) }, Number(cpu_core));
@@ -381,9 +393,6 @@ export default {
         .get("/enable-providers")
         .then(({ data }) => {
           this.isSetBilling = data.basic_details !== null;
-        })
-        .catch(({ response }) => {
-          this.$toast.error(response.data.message);
         });
     },
     async getProviders() {
@@ -392,9 +401,6 @@ export default {
         .then(({ data }) => {
           this.providerList = data.cloud_providers;
           if (this.providerList.length) this.server.provider = this.providerList[0].provider;
-        })
-        .catch(({ response }) => {
-          this.$toast.error(response.data.message);
         });
     },
     async fetchRegion() {
