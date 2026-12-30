@@ -169,11 +169,6 @@ export default {
     this.payment = this.provider;
   },
   watch: {
-    "provider.isTestMode": {
-      handler(val) {
-        this.payment.mode = val ? "sandbox" : "live";
-      },
-    },
     provider: {
       handler(val) {
         if (val) {
@@ -184,6 +179,11 @@ export default {
     },
   },
   computed: {
+    // Cashfree's own word for live is "production". It is saved as that, but the API takes only "live".
+    mode() {
+      if (!["Paypal", "Cashfree"].includes(this.payment.provider)) return this.payment.mode;
+      return this.payment.isTestMode ? "sandbox" : "live";
+    },
     appUrl() {
       return window.location.origin;
     },
@@ -211,7 +211,7 @@ export default {
       this.showLoader = true;
       this.hideError();
       await this.$axios
-        .post(`/admin/payments`, this.payment)
+        .post(`/admin/payments`, { ...this.payment, mode: this.mode })
         .then(({ data }) => {
           this.$toast.success(data.message);
           this.$emit("updateValue");
@@ -223,6 +223,7 @@ export default {
             if (status === 422) {
               $.each(data.errors, (key, value) => {
                 key = key.replaceAll(".", "_");
+                if (!$(`#${this.payment.provider}_${key}_message`).length) this.$toast.error(value[0]);
                 $(`#${this.payment.provider}_${key}`).addClass(
                   "border-danger"
                 );
@@ -242,7 +243,9 @@ export default {
     },
     async toggle() {
       setTimeout(() => {
-        if (!this.payment.enabled && this.payment.id) {
+        if (!this.payment.enabled) {
+          // Never saved: there is nothing to switch off.
+          if (!this.payment.id) return;
           this.$axios
             .patch(`/admin/payments/${this.payment.id}`)
             .then(({ data }) => {
