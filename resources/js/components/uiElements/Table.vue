@@ -61,10 +61,10 @@ export default {
     this.observer.disconnect();
   },
   methods: {
-    // Nothing may hide to the right: a wide screen gets tighter columns first, then rows become cards.
+    // Too wide: first tighter columns, then cards.
     fit() {
       const { table } = this.$refs;
-      // Measured outside the panel: its border is missing in cards mode, and a different width there would switch forever.
+      // Measured outside the panel: without its border, cards mode would switch forever.
       const space = this.$el.clientWidth - 2;
       if (space <= 0) return;
       if (this.mode === "cards") {

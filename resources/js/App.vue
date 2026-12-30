@@ -20,7 +20,6 @@ export default {
         }
     },
     computed: {
-        // Compute the current layout based on the route's metadata or use 'div' as a default
         currentLayout(){
             return this.$route.meta.layout || 'div'
         },

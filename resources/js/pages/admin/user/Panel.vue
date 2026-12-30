@@ -111,7 +111,7 @@ export default {
     user(newUser) {
       if (newUser && this.breadcrumb && !this.breadcrumbUpdated) {
         this.breadcrumb.pages.unshift({ name: "User", path: { name: "adminUsers" } }, { name: newUser.name });
-        this.breadcrumbUpdated = true; // Set flag to true after updating breadcrumb
+        this.breadcrumbUpdated = true;
       }
     },
   },
@@ -151,7 +151,7 @@ export default {
       this.breadcrumb = data;
       if (this.user) {
         this.breadcrumb.pages.unshift({ name: "User", path: { name: "adminUsers" } }, { name: this.user.name });
-        this.breadcrumbUpdated = true; // Set flag to true
+        this.breadcrumbUpdated = true;
       }
     },
     async fetchUser() {

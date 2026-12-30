@@ -55,7 +55,6 @@ export default {
     menuList: { type: Array, required: true },
     home: { type: String, required: true },
     back: { type: Object, default: null },
-    // Only the icons, for the collapsed menu.
     small: Boolean,
   },
   emits: ["open"],
@@ -73,7 +72,6 @@ export default {
     textClass() {
       return this.small ? "sr-only" : "truncate";
     },
-    // The longest menu address the current page is under.
     activeUrl() {
       const path = this.$route.path.replace(/\/$/, "") || "/";
       if (path.startsWith("/server")) return "/servers";

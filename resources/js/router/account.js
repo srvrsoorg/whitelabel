@@ -7,7 +7,7 @@ export default[
         meta: {
             middleware: ["auth"], 
             layout: userLayout,
-            title: `Profile | Account`, // Title for the route
+            title: `Profile | Account`,
             setupReqiures: true,
         }
     },
@@ -18,7 +18,7 @@ export default[
         meta: {
             middleware: ["auth"],
             layout: userLayout,
-            title: `Login History | Account`, // Title for the route
+            title: `Login History | Account`,
             setupReqiures: true,
         },
     },
@@ -29,7 +29,7 @@ export default[
         meta: {
             middleware: ["auth"],
             layout: userLayout,
-            title: `Activities | Account`, // Title for the route
+            title: `Activities | Account`,
             setupReqiures: true,
         },
     },
@@ -40,7 +40,7 @@ export default[
         meta: {
             middleware: ["auth"], 
             layout: userLayout,
-            title: `Security | Account`, // Title for the route
+            title: `Security | Account`,
             setupReqiures: true,
         }
     },
@@ -51,7 +51,7 @@ export default[
         meta: {
             middleware: ["auth"], 
             layout: userLayout,
-            title: `Settings | Account`, // Title for the route
+            title: `Settings | Account`,
             setupReqiures: true,
         }
     }

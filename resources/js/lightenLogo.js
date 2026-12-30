@@ -1,6 +1,6 @@
 const finished = new Map();
 
-// A copy of the logo whose dark letters are light, for a dark background without a dark logo.
+// Makes the dark letters of a logo light, when there is no logo for dark mode.
 export function lightenLogo(src) {
     if (!finished.has(src)) finished.set(src, lighten(src).catch(() => src));
     return finished.get(src);
@@ -30,7 +30,7 @@ async function lighten(src) {
 
 const linear = (value) => (value / 255) ** 2.2;
 
-// Keeps the colour and turns only the lightness around.
+// Inverts only the lightness.
 function lightenPixel(data, i) {
     const [r, g, b] = [data[i], data[i + 1], data[i + 2]];
     if (0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b) > 0.1) return;

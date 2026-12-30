@@ -348,14 +348,14 @@ export default {
   },
   methods: {
     truncateServerName(name) {
-      const maxLength = 10; // Set the desired maximum length for truncation
+      const maxLength = 10;
       if (name.length > maxLength) {
         return name.substring(0, maxLength) + "...";
       }
       return name;
     },
     truncateServerIP(ip) {
-      const maxLength = 12; // Set the desired maximum length for truncation
+      const maxLength = 12;
       if (ip.length > maxLength) {
         return ip.substring(0, maxLength) + "...";
       }
@@ -466,7 +466,7 @@ export default {
           this.fetchTicket();
         })
         .catch(({ response }) => {
-          // The dialog stays open, because what was written is only there. A toast would be behind it.
+          // Keep the dialog and its text open. A toast would be behind it.
           if (response.status !== 422) {
             this.error = response.data?.message || this.$t("Something went wrong. Please try again.");
           }

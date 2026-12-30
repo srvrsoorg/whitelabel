@@ -39,7 +39,6 @@ window.$ = window.jQuery = $;
 import axios from "@/plugins/axios";
 import VueApexCharts from "vue3-apexcharts";
 
-// Import mixins globally
 import GlobalMixin from "@/mixins/global";
 import ErrorMixin from "@/mixins/validationError";
 
@@ -116,19 +115,15 @@ app.component("Table", Table);
 app.component("TableSkeleton", TableSkeleton);
 app.component("Pagination", Pagination);
 
-// Create Pinia store
 const pinia = createPinia();
 pinia.use(piniaPersist);
 
-// Use Pinia for state management
 app.use(pinia);
 
 app.use(PerfectScrollbarPlugin);
 
-// Configure axios
 app.config.globalProperties.$axios = axios;
 
-// Use Apexcharts for charts
 app.use(VueApexCharts);
 
 // Older saves stored an empty ID as the word "null".
@@ -152,7 +147,6 @@ app.use(VueProgressBar, {
 
 app.use(ColorPicker);
 
-// Use Toastification for toast messages
 import toast from "@/plugins/toast-notification";
 import { rememberMessage, showMessageAfterReload } from "@/plugins/reload-with-message";
 import { isRepeatedLoginMessage } from "@/plugins/login-message";
@@ -163,7 +157,6 @@ app.use(Toast, {
         isRepeatedLoginMessage(message, onScreen) ? false : rememberMessage(message),
 });
 
-//Use VTooltip for tooltips
 app.use(VTooltip, {
     defaultPlacement: "auto",
     disposeTimeout: 5000,

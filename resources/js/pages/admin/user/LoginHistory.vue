@@ -56,7 +56,6 @@ export default {
   data() {
     return {
       breadcrumb: {
-        // title: "User",
         icon: "groups",
         pages: [{ name: "Login History" }],
       },

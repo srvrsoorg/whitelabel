@@ -82,7 +82,6 @@ export default {
     buttonClass() {
       return ["btn-row", this.showLabels ? "!h-auto min-h-10 !whitespace-normal px-1 py-1 text-center leading-tight" : "w-8"];
     },
-    // On very small phones there is only room for the text.
     iconClass() {
       return { "max-[359px]:hidden": this.showLabels };
     },

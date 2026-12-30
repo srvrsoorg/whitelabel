@@ -1,5 +1,5 @@
 <template>
-  <!-- The padding makes the icon easier to tap; the margin keeps the layout as it is. -->
+  <!-- The padding makes the icon easier to tap. -->
   <button
     type="button"
     v-tooltip="{ content: text, triggers, autoHide: true }"
@@ -10,7 +10,7 @@
 </template>
 
 <script>
-// Phones imitate a mouse after a tap, which would close the text again.
+// The mouse event phones send after a tap would close the text again.
 const triggers = window.matchMedia("(hover: hover)").matches ? ["hover", "focus", "click"] : ["click"];
 
 export default {

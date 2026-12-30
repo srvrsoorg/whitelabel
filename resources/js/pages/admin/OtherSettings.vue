@@ -75,7 +75,7 @@ export default {
         this.load()
     },
     methods: {
-        // Without the saved links there is no form: saving it would empty them.
+        // No form without the saved links: saving would delete them.
         async load(){
             this.loading = true
             this.error = ""

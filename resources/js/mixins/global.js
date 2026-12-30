@@ -19,7 +19,6 @@ export default{
     methods: {
         formatDate,
         formatDay,
-        // Method to copy data to the clipboard
         copyToClipboard(dataToCopy) {
             var $temp = $("<input>");
             $("body").append($temp);
@@ -47,7 +46,7 @@ export default{
         formatSubTotal({ base_amount, discount_amount }) {
             return this.formatCurrency(Number(base_amount) + Number(discount_amount || 0));
         },
-        // Without a discount or tax, the subtotal is the total: one line is enough.
+        // Without a discount or tax, the subtotal is the total.
         hasParts({ discount_amount, tax_details, tax_detail }) {
             return Number(discount_amount) > 0 || (tax_details ?? tax_detail ?? []).length > 0;
         },

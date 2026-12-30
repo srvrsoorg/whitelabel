@@ -148,7 +148,6 @@
                 </div>
               </div>
 
-              <!-- Display Status Badge -->
               <div
                 :class="
                   transaction.billingDetail

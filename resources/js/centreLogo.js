@@ -1,4 +1,4 @@
-// Logo files often have empty space on one side. This moves the visible part to the middle.
+// Moves the visible part of a logo to the middle: files often have empty space on one side.
 export function centreLogo({ target: image }) {
     const { offsetWidth: width, offsetHeight: height } = image;
     if (!width || !height) return;
@@ -18,6 +18,6 @@ export function centreLogo({ target: image }) {
         while (right > left && !filled(right)) right--;
         if (left < right) image.style.translate = `${(width - 1 - left - right) / 2}px`;
     } catch {
-        // The browser does not let us read a logo from another address.
+        // A logo from another address can't be read.
     }
 }

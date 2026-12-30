@@ -5,8 +5,7 @@ import { t } from "@/language";
 const appFile = (page) =>
     page.querySelector('script[type="module"][src*="/build/app"]')?.getAttribute("src").split("/").pop();
 
-// An update of the panel deletes the page files of the old version. A tab that is still
-// open then can't load any more pages, so it moves to the new version by a reload.
+// An update deletes the old page files, so an open tab has to reload.
 export function reloadAfterUpdate(router) {
     const loaded = appFile(document);
     let target = null;

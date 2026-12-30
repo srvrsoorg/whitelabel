@@ -81,7 +81,6 @@ export default {
   data() {
     return {
       breadcrumb: {
-        // title: "User",
         icon: "groups",
         pages: [{ name: "Security" }],
       },
@@ -125,7 +124,7 @@ export default {
       const url = `/admin/users/${this.$route.params.user}`;
       this.saving = true;
       try {
-        // The API switches to the other state, whatever it is, so check the current one first.
+        // The API only toggles, so check the current state first.
         const { data } = await this.$axios.get(url);
         this.tfa = data.user.two_fa_enable;
         if (this.tfa !== on) {

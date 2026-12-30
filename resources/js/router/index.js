@@ -16,11 +16,10 @@ import TicketRoutes from '@/router/ticket'
 const allowRegistration = import.meta.env.VITE_ALLOW_REGISTRATION !== 'false';
 
 const routes = [
-    // ...GuestRoutes, // Include guest routes
     ...GuestRoutes.filter(route =>
         allowRegistration || route.name !== 'register'
     ),
-    ...DashboardRoutes, // Include dashboard routes
+    ...DashboardRoutes,
     ...AccountRoutes,
     ...ServerRoutes,
     ...AdminRoutes,
@@ -61,22 +60,19 @@ router.beforeEach(async (to, from, next) => {
             }
         } else if (to.meta.setupReqiures && setupComplete) {
             if (middleware && middleware.includes("guest")) {
-                // Handle middleware for guest
                 if (authStore.authenticated) {
-                    next({ name: "dashboard" }); // Redirect to dashboard if already authenticated
+                    next({ name: "dashboard" });
                 } else {
                     next();
                 }
             } else if (middleware && middleware.includes("auth")) {
-                // Handle middleware for authenticated users
                 if (!authStore.authenticated) {
-                    next({ name: "login" }); // Redirect to login if not authenticated
+                    next({ name: "login" });
                 } else {
                     authStore.getUser()
                     if (middleware.includes("admin") && !authStore.is_admin) {
-                        // Handle middleware for admin access
                         toast.error(t("You are not authorized to access this page!"));
-                        next({ name: "dashboard" }); // Redirect to dashboard if not an admin
+                        next({ name: "dashboard" });
                     } else {
                         next();
                     }

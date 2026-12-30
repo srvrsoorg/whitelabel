@@ -188,7 +188,6 @@ export default {
   data() {
     return {
       breadcrumb: {
-        // title: "User",
         icon: "groups",
         pages: [{ name: "Profile" }],
       },
@@ -241,7 +240,6 @@ export default {
   },
   computed: {
     ...mapState(useAuthStore, ["user"]),
-    // As in the list of users: nobody bans himself.
     statuses() {
       const own = this.user.id == this.$route.params.user;
       return this.filterstatus.filter(({ name }) => !own || name !== "banned");
@@ -303,10 +301,10 @@ export default {
             region_name: data.user.region_name || "",
             region_code: data.user.region_code || "",
             timezone: data.user.timezone || "",
-            password: "", // Avoid setting password from the API response
+            password: "",
             status: data.user.status || "",
             credits: data.user.credits ?? "",
-            // As loaded: the backend applies only the difference, so a payment made meanwhile stays.
+            // The backend applies only the difference, so a payment made meanwhile stays.
             credits_shown: data.user.credits,
             isVerified:
               data.user && data.user.email_verified_at !== null ? true : false,
@@ -347,7 +345,7 @@ export default {
         .patch(`/admin/users/${id}`, this.userInfo)
         .then(({ data }) => {
           this.$toast.success(data.message);
-          // Saved: the same change must not count again if the next load fails.
+          // The same change must not count twice if the next load fails.
           this.userInfo.credits_shown = this.userInfo.credits;
           this.fetchUser();
         })

@@ -116,7 +116,7 @@ export default {
       }
   },
   computed: {
-    // Pages name the colour of a harmless question; without one it's about losing something.
+    // Without a colour, it's about losing something.
     isDanger() {
       return !this.btnBgColor || this.btnBgColor.includes("danger") || this.btnBgColor.includes("red");
     },

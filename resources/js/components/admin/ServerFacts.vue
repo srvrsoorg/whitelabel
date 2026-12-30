@@ -52,7 +52,7 @@ export default {
       const { operating_system: name, version } = this.server ?? {};
       if (!version) return "";
       if (!name) return `Ubuntu ${version}`;
-      // The name often has the version in it already, such as "Ubuntu 24.04.5 LTS".
+      // The name often has the version already.
       return name.includes(version) ? name : `${name} ${version}`;
     },
   },

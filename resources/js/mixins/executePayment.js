@@ -15,7 +15,7 @@ export default {
     },
     methods: {
         ...mapActions(useAuthStore, ["getUser"]),
-        // Execute Payment. Answers true when the customer can pay now.
+        // True when the customer can pay now.
         async executePayment(transaction) {
             this.activeTransactionKey = transaction.key;
             let url = `/user/transactions/execute/${transaction.key}`;
@@ -44,7 +44,6 @@ export default {
                     this.activeTransactionKey = null;
                 });
         },
-        // Execute Razorpay Payment
         async razorpayPayment(transaction, order) {
             const result = await this.loadRazorPay();
             if (!result) {

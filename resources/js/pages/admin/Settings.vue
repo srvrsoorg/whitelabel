@@ -231,7 +231,7 @@ export default {
               this.pictures[key] = data[key] == "null" ? null : data[key];
             });
             this.payload.tag_line = data.tag_line == null ? "" : data.tag_line;
-            // An empty value is null; sent as it is, it would be saved as the word "null".
+            // FormData would send null as the word "null".
             ["analytics", "header", "footer"].forEach((key) => {
               this.payload[key] = data[key] == null || data[key] == "null" ? "" : data[key];
             });

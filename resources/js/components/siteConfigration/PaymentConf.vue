@@ -179,7 +179,7 @@ export default {
     },
   },
   computed: {
-    // Cashfree's own word for live is "production". It is saved as that, but the API takes only "live".
+    // Saved as "production" for Cashfree, but the API only takes "live".
     mode() {
       if (!["Paypal", "Cashfree"].includes(this.payment.provider)) return this.payment.mode;
       return this.payment.isTestMode ? "sandbox" : "live";

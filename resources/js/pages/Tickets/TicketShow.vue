@@ -258,9 +258,7 @@ export default {
   data() {
     return {
       breadcrumb: {
-        // title: "Tickets",
         icon: "confirmation_number",
-        // path: { name: "ticketshow" },
         pages: [
         { name: "Ticket", path: { name: "tickets" } },
         { name: "View"}],
@@ -320,7 +318,6 @@ export default {
           this.replyData = data.replies.replies;
         })
         .catch(({ response }) => {
-          // The request for the ticket has already said it.
           if (response.status === 403) return;
           this.$toast.error(response.data.message);
         })
@@ -383,9 +380,8 @@ export default {
       }
     },
     formatReplyText(text) {
-      if (!text) return ""; // Return an empty string if text is null or undefined
+      if (!text) return "";
 
-      // Function to escape HTML characters
       const escapeHTML = (str) => {
         return str
           .replace(/&/g, "&amp;")
@@ -408,13 +404,13 @@ export default {
     },
     adjustTextareaHeight(event) {
       const textarea = event.target;
-      textarea.style.height = "auto"; // Reset the height to auto
-      textarea.style.height = `${textarea.scrollHeight}px`; // Set the height to the scroll height
+      textarea.style.height = "auto";
+      textarea.style.height = `${textarea.scrollHeight}px`;
     },
     resetTextareaHeight() {
       const textarea = this.$refs.sendReply;
       if (textarea) {
-        textarea.style.height = "auto"; // Reset the height to auto
+        textarea.style.height = "auto";
       }
     },
     openConfirmation(ticket) {
@@ -484,8 +480,8 @@ export default {
 }
 textarea.auto-resize {
   height: auto;
-  max-height: 8rem; /* Adjust this value to set the maximum height for 5 rows */
+  max-height: 8rem;
   overflow-y: auto;
-  resize: none; /* Prevent manual resizing */
+  resize: none;
 }
 </style>

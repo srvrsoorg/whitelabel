@@ -4,17 +4,15 @@ import Router from '@/router'
 import { rememberLoginMessage } from "@/plugins/login-message";
 import { language, t } from "@/language";
 
-// Create an Axios instance with the base URL for the API
 const instance = axios.create({
     baseURL: `${window.location.protocol}//${window.location.host}/api`,
 });
 
-// Request interceptor to set Authorization header with the access token
 instance.interceptors.request.use(
     (config) => {
         let token = useAuthStore().access_token;
         if (token) {
-            config.headers["Authorization"] = `Bearer ${token}`; // Set Authorization header
+            config.headers["Authorization"] = `Bearer ${token}`;
         }
         config.headers["X-Language"] = language.value;
         return config;
@@ -24,7 +22,6 @@ instance.interceptors.request.use(
     }
 );
 
-// Response interceptor to handle responses and potential errors
 instance.interceptors.response.use(
     (response) => response,
     (error) => {
@@ -42,7 +39,6 @@ instance.interceptors.response.use(
             useAuthStore().authLogout();
             Router.push({ name: "login" });
         } else if (error.response.status === 403 && useAuthStore().authenticated) {
-            // Somebody else's ticket or server: the login itself is still good.
             error.response.data = {
                 message: t("You are not authorized to access this page!"),
                 ...error.response.data,

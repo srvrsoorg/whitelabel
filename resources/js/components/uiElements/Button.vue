@@ -7,7 +7,6 @@
 <script>
 export default {
   props: {
-    // brand, neutral or danger
     variant: {
       type: String,
       default: "brand",

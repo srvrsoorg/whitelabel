@@ -141,7 +141,6 @@ export default {
   data() {
     return {
       breadcrumb: {
-        // title: "Billing",
         icon: "lab_profile",
         pages: [{ name: "Billing" },{ name: "Settings" }],
       },

@@ -26,7 +26,7 @@ export const i18n = createI18n({
     globalInjection: true,
     locale: "en",
     fallbackLocale: "en",
-    // The English sentence is the key, as in the API's lang files. Without a translation it's shown itself.
+    // The English sentence is the key, and the text without a translation.
     messageResolver: (messages, key) => messages[key] ?? null,
     fallbackFormat: true,
     missingWarn: false,
@@ -50,7 +50,7 @@ export const i18n = createI18n({
 
 export const t = i18n.global.t;
 
-// For a title or status from a list or the API: names of people and brands are not in the files and stay as they are.
+// For titles and statuses from the API. Names are not in the files and stay as they are.
 export function label(text) {
     return i18n.global.getLocaleMessage(language.value)[text] === undefined ? text : t(text);
 }

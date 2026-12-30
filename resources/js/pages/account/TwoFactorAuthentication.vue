@@ -255,7 +255,6 @@ export default {
   data() {
     return {
       breadcrumb: {
-        // title: "Account",
         icon: "account_box",
         pages: [{ name: "Account" },{ name: "Security" }],
       },
@@ -319,7 +318,7 @@ export default {
     },
   },
   async created() {
-    // It may have been changed in another browser since this user was saved.
+    // It may have been changed in another browser.
     await this.getUser();
     this.currentTab = this.appOn ? "authenticator_app" : "recovery_code";
     this.loading = false;
@@ -328,7 +327,7 @@ export default {
     ...mapActions(useAuthStore, ["getUser", "authLogout"]),
     async toggleTwoFa(on) {
       this.saving = true;
-      // The API switches to the other state, whatever it is, so check the current one first.
+      // The API only toggles, so check the current state first.
       if ((await this.getUser()) && this.tfa !== on) {
         await this.$axios
           .patch(`/toggle-two-fa`)

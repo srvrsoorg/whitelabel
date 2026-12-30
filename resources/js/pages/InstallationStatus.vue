@@ -77,7 +77,6 @@ export default {
   data() {
     return {
       breadcrum: {
-        // title: "Servers",
         icon: "dns",
         pages: [
           {
@@ -153,9 +152,9 @@ export default {
             return this.serverShow();
           } else {
             this.response = data.response;
-            // The server's clock: the customer's own can be wrong, and "started" would be too.
+            // The server's clock: the customer's own can be wrong.
             this.now = Date.parse(headers?.date) || Date.now();
-            // The API says 5% when it can't ask how far the server is; the bar must not jump back.
+            // The API says 5% when it can't ask the server; the bar must not jump back.
             this.percentage = Math.max(this.percentage, data.response.configurationInPercentage || 0);
             this.server = data.response.server;
           }

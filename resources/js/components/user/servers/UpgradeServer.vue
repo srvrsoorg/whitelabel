@@ -148,7 +148,7 @@ export default {
       loading: false,
       message: "",
       canRetry: false,
-      // Why the upgrade did not start. A toast would be behind this window.
+      // Shown in the window: a toast would be behind it.
       refusal: "",
       credits: 0,
       current: null,
@@ -206,7 +206,7 @@ export default {
       try {
         const { data } = await this.$axios.post(`/servers/${this.serverId}/upgrade`, {
           plan_id: this.selected.id,
-          // The price the customer saw: the backend refuses when it has changed.
+          // The backend refuses when the price has changed.
           monthly: this.selected.monthly,
         });
         this.$toast.success(data.message);

@@ -2,15 +2,13 @@ import toast from "@/plugins/toast-notification";
 
 const KEY = "message_after_reload";
 
-// The name, logo, color and currency are part of the page itself, so they only change with a reload.
-// A message shown before it would be gone at once, so it waits until the page is back.
+// The name, logo, color and currency only change with a reload, so the message waits for it.
 export function reloadWithMessage(message, type = "success") {
     sessionStorage.setItem(KEY, JSON.stringify({ message, type }));
     location.reload();
 }
 
-// After an update of the panel, a tab reloads by itself when it opens the next page. That is
-// often right after saving, so a message that is still on the screen comes along.
+// Keeps the message on the screen when a tab reloads after an update of the panel.
 let last = null;
 export function rememberMessage(shown) {
     last = { message: shown.content, type: shown.type, until: Date.now() + (shown.timeout || 5000) };

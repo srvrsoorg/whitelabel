@@ -33,7 +33,6 @@ export default {
     return {
       loading: true,
       breadcrumb: {
-        // title: "Integrations",
         icon: "rule_settings",
         pages: [
           {

@@ -120,7 +120,7 @@ export default {
     },
     async load() {
       this.refreshing = true;
-      // One part that fails must not hide the others, and several get one message.
+      // One failed part must not hide the others. Several get one message.
       let error;
       const part = (name, url, read) =>
         this.$axios

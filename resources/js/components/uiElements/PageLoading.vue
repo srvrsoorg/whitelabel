@@ -5,7 +5,7 @@
 <script>
 import { pageLoading } from "@/pageLoading";
 
-// While this is on the page, its fields and .skel texts are shown as grey bars (see app.css).
+// Turns the fields and .skel texts of the page into grey bars (app.css).
 export default {
   name: "PageLoading",
   created() {

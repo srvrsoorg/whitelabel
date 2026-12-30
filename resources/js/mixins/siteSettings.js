@@ -7,7 +7,7 @@ export default {
             openConfirmation: false,
             askCopyBrand: false,
             copyingBrand: false,
-            // What the page shows, and the new files. A file of null removes the saved picture.
+            // A file of null removes the saved picture.
             pictures: {},
             files: {},
             saved: {},
@@ -30,7 +30,7 @@ export default {
             this.pictures[key] = URL.createObjectURL(file);
         },
         removePicture(key) {
-            // A new choice goes back to the saved picture first; only then is that one removed.
+            // First undo a new choice, then remove the saved picture.
             if (this.files[key] instanceof File) {
                 this.pictures[key] = this.saved[key].url;
                 delete this.files[key];
@@ -55,7 +55,6 @@ export default {
                 });
         },
 
-        // Save Site Settings
         async saveSiteSettings() {
             this.showLoader = true;
             this.hideError();

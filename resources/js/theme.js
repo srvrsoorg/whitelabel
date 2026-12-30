@@ -51,7 +51,7 @@ function toOklch(hex) {
     };
 }
 
-// Same rule as the hosting panel (generate-palette.js), so one colour looks the same in both.
+// Same rule as in the hosting panel (generate-palette.js).
 export function applyBrandColor(hex) {
     const base = toOklch(hex);
     if (!base) return;

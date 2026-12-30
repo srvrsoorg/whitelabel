@@ -1,5 +1,4 @@
-// When the login has expired, every request of the page gets the same answer and shows it.
-// One message is enough.
+// An expired login makes every request fail with the same message. Show it once.
 let loginMessage = null;
 
 export function rememberLoginMessage(message) {

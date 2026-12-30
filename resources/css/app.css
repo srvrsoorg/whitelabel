@@ -9,7 +9,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* The colours of the hosting panel (v8), so both panels look like one product. theme.js sets --brand. */
+/* The colours of the hosting panel (v8). theme.js sets --brand. */
 :root {
     color-scheme: only light;
     --card-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
@@ -115,11 +115,11 @@
     .dark .field option { background-color: var(--popover); }
 
     .panel { @apply min-w-0 rounded-2xl border border-line bg-card shadow-card; }
-    /* A card that is a link. The colour is solid: a see-through one shows the page behind it, which in dark looks like the card itself. */
+    /* A card that is a link. Solid colour: a see-through one is invisible in dark mode. */
     .panel-link { @apply block outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand; }
     .panel-link:hover { background-color: color-mix(in oklab, var(--muted) 75%, var(--card)); }
     .panel-head { @apply flex items-center gap-3 rounded-t-2xl border-b border-line bg-card-head px-5 py-4; }
-    /* On phones the text under a card's title gets the full width, not the narrow space beside the icon and the button. */
+    /* On phones the text under a card's title gets the full width. */
     @media (max-width: 639px) {
         .head-row:has(> .head-text) { @apply flex-wrap; }
         .head-text { display: contents; }
@@ -128,7 +128,7 @@
         .head-text > :empty { display: none; }
         .head-action { @apply order-2 w-full; }
     }
-    /* The buttons of a card or dialog, in a bar at its bottom edge. */
+    /* The buttons of a card or dialog. */
     .panel-foot { @apply flex flex-wrap items-center justify-end gap-2 rounded-b-2xl border-t border-line bg-muted/30 px-5 py-3; }
     @media (max-width: 479px) {
         .panel-foot > .btn + .btn, .panel-foot > .btn:has(+ .btn) { @apply flex-auto; }
@@ -457,7 +457,7 @@ input[type="number"] {
     text-align: center;
 }
 
-/* A list inside a card with a title: the card is the frame, and on phones the rows are parts of it. */
+/* A list inside a card with a title: the card is the frame. */
 .card-list > [data-list] {
     /* Its border lies on the border of the card. */
     margin: 0 -1px -1px;

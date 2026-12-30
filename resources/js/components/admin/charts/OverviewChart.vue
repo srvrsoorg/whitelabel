@@ -28,7 +28,6 @@ export default {
     },
     options() {
       const { step, lines, max } = scale(Math.max(...this.rows.map(({ value }) => value)));
-      // As many dates as fit next to each other.
       const every = Math.ceil(this.rows.length / (window.innerWidth < 360 ? 3 : window.innerWidth < 640 ? 4 : 10));
       return {
         chart: {

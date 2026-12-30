@@ -3,7 +3,7 @@ import { language } from "@/language";
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const two = (number) => String(number).padStart(2, "0");
 
-// The API already sends dates in the user's timezone, so they are only rewritten here, never shifted.
+// The API already sends dates in the user's timezone, so never shift them.
 function read(value) {
     const text = String(value).trim();
     const plain = text.match(/^(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d):(\d\d)(?::\d\d)?)?$/);

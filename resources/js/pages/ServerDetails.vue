@@ -401,7 +401,7 @@ export default {
       }
       this.lookAgainLater();
     },
-    // An upgrade and a restart go on in the background: ask until they are over.
+    // Upgrades and restarts run in the background.
     lookAgainLater() {
       if (this.isGone || !this.page) return;
       const seconds = this.isUpgrading ? 10 : this.page.restarting ? 15 : 0;

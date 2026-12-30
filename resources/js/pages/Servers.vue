@@ -226,7 +226,6 @@ export default {
   data() {
     return {
       breadcrumb: {
-        // title: "Servers",
         icon: "dns",
         pages: [{ name: "Servers" }],
       },

@@ -37,7 +37,6 @@ export default {
                     this.transaction = data.transaction
                     this.verifyPayment()
                 }).catch(({ response: { status, data } }) => {
-                    // These two already open another page.
                     if (status === 401 || status === 403) {
                         this.$toast.error(data.message)
                     } else {

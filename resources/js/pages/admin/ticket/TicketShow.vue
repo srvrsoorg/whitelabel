@@ -393,9 +393,8 @@ export default {
       }
     },
     formatReplyText(text) {
-      if (!text) return ""; // Return an empty string if text is null or undefined
+      if (!text) return "";
 
-      // Function to escape HTML characters
       const escapeHTML = (str) => {
         return str
           .replace(/&/g, "&amp;")
@@ -418,13 +417,13 @@ export default {
     },
     adjustTextareaHeight(event) {
       const textarea = event.target;
-      textarea.style.height = "auto"; // Reset the height to auto
-      textarea.style.height = `${textarea.scrollHeight}px`; // Set the height to the scroll height
+      textarea.style.height = "auto";
+      textarea.style.height = `${textarea.scrollHeight}px`;
     },
     resetTextareaHeight() {
       const textarea = this.$refs.sendReply;
       if (textarea) {
-        textarea.style.height = "auto"; // Reset the height to auto
+        textarea.style.height = "auto";
       }
     },
     openConfirmation(ticket) {
@@ -481,11 +480,9 @@ export default {
     this.interval = setInterval(this.fetchMessage, 60000);
   },
   beforeDestroy() {
-    // Clear the interval when the route is about to change
     this.clearIntervalIfNeeded();
   },
   beforeRouteLeave(to, from, next) {
-    // Clear the interval when the route is about to change
     this.clearIntervalIfNeeded();
     next();
   },
@@ -498,9 +495,9 @@ export default {
 }
 textarea.auto-resize {
   height: auto;
-  max-height: 8rem; /* Adjust this value to set the maximum height for 5 rows */
+  max-height: 8rem;
   overflow-y: auto;
-  resize: none; /* Prevent manual resizing */
+  resize: none;
 }
 </style>
   

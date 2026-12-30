@@ -280,10 +280,10 @@ export default {
       this.currentTab = "";
       this.sizes = [];
       this.refreshing = true
-      // Only the newest request may fill the table: saving would store another location's sizes.
+      // Ignore old answers: saving would store another location's sizes.
       const request = (this.sizesRequest = (this.sizesRequest ?? 0) + 1);
       const outdated = () => request !== this.sizesRequest;
-      // Without the saved plans every size looks switched off, so wait for them too.
+      // Without the saved plans every size looks switched off.
       Promise.all([
         this.$axios.get(
           `/admin/cloud-providers/${this.cloudProviderId}/sizes?region=${this.plans.region}`

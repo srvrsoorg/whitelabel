@@ -43,7 +43,7 @@
             <p class="text-sm text-muted-fg">{{ $t(step.text) }}</p>
           </div>
         </div>
-        <!-- As high as the button in every state, so nothing moves on phones. -->
+        <!-- Fixed height, so nothing moves on phones. -->
         <div class="flex min-h-9 items-center max-sm:ml-12">
           <Skeleton v-if="!setup" class="h-9 w-32" />
           <Badge v-else-if="setup[step.key]" :badgeTitle="$t('Done')" variant="success" />
@@ -54,7 +54,7 @@
   </section>
 
   <template v-else>
-    <!-- Title, number and note are rows of the list, so they stay level when one card needs two lines. -->
+    <!-- The subgrid keeps the cards level when a title needs two lines. -->
     <ul class="mt-1 grid grid-cols-2 gap-x-4 md:grid-cols-6 xl:grid-cols-5">
       <li
         v-for="card in cards"
@@ -262,7 +262,7 @@ export default {
           button: "Plan Management",
         },
       ],
-      // The API has two names for the same period: in the numbers and for the chart.
+      // The API uses another name for the chart's period.
       ranges: [
         { key: "last7Days", title: "Last 7 Days", chart: "sevenDay" },
         { key: "last30Days", title: "Last 30 Days", chart: "last30Days" },
@@ -286,7 +286,6 @@ export default {
     chart() {
       return this.ranges.find(({ key }) => key === this.range).chart;
     },
-    // Everything there is; the note says how much of it is new.
     cards() {
       const numbers = (key) => {
         const recent = this.number(key, "last30Days");
@@ -310,7 +309,7 @@ export default {
     earned() {
       return this.number("transaction", this.range);
     },
-    // One bar for each day; in the long period for each week, counted back from today.
+    // One bar per day, or per week for six months.
     rows() {
       const days = this.charts[this.chart];
       if (!days) return days;
@@ -360,7 +359,6 @@ export default {
           icon: "groups",
           page: "adminUsers",
           empty: "No Users Found",
-          // The number of users is without the administrator too.
           rows: this.users && this.users.filter(({ id }) => id !== this.user?.id).slice(0, 5).map((user) => ({
             id: user.id,
             user,
@@ -383,7 +381,6 @@ export default {
             to: { name: "adminTicketShow", params: { id } },
             title,
             text: user?.name || "-",
-            // The API sorts by the last reply.
             date: formatDay(latest_reply?.created_at ?? created_at),
           })),
         },
@@ -396,11 +393,11 @@ export default {
     },
   },
   created() {
-    // Start with the view of the last visit, so the page doesn't change once the answer is here.
+    // The view of the last visit, so the page doesn't jump.
     try {
       this.isSetUp = JSON.parse(localStorage.getItem(KEY));
     } catch {
-      // Not readable: wait for the answer.
+      // Not readable.
     }
     this.fetchSetup();
   },
@@ -442,16 +439,14 @@ export default {
           ),
         ]),
       );
-      // The other charts are from before.
       this.charts = { [chart]: this.charts[chart] };
       this.refreshing = false;
-      // Another one was chosen in the meantime.
       if (chart !== this.chart) this.showChart();
     },
     fetchChart(chart) {
       return this.part(`dashboard/chart/transaction/${chart}`, (data) => (this.charts[chart] = data && data.Transaction_chart_data), this.charts[chart]);
     },
-    // Gives the message of an error. What was there before stays.
+    // Returns the error message. Old numbers stay.
     part(url, use, old) {
       return this.$axios
         .get(`/admin/${url}`)
@@ -461,7 +456,7 @@ export default {
           return response?.data?.message;
         });
     },
-    // One part that fails must not hide the others, and several get one message.
+    // One failed part must not hide the others. Several get one message.
     report(errors) {
       const error = errors.find(Boolean);
       if (error) this.$toast.error(error);
@@ -474,12 +469,12 @@ export default {
         try {
           localStorage.setItem(KEY, this.isSetUp);
         } catch {
-          // Not saved: the next visit waits for the answer again.
+          // Not saved.
         }
       } catch ({ response }) {
         this.report([response?.data?.message]);
       }
-      // No answer: the statistics are more useful than a list that never loads.
+      // No answer: show the statistics.
       if (!this.setup) this.isSetUp = true;
     },
   },

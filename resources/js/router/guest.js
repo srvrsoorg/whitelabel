@@ -5,8 +5,8 @@ export default [
         name: "register",
         component: () => import("@/pages/guest/Register.vue"),
         meta: {
-            middleware: ["guest"], // Middleware for guest access
-            title: "Register", // Title for the route
+            middleware: ["guest"],
+            title: "Register",
             layout: GuestLayout,
             setupReqiures: true,
         },
@@ -16,8 +16,8 @@ export default [
         name: "login",
         component: () => import("@/pages/guest/Login.vue"),
         meta: {
-            middleware: ["guest"], // Middleware for guest access
-            title: "Log In", // Title for the route
+            middleware: ["guest"],
+            title: "Log In",
             layout: GuestLayout,
             setupReqiures: true,
         },
@@ -27,8 +27,8 @@ export default [
         name: "Tfa",
         component: () => import("@/pages/guest/TfaVerify.vue"),
         meta: {
-            middleware: ["guest"], // Middleware for guest access
-            title: "Two Factor Authentication", // Title for the route
+            middleware: ["guest"],
+            title: "Two Factor Authentication",
             layout: GuestLayout,
             setupReqiures: true,
         },
@@ -38,8 +38,8 @@ export default [
         name: "forgotPassword",
         component: () => import("@/pages/guest/ForgotPassword.vue"),
         meta: {
-            middleware: ["guest"], // Middleware for guest access
-            title: "Forgot your password?", // Title for the route
+            middleware: ["guest"],
+            title: "Forgot your password?",
             layout: GuestLayout,
             setupReqiures: true,
         },
@@ -49,8 +49,8 @@ export default [
         name: "resetPassword",
         component: () => import("@/pages/guest/ResetPassword.vue"),
         meta: {
-            middleware: ["guest"], // Middleware for guest access
-            title: "Set New Password", // Title for the route
+            middleware: ["guest"],
+            title: "Set New Password",
             layout: GuestLayout,
             setupReqiures: true,
         },
@@ -60,7 +60,7 @@ export default [
         name: "setupPending",
         component: () => import("@/pages/SetupPending.vue"),
         meta: {
-            title: "This panel is not ready yet", // Title for the route
+            title: "This panel is not ready yet",
             layout: GuestLayout,
             setupReqiures: false,
         },
@@ -70,7 +70,7 @@ export default [
         name: "verifyTransaction",
         component: () => import("@/pages/guest/TransactionVerify.vue"),
         meta: {
-            title: "Checking your payment", // Title for the route
+            title: "Checking your payment",
             setupReqiures: true,
         },
     },

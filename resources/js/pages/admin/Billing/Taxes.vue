@@ -227,7 +227,7 @@ export default {
     this.load();
   },
   methods: {
-    // Without the saved taxes there is no form: saving it would delete them.
+    // No form without the saved taxes: saving would delete them.
     async load() {
       this.loading = true;
       this.error = "";
@@ -398,7 +398,7 @@ export default {
           this.$toast.success(data.message);
         })
         .catch(({ response }) => {
-          // Nothing was deleted. Last in the list, so the errors stay at the right countries.
+          // Not deleted. Added at the end, so the errors stay at the right countries.
           if (deleted) this.tax.country.push(deleted);
           if (response.status === 422) {
             this.displayError(response.data);

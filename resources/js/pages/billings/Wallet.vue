@@ -94,7 +94,6 @@ export default {
   data() {
     return {
       breadcrumb: {
-        // title: "Billing",
         icon: "lab_profile",
         pages: [
         { name: "Billing" },
@@ -182,7 +181,6 @@ export default {
           this.paymentGateways = data.payment;
         })
         .catch((error) => {
-          // this.$toast.error(error.response.data.message);
         })
         .finally(() => {
           this.fetchingProviders = false;

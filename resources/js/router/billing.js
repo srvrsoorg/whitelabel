@@ -6,7 +6,7 @@ export default [
         component: () => import("@/pages/billings/Wallet.vue"),
         meta: {
             middleware: ["auth"],
-            title: `Wallet | Billing`, // Title for the route
+            title: `Wallet | Billing`,
             layout: userLayout,
             setupReqiures: true,
         },
@@ -28,7 +28,7 @@ export default [
         component: () => import("@/pages/billings/Checkout.vue"),
         meta: {
             middleware: ["auth"],
-            title: `Checkout | Billing`, // Title for the route
+            title: `Checkout | Billing`,
             layout: userLayout,
             setupReqiures: true,
         },
@@ -39,7 +39,7 @@ export default [
         component: () => import("@/pages/billings/Transactions.vue"),
         meta: {
             middleware: ["auth"],
-            title: `Transactions | Billing`, // Title for the route
+            title: `Transactions | Billing`,
             layout: userLayout,
             setupReqiures: true,
         },
@@ -50,7 +50,7 @@ export default [
         component: () => import("@/pages/billings/Settings.vue"),
         meta: {
             middleware: ["auth"],
-            title: `Settings | Billing`, // Title for the route
+            title: `Settings | Billing`,
             layout: userLayout,
             setupReqiures: true,
         },
@@ -72,7 +72,7 @@ export default [
         component: () => import("@/pages/billings/ViewTransaction.vue"),
         meta: {
             middleware: ["auth"],
-            title: `Transaction`, // Title for the route
+            title: `Transaction`,
             layout: userLayout,
             setupReqiures: true,
         },

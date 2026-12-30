@@ -27,7 +27,6 @@ export default {
   name: "TableSkeleton",
   props: {
     head: { type: Array, required: true },
-    // The title of the column with a logo or picture.
     media: { type: String, default: null },
     rows: { type: Number, default: 6 },
   },
