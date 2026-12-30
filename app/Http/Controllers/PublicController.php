@@ -412,6 +412,12 @@ class PublicController extends Controller
                 ],500);
             }
 
+            if (! Smtp::exists()) {
+                return response()->json([
+                    "message" => "Emails can't be sent at the moment. Please try again later."
+                ], 500);
+            }
+
             // Create a meta with verification token
             $verificationToken = $user->metas()->updateOrCreate([
                 'name' => 'verification_token'

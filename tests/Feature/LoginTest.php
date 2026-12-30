@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Mail\User\EmailVerification;
 use App\Mail\User\PasswordResetLink;
 use App\Mail\User\TwoFactorAuthentication;
 use App\Models\Admin\Smtp;
@@ -10,6 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Laravel\Sanctum\Sanctum;
 use PragmaRX\Google2FAQRCode\Google2FA;
 use Tests\TestCase;
 
@@ -249,6 +251,25 @@ class LoginTest extends TestCase
         $this->user->metas()->create(['name' => 'verification_token', 'value' => 'old-link']);
         $this->getJson('/api/verify/old-link')->assertOk();
         $this->assertSame('locked', $this->user->fresh()->status);
+    }
+
+    public function test_a_new_link_is_only_promised_when_an_email_can_be_sent(): void
+    {
+        $new = User::factory()->create(['email' => 'new@example.com', 'email_verified_at' => null, 'status' => 'pending']);
+        $new->metas()->create(['name' => 'verification_token', 'value' => 'first-link']);
+        Sanctum::actingAs($new);
+
+        $this->getJson('/api/user/resend-verification-link')->assertStatus(500)->assertJsonPath('message', "Emails can't be sent at the moment. Please try again later.");
+        Mail::assertNothingQueued();
+        // The link of the first email, if there was one, still works.
+        $this->assertSame('first-link', $new->metas()->where('name', 'verification_token')->value('value'));
+
+        Smtp::forceCreate(['host' => 'x', 'port' => 25, 'encryption' => 'tls', 'username' => 'x', 'password' => 'x', 'from_name' => 'x', 'from_email' => 'x@example.com']);
+        $this->getJson('/api/user/resend-verification-link')->assertOk()->assertJsonPath('message', 'We have sent you a new link. Please check your email.');
+        $link = $new->metas()->where('name', 'verification_token')->value('value');
+        $this->assertNotSame('first-link', $link);
+        Mail::assertQueued(EmailVerification::class, fn (EmailVerification $mail) => $mail->hasTo('new@example.com'));
+        Mail::assertQueuedCount(1);
     }
 
     public function test_the_registration_link_activates_a_new_account(): void
