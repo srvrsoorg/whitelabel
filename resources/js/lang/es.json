@@ -463,7 +463,6 @@
     "Default Tax Label": "Nombre del impuesto predeterminado",
     "Country field is required.": "El país es obligatorio.",
     "Default Tax field is required.": "El impuesto predeterminado es obligatorio.",
-    "The tax must be higher than 0%.": "El impuesto debe ser superior al 0 %.",
     "Tax Label field is required.": "El nombre del impuesto es obligatorio.",
     "Getting Started": "Primeros pasos",
     "Complete these steps before your customers use the panel.": "Completa estos pasos antes de que tus clientes usen el panel.",

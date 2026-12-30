@@ -463,7 +463,6 @@
     "Default Tax Label": "Nome do imposto padrão",
     "Country field is required.": "Selecione um país.",
     "Default Tax field is required.": "Informe a alíquota do imposto padrão.",
-    "The tax must be higher than 0%.": "A alíquota deve ser maior que 0%.",
     "Tax Label field is required.": "Informe o nome do imposto.",
     "Getting Started": "Primeiros passos",
     "Complete these steps before your customers use the panel.": "Conclua estas etapas antes de liberar o painel para seus clientes.",

@@ -305,7 +305,6 @@ export default {
         this.payload.country == "" ||
         this.payload.country_code == "" ||
         this.payload.tax === "" ||
-        this.payload.tax <= 0 ||
         this.payload.label == ""
       ) {
         if (this.payload.country == "" || this.payload.country_code == "") {
@@ -313,9 +312,6 @@ export default {
         }
         if (this.payload.tax === "") {
           $(`#tax_message`).html(this.$t("Default Tax field is required.")).fadeIn();
-        } else if (this.payload.tax <= 0) {
-          // The API charges the default tax for a country with 0%.
-          $(`#tax_message`).html(this.$t("The tax must be higher than 0%.")).fadeIn();
         }
         if (this.payload.label == "") {
           $(`#label_message`).html(this.$t("Tax Label field is required.")).fadeIn();
