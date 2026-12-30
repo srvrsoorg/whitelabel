@@ -22,6 +22,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /** What customers pay: whole hours, never less than nothing. */
@@ -250,6 +251,45 @@ class BillingTest extends TestCase
             ->assertJsonPath('checkout.base_amount', 43.75)
             ->assertJsonPath('checkout.tax_amount', 7.875)
             ->assertJsonPath('checkout.final_amount', 51.625);
+    }
+
+    /** @return array<string, array{array<string, array<int, float>>, float, array<int, string>}> */
+    public static function taxes(): array
+    {
+        // The customer is in India, Gujarat. The more exact place counts, also with 0%.
+        return [
+            'only the default' => [['default' => [18]], 118, ['18.00']],
+            'a default of 0%' => [['default' => [0]], 100, ['0.00']],
+            'the country' => [['default' => [18], 'IN all' => [5]], 105, ['5.00']],
+            'the country with 0%' => [['default' => [18], 'IN all' => [0]], 100, ['0.00']],
+            'the region' => [['default' => [18], 'IN all' => [5], 'IN GJ' => [9, 3]], 112, ['9.00', '3.00']],
+            'the region with 0%' => [['default' => [18], 'IN all' => [5], 'IN GJ' => [0]], 100, ['0.00']],
+            'the region with 0% and more' => [['default' => [18], 'IN GJ' => [0, 7]], 107, ['0.00', '7.00']],
+            'another region with 0%' => [['default' => [18], 'IN all' => [5], 'IN MH' => [0]], 105, ['5.00']],
+            'another country with 0%' => [['default' => [18], 'US all' => [0]], 118, ['18.00']],
+            'nothing for this place' => [['US all' => [5]], 100, []],
+        ];
+    }
+
+    /**
+     * @param  array<string, array<int, float>>  $taxes
+     * @param  array<int, string>  $applied
+     */
+    #[DataProvider('taxes')]
+    public function test_the_most_exact_tax_counts(array $taxes, float $total, array $applied): void
+    {
+        foreach ($taxes as $place => $rates) {
+            [$country, $region] = $place === 'default' ? [null, null] : explode(' ', $place);
+            foreach ($rates as $rate) {
+                Tax::create(['type' => $country ? 'country' : 'default', 'country' => $country, 'country_code' => $country, 'region' => $region, 'region_code' => $region, 'label' => 'Tax', 'tax' => $rate]);
+            }
+        }
+        Sanctum::actingAs($this->user);
+
+        $checkout = $this->postJson('/api/user/transactions/checkout', ['credits' => 100])->assertOk()->json('checkout');
+
+        $this->assertEquals([$total, $total - 100], [$checkout['final_amount'], $checkout['tax_amount']]);
+        $this->assertEquals($applied, array_column($checkout['tax_detail'], 'tax'));
     }
 
     private function daysLeft(): ?int

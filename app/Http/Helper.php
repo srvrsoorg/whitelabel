@@ -270,8 +270,6 @@ class Helper
 
 			// Initialize tax variables
 			$taxApplied = [];
-			$regionTaxSum = 0;
-			$countryTaxSum = 0;
 			$taxAmount = 0;
 
 			// Calculate the sum of region-specific taxes
@@ -279,7 +277,6 @@ class Helper
 			
 			foreach ($regionTaxes as $tax) {
 				if ($tax->region_code == $regionCode && $tax->country_code == $countryCode) {
-					$regionTaxSum += $tax->tax;
 					$regionTax = round($amount * ($tax->tax / 100), 3);
 					$taxAmount = $taxAmount + $regionTax;
 					$taxApplied[] = [
@@ -296,10 +293,10 @@ class Helper
 			}
 
 
-			if($regionTaxSum==0){
+			// Found or not, and not the sum: a tax of 0% is a tax too.
+			if ($taxApplied === []) {
 				foreach ($regionTaxes as $tax) {
 					if ($tax->country_code === $countryCode && $tax->region_code === 'all') {
-						$countryTaxSum += $tax->tax;
 						$countryTax = round($amount * ($tax->tax / 100), 3);
 						$taxAmount = $taxAmount + $countryTax;
 						$taxApplied[] = [
@@ -316,7 +313,7 @@ class Helper
 				}
 			}
 
-			if ($countryTaxSum==0 && $regionTaxSum==0) {
+			if ($taxApplied === []) {
 				$defaultTax = $taxes->get('default', [])[0] ?? null;
 				if ($defaultTax) {
 					$defaultTaxAmount = round($amount * ($defaultTax->tax / 100), 3);
