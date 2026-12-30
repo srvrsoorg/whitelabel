@@ -6,19 +6,19 @@
     <b class="font-medium">{{ $t("Auto Recharge Note:") }}</b> {{ $t("Auto recharge only works with Stripe. Customers with a billing address in India can't use it, because of the RBI rules for recurring payments.") }}
   </div>
   <div class="my-5">
-    <PaymentConf :provider="stripe" @updateValue="fetchData()"></PaymentConf>
+    <PaymentConf :provider="stripe" @updateValue="fetchData"></PaymentConf>
   </div>
   <div class="my-5">
-    <PaymentConf :provider="razorpay" @updateValue="fetchData()"></PaymentConf>
+    <PaymentConf :provider="razorpay" @updateValue="fetchData"></PaymentConf>
   </div>
   <div class="my-5">
-    <PaymentConf :provider="paypal" @updateValue="fetchData()"></PaymentConf>
+    <PaymentConf :provider="paypal" @updateValue="fetchData"></PaymentConf>
   </div>
   <div class="my-5">
-    <PaymentConf :provider="cashfree" @updateValue="fetchData()"></PaymentConf>
+    <PaymentConf :provider="cashfree" @updateValue="fetchData"></PaymentConf>
   </div>
   <div class="my-5">
-    <PaymentConf :provider="lemonsqueezy" @updateValue="fetchData()"></PaymentConf>
+    <PaymentConf :provider="lemonsqueezy" @updateValue="fetchData"></PaymentConf>
   </div>
 </template>
 
@@ -87,13 +87,14 @@ export default {
     };
   },
   methods: {
-    async fetchData() {
+    // After saving one company, the unsaved keys of the others stay.
+    async fetchData(only) {
       await this.$axios
         .get(`/admin/payments`)
         .then(({ data }) => {
           if (data.paymentConfigs.length) {
             data.paymentConfigs.map((data) => {
-              if (Object.keys(data).length) {
+              if (!only || data.provider === only) {
                 if (data.provider == "Razorpay") {
                   this.razorpay = data;
                   this.razorpay.isTestMode =

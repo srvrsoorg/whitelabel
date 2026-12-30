@@ -214,7 +214,7 @@ export default {
         .post(`/admin/payments`, { ...this.payment, mode: this.mode })
         .then(({ data }) => {
           this.$toast.success(data.message);
-          this.$emit("updateValue");
+          this.$emit("updateValue", this.payment.provider);
           this.closeModal();
         })
         .catch(({ response }) => {
@@ -255,7 +255,7 @@ export default {
               this.$toast.error(data.message);
             })
             .finally(() => {
-              this.$emit("updateValue");
+              this.$emit("updateValue", this.payment.provider);
             });
         } else {
           const isLSReady = this.payment.provider !== 'Lemonsqueezy' ||
