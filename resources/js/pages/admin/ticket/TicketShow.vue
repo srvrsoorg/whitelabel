@@ -63,7 +63,7 @@
                   <div
                     class="border border-line bg-muted/50 text-sm text-wrap [overflow-wrap:anywhere] rounded-lg p-3 min-w-fit"
                   >
-                    <p v-html="formatReplyText(reply.reply)" class=""></p>
+                    <p class="whitespace-pre-line">{{ reply.reply }}</p>
                     <button
                       v-if="reply.attachment !== null"
                       @click="openImage(reply)"
@@ -95,7 +95,7 @@
                     <div
                       class="ml-auto w-fit bg-brand/10 text-sm text-wrap [overflow-wrap:anywhere] rounded-lg p-3 px-4"
                     >
-                      <p v-html="formatReplyText(reply.reply)" class=""></p>
+                      <p class="whitespace-pre-line">{{ reply.reply }}</p>
                       <button
                         v-if="reply.attachment !== null"
                         @click="openImage(reply)"
@@ -389,21 +389,6 @@ export default {
           this.sendMessage();
         }
       }
-    },
-    formatReplyText(text) {
-      if (!text) return "";
-
-      const escapeHTML = (str) => {
-        return str
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#39;");
-      };
-      let escapedText = escapeHTML(text);
-      escapedText = escapedText.replace(/(\r\n|\n|\r|\s){2,}/g, "\n").trim();
-      return escapedText.replace(/\n/g, "<br>");
     },
     scrollbottom() {
       this.$nextTick(() => {
