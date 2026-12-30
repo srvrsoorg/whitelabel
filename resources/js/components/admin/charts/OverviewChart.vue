@@ -1,8 +1,9 @@
 <template>
-  <apexchart type="bar" height="100%" :options="options" :series="series" />
+  <VueApexCharts type="bar" height="100%" :options="options" :series="series" />
 </template>
 
 <script>
+import VueApexCharts from "vue3-apexcharts";
 import { formatDays } from "@/formatDate";
 import { theme } from "@/theme";
 
@@ -17,6 +18,7 @@ function scale(highest) {
 
 export default {
   name: "OverviewChart",
+  components: { VueApexCharts },
   props: {
     title: { type: String, required: true },
     // { from, to, value }: one bar each

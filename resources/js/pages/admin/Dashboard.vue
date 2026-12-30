@@ -191,18 +191,24 @@
 
 <script>
 import { mapState } from "pinia";
-import { defineAsyncComponent } from "vue";
+import { defineAsyncComponent, h } from "vue";
 import { useAuthStore } from "@/store/auth";
 import { formatDay } from "@/formatDate";
 import CardHead from "@/components/admin/CardHead.vue";
 import UserStatus from "@/components/admin/UserStatus.vue";
+import Skeleton from "@/components/uiElements/Skeleton.vue";
 
 const KEY = "dashboard-set-up";
 
 export default {
   name: "Dashboard",
   components: {
-    OverviewChart: defineAsyncComponent(() => import("@/components/admin/charts/OverviewChart.vue")),
+    OverviewChart: defineAsyncComponent({
+      loader: () => import("@/components/admin/charts/OverviewChart.vue"),
+      loadingComponent: () => h(Skeleton, { class: "!inset-2 !h-auto" }),
+      errorComponent: () => h("p", { class: "flex items-center justify-center text-sm text-muted-fg" }, "-"),
+      delay: 0,
+    }),
     CardHead,
     UserStatus,
   },

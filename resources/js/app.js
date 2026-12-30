@@ -15,7 +15,6 @@ import { reloadAfterUpdate } from "@/afterUpdate";
 import VTooltip from "v-tooltip";
 import Router from "@/router";
 import Toast, { POSITION } from "vue-toastification";
-import { ColorPicker } from "vue3-colorpicker";
 import { createPinia } from "pinia";
 import piniaPersist from "pinia-plugin-persist";
 import { PerfectScrollbarPlugin } from "vue3-perfect-scrollbar";
@@ -37,7 +36,6 @@ import $ from "jquery";
 window.$ = window.jQuery = $;
 
 import axios from "@/plugins/axios";
-import VueApexCharts from "vue3-apexcharts";
 
 import GlobalMixin from "@/mixins/global";
 import ErrorMixin from "@/mixins/validationError";
@@ -124,8 +122,6 @@ app.use(PerfectScrollbarPlugin);
 
 app.config.globalProperties.$axios = axios;
 
-app.use(VueApexCharts);
-
 // Older saves stored an empty ID as the word "null".
 const analyticsId = window.siteSettings?.analytics;
 // These addresses hold secret codes, and Google would get the whole address.
@@ -144,8 +140,6 @@ if (analyticsId && analyticsId !== "null" && !hasSecret) {
 app.use(VueProgressBar, {
     thickness: "3px",
 });
-
-app.use(ColorPicker);
 
 import toast from "@/plugins/toast-notification";
 import { rememberMessage, showMessageAfterReload } from "@/plugins/reload-with-message";
