@@ -231,7 +231,7 @@
         </div>
         <Button @click="getTotal" :disabled="gettingTotal" class="md:mt-8 mt-4">{{gettingTotal ? $t("Please wait...") : $t("Calculate Total")}}</Button>
       </div>
-      <div class="border rounded-md px-3 py-2 mt-5" v-if="showCostOverview">
+      <div class="border rounded-md px-3 py-2 mt-5" v-if="totalIsCurrent">
         <span class="text-sm font-medium">{{ $t("Final Cost Overview") }}</span>
         <span class="text-[11px] mt-0.5 text-muted-fg block">
           {{ $t("The total, including taxes.") }}
@@ -257,6 +257,7 @@
           <span class="text-brand-text font-medium">{{ formatCurrency(transaction.final_amount) }}</span>
         </div>
       </div>
+      <p v-else-if="showCostOverview" class="mt-5 rounded-md border border-warning/25 bg-warning/5 px-3 py-2 text-sm">{{ $t("Please calculate the total again.") }}</p>
       <p class="font-medium mt-4">{{ $t("Payment Information") }}</p>
       <div class="grid xl:grid-cols-3 md:grid-cols-3 grid-cols-1 gap-x-2.5 md:gap-x-4 gap-y-2.5 mt-2">
         <div class="">
@@ -411,7 +412,7 @@
         <button @click="closeModal" type="button" class="btn btn-neutral">
           {{ $t("Cancel") }}
         </button>
-        <Button type="submit" :disabled="processing || !showCostOverview" @click="updateTransaction">
+        <Button type="submit" :disabled="processing || !totalIsCurrent" @click="updateTransaction">
           <Icon v-if="processing" name="spinner" class="animate-spin" />
           {{ processing ? $t("Please wait...") : $t("Update") }}
         </Button>
@@ -589,10 +590,20 @@ export default {
       viewTransactionModal: false,
       promocodes: [],
       gettingTotal: false,
-      showCostOverview: false
+      showCostOverview: false,
+      calculatedFor: null
     };
   },
+  computed: {
+    // The shown total belongs to this amount and coupon.
+    totalIsCurrent() {
+      return this.showCostOverview && this.calculatedFor === this.totalInput();
+    },
+  },
   methods: {
+    totalInput() {
+      return JSON.stringify([Number(this.transaction.amount), this.transaction.coupon_code]);
+    },
     openModalWithTransactionData(transaction) {
       this.openModal = true;
       this.showCostOverview = true
@@ -614,6 +625,7 @@ export default {
         paid_at_human: transaction.paid_at_human,
         tax_details: transaction.tax_details
       };
+      this.calculatedFor = this.totalInput();
       this.transaction_id = transaction.id;
       this.userId = transaction.user_id;
     },
@@ -661,6 +673,7 @@ export default {
       })
     },
     async getTotal(){
+      const calculatedFor = this.totalInput();
       this.gettingTotal = true
       this.hideError()
       await this.$axios.patch(`/admin/users/${this.userId}/transactions/tax-details`, {
@@ -673,6 +686,7 @@ export default {
         this.transaction.final_amount = data.checkout.final_amount
         this.transaction.tax_details = data.checkout.tax_detail
         this.transaction.promo_code_id = data.promo_code ? data.promo_code.id : null
+        this.calculatedFor = calculatedFor;
         this.showCostOverview = true
       }).catch((error) => {
         if (error.response && error.response.status === 422) {

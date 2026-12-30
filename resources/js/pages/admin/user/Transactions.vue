@@ -217,7 +217,7 @@
           :disabled="gettingTotal" class="sm:mt-8">{{ gettingTotal ? $t("Please wait...") : $t("Calculate Total") }}</Button
         >
       </div>
-      <div class="border rounded-md px-3 py-2 mt-4" v-if="showCostOverview">
+      <div class="border rounded-md px-3 py-2 mt-4" v-if="totalIsCurrent">
         <span class="text-sm font-medium">{{ $t("Final Cost Overview") }}</span>
         <span class="text-[11px] mt-0.5 text-muted-fg block">
           {{ $t("The total, including taxes.") }}
@@ -261,6 +261,7 @@
           >
         </div>
       </div>
+      <p v-else-if="showCostOverview" class="mt-5 rounded-md border border-warning/25 bg-warning/5 px-3 py-2 text-sm">{{ $t("Please calculate the total again.") }}</p>
       <p class="font-medium mt-4">{{ $t("Payment Information") }}</p>
       <div
         class="grid xl:grid-cols-3 md:grid-cols-3 grid-cols-1 gap-x-2.5 md:gap-x-4 gap-y-2.5 mt-2"
@@ -421,7 +422,7 @@
       </button>
         <Button
           type="submit"
-          :disabled="processing || !showCostOverview"
+          :disabled="processing || !totalIsCurrent"
           @click="updateTransaction">
           <Icon v-if="processing" name="spinner" class="animate-spin" />
           {{ processing ? $t("Please wait...") : buttonType }}
@@ -527,12 +528,22 @@ export default {
       promocodes: [],
       gettingTotal: false,
       showCostOverview: false,
+      calculatedFor: null,
       modalTitle:'',
       buttonType:'',
     };
   },
 
+  computed: {
+    // The shown total belongs to this amount and coupon.
+    totalIsCurrent() {
+      return this.showCostOverview && this.calculatedFor === this.totalInput();
+    },
+  },
   methods: {
+    totalInput() {
+      return JSON.stringify([Number(this.payload.amount), this.payload.coupon_code]);
+    },
     openModal(action, transaction) {
       this.isOpenModal = true;
       if (action === "create") {
@@ -580,6 +591,7 @@ export default {
           paid_at_human: transaction.paid_at_human,
           tax_details: transaction.tax_details,
         };
+        this.calculatedFor = this.totalInput();
         this.showCostOverview = true;
       }
     },
@@ -608,6 +620,7 @@ export default {
         });
     },
     async getTotal() {
+      const calculatedFor = this.totalInput();
       this.gettingTotal = true;
       this.hideError();
       await this.$axios
@@ -627,6 +640,7 @@ export default {
           this.payload.promo_code_id = data.promo_code
             ? data.promo_code.id
             : null;
+          this.calculatedFor = calculatedFor;
           this.showCostOverview = true;
         })
         .catch((error) => {
