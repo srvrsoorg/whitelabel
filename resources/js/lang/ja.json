@@ -495,7 +495,7 @@
     "Mail Server": "メールサーバー",
     "The server that sends the emails of this panel.": "このパネルのメールを送信するサーバーです。",
     "The changes apply immediately. Please check them carefully.": "変更はすぐに反映されます。内容をよくご確認ください。",
-    "We recommend sending a test email before you update the settings.": "設定を更新する前にテストメールを送信することをおすすめします。",
+    "After saving, send a test email to check that the settings work.": "保存後にテストメールを送信して、設定が正しく動作することを確認してください。",
     "Webhook Detail": "Webhookの詳細",
     "Events": "イベント",
     "Show less": "表示を減らす",

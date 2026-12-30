@@ -495,7 +495,7 @@
     "Mail Server": "Servidor de correo",
     "The server that sends the emails of this panel.": "El servidor que envía los correos electrónicos de este panel.",
     "The changes apply immediately. Please check them carefully.": "Los cambios se aplican de inmediato. Revísalos con atención.",
-    "We recommend sending a test email before you update the settings.": "Te recomendamos que envíes un correo de prueba antes de actualizar la configuración.",
+    "After saving, send a test email to check that the settings work.": "Después de guardar, envía un correo de prueba para comprobar que la configuración funciona.",
     "Webhook Detail": "Detalles del Webhook",
     "Events": "Eventos",
     "Show less": "Ver menos",

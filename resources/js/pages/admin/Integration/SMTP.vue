@@ -64,7 +64,7 @@
           ><Icon name="check" :size="20" /></span>
         </div>
         <span>
-          {{ $t("We recommend sending a test email before you update the settings.") }}
+          {{ $t("After saving, send a test email to check that the settings work.") }}
         </span>
       </div>
     </template>

@@ -495,7 +495,7 @@
     "Mail Server": "Почтовый сервер",
     "The server that sends the emails of this panel.": "Сервер, который отправляет письма этой панели.",
     "The changes apply immediately. Please check them carefully.": "Изменения вступят в силу сразу. Внимательно проверьте настройки.",
-    "We recommend sending a test email before you update the settings.": "Перед обновлением настроек рекомендуем отправить тестовое письмо.",
+    "After saving, send a test email to check that the settings work.": "После сохранения отправьте тестовое письмо, чтобы проверить, что настройки работают.",
     "Webhook Detail": "Сведения о Webhook",
     "Events": "События",
     "Show less": "Свернуть",

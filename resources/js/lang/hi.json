@@ -495,7 +495,7 @@
     "Mail Server": "मेल सर्वर",
     "The server that sends the emails of this panel.": "इस पैनल के ईमेल इसी सर्वर से भेजे जाते हैं।",
     "The changes apply immediately. Please check them carefully.": "बदलाव तुरंत लागू होंगे। कृपया इन्हें ध्यान से जाँच लें।",
-    "We recommend sending a test email before you update the settings.": "हमारी सलाह है कि सेटिंग्स अपडेट करने से पहले एक टेस्ट ईमेल भेजें।",
+    "After saving, send a test email to check that the settings work.": "सेव करने के बाद, सेटिंग्स काम कर रही हैं या नहीं, यह जाँचने के लिए एक टेस्ट ईमेल भेजें।",
     "Webhook Detail": "Webhook की जानकारी",
     "Events": "इवेंट",
     "Show less": "कम दिखाएँ",
