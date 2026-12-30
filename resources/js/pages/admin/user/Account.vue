@@ -117,7 +117,7 @@
           <option
             :value="status.name"
             selected
-            v-for="status in filterstatus"
+            v-for="status in statuses"
             :key="status"
           >
             {{ $label(status.name.charAt(0).toUpperCase() + status.name.slice(1)) }}
@@ -241,6 +241,11 @@ export default {
   },
   computed: {
     ...mapState(useAuthStore, ["user"]),
+    // As in the list of users: nobody bans himself.
+    statuses() {
+      const own = this.user.id == this.$route.params.user;
+      return this.filterstatus.filter(({ name }) => !own || name !== "banned");
+    },
     getRegions() {
       let country = this.countries.find(
         (country) => country.country_name === this.userInfo.country_name
