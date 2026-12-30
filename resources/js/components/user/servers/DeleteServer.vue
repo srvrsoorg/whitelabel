@@ -17,7 +17,7 @@
       </div>
       <div class="xs:flex items-center gap-2 my-5">
         <p class="text-sm font-medium text-foreground min-w-52">{{ $t("Server IP") }}</p>
-        <p class="text-muted-fg text-sm">{{ server?.ip || "-" }}</p>
+        <p class="text-muted-fg text-sm">{{ serverIp(server) || $t("No IP address yet") }}</p>
       </div>
       <hr />
       <p class="my-5 mt-4 font-medium text-sm">

@@ -19,6 +19,10 @@ export default{
     methods: {
         formatDate,
         formatDay,
+        // The API stores 8.8.8.8 until the server has its own address.
+        serverIp(server) {
+            return server?.ip === '8.8.8.8' ? '' : server?.ip || '';
+        },
         copyToClipboard(dataToCopy) {
             var $temp = $("<input>");
             $("body").append($temp);

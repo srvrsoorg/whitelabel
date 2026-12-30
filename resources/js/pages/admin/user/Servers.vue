@@ -54,6 +54,7 @@
         </td>
         <td class="whitespace-nowrap py-3 px-4 items-center">
           <div
+            v-if="serverIp(server)"
             class="text-sm cursor-pointer inline-flex items-center"
             @click="copyToClipboard(server.ip)"
           >
@@ -64,6 +65,7 @@
               class="inline-flex px-1 text-muted-fg hover:text-foreground cursor-pointer py-1"
             ><Icon name="content_copy" :size="13" /></span>
           </div>
+          <span v-else class="text-sm text-muted-fg">{{ $t("No IP address yet") }}</span>
         </td>
 
         <td class="whitespace-nowrap py-3 px-4">
@@ -137,7 +139,7 @@
       <div class="xs:flex items-center gap-2 my-5">
         <p class="text-sm font-medium text-foreground min-w-52">{{ $t("Server IP") }}</p>
         <p class="text-muted-fg text-sm truncate">
-          {{ serverData ? serverData.ip : "-" }}
+          {{ serverIp(serverData) || $t("No IP address yet") }}
         </p>
       </div>
       <hr />

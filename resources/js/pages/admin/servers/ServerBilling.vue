@@ -45,7 +45,7 @@
       </div>
       <div class="flex flex-wrap justify-between gap-x-5">
         <dt class="font-semibold">{{ $t("Server IP") }}</dt>
-        <dd>{{ server.ip || "-" }}</dd>
+        <dd>{{ serverIp(server) || $t("No IP address yet") }}</dd>
       </div>
     </dl>
     <form id="price-form" class="mt-4" @submit.prevent="savePrice">

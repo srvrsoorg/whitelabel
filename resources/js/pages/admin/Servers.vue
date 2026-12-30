@@ -52,11 +52,12 @@
               </router-link>
               <ServerStatus :value="server.agent_status" />
             </div>
-              <div class="flex items-center font-mono text-xs">
+              <div :class="['flex items-center text-xs', { 'font-mono': serverIp(server) }]">
                 <span class="text-muted-fg py-0.5 truncate">
-                  {{ server.ip }}
+                  {{ serverIp(server) || $t("No IP address yet") }}
                 </span>
                 <span
+                  v-if="serverIp(server)"
                   @click="copyToClipboard(server.ip)"
                   class="inline-flex cursor-pointer text-muted-fg hover:text-foreground px-1 py-1"
                 ><Icon name="content_copy" :size="13" /></span>
@@ -171,7 +172,7 @@
       <div class="xs:flex items-center gap-2 my-5">
         <P class="text-sm font-medium text-foreground min-w-52">{{ $t("Server IP") }}</P>
         <p class="text-muted-fg text-sm">
-          {{ serverData ? serverData.ip : "-" }}
+          {{ serverIp(serverData) || $t("No IP address yet") }}
         </p>
       </div>
       <hr />

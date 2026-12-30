@@ -240,6 +240,7 @@ export default {
         apache2: { title: "Apache", logo: "/service/apache.svg" },
         openlitespeed: { title: "OpenLiteSpeed", logo: "/logo/ols.svg" },
         mern: { title: "Node.js", logo: "/svg/node.svg" },
+        docker: { title: "Docker", logo: "/svg/docker.svg" },
       },
       search: "",
       thead: [

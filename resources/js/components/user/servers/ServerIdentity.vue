@@ -12,10 +12,10 @@
       >
         {{ server.name }}
       </router-link>
-      <div class="flex items-center gap-1 font-mono text-xs text-muted-fg">
-        {{ server.ip || "-" }}
+      <div :class="['flex items-center gap-1 text-xs text-muted-fg', { 'font-mono': serverIp(server) }]">
+        {{ serverIp(server) || $t("No IP address yet") }}
         <button
-          v-if="server.ip"
+          v-if="serverIp(server)"
           type="button"
           :aria-label="$t('Copy IP address')"
           class="flex h-5 w-5 items-center justify-center rounded-sm hover:bg-muted hover:text-foreground"

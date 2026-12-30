@@ -62,7 +62,7 @@ export default {
           icon: "dns",
           status: String(server.agent_status),
           rows: [
-            { label: "IP", value: server.ip },
+            { label: "IP", value: this.serverIp(server) || this.$t("No IP address yet") },
             { label: "Name", value: server.name },
           ],
         },

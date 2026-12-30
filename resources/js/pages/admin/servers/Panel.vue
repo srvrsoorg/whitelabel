@@ -21,9 +21,9 @@
           <p class="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-sm text-muted-fg">
             <template v-if="provider">{{ provider.title }} <span aria-hidden="true">·</span></template>
             <span class="flex items-center gap-1.5">
-              {{ server.ip || $t("No IP address yet") }}
+              {{ serverIp(server) || $t("No IP address yet") }}
               <button
-                v-if="server.ip"
+                v-if="serverIp(server)"
                 type="button"
                 :aria-label="$t('Copy IP address')"
                 class="flex h-6 w-6 items-center justify-center rounded-sm hover:bg-muted hover:text-foreground"

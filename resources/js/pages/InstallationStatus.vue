@@ -91,7 +91,7 @@ export default {
       server: {
         provider_name: "",
         name: "",
-        ip: "-",
+        ip: "",
         operating_system: "",
       },
       percentage: 3,
@@ -106,8 +106,8 @@ export default {
       return CloudProviders[this.server.provider_name]?.logo;
     },
     facts() {
-      const { provider_name, ip, version } = this.server;
-      return [CloudProviders[provider_name]?.title ?? provider_name, version && `Ubuntu ${version}`, ip && !["-", "8.8.8.8"].includes(ip) && ip].filter(Boolean).join(" · ");
+      const { provider_name, version } = this.server;
+      return [CloudProviders[provider_name]?.title ?? provider_name, version && `Ubuntu ${version}`, this.serverIp(this.server)].filter(Boolean).join(" · ");
     },
     started() {
       const start = Date.parse(this.response?.started_at);
