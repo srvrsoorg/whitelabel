@@ -89,6 +89,7 @@
             <button
               type="button"
               class="btn btn-danger"
+              :disabled="calculating"
               @click="removePromoCode"
               v-if="checkout.promo_code !== null && checkout.promo_code.active"
             >
@@ -96,7 +97,7 @@
             </button>
             <Button
               @click="applyCode"
-              :disabled="processing || promoCode == ''"
+              :disabled="processing || calculating || promoCode == ''"
               v-else>
               <Icon v-if="processing" name="spinner" class="animate-spin" />
               {{ $t("Apply") }}
@@ -160,7 +161,7 @@
           </div>
           <Button
             @click="pay()"
-            :disabled="paying || !enabledPaymentProviders.length" class="mt-5 w-full">
+            :disabled="paying || calculating || !enabledPaymentProviders.length" class="mt-5 w-full">
             <Icon v-if="paying" name="spinner" class="animate-spin" />
             <span v-else class="inline-flex"><Icon name="lock" :size="18" /></span>
             {{ $t("Pay Now") }}
@@ -215,6 +216,7 @@ export default {
       enabledPaymentProviders: [],
       showMinTranRequired: false,
       processing: false,
+      calculating: false,
       paying: false,
       loading: true,
       gatewayLogos,
@@ -280,17 +282,18 @@ export default {
     this.loading = false;
   },
   methods: {
-    removePromoCode() {
-      this.promoCode = "";
-      this.payload.promo_code = null;
-      this.getPaymentDetail();
+    async removePromoCode() {
+      if (await this.getPaymentDetail()) this.promoCode = "";
     },
-    async getPaymentDetail() {
+    // The code counts from when its total is shown, so nobody pays another one.
+    async getPaymentDetail(promoCode = null) {
       this.hideError();
+      this.calculating = true;
+      let shown = false;
       await this.$axios
         .post("/user/transactions/checkout", {
           credits: this.payload.credits,
-          promo_code: this.payload.promo_code,
+          promo_code: promoCode,
           promo_code_type: "discount",
         })
         .then(({ data }) => {
@@ -313,11 +316,17 @@ export default {
             this.checkout.final_amount = data.checkout.final_amount;
             this.checkout.tax_detail = data.checkout.tax_detail;
             this.checkout.promo_code = data.promo_code;
+            this.payload.promo_code = promoCode;
+            shown = true;
           }
         })
         .catch((error) => {
           this.$toast.error(error.response.data.message);
+        })
+        .finally(() => {
+          this.calculating = false;
         });
+      return shown;
     },
     async fetchPaymentGateway() {
       await this.$axios
@@ -340,19 +349,18 @@ export default {
 
       await this.$axios
         .get(`/promo-codes/${this.promoCode}`)
-        .then(({ data }) => {
+        .then(async ({ data }) => {
           if (
             data.promo_code.active &&
             data.promo_code.type !== "free_credits"
           ) {
-            this.payload.promo_code = data.promo_code.code;
             this.checkout.discount_percentage = data.promo_code.discount;
+            await this.getPaymentDetail(data.promo_code.code);
           } else {
             this.payload.promo_code = null;
             $("#promo_code_message").html(this.$t("This promo code has expired."));
             $("#promo_code_message").show();
           }
-          this.getPaymentDetail();
         })
         .catch((error) => {
           this.payload.promo_code = null;

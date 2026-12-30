@@ -35,7 +35,8 @@
             v-if="!fetchingProviders"
             type="button"
             aria-labelledby="auto_recharge_label"
-            class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+            class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+            :disabled="savingSettings"
             :class="form.auto_recharge_enabled ? 'bg-brand' : 'bg-field'"
             @click="handleAutoRechargeToggle"
             :aria-pressed="form.auto_recharge_enabled ? 'true' : 'false'"
@@ -326,11 +327,13 @@ export default {
         })
         .then(async ({ data }) => {
           this.$toast.success(data.message);
-          await this.getUser();
-          this.initFromUser();
+          // Without the new data, the form is what was just saved.
+          if (await this.getUser()) this.initFromUser();
         })
         .catch(({ response }) => {
-          if (response?.status !== 422) {
+          const switchingOff = !this.form.auto_recharge_enabled;
+          if (switchingOff) this.form.auto_recharge_enabled = !!this.user?.auto_recharge_enabled;
+          if (switchingOff || response?.status !== 422) {
             this.$toast.error(response?.data?.message || this.$t("Unable to save auto recharge settings."));
           }
           if (response?.data) this.displayError(response.data);
