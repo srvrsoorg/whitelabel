@@ -1,6 +1,6 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
-  <h1 v-if="fetchingProviders || providerList.length" class="text-2xl font-semibold tracking-tight">{{ $t("Create a Server") }}</h1>
+  <h1 v-if="fetchingProviders || isSetUp" class="text-2xl font-semibold tracking-tight">{{ $t("Create a Server") }}</h1>
   <div v-if="fetchingProviders" role="status" :aria-label="$t('Loading')" class="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_19rem]">
     <div class="panel divide-y divide-line">
       <div v-for="count in [5, 4, 3, 4]" :key="count" class="p-5">
@@ -10,7 +10,7 @@
     </div>
     <div class="panel hidden space-y-4 p-5 xl:block"><Skeleton v-for="n in 6" :key="n" /><Skeleton class="h-9" /></div>
   </div>
-  <template v-else-if="providerList.length">
+  <template v-else-if="isSetUp">
     <p v-if="unverified" class="mt-5 rounded-lg border border-warning/25 bg-warning/5 px-4 py-2.5 text-sm">
       {{ $t("Please verify your email address to create a server.") }}
     </p>
@@ -171,7 +171,7 @@
       </aside>
     </div>
   </template>
-  <CloudPlatformInfo v-else />
+  <CloudPlatformInfo v-else :isSetProviders="providerList.length" :isSetBilling="isSetBilling" />
 </template>
 
 <script>
@@ -188,6 +188,9 @@ export default {
     CloudPlatformInfo,
   },
   computed: {
+    isSetUp() {
+      return this.providerList.length > 0 && this.isSetBilling;
+    },
     unverified() {
       return this.user?.email_verified_at === null;
     },
@@ -259,6 +262,7 @@ export default {
       refreshing: false,
       providerId: null,
       providerList: [],
+      isSetBilling: true,
       selectRegion: [],
       selectPlan: [],
       selectAvailability: [],
@@ -364,15 +368,25 @@ export default {
   },
 
   async mounted() {
-    await this.getProviders();
+    await Promise.all([this.getProviders(), this.getBilling()]);
+    this.fetchingProviders = false;
   },
   methods: {
     gb: (amount) => Number(Number(amount).toFixed(1)),
     describe({ cpu_core, ram_size_in_mb }) {
       return this.$t("{n} Core · {ram} GB RAM | {n} Cores · {ram} GB RAM", { ram: this.gb(ram_size_in_mb / 1024) }, Number(cpu_core));
     },
+    async getBilling() {
+      await this.$axios
+        .get("/enable-providers")
+        .then(({ data }) => {
+          this.isSetBilling = data.basic_details !== null;
+        })
+        .catch(({ response }) => {
+          this.$toast.error(response.data.message);
+        });
+    },
     async getProviders() {
-      this.fetchingProviders = true;
       await this.$axios
         .get("/cloud-providers")
         .then(({ data }) => {
@@ -381,9 +395,6 @@ export default {
         })
         .catch(({ response }) => {
           this.$toast.error(response.data.message);
-        })
-        .finally(() => {
-          this.fetchingProviders = false;
         });
     },
     async fetchRegion() {

@@ -14,7 +14,7 @@
     </div>
   </template>
   <template v-else>
-    <template v-if="(!providerList.length || !isSetBilling) && search == ''">
+    <template v-if="!servers.length && !isSearching && (!providerList.length || !isSetBilling) && search == ''">
       <Breadcrumb :breadcrumb="breadcrumb" />
       <CloudPlatformInfo
         :isSetProviders="providerList.length"
