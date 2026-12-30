@@ -463,6 +463,7 @@
     "Default Tax Label": "Libellé de la taxe par défaut",
     "Country field is required.": "Le champ « Pays » est obligatoire.",
     "Default Tax field is required.": "Le champ « Taxe par défaut (%) » est obligatoire.",
+    "The tax must be higher than 0%.": "La taxe doit être supérieure à 0 %.",
     "Tax Label field is required.": "Le champ « Libellé de la taxe » est obligatoire.",
     "Getting Started": "Premiers pas",
     "Complete these steps before your customers use the panel.": "Suivez ces étapes avant que vos clients n’utilisent le panneau.",

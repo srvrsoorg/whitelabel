@@ -463,6 +463,7 @@
     "Default Tax Label": "Bezeichnung der Standardsteuer",
     "Country field is required.": "Wähle ein Land aus.",
     "Default Tax field is required.": "Gib den Standardsteuersatz ein.",
+    "The tax must be higher than 0%.": "Der Steuersatz muss höher als 0 % sein.",
     "Tax Label field is required.": "Gib eine Steuerbezeichnung ein.",
     "Getting Started": "Erste Schritte",
     "Complete these steps before your customers use the panel.": "Schließe diese Schritte ab, bevor deine Kunden das Panel nutzen.",

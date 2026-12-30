@@ -463,6 +463,7 @@
     "Default Tax Label": "डिफ़ॉल्ट टैक्स का लेबल",
     "Country field is required.": "देश चुनना ज़रूरी है।",
     "Default Tax field is required.": "डिफ़ॉल्ट टैक्स डालना ज़रूरी है।",
+    "The tax must be higher than 0%.": "टैक्स 0% से ज़्यादा होना चाहिए।",
     "Tax Label field is required.": "टैक्स का लेबल डालना ज़रूरी है।",
     "Getting Started": "शुरुआत करें",
     "Complete these steps before your customers use the panel.": "इससे पहले कि आपके ग्राहक पैनल का इस्तेमाल करें, ये चरण पूरे कर लें।",

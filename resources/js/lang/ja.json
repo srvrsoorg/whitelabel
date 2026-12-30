@@ -463,6 +463,7 @@
     "Default Tax Label": "デフォルトの税の表示名",
     "Country field is required.": "国を選択してください。",
     "Default Tax field is required.": "デフォルトの税率を設定してください。",
+    "The tax must be higher than 0%.": "税率は0%より大きい値にしてください。",
     "Tax Label field is required.": "税の表示名を入力してください。",
     "Getting Started": "はじめに",
     "Complete these steps before your customers use the panel.": "お客様がパネルを使い始める前に、以下の設定を完了してください。",

@@ -463,6 +463,7 @@
     "Default Tax Label": "Название налога по умолчанию",
     "Country field is required.": "Укажите страну.",
     "Default Tax field is required.": "Укажите ставку налога по умолчанию.",
+    "The tax must be higher than 0%.": "Ставка налога должна быть больше 0%.",
     "Tax Label field is required.": "Укажите название налога.",
     "Getting Started": "Начало работы",
     "Complete these steps before your customers use the panel.": "Выполните эти шаги, прежде чем клиенты начнут пользоваться панелью.",
