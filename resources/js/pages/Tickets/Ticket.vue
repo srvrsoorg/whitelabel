@@ -209,6 +209,7 @@
         class="text-danger error_message text-xs"
       ></small>
     </div>
+    <p v-if="error" role="alert" class="mt-4 rounded-md border border-danger/25 bg-danger/5 px-3 py-2 text-sm text-danger">{{ error }}</p>
     <div class="panel-foot justify-between">
       <div class="min-w-0">
         <div class="relative flex w-fit cursor-pointer">
@@ -328,6 +329,7 @@ export default {
       description: "",
       attachment: null,
     },
+    error: "",
     attachment: null,
     fileURL: null,
     fileName: "",
@@ -415,6 +417,7 @@ export default {
     },
     closeModal() {
       this.open = false;
+      this.error = "";
       this.ticket.title = "";
       this.ticket.department = "";
       this.ticket.server_id = "";
@@ -445,6 +448,7 @@ export default {
     async createTicket() {
       if (this.processing) return;
       this.processing = true;
+      this.error = "";
       const formdata = new FormData();
       formdata.append("title", this.ticket.title);
       formdata.append("department", this.ticket.department);
@@ -462,9 +466,9 @@ export default {
           this.fetchTicket();
         })
         .catch(({ response }) => {
+          // The dialog stays open, because what was written is only there. A toast would be behind it.
           if (response.status !== 422) {
-            this.$toast.error(response.data.message);
-            this.closeModal();
+            this.error = response.data?.message || this.$t("Something went wrong. Please try again.");
           }
           this.displayError(response.data);
         })
