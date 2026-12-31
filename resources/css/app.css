@@ -111,6 +111,8 @@
         @apply h-9 w-full min-w-0 rounded-lg border border-field bg-card px-3 py-1 text-sm text-foreground transition-colors placeholder:text-muted-fg focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/40 disabled:opacity-50;
     }
     select.field { @apply pr-9; }
+    /* Inline, a textarea leaves a gap of a few pixels below it. */
+    textarea.field { @apply block; }
     .dark .field { background-color: color-mix(in oklch, var(--input) 30%, transparent); }
     .dark .field option { background-color: var(--popover); }
 

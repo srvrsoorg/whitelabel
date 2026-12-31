@@ -104,7 +104,7 @@
       </div>
 
       <div class="py-1 md:col-span-1 col-span-3">
-        <div class="flex items-center gap-1">
+        <div class="flex h-6 items-center gap-1">
           <label
             for="rate"
             class="text-sm font-medium required"

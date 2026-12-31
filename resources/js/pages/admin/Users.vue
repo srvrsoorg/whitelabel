@@ -286,7 +286,7 @@
           @change="updateRegionName()"
           v-model="userInfo.region_code"
           :placeholder="$t('Select a Region')"
-          class="field border-sm"
+          class="field border-sm mt-2"
         >
           <option value="" disabled>{{ $t("Select a Region") }}</option>
           <template v-for="(region, key) in getRegions" :key="key">
@@ -308,6 +308,7 @@
           >{{ $t("Timezone") }}</label
         >
         <multiselect
+          class="mt-2"
           :selectLabel="$t('Press enter to select')"
           :selectedLabel="$t('Selected')"
           :deselectLabel="$t('Press enter to remove')"
