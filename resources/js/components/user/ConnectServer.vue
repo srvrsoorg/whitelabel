@@ -147,7 +147,7 @@
         </section>
       </div>
 
-      <aside class="panel z-30 max-xl:sticky max-xl:bottom-4 max-xl:shadow-float max-sm:bottom-0 max-sm:-mx-4 max-sm:-mb-8 max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 xl:sticky xl:top-[5.5rem]">
+      <aside class="panel z-30 max-xl:sticky max-xl:bottom-0 max-xl:-mx-6 max-xl:-mb-8 max-xl:rounded-none max-xl:border-x-0 max-xl:border-b-0 max-xl:shadow-none max-sm:-mx-4 xl:sticky xl:top-[5.5rem]">
         <div class="hidden xl:block">
           <h2 class="rounded-t-2xl border-b border-line bg-card-head px-5 py-3.5 text-[15px] font-semibold tracking-tight">{{ $t("Summary") }}</h2>
           <dl class="space-y-2.5 p-5 text-sm">
@@ -157,7 +157,7 @@
             </div>
           </dl>
         </div>
-        <div class="flex items-center justify-between gap-4 px-5 py-3 max-sm:px-4 xl:block xl:border-t xl:border-line xl:py-5">
+        <div class="flex items-center justify-between gap-4 px-6 py-3 max-sm:px-4 xl:block xl:px-5 xl:border-t xl:border-line xl:py-5">
           <div v-if="size" class="xl:flex xl:items-baseline xl:justify-between xl:gap-4">
             <p class="text-xs text-muted-fg xl:text-sm">{{ $t("Price per Month") }}</p>
             <p class="text-lg font-semibold tabular-nums tracking-tight xl:text-xl">{{ formatMonthlyPrice(size.price) }}</p>
