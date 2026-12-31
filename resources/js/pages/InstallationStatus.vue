@@ -2,6 +2,7 @@
   <Breadcrumb :breadcrumb="breadcrum" />
   <PageLoading v-if="loading" />
   <div class="mx-auto max-w-xl xl:mt-6">
+    <div class="mb-3"><BackLink :to="{ name: 'customerServers' }">{{ $t("Back to Servers") }}</BackLink></div>
     <section class="panel">
       <div class="flex flex-wrap items-center gap-3 border-b border-line bg-card-head px-5 py-4">
         <span class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl border border-line bg-card">
@@ -49,7 +50,6 @@
         </div>
         <div class="panel-foot">
           <p class="mr-auto min-w-0 flex-1 basis-56 text-sm text-muted-fg">{{ $t("You can close this page, the installation will continue.") }}</p>
-          <router-link :to="{ name: 'customerServers' }" class="btn btn-neutral">{{ $t("Back to Servers") }}</router-link>
         </div>
       </template>
     </section>

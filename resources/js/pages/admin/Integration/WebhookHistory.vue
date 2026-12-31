@@ -1,5 +1,6 @@
 <template>
     <Breadcrumb :breadcrumb="breadcrumb" />
+    <div class="mb-3"><BackLink :to="{ name: 'Webhooks' }">{{ $t("Back to Webhooks") }}</BackLink></div>
     <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div class="flex flex-col gap-1">
             <h1 class="text-2xl font-semibold tracking-tight text-foreground">

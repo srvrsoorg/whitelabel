@@ -1,5 +1,6 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
+  <div class="mb-3"><BackLink :to="{ name: 'customerServers' }">{{ $t("Back to Servers") }}</BackLink></div>
 
   <div v-if="!server && loading" role="status" :aria-label="$t('Loading server')" class="space-y-5">
     <div class="panel">

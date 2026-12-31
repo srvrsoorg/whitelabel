@@ -1,5 +1,6 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
+  <div class="mb-3"><BackLink :to="{ name: 'customerServers' }">{{ $t("Back to Servers") }}</BackLink></div>
   <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Create a Server") }}</h1>
   <div v-if="fetchingProviders" role="status" :aria-label="$t('Loading')" class="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_19rem]">
     <div class="panel divide-y divide-line">
@@ -242,7 +243,7 @@ export default {
       breadcrumb: {
         title: "Servers",
         icon: "dns",
-        pages: [{ name: "Create" }],
+        pages: [{ name: "Servers", path: { name: "customerServers" } }, { name: "Create" }],
       },
       server: {
         provider: '',

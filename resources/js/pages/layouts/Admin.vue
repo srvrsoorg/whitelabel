@@ -1,5 +1,6 @@
 <template>
   <PanelLayout :menuList="menuList" :back="back" home="/admin" admin>
+    <div v-if="back" class="mb-3 lg:hidden"><BackLink :to="back.path">{{ $label(back.text) }}</BackLink></div>
     <slot />
   </PanelLayout>
 </template>

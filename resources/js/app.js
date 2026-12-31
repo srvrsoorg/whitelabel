@@ -2,6 +2,7 @@ import "./bootstrap";
 import { createApp, defineAsyncComponent } from "vue";
 import App from "@/App.vue";
 import Icon from "@/components/uiElements/Icon.vue";
+import BackLink from "@/components/uiElements/BackLink.vue";
 import InfoTip from "@/components/uiElements/InfoTip.vue";
 import BrandLogo from "@/components/uiElements/BrandLogo.vue";
 import PageLoading from "@/components/uiElements/PageLoading.vue";
@@ -93,6 +94,7 @@ app.config.globalProperties.$label = label;
 import VueProgressBar from "@aacassandra/vue3-progressbar";
 
 app.component("Icon", Icon);
+app.component("BackLink", BackLink);
 app.component("InfoTip", InfoTip);
 app.component("BrandLogo", BrandLogo);
 app.component("GuestCard", GuestCard);

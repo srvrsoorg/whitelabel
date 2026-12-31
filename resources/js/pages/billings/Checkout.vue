@@ -3,6 +3,7 @@
   <PageLoading v-if="loading" />
   <div class="container-fluid mx-auto">
     <div class="mx-auto w-full max-w-xl">
+      <div class="mb-3"><BackLink :to="{ name: 'wallet' }">{{ $t("Back to Wallet") }}</BackLink></div>
       <div>
         <div class="panel p-6">
           <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Checkout") }}</h1>

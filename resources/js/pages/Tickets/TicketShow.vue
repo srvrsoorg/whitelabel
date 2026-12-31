@@ -4,15 +4,7 @@
     :class="tickets && tickets.status === 'open' ? 'xs:flex' : 'flex'"
     class="justify-between items-center mb-3.5"
   >
-    <div class="">
-      <router-link
-        :to="{ name: 'tickets' }"
-        class="text-brand-text flex items-center gap-1.5 text-sm font-medium"
-      >
-        <Icon name="back" />
-        <span>{{ $t("Back to Tickets") }}</span>
-      </router-link>
-    </div>
+    <BackLink :to="{ name: 'tickets' }">{{ $t("Back to Tickets") }}</BackLink>
     <div class="flex flex-wrap items-center justify-end mt-2 xs:mt-0 gap-2">
       <Button v-if="tickets"
         @click="openConfirmation(tickets)"

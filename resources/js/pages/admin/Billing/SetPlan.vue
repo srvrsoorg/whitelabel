@@ -1,5 +1,6 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
+  <div class="mb-3"><BackLink :to="{ name: 'integrateCloudPlatForms' }">{{ $t("Back to Cloud Providers & Plans") }}</BackLink></div>
   <PageLoading v-if="loading" />
   <h1 class="text-2xl font-semibold tracking-tight">{{ $t("Set Plans") }}</h1>
   <section class="panel mt-5">

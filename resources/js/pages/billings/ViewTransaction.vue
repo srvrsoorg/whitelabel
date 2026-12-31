@@ -1,8 +1,10 @@
 <template>
   <Breadcrumb :breadcrumb="breadcrumb" />
   <div class="container-fluid mx-auto">
-    <div class="mb-5 flex justify-end">
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <BackLink :to="{ name: 'transactions' }">{{ $t("Back to Transactions") }}</BackLink>
       <Button
+        class="ml-auto"
         :disabled="!transaction"
         @click="print()">
         <span class="inline-flex"><Icon name="print" :size="18" /></span>
